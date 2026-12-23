@@ -15,7 +15,7 @@ type ScreenshotRoute = {
   requiresAuth?: boolean;
 };
 
-type PuppeteerCookies = Awaited<ReturnType<Page["cookies"]>>;
+type StorageSnapshot = Record<string, string>;
 
 const APP_BASE_URL = process.env.APP_BASE_URL ?? "http://localhost:5173";
 const SCREENSHOT_DIR = path.resolve(process.cwd(), "screenshots");
@@ -64,8 +64,15 @@ const waitForPageReady = async (page: Page): Promise<void> => {
       images.map((image) => {
         if (image.complete) return Promise.resolve();
         return new Promise<void>((resolve) => {
-          image.onload = () => resolve();
-          image.onerror = () => resolve();
+          const timer = setTimeout(resolve, 5000);
+          image.onload = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          image.onerror = () => {
+            clearTimeout(timer);
+            resolve();
+          };
         });
       })
     );
@@ -81,7 +88,7 @@ const gotoPage = async (page: Page, routePath: string): Promise<void> => {
   await waitForPageReady(page);
 };
 
-const performGlobalLogin = async (page: Page): Promise<PuppeteerCookies> => {
+const performGlobalLogin = async (page: Page): Promise<StorageSnapshot> => {
   console.log("Performing global authentication initialization step...");
   await gotoPage(page, "/login");
 
@@ -98,29 +105,41 @@ const performGlobalLogin = async (page: Page): Promise<PuppeteerCookies> => {
   await page.click('input[name="password"]', { count: 3 });
   await page.type('input[name="password"]', LOGIN_PASSWORD, { delay: 10 });
 
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: "networkidle0", timeout: 30000 }),
-    page.click('button[type="submit"]'),
-  ]);
+  await page.click('button[type="submit"]');
+  await page.waitForFunction(() => window.location.pathname !== "/login", {
+    timeout: 15000,
+  });
 
   await waitForPageReady(page);
 
-  return await page.cookies();
+  return await page.evaluate(() => {
+    const data: Record<string, string> = {};
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key) {
+        data[key] = window.localStorage.getItem(key) ?? "";
+      }
+    }
+    return data;
+  });
 };
 
 const addSampleProductToCart = async (page: Page): Promise<void> => {
   await gotoPage(page, "/products/prod-001");
 
-  const buttonHandles = await page.$$("button");
+  const buttonHandles = await page.$$("button:not([disabled])");
   let clicked = false;
 
   for (const buttonHandle of buttonHandles) {
     const buttonText = await page.evaluate(
-      (button) => button.textContent?.trim() ?? "",
+      (button) => button.textContent?.trim().toLowerCase() ?? "",
       buttonHandle
     );
 
-    if (buttonText.includes("Add to Cart")) {
+    if (
+      buttonText.includes("add to bag") ||
+      buttonText.includes("add to cart")
+    ) {
       await buttonHandle.click();
       await new Promise((resolve) => setTimeout(resolve, 500));
       clicked = true;
@@ -129,7 +148,7 @@ const addSampleProductToCart = async (page: Page): Promise<void> => {
   }
 
   if (!clicked) {
-    throw new Error("Target 'Add to Cart' action button context not resolved.");
+    throw new Error("Target 'Add to Bag' / 'Add to Cart' action button not resolved.");
   }
 };
 
@@ -137,7 +156,7 @@ const captureRouteScreenshot = async (
   browser: Browser,
   route: ScreenshotRoute,
   viewport: ViewportPreset,
-  authCookies: PuppeteerCookies
+  authStorage: StorageSnapshot
 ): Promise<void> => {
   const page = await browser.newPage();
 
@@ -149,10 +168,18 @@ const captureRouteScreenshot = async (
     });
 
     if (route.requiresAuth) {
-      if (authCookies.length === 0) {
-        throw new Error("Route requires authentication but no global cookies are available.");
+      if (Object.keys(authStorage).length === 0) {
+        throw new Error("Route requires authentication but no localStorage session is available.");
       }
-      await page.setCookie(...authCookies);
+
+      // Only populate keys that are missing so later actions (e.g., adding to cart) aren't overwritten
+      await page.evaluateOnNewDocument((entries: Record<string, string>) => {
+        for (const [key, value] of Object.entries(entries)) {
+          if (window.localStorage.getItem(key) === null) {
+            window.localStorage.setItem(key, value);
+          }
+        }
+      }, authStorage);
 
       if (route.path === "/checkout") {
         await addSampleProductToCart(page);
@@ -187,6 +214,7 @@ const captureScreenshots = async (): Promise<void> => {
     channel: "chrome",
     headless: true,
     timeout: 60000,
+    protocolTimeout: 120000,
     args: [
       "--no-sandbox",
       "--disable-setuid-sandbox",
@@ -195,13 +223,15 @@ const captureScreenshots = async (): Promise<void> => {
     ],
   });
 
-  let sharedAuthCookies: PuppeteerCookies = [];
+  let sharedAuthStorage: StorageSnapshot = {};
 
   try {
     const authSetupPage = await browser.newPage();
     try {
-      sharedAuthCookies = await performGlobalLogin(authSetupPage);
-      console.log(`Successfully cached ${sharedAuthCookies.length} authentication session cookies.`);
+      sharedAuthStorage = await performGlobalLogin(authSetupPage);
+      console.log(
+        `Successfully cached ${Object.keys(sharedAuthStorage).length} localStorage session keys.`
+      );
     } catch (authError) {
       console.error("Critical Failure: Global authentication block failed. Aborting script run.");
       throw authError;
@@ -211,7 +241,7 @@ const captureScreenshots = async (): Promise<void> => {
 
     for (const viewport of viewports) {
       for (const route of routes) {
-        await captureRouteScreenshot(browser, route, viewport, sharedAuthCookies);
+        await captureRouteScreenshot(browser, route, viewport, sharedAuthStorage);
       }
     }
   } catch (globalError) {
