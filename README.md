@@ -122,55 +122,55 @@ The application supports user authentication, product catalog browsing, product 
 
 ### 1. Home Dashboard
 
-![Home Screen](screenshots/home-tablet.png)
+![Home Screen](screenshots/home-desktop.png)
 
 ### 2. Identity Verification and Onboarding
 
 #### Account Creation
 
-![Registration](screenshots/register-tablet.png)
+![Registration](screenshots/register-desktop.png)
 
 #### Secure Authentication
 
-![Login](screenshots/login-tablet.png)
+![Login](screenshots/login-desktop.png)
 
 ### 3. Product Discovery Catalog and Product Details
 
 #### Product Listing
 
-![Catalog Grid](screenshots/products-tablet.png)
+![Catalog Grid](screenshots/products-desktop.png)
 
 #### Product Details
 
-![Product Details View](screenshots/product-details-tablet.png)
+![Product Details View](screenshots/product-details-desktop.png)
 
 #### Category Specific View
 
-![Category Specific View](screenshots/electronics-category-tablet.png)
+![Category Specific View](screenshots/electronics-category-desktop.png)
 
 ### 4. Cart Processing and Checkout
 
 #### Active Cart Line Items
 
-![Shopping Cart](screenshots/cart-tablet.png)
+![Shopping Cart](screenshots/cart-desktop.png)
 
 #### Checkout and Payment Method Selection
 
-![Checkout Interface](screenshots/checkout-tablet.png)
+![Checkout Interface](screenshots/checkout-desktop.png)
 
 ### 5. User Profile and Order History
 
 #### User Profile
 
-![User Dashboard](screenshots/profile-tablet.png)
+![User Dashboard](screenshots/profile-desktop.png)
 
 #### Order History and Tracking
 
-![Order History](screenshots/orders-tablet.png)
+![Order History](screenshots/orders-desktop.png)
 
 ### 6. Fallback Route
 
-![Route Not Found](screenshots/not-found-tablet.png)
+![Route Not Found](screenshots/not-found-desktop.png)
 
 ---
 
