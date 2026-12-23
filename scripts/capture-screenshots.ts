@@ -15,7 +15,6 @@ type ScreenshotRoute = {
   requiresAuth?: boolean;
 };
 
-// Extracted type utility to completely eliminate the 'any' error from image_7cbc1e.png
 type PuppeteerCookies = Awaited<ReturnType<Page["cookies"]>>;
 
 const APP_BASE_URL = process.env.APP_BASE_URL ?? "http://localhost:5173";
@@ -26,7 +25,7 @@ const LOGIN_PASSWORD = process.env.LOGIN_PASSWORD ?? "password123";
 const viewports: ViewportPreset[] = [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "tablet", width: 768, height: 1024, isMobile: true },
-  { name: "mobile", width: 390, height: 844, isMobile: true }
+  { name: "mobile", width: 390, height: 844, isMobile: true },
 ];
 
 const routes: ScreenshotRoute[] = [
@@ -40,7 +39,7 @@ const routes: ScreenshotRoute[] = [
   { name: "cart", path: "/cart", requiresAuth: true },
   { name: "checkout", path: "/checkout", requiresAuth: true },
   { name: "orders", path: "/orders", requiresAuth: true },
-  { name: "not-found", path: "/unknown-route" }
+  { name: "not-found", path: "/unknown-route" },
 ];
 
 const ensureScreenshotDirectory = (): void => {
@@ -53,7 +52,7 @@ const waitForPageReady = async (page: Page): Promise<void> => {
   try {
     await page.waitForNetworkIdle({
       idleTime: 700,
-      timeout: 15000
+      timeout: 15000,
     });
   } catch {
     console.warn("Network idle timeout reached, moving forward with asset evaluation.");
@@ -77,12 +76,11 @@ const gotoPage = async (page: Page, routePath: string): Promise<void> => {
   const url = `${APP_BASE_URL}${routePath}`;
   await page.goto(url, {
     waitUntil: "networkidle0",
-    timeout: 30000
+    timeout: 30000,
   });
   await waitForPageReady(page);
 };
 
-// FIX 1: Explicit type replacement here for image_7cbc1e.png
 const performGlobalLogin = async (page: Page): Promise<PuppeteerCookies> => {
   console.log("Performing global authentication initialization step...");
   await gotoPage(page, "/login");
@@ -94,19 +92,19 @@ const performGlobalLogin = async (page: Page): Promise<PuppeteerCookies> => {
     throw new Error("Global authentication initialization failed: Login fields missing.");
   }
 
-  await page.click('input[name="email"]', { clickCount: 3 });
+  await page.click('input[name="email"]', { count: 3 });
   await page.type('input[name="email"]', LOGIN_EMAIL, { delay: 10 });
 
-  await page.click('input[name="password"]', { clickCount: 3 });
+  await page.click('input[name="password"]', { count: 3 });
   await page.type('input[name="password"]', LOGIN_PASSWORD, { delay: 10 });
 
   await Promise.all([
     page.waitForNavigation({ waitUntil: "networkidle0", timeout: 30000 }),
-    page.click('button[type="submit"]')
+    page.click('button[type="submit"]'),
   ]);
 
   await waitForPageReady(page);
-  
+
   return await page.cookies();
 };
 
@@ -135,7 +133,6 @@ const addSampleProductToCart = async (page: Page): Promise<void> => {
   }
 };
 
-// FIX 2: Explicit type declaration applied to argument input parameter
 const captureRouteScreenshot = async (
   browser: Browser,
   route: ScreenshotRoute,
@@ -148,7 +145,7 @@ const captureRouteScreenshot = async (
     await page.setViewport({
       width: viewport.width,
       height: viewport.height,
-      isMobile: viewport.isMobile ?? false
+      isMobile: viewport.isMobile ?? false,
     });
 
     if (route.requiresAuth) {
@@ -171,7 +168,7 @@ const captureRouteScreenshot = async (
 
     await page.screenshot({
       path: screenshotPath,
-      fullPage: true
+      fullPage: true,
     });
 
     console.log(`Captured: ${screenshotPath}`);
@@ -187,15 +184,17 @@ const captureScreenshots = async (): Promise<void> => {
   ensureScreenshotDirectory();
 
   const browser = await puppeteer.launch({
+    channel: "chrome",
     headless: true,
+    timeout: 60000,
     args: [
       "--no-sandbox",
       "--disable-setuid-sandbox",
-      "--disable-dev-shm-usage"
-    ]
+      "--disable-gpu",
+      "--disable-dev-shm-usage",
+    ],
   });
 
-  // FIX 3: Explicit typing applied to local state assignment pointer
   let sharedAuthCookies: PuppeteerCookies = [];
 
   try {
