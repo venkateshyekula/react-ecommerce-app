@@ -4161,7 +4161,7 @@
       "rewardRedemption": null,
       "walletRedemption": null,
       "orderStatus": "Order Placed",
-      "fulfillmentStatus": "PENDING",
+      "fulfillmentStatus": "PACKED",
       "trackingSteps": [
         {
           "label": "Order Placed",

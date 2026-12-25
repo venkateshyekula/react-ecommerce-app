@@ -1,9 +1,14 @@
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type MouseEvent,
+} from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import Loader from "../components/common/Loader";
 import Pagination from "../components/common/Pagination";
-import PersonalizedRecommendationsSection from "../components/products/PersonalizedRecommendationsSection";
+import ProductAppliedFilters from "../components/products/ProductAppliedFilters";
 import ProductCard from "../components/products/ProductCard";
 import ProductFilter from "../components/products/ProductFilter";
 import ProductListingToolbar from "../components/products/ProductListingToolbar";
@@ -26,7 +31,7 @@ import { getProductFiltersFromSearchParams } from "../utils/productFilterUrl";
    Constants
    ========================================================================== */
 
-const DEFAULT_ITEMS_PER_PAGE = 8;
+const DEFAULT_ITEMS_PER_PAGE = 15;
 const DEFAULT_MAXIMUM_PRICE = 100000;
 
 /* ==========================================================================
@@ -418,9 +423,12 @@ const ProductListPage = () => {
             </ol>
           </nav>
 
-          <p className="product-list-page-description mb-0">
-            Browse, filter, sort, compare and discover products.
-          </p>
+          <div className="product-list-page-heading">
+            <h1>All Products</h1>
+            <span aria-live="polite">
+              - {filteredProducts.length.toLocaleString("en-IN")} items
+            </span>
+          </div>
         </div>
       </section>
 
@@ -464,11 +472,18 @@ const ProductListPage = () => {
                 title="All Products"
                 totalCount={products.length}
                 filteredCount={filteredProducts.length}
+                showHeading={false}
                 sortBy={filters.sortBy}
                 viewMode={viewMode}
                 onSortChange={(sortBy) => handleFilterChange("sortBy", sortBy)}
                 onViewModeChange={setViewMode}
                 onOpenMobileFilters={() => setIsMobileFilterOpen(true)}
+              />
+
+              <ProductAppliedFilters
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                onClearFilters={handleClearFilters}
               />
 
               {filteredProducts.length === 0 ? (
@@ -490,14 +505,14 @@ const ProductListPage = () => {
                   <div
                     className={
                       viewMode === "grid"
-                        ? "row g-4"
+                        ? "row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3"
                         : "d-flex flex-column gap-3"
                     }
                   >
                     {paginatedItems.map((productItem) => (
                       <div
                         className={
-                          viewMode === "grid" ? "col-sm-6 col-xl-4" : ""
+                          viewMode === "grid" ? "col" : ""
                         }
                         key={productItem.id}
                       >
@@ -510,6 +525,7 @@ const ProductListPage = () => {
                   </div>
 
                   <Pagination
+                    variant="storefront"
                     currentPage={currentPage}
                     totalPages={totalPages}
                     totalItems={filteredProducts.length}
@@ -524,15 +540,6 @@ const ProductListPage = () => {
             </div>
           </div>
         ) : null}
-      </section>
-
-      {/* Personalized Recommendations */}
-      <section className="container-fluid pb-5">
-        <PersonalizedRecommendationsSection
-          title="More Picks for You"
-          subtitle="Based on your browsing and shopping activity."
-          limit={4}
-        />
       </section>
 
       {/* Mobile Filters */}

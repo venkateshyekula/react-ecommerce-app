@@ -44,17 +44,26 @@ const CheckoutDeliveryPromise = ({
 
         <div className="checkout-delivery-promise-tags">
           <span>
-            <i className="bi bi-clock-history" />
+            <i
+              className="bi bi-clock-history chk-icon-badge chk-icon-badge-xs"
+              aria-hidden="true"
+            />
             {deliveryPromise.finalDeliveryDays} days
           </span>
 
           <span>
-            <i className="bi bi-wallet2" />
+            <i
+              className="bi bi-wallet2 chk-icon-badge chk-icon-badge-xs"
+              aria-hidden="true"
+            />
             {deliveryPromise.cashOnDelivery ? "COD Available" : "No COD"}
           </span>
 
           <span>
-            <i className="bi bi-gift" />
+            <i
+              className="bi bi-gift chk-icon-badge chk-icon-badge-xs"
+              aria-hidden="true"
+            />
             {deliveryPromise.freeDelivery ? "Free Delivery" : "Paid Delivery"}
           </span>
         </div>

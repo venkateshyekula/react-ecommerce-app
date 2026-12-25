@@ -88,7 +88,9 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
   const isWishlisted = isInWishlist(product.id);
   const navigate = useNavigate();
 
-  const sizeOptions = product.sizeOptions ?? [];
+  const sizeOptions = (product.sizeOptions ?? []).map((sizeOption) =>
+    typeof sizeOption === "string" ? sizeOption : sizeOption.size
+  );
   const visibleSizes = sizeOptions.slice(0, MAX_VISIBLE_SIZES);
 
   const hiddenSizeCount = Math.max(sizeOptions.length - visibleSizes.length, 0);

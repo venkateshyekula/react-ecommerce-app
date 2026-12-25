@@ -39,6 +39,7 @@ const mapProductToCartItem = (
     name: product.name,
     brand: product.brand,
     price: product.price,
+    discount: product.discount,
     image: product.image,
     stock: product.stock,
     quantity: 1,

@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
 import ToastContainer from "./components/common/ToastContainer";
@@ -13,13 +14,23 @@ import { useSupportTeamAvailabilityHeartbeat } from "./hooks/useSupportTeamAvail
 import { useAuth } from "./context/useAuth";
 
 const AppContent = () => {
+  const { currentUser } = useAuth();
+  const { pathname } = useLocation();
 
-const { currentUser } = useAuth();
+  useSupportTeamAvailabilityHeartbeat(currentUser);
 
-useSupportTeamAvailabilityHeartbeat(currentUser);
+  const isCheckoutPage = pathname.startsWith("/checkout");
 
-return <AppRoutes />;
-
+  return (
+    <div className="app-shell">
+      {!isCheckoutPage && <Navbar />}
+      <AppRoutes />
+      {!isCheckoutPage && <Footer />}
+      {!isCheckoutPage && <ComparisonBar />}
+      {/*<RecentlyViewedDrawer />*/}
+      <ToastContainer />
+    </div>
+  );
 };
 
 const App = () => {
@@ -29,14 +40,7 @@ const App = () => {
         <CartProvider>
           <WishlistProvider>
             <ComparisonProvider>
-              <div className="app-shell">
-                <Navbar />
-                <AppContent />
-                <Footer />
-                <ComparisonBar />
-                {/*<RecentlyViewedDrawer />*/}
-                <ToastContainer />
-              </div>
+              <AppContent />
             </ComparisonProvider>
           </WishlistProvider>
         </CartProvider>

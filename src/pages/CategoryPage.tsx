@@ -414,6 +414,7 @@ const CategoryPage = () => {
                   </div>
 
                   <Pagination
+                    variant="storefront"
                     currentPage={currentPage}
                     totalPages={totalPages}
                     totalItems={filteredProducts.length}

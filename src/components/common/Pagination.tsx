@@ -1,3 +1,5 @@
+import "./Pagination.css";
+
 export interface PaginationProps {
   currentPage: number;
   totalPages: number;
@@ -10,6 +12,7 @@ export interface PaginationProps {
   onItemsPerPageChange?: (itemsPerPage: number) => void;
   className?: string;
   pageSize?: number;
+  variant?: "default" | "storefront";
 }
 
 const getPaginationItems = (
@@ -58,12 +61,59 @@ const Pagination = ({
   endItem = Math.min(currentPage * itemsPerPage, totalItems),
   onPageChange,
   onItemsPerPageChange,
-  className = ""
+  className = "",
+  variant = "default"
 }: PaginationProps) => {
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
   if (totalItems === 0 || totalPages <= 1) {
     return null;
+  }
+
+  if (variant === "storefront") {
+    return (
+      <div className={`product-pagination ${className}`.trim()}>
+        <nav
+          className="product-pagination-controls"
+          aria-label="Product pagination"
+        >
+          <button
+            type="button"
+            className="product-pagination-first"
+            onClick={() => onPageChange(1)}
+            disabled={currentPage === 1}
+            aria-label="Go to first page"
+          >
+            <i className="bi bi-chevron-double-left" aria-hidden="true" />
+            <span>Page 1</span>
+          </button>
+
+          <button
+            type="button"
+            className="product-pagination-button"
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            <i className="bi bi-chevron-left" aria-hidden="true" />
+            <span>Previous</span>
+          </button>
+
+          <span className="product-pagination-status" aria-live="polite">
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            className="product-pagination-button product-pagination-next"
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            <span>Next</span>
+            <i className="bi bi-chevron-right" aria-hidden="true" />
+          </button>
+        </nav>
+      </div>
+    );
   }
 
   return (

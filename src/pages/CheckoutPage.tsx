@@ -1,18 +1,21 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
 } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Button from "../components/common/Button";
-import FormInput from "../components/common/FormInput";
 import CheckoutDeliveryPromise from "../components/checkout/CheckoutDeliveryPromise";
 import CheckoutRewardRedemption from "../components/checkout/CheckoutRewardRedemption";
 import CheckoutWalletRedemption from "../components/checkout/CheckoutWalletRedemption";
+import AddressFormModal from "../components/profile/AddressFormModal";
+import Loader from "../components/common/Loader";
+import EmptyState from "../components/common/EmptyState";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
+import { useWishlist } from "../context/useWishlist";
 import { useToast } from "../context/useToast";
 import { addressService } from "../services/addressService";
 import { checkoutOrderCreationService } from "../services/checkoutOrderCreationService";
@@ -22,13 +25,14 @@ import { couponService } from "../services/couponService";
 import { deliveryService } from "../services/deliveryService";
 import { deliverySlaService } from "../services/deliverySlaService";
 import { paymentGatewayService } from "../services/paymentGatewayService";
+import { productService } from "../services/productService";
 import { rewardService } from "../services/rewardService";
 import { sellerFulfillmentService } from "../services/sellerFulfillmentService";
 import { walletService } from "../services/walletService";
 import { warehouseService } from "../services/warehouseService";
-import type { SavedAddress } from "../types/address";
+import type { CreateAddressPayload, SavedAddress } from "../types/address";
 import type { CheckoutPaymentSnapshot } from "../types/checkoutPayment";
-import type { AppliedCoupon } from "../types/coupon";
+import type { AppliedCoupon, Coupon } from "../types/coupon";
 import type {
   DeliveryPromiseSnapshot,
   DeliverySlaRule,
@@ -37,12 +41,12 @@ import type {
   Warehouse,
 } from "../types/delivery";
 import type {
-  CheckoutFormValues,
   CreateOrderPayload,
   PaymentMethod,
   RewardRedemptionSnapshot,
   WalletRedemptionSnapshot,
 } from "../types/order";
+import type { Product } from "../types/product";
 import type { RewardRule, RewardTransaction } from "../types/rewards";
 import type { WalletTransaction } from "../types/wallet";
 import {
@@ -50,7 +54,7 @@ import {
   validateCouponForCart,
 } from "../utils/couponUtils";
 import { validateCouponRedemptionLimits } from "../utils/couponRedemptionUtils";
-import { formatCurrency } from "../utils/currencyFormatter";
+import { formatCurrency, getDiscountedPrice } from "../utils/currencyFormatter";
 import { buildDeliveryPromiseSnapshot } from "../utils/deliveryEstimate";
 import { generateCheckoutReferenceId } from "../utils/checkoutPaymentSessionUtils";
 import {
@@ -60,1156 +64,812 @@ import {
 } from "../utils/orderUtils";
 import { calculateRewardRedemption } from "../utils/rewardRedemption";
 import { getRewardBalance } from "../utils/rewardUtils";
-import {
-  validateCheckoutForm,
-  type ValidationErrors,
-} from "../utils/validation";
 import { calculateWalletRedemption } from "../utils/walletRedemption";
+import { calculatePlatformFee } from "../utils/platformFee";
+import ShopEaseLogo from "../assets/shopease.svg";
+import paymentMethodsImg from "../assets/payment-method.svg";
+import "./CheckoutPage.css";
 
-type CheckoutStep = "address" | "payment method" | "review" | "price";
+type CheckoutStep = "BAG" | "ADDRESS" | "PAYMENT";
 
-type PaymentTab =
-  | "CARD"
-  | "UPI"
-  | "COD"
-  | "APPLE_PAY"
-  | "GOOGLE_PAY"
-  | "PHONEPE"
-  | "PAYTM"
-  | "BHIM_UPI"
-  | "PAYPAL"
-  | "COUPON"
-  | "REWARDS"
-  | "WALLET";
+interface OfferSlide {
+  id: string;
+  heading: string;
+  message: string;
+  badgeText?: string;
+}
 
-type CheckoutErrorKey =
-  | "fullName"
-  | "mobile"
-  | "addressLine"
-  | "city"
-  | "state"
-  | "pincode"
-  | "paymentMethod"
-  | "cardNumber"
-  | "cardHolderName"
-  | "expiryDate"
-  | "cvv"
-  | "upiId";
+const DONATION_OPTIONS = [10, 20, 50, 100];
 
-const initialCheckoutValues: CheckoutFormValues = {
-  deliveryAddress: {
-    fullName: "",
-    mobile: "",
-    addressLine: "",
-    city: "",
-    state: "",
-    pincode: "",
-  },
-  paymentMethod: "",
-  cardDetails: {
-    cardNumber: "",
-    cardHolderName: "",
-    expiryDate: "",
-    cvv: "",
-  },
-  upiDetails: {
-    upiId: "",
-  },
-};
-
-const checkoutSteps: Array<{
-  key: CheckoutStep;
-  label: string;
-}> = [
-  { key: "address", label: "Delivery Address" },
-  { key: "payment method", label: "Payment Method" },
-  { key: "review", label: "Review Items" },
-  { key: "price", label: "Price Details" },
-];
-
-const paymentTabs: Array<{
-  key: PaymentTab;
-  label: string;
-  icon: string;
-  method?: string;
-}> = [
+const DEFAULT_OFFERS: OfferSlide[] = [
   {
-    key: "CARD",
-    label: "Credit / Debit Card",
-    icon: "bi bi-credit-card",
-    method: "Credit Card",
+    id: "offer-0",
+    heading: "7.5% Assured Cashback*",
+    message: "On a minimum spend of ₹100 with co-branded credit cards. T&C",
+    badgeText: "CB",
   },
   {
-    key: "UPI",
-    label: "UPI",
-    icon: "bi bi-upc-scan",
-    method: "UPI",
+    id: "offer-1",
+    heading: "10% Instant Discount",
+    message: "On IDFC FIRST SWYP Credit Card on min spend of ₹850.",
+    badgeText: "10%",
   },
   {
-    key: "GOOGLE_PAY",
-    label: "Google Pay",
-    icon: "bi bi-google",
-    method: "Google Pay",
+    id: "offer-2",
+    heading: "Upto ₹300 Cashback",
+    message: "On Paytm Payments App on a minimum spend of ₹300.",
+    badgeText: "UPI",
   },
   {
-    key: "PHONEPE",
-    label: "PhonePe",
-    icon: "bi bi-phone",
-    method: "PhonePe",
+    id: "offer-3",
+    heading: "Flat ₹50 Cashback",
+    message: "On BHIM Payments App on a minimum spend of ₹300.",
+    badgeText: "BHIM",
   },
   {
-    key: "PAYTM",
-    label: "Paytm",
-    icon: "bi bi-wallet2",
-    method: "Paytm",
+    id: "offer-4",
+    heading: "Up to ₹500 Cashback",
+    message: "On Mobikwik Wallet transaction on a min spend of ₹1,500.",
+    badgeText: "MBK",
   },
   {
-    key: "BHIM_UPI",
-    label: "BHIM UPI",
-    icon: "bi bi-bank",
-    method: "BHIM UPI",
+    id: "offer-5",
+    heading: "10% Instant Discount",
+    message: "On Federal Bank Credit / Debit Cards & EMI on min spend of ₹3,500.",
+    badgeText: "FB",
   },
   {
-    key: "APPLE_PAY",
-    label: "Apple Pay",
-    icon: "bi bi-apple",
-    method: "Apple Pay",
-  },
-  {
-    key: "PAYPAL",
-    label: "PayPal",
-    icon: "bi bi-paypal",
-    method: "PayPal",
-  },
-  {
-    key: "COD",
-    label: "Cash on Delivery",
-    icon: "bi bi-cash-coin",
-    method: "Cash on Delivery",
-  },
-  {
-    key: "COUPON",
-    label: "Apply Coupon",
-    icon: "bi bi-ticket-perforated",
-  },
-  {
-    key: "REWARDS",
-    label: "Use Reward Points",
-    icon: "bi bi-stars",
-  },
-  {
-    key: "WALLET",
-    label: "Use Wallet Balance",
-    icon: "bi bi-wallet",
+    id: "offer-6",
+    heading: "10% Instant Discount",
+    message: "On Canara Bank Credit Card on min spend of ₹3,500.",
+    badgeText: "CB",
   },
 ];
 
-const isGatewayPaymentMethod = (paymentMethod: string): boolean => {
-  return [
-    "Credit Card",
-    "UPI",
-    "Google Pay",
-    "PhonePe",
-    "Paytm",
-    "BHIM UPI",
-    "Apple Pay",
-    "PayPal",
-  ].includes(paymentMethod);
-};
-
-const getCardNetwork = (cardNumber: string): string => {
-  const digits = cardNumber.replace(/\D/g, "");
-
-  if (digits.startsWith("4")) {
-    return "Visa";
-  }
-
-  if (
-    digits.startsWith("51") ||
-    digits.startsWith("52") ||
-    digits.startsWith("53") ||
-    digits.startsWith("54") ||
-    digits.startsWith("55") ||
-    digits.startsWith("22") ||
-    digits.startsWith("23") ||
-    digits.startsWith("24") ||
-    digits.startsWith("25") ||
-    digits.startsWith("26") ||
-    digits.startsWith("27")
-  ) {
-    return "Mastercard";
-  }
-
-  if (digits.startsWith("34") || digits.startsWith("37")) {
-    return "American Express";
-  }
-
-  if (
-    digits.startsWith("60") ||
-    digits.startsWith("65") ||
-    digits.startsWith("81") ||
-    digits.startsWith("82")
-  ) {
-    return "RuPay";
-  }
-
-  return digits.length >= 4 ? "Card" : "";
-};
 
 export const CheckoutPage = () => {
-  const { currentUser } = useAuth();
-  const { cartItems, cartTotal, clearCart } = useCart();
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
+  const {
+    cartItems,
+    addToCart,
+    removeFromCart,
+    increaseQuantity,
+    decreaseQuantity,
+    clearCart,
+  } = useCart();
+  const { addToWishlist } = useWishlist();
   const { showToast } = useToast();
 
-  const [currentStep, setCurrentStep] = useState<CheckoutStep>("address");
-  const [activePaymentTab, setActivePaymentTab] = useState<PaymentTab>("CARD");
+  const offersScrollRef = useRef<HTMLDivElement | null>(null);
 
-  const [values, setValues] = useState<CheckoutFormValues>(() => ({
-    ...initialCheckoutValues,
-    deliveryAddress: {
-      ...initialCheckoutValues.deliveryAddress,
-      fullName: currentUser?.name ?? "",
-      mobile: currentUser?.mobile ?? "",
-      addressLine: currentUser?.address ?? "",
-    },
-  }));
+  // Flow step
+  const [activeStep, setActiveStep] = useState<CheckoutStep>("BAG");
 
-  const [errors, setErrors] = useState<ValidationErrors<CheckoutErrorKey>>({});
-  const [serverError, setServerError] = useState<string>("");
-  const [couponCode, setCouponCode] = useState<string>("");
-  const [couponMessage, setCouponMessage] = useState<string>("");
-  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
-    null,
+  // Selection state for bulk actions
+  const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(
+    () => new Set(cartItems.map((item) => item.cartItemId))
   );
-  const [isApplyingCoupon, setIsApplyingCoupon] = useState<boolean>(false);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
-  const [selectedSavedAddressId, setSelectedSavedAddressId] =
-    useState<string>("");
-
-  const [deliveryZones, setDeliveryZones] = useState<DeliveryZone[]>([]);
+  // Data state
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [zones, setZones] = useState<DeliveryZone[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [slaRules, setSlaRules] = useState<DeliverySlaRule[]>([]);
   const [sellerMappings, setSellerMappings] = useState<
     SellerFulfillmentMapping[]
   >([]);
-  const [deliveryPromise, setDeliveryPromise] =
-    useState<DeliveryPromiseSnapshot | null>(null);
 
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [walletTransactions, setWalletTransactions] = useState<
     WalletTransaction[]
   >([]);
-  const [appliedWalletAmount, setAppliedWalletAmount] = useState<number>(0);
-
   const [rewardTransactions, setRewardTransactions] = useState<
     RewardTransaction[]
   >([]);
-  const [rewardRules, setRewardRules] = useState<RewardRule[]>([]);
+  const [activeRewardRule, setActiveRewardRule] = useState<
+    RewardRule | undefined
+  >(undefined);
+
+  // UI modals & panels
+  const [showAddressPicker, setShowAddressPicker] = useState<boolean>(false);
+  const [showAddAddressModal, setShowAddAddressModal] =
+    useState<boolean>(false);
+  const [showCouponModal, setShowCouponModal] = useState<boolean>(false);
+  const [showDonationInfo, setShowDonationInfo] = useState<boolean>(false);
+  const [activeOfferIndex, setActiveOfferIndex] = useState<number>(0);
+
+  // Coupon, Donation, Rewards, Wallet
+  const [couponInput, setCouponInput] = useState<string>("");
+  const [couponError, setCouponError] = useState<string>("");
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
+    null
+  );
+  const [donationEnabled, setDonationEnabled] = useState<boolean>(false);
+  const [donationAmount, setDonationAmount] = useState<number>(0);
   const [appliedRewardPoints, setAppliedRewardPoints] = useState<number>(0);
-  const [isRewardLoading, setIsRewardLoading] = useState<boolean>(false);
-  const [rewardErrorMessage, setRewardErrorMessage] = useState<string>("");
+  const [appliedWalletAmount, setAppliedWalletAmount] = useState<number>(0);
 
-  const [secureCard, setSecureCard] = useState<boolean>(true);
-  const [showCvvModal, setShowCvvModal] = useState<boolean>(false);
+  // Cart filler filter
+  const [selectedFillerCategory, setSelectedFillerCategory] =
+    useState<string>("All");
 
-  const deliveryFee = cartTotal > 0 && cartTotal < 999 ? 99 : 0;
+  // Payment step state
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("UPI");
+  const [upiId, setUpiId] = useState<string>("");
+  const [cardNumber, setCardNumber] = useState<string>("");
+  const [cardHolderName, setCardHolderName] = useState<string>("");
+  const [cardExpiry, setCardExpiry] = useState<string>("");
+  const [cardCvv, setCardCvv] = useState<string>("");
+  const [paymentError, setPaymentError] = useState<string>("");
+  const [isPlacingOrder, setIsPlacingOrder] = useState<boolean>(false);
 
-  const discountAmount = useMemo(() => {
-    if (!appliedCoupon) {
-      return 0;
-    }
-
-    return calculateCouponDiscount(appliedCoupon.coupon, cartTotal);
-  }, [appliedCoupon, cartTotal]);
-
-  const grandTotal = Math.max(0, cartTotal - discountAmount + deliveryFee);
-
-  const activeRewardRule = useMemo(() => {
-    return rewardService.getActiveRule(rewardRules);
-  }, [rewardRules]);
-
-  const availableRewardPoints = useMemo(() => {
-    return getRewardBalance(rewardTransactions);
-  }, [rewardTransactions]);
-
-  const rewardRedemption = useMemo(() => {
-    return calculateRewardRedemption(
-      availableRewardPoints,
-      grandTotal,
-      appliedRewardPoints,
-      activeRewardRule,
-    );
-  }, [
-    availableRewardPoints,
-    grandTotal,
-    appliedRewardPoints,
-    activeRewardRule,
-  ]);
-
-  const amountAfterRewards = rewardRedemption.payableAmountAfterRewards;
-
-  const walletBalance = useMemo(() => {
-    return walletTransactions.reduce((balance, transaction) => {
-      return transaction.type === "CREDIT"
-        ? balance + transaction.amount
-        : balance - transaction.amount;
-    }, 0);
-  }, [walletTransactions]);
-
-  const walletRedemption = useMemo(() => {
-    return calculateWalletRedemption(
-      walletBalance,
-      amountAfterRewards,
-      appliedWalletAmount,
-    );
-  }, [walletBalance, amountAfterRewards, appliedWalletAmount]);
-
-  const payableAmount = walletRedemption.payableAmount;
-
-  const cardNetwork = useMemo(() => {
-    return getCardNetwork(values.cardDetails.cardNumber);
-  }, [values.cardDetails.cardNumber]);
-
+  // Keep newly added items selected automatically
   useEffect(() => {
-    const loadSavedAddresses = async (): Promise<void> => {
-      if (!currentUser) {
-        return;
-      }
-
-      try {
-        const addresses = await addressService.getAddressesByUserId(
-          currentUser.id,
-        );
-
-        setSavedAddresses(addresses);
-
-        const defaultAddress =
-          addresses.find((address) => address.isDefault) ?? addresses[0];
-
-        if (defaultAddress) {
-          setSelectedSavedAddressId(defaultAddress.id);
-
-          setValues((previousValues) => ({
-            ...previousValues,
-            deliveryAddress: {
-              fullName: defaultAddress.fullName,
-              mobile: defaultAddress.mobile,
-              addressLine: defaultAddress.addressLine,
-              city: defaultAddress.city,
-              state: defaultAddress.state,
-              pincode: defaultAddress.pincode,
-            },
-          }));
+    setSelectedItemIds((prev) => {
+      const next = new Set<string>();
+      cartItems.forEach((item) => {
+        if (prev.size === 0 || prev.has(item.cartItemId)) {
+          next.add(item.cartItemId);
         }
-      } catch {
-        // Saved address loading should not block checkout.
+      });
+      if (next.size === 0 && cartItems.length > 0 && prev.size === 0) {
+        cartItems.forEach((item) => next.add(item.cartItemId));
       }
-    };
+      return next;
+    });
+  }, [cartItems]);
 
-    void loadSavedAddresses();
+  const loadCheckoutData = useCallback(async (): Promise<void> => {
+    try {
+      setIsLoading(true);
+      const [
+        productList,
+        zoneList,
+        warehouseList,
+        slaRuleList,
+        mappingList,
+        couponList,
+        rewardRuleList,
+        addressList,
+        walletList,
+        rewardList,
+      ] = await Promise.all([
+        productService.getProducts().catch(() => [] as Product[]),
+        deliveryService.getZones().catch(() => [] as DeliveryZone[]),
+        warehouseService.getWarehouses().catch(() => [] as Warehouse[]),
+        deliverySlaService.getRules().catch(() => [] as DeliverySlaRule[]),
+        sellerFulfillmentService
+          .getMappings()
+          .catch(() => [] as SellerFulfillmentMapping[]),
+        couponService.getCoupons().catch(() => [] as Coupon[]),
+        rewardService.getRules().catch(() => [] as RewardRule[]),
+        currentUser
+          ? addressService
+              .getAddressesByUserId(currentUser.id)
+              .catch(() => [] as SavedAddress[])
+          : Promise.resolve([] as SavedAddress[]),
+        currentUser
+          ? walletService
+              .getTransactionsByUserId(currentUser.id)
+              .catch(() => [] as WalletTransaction[])
+          : Promise.resolve([] as WalletTransaction[]),
+        currentUser
+          ? rewardService
+              .getTransactionsByUserId(currentUser.id)
+              .catch(() => [] as RewardTransaction[])
+          : Promise.resolve([] as RewardTransaction[]),
+      ]);
+
+      setProducts(productList);
+      setZones(zoneList);
+      setWarehouses(warehouseList);
+      setSlaRules(slaRuleList);
+      setSellerMappings(mappingList);
+      setCoupons(couponList.filter((c) => c.isActive));
+      setActiveRewardRule(rewardService.getActiveRule(rewardRuleList));
+      setAddresses(addressList);
+      setWalletTransactions(walletList);
+      setRewardTransactions(rewardList);
+
+      const defaultAddr =
+        addressList.find((addr) => addr.isDefault) ?? addressList[0];
+      if (defaultAddr) {
+        setSelectedAddressId(defaultAddr.id);
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }, [currentUser]);
 
   useEffect(() => {
-    const loadDeliverySettings = async (): Promise<void> => {
-      try {
-        const [zoneList, warehouseList, slaRuleList, mappingList] =
-          await Promise.all([
-            deliveryService.getZones(),
-            warehouseService.getWarehouses(),
-            deliverySlaService.getRules(),
-            sellerFulfillmentService.getMappings(),
-          ]);
+    void loadCheckoutData();
+  }, [loadCheckoutData]);
 
-        setDeliveryZones(zoneList);
-        setWarehouses(warehouseList);
-        setSlaRules(slaRuleList);
-        setSellerMappings(mappingList);
-      } catch {
-        console.error("Unable to load delivery settings.");
-      }
-    };
+  // Lookup map to enrich CartItem with product discount/MRP
+  const productMap = useMemo(() => {
+    const map = new Map<string, Product>();
+    products.forEach((p) => map.set(p.id, p));
+    return map;
+  }, [products]);
 
-    void loadDeliverySettings();
-  }, []);
+  const selectedAddress = useMemo<SavedAddress | null>(() => {
+    if (!addresses.length) return null;
+    return (
+      addresses.find((a) => a.id === selectedAddressId) ??
+      addresses.find((a) => a.isDefault) ??
+      addresses[0]
+    );
+  }, [addresses, selectedAddressId]);
 
-  useEffect(() => {
-    const loadWalletTransactions = async (): Promise<void> => {
-      if (!currentUser) {
-        return;
-      }
+  const selectedCartItems = useMemo(() => {
+    return cartItems.filter((item) => selectedItemIds.has(item.cartItemId));
+  }, [cartItems, selectedItemIds]);
 
-      try {
-        const transactions = await walletService.getTransactionsByUserId(
-          currentUser.id,
-        );
+  const allSelected =
+    cartItems.length > 0 && selectedCartItems.length === cartItems.length;
 
-        setWalletTransactions(transactions);
-      } catch {
-        setWalletTransactions([]);
-      }
-    };
-
-    void loadWalletTransactions();
-  }, [currentUser]);
-
-  useEffect(() => {
-    const loadRewardData = async (): Promise<void> => {
-      if (!currentUser) {
-        return;
-      }
-
-      try {
-        setIsRewardLoading(true);
-        setRewardErrorMessage("");
-
-        const [transactions, rules] = await Promise.all([
-          rewardService.getTransactionsByUserId(currentUser.id),
-          rewardService.getRules(),
-        ]);
-
-        setRewardTransactions(transactions);
-        setRewardRules(rules);
-      } catch {
-        const message =
-          "Reward points are currently unavailable. You can continue checkout without using rewards.";
-
-        setRewardTransactions([]);
-        setRewardRules([]);
-        setAppliedRewardPoints(0);
-        setRewardErrorMessage(message);
-        showToast("Warning", message, "warning");
-      } finally {
-        setIsRewardLoading(false);
-      }
-    };
-
-    void loadRewardData();
-  }, [currentUser, showToast]);
-
-  useEffect(() => {
-    if (appliedRewardPoints > availableRewardPoints) {
-      setAppliedRewardPoints(availableRewardPoints);
-    }
-  }, [appliedRewardPoints, availableRewardPoints]);
-
-  useEffect(() => {
-    if (appliedWalletAmount > amountAfterRewards) {
-      setAppliedWalletAmount(amountAfterRewards);
-    }
-  }, [appliedWalletAmount, amountAfterRewards]);
-
-  useEffect(() => {
-    const pincode = values.deliveryAddress.pincode.trim();
-    const firstCartItem = cartItems[0];
+  // Delivery Promise computed via ShopEase buildDeliveryPromiseSnapshot
+  const deliveryPromise = useMemo<DeliveryPromiseSnapshot | null>(() => {
+    const pincode = selectedAddress?.pincode?.trim() ?? "";
+    const firstCartItem = selectedCartItems[0] ?? cartItems[0];
 
     if (
       !pincode ||
       !firstCartItem ||
       !firstCartItem.category ||
-      deliveryZones.length === 0 ||
+      zones.length === 0 ||
       warehouses.length === 0
     ) {
-      setDeliveryPromise(null);
-      return;
+      return null;
     }
 
-    const promise = buildDeliveryPromiseSnapshot({
+    return buildDeliveryPromiseSnapshot({
       pincode,
       product: {
         category: firstCartItem.category,
         sellerId: firstCartItem.sellerId,
         sellerName: firstCartItem.sellerName,
       },
-      zones: deliveryZones,
+      zones,
       warehouses,
       slaRules,
       sellerMappings,
     });
-
-    setDeliveryPromise(promise);
   }, [
-    values.deliveryAddress.pincode,
+    selectedAddress,
+    selectedCartItems,
     cartItems,
-    deliveryZones,
+    zones,
     warehouses,
     slaRules,
     sellerMappings,
   ]);
 
-  const setPaymentMethodFromTab = (tab: PaymentTab): void => {
-    const selectedTab = paymentTabs.find(
-      (paymentTab) => paymentTab.key === tab,
-    );
+  // Price calculations (matches Myntra priceBreakUp rows)
+  const priceSummary = useMemo(() => {
+    let totalMrp = 0;
+    let discountOnMrp = 0;
 
-    setActivePaymentTab(tab);
+    selectedCartItems.forEach((item) => {
+      const product = productMap.get(item.productId);
+      const mrp = product?.price ?? item.price;
+      const discountPercent = product?.discount ?? 0;
+      const sellingPrice =
+        discountPercent > 0 ? getDiscountedPrice(mrp, discountPercent) : mrp;
 
-    if (selectedTab?.method) {
-      setValues((previousValues) => ({
-        ...previousValues,
-        paymentMethod: selectedTab.method as PaymentMethod,
-      }));
-
-      setErrors((previousErrors) => ({
-        ...previousErrors,
-        paymentMethod: undefined,
-      }));
-    } else {
-      // Fallback if selecting something like Coupon/Rewards/Wallet tab directly
-      // so it doesn't leave an invalid paymentMethod state active
-      setValues((previousValues) => ({
-        ...previousValues,
-        paymentMethod: "" as PaymentMethod,
-      }));
-    }
-  };
-
-  const handleAddNewAddress = (): void => {
-    setSelectedSavedAddressId("");
-    setValues((previousValues) => ({
-      ...previousValues,
-      deliveryAddress: {
-        fullName: currentUser?.name ?? "",
-        mobile: currentUser?.mobile ?? "",
-        addressLine: "",
-        city: "",
-        state: "",
-        pincode: "",
-      },
-    }));
-    setErrors({});
-    setServerError("");
-  };
-
-  const handleSavedAddressSelect = (addressId: string): void => {
-    setSelectedSavedAddressId(addressId);
-
-    const selectedAddress = savedAddresses.find(
-      (address) => address.id === addressId,
-    );
-
-    if (!selectedAddress) {
-      return;
-    }
-
-    setValues((previousValues) => ({
-      ...previousValues,
-      deliveryAddress: {
-        fullName: selectedAddress.fullName,
-        mobile: selectedAddress.mobile,
-        addressLine: selectedAddress.addressLine,
-        city: selectedAddress.city,
-        state: selectedAddress.state,
-        pincode: selectedAddress.pincode,
-      },
-    }));
-
-    setErrors({});
-    setServerError("");
-  };
-
-  const handleAddressChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    const { name, value } = event.target;
-    const fieldName = name as keyof CheckoutFormValues["deliveryAddress"];
-
-    setValues((previousValues) => ({
-      ...previousValues,
-      deliveryAddress: {
-        ...previousValues.deliveryAddress,
-        [fieldName]: value,
-      },
-    }));
-
-    setErrors((previousErrors) => {
-      const copy = { ...previousErrors };
-      delete copy[fieldName];
-      return copy;
+      totalMrp += mrp * item.quantity;
+      discountOnMrp += Math.max(0, mrp - sellingPrice) * item.quantity;
     });
 
-    setServerError("");
-    setSelectedSavedAddressId("");
-  };
+    const afterMrpDiscount = Math.max(0, totalMrp - discountOnMrp);
+    const couponDiscount = appliedCoupon
+      ? Math.min(
+          calculateCouponDiscount(appliedCoupon.coupon, afterMrpDiscount),
+          afterMrpDiscount
+        )
+      : 0;
+    const afterCoupon = Math.max(0, afterMrpDiscount - couponDiscount);
+    const itemCount = selectedCartItems.reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    );
+    const platformFee = calculatePlatformFee({
+      subtotal: afterCoupon,
+      itemCount,
+      paymentMethod,
+      freeDelivery: deliveryPromise?.freeDelivery,
+    });
+    const donation =
+      donationEnabled && donationAmount > 0 ? donationAmount : 0;
 
-  const handleCardDetailsChange = (
-    event: ChangeEvent<HTMLInputElement>,
-  ): void => {
-    const { name, value } = event.target;
-    let formattedValue = value;
+    const grossPayable = afterCoupon + platformFee + donation;
+    const availableRewardPoints = getRewardBalance(rewardTransactions);
+    const rewardCalc = calculateRewardRedemption(
+      availableRewardPoints,
+      grossPayable,
+      appliedRewardPoints,
+      activeRewardRule
+    );
+    const rewardDiscount = rewardCalc.rewardDiscountAmount;
+    const payableAfterRewards = rewardCalc.payableAmountAfterRewards;
 
-    if (name === "cardNumber") {
-      const digitsOnly = value.replace(/\D/g, "");
-      const limitedDigits = digitsOnly.substring(0, 16);
-      const parts: string[] = [];
+    const walletBalance = walletTransactions.reduce((balance, tx) => {
+      return tx.type === "CREDIT" ? balance + tx.amount : balance - tx.amount;
+    }, 0);
+    const walletCalc = calculateWalletRedemption(
+      walletBalance,
+      payableAfterRewards,
+      appliedWalletAmount
+    );
+    const walletUsed = walletCalc.walletAmountUsed;
+    const totalAmount = walletCalc.payableAmount;
 
-      for (let index = 0; index < limitedDigits.length; index += 4) {
-        parts.push(limitedDigits.substring(index, index + 4));
-      }
+    return {
+      totalMrp,
+      discountOnMrp,
+      afterMrpDiscount,
+      couponDiscount,
+      platformFee,
+      donation,
+      rewardDiscount,
+      payableAfterRewards,
+      walletUsed,
+      totalAmount,
+    };
+  }, [
+    selectedCartItems,
+    productMap,
+    appliedCoupon,
+    donationEnabled,
+    donationAmount,
+    activeRewardRule,
+    appliedRewardPoints,
+    appliedWalletAmount,
+    rewardTransactions,
+    walletTransactions,
+    paymentMethod,
+    deliveryPromise,
+  ]);
 
-      formattedValue = parts.join(" ");
-    }
+  // Cart filler categories & items
+  const fillerCategories = useMemo(() => {
+    const categories = Array.from(
+      new Set(products.map((p) => p.category).filter(Boolean))
+    );
+    return ["All", ...categories];
+  }, [products]);
 
-    if (name === "expiryDate") {
-      const cleaned = value.replace(/\D/g, "");
+  const fillerProducts = useMemo(() => {
+    const inCartIds = new Set(cartItems.map((i) => i.productId));
+    return products
+      .filter((p) => p.stock > 0 && !inCartIds.has(p.id))
+      .filter(
+        (p) =>
+          selectedFillerCategory === "All" ||
+          p.category === selectedFillerCategory
+      )
+      .slice(0, 12);
+  }, [products, cartItems, selectedFillerCategory]);
 
-      if (cleaned.length >= 2) {
-        formattedValue = `${cleaned.slice(0, 2)}/${cleaned.slice(2, 4)}`;
+  // Handlers: Selection & Bulk Actions
+  const toggleItemSelection = (cartItemId: string): void => {
+    setSelectedItemIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(cartItemId)) {
+        next.delete(cartItemId);
       } else {
-        formattedValue = cleaned;
+        next.add(cartItemId);
       }
-    }
-
-    if (name === "cvv") {
-      formattedValue = value.replace(/\D/g, "").substring(0, 4);
-    }
-
-    const fieldName = name as keyof CheckoutFormValues["cardDetails"];
-
-    setValues((previousValues) => ({
-      ...previousValues,
-      cardDetails: {
-        ...previousValues.cardDetails,
-        [fieldName]: formattedValue,
-      },
-    }));
-
-    setErrors((previousErrors) => {
-      const copy = { ...previousErrors };
-      delete copy[fieldName];
-      return copy;
+      return next;
     });
-
-    setServerError("");
   };
 
-  const handleUpiDetailsChange = (
-    event: ChangeEvent<HTMLInputElement>,
-  ): void => {
-    const { value } = event.target;
-
-    setValues((previousValues) => ({
-      ...previousValues,
-      upiDetails: {
-        ...previousValues.upiDetails,
-        upiId: value,
-      },
-    }));
-
-    setErrors((previousErrors) => ({
-      ...previousErrors,
-      upiId: undefined,
-    }));
-
-    setServerError("");
+  const toggleSelectAll = (): void => {
+    if (allSelected) {
+      setSelectedItemIds(new Set());
+    } else {
+      setSelectedItemIds(new Set(cartItems.map((i) => i.cartItemId)));
+    }
   };
 
-  const validateAddressStep = (): boolean => {
-    const validationErrors = validateCheckoutForm({
-      ...values,
-      paymentMethod: "Cash on Delivery",
-    });
-
-    const addressErrors: ValidationErrors<CheckoutErrorKey> = {};
-
-    const addressKeys: CheckoutErrorKey[] = [
-      "fullName",
-      "mobile",
-      "addressLine",
-      "city",
-      "state",
-      "pincode",
-    ];
-
-    addressKeys.forEach((key) => {
-      if (validationErrors[key]) {
-        addressErrors[key] = validationErrors[key];
-      }
-    });
-
-    setErrors((previousErrors) => {
-      const cleanErrors = { ...previousErrors };
-
-      addressKeys.forEach((key) => delete cleanErrors[key]);
-
-      return {
-        ...cleanErrors,
-        ...addressErrors,
-      };
-    });
-
-    return Object.keys(addressErrors).length === 0;
+  const handleBulkRemove = (): void => {
+    if (selectedCartItems.length === 0) return;
+    selectedCartItems.forEach((item) => removeFromCart(item.cartItemId));
+    setSelectedItemIds(new Set());
+    showToast("Items removed", "Selected items removed from bag.", "info");
   };
 
-  const validatePaymentStep = (): boolean => {
-    const paymentErrors: ValidationErrors<CheckoutErrorKey> = {};
-
-    if (payableAmount > 0 && !values.paymentMethod) {
-      paymentErrors.paymentMethod = "Please select a payment method.";
-    }
-
-    if (values.paymentMethod === "Credit Card") {
-      const cleanCardNum = values.cardDetails.cardNumber.replace(/\s/g, "");
-
-      if (!cleanCardNum || cleanCardNum.length < 15) {
-        paymentErrors.cardNumber = "Please enter a valid card number.";
+  const handleBulkMoveToWishlist = (): void => {
+    if (selectedCartItems.length === 0) return;
+    selectedCartItems.forEach((item) => {
+      const fullProduct = productMap.get(item.productId);
+      if (fullProduct) {
+        addToWishlist(fullProduct);
       }
-
-      if (!values.cardDetails.cardHolderName.trim()) {
-        paymentErrors.cardHolderName = "Please enter card holder name.";
-      }
-
-      if (!values.cardDetails.expiryDate.trim()) {
-        paymentErrors.expiryDate = "Please enter expiry date.";
-      }
-
-      if (!values.cardDetails.cvv.trim()) {
-        paymentErrors.cvv = "Please enter CVV.";
-      }
-    }
-
-    if (values.paymentMethod === "UPI" && !values.upiDetails.upiId.trim()) {
-      paymentErrors.upiId = "Please enter a valid UPI ID.";
-    }
-
-    // Clear previous errors for fields that are no longer relevant
-    const paymentKeys: CheckoutErrorKey[] = [
-      "paymentMethod",
-      "cardNumber",
-      "cardHolderName",
-      "expiryDate",
-      "cvv",
-      "upiId",
-    ];
-
-    setErrors((previousErrors) => {
-      const cleanErrors = { ...previousErrors };
-      paymentKeys.forEach((key) => delete cleanErrors[key]);
-      return {
-        ...cleanErrors,
-        ...paymentErrors,
-      };
+      removeFromCart(item.cartItemId);
     });
-
-    // If there are validation errors, alert the user so they aren't left guessing!
-    if (Object.keys(paymentErrors).length > 0) {
-      const firstError = Object.values(paymentErrors)[0];
-      showToast(
-        "Validation Error",
-        firstError || "Please check your payment details.",
-        "danger",
-      );
-      return false;
-    }
-
-    return true;
+    setSelectedItemIds(new Set());
+    showToast(
+      "Moved to wishlist",
+      "Selected items were moved to your wishlist.",
+      "success"
+    );
   };
 
-  const handleApplyCoupon = async (): Promise<void> => {
-    const normalizedCode = couponCode.trim().toUpperCase();
+  // Handlers: Offers Carousel
+  const scrollOffers = (direction: "left" | "right"): void => {
+    const nextIndex =
+      direction === "right"
+        ? (activeOfferIndex + 1) % DEFAULT_OFFERS.length
+        : (activeOfferIndex - 1 + DEFAULT_OFFERS.length) %
+          DEFAULT_OFFERS.length;
 
-    if (!normalizedCode) {
-      setCouponMessage("Please enter a coupon code.");
-      setAppliedCoupon(null);
+    setActiveOfferIndex(nextIndex);
+    if (offersScrollRef.current) {
+      offersScrollRef.current.scrollBy({
+        left: direction === "right" ? 300 : -300,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  // Handlers: Coupons
+  const applyCouponCode = async (codeRaw: string): Promise<void> => {
+    const code = codeRaw.trim().toUpperCase();
+    setCouponError("");
+    if (!code) {
+      setCouponError("Please enter a coupon code.");
       return;
     }
 
     try {
-      setIsApplyingCoupon(true);
-      setCouponMessage("");
+      const found =
+        (await couponService.getCouponByCode(code)) ??
+        coupons.find((c) => c.code.toUpperCase() === code) ??
+        null;
 
-      const coupon = await couponService.getCouponByCode(normalizedCode);
-      const validationResult = validateCouponForCart(coupon, cartTotal);
-
-      if (!validationResult.isValid || !coupon) {
-        setAppliedCoupon(null);
-        setCouponMessage(validationResult.message);
+      const validationResult = validateCouponForCart(
+        found,
+        priceSummary.afterMrpDiscount
+      );
+      if (!validationResult.isValid || !found) {
+        setCouponError(validationResult.message);
         return;
       }
 
       if (!currentUser) {
-        setAppliedCoupon(null);
-        setCouponMessage("Please login to use coupons.");
+        setCouponError("Please login to use coupons.");
         return;
       }
 
       const [couponRedemptions, userCouponRedemptions] = await Promise.all([
-        couponRedemptionService.getRedemptionsByCouponCode(coupon.code),
+        couponRedemptionService.getRedemptionsByCouponCode(found.code),
         couponRedemptionService.getRedemptionsByCouponCodeAndUserId(
-          coupon.code,
-          currentUser.id,
+          found.code,
+          currentUser.id
         ),
       ]);
 
       const usageValidation = validateCouponRedemptionLimits({
-        coupon,
+        coupon: found,
         couponRedemptions,
         userCouponRedemptions,
       });
 
       if (!usageValidation.isValid) {
-        setAppliedCoupon(null);
-        setCouponMessage(usageValidation.message);
+        setCouponError(usageValidation.message);
         return;
       }
 
-      const calculatedDiscount = calculateCouponDiscount(coupon, cartTotal);
+      const discountAmount = calculateCouponDiscount(
+        found,
+        priceSummary.afterMrpDiscount
+      );
 
-      setAppliedCoupon({
-        coupon,
-        discountAmount: calculatedDiscount,
-      });
-
-      setCouponMessage(validationResult.message);
+      setAppliedCoupon({ coupon: found, discountAmount });
+      setCouponInput(found.code);
       setAppliedRewardPoints(0);
       setAppliedWalletAmount(0);
-    } catch {
-      setAppliedCoupon(null);
-      setCouponMessage(
-        "Unable to apply coupon. Please make sure JSON Server is running.",
+      setShowCouponModal(false);
+      showToast(
+        "Coupon applied",
+        `${found.code} saved you ${formatCurrency(discountAmount)}.`,
+        "success"
       );
-    } finally {
-      setIsApplyingCoupon(false);
+    } catch {
+      setCouponError(
+        "Unable to apply coupon. Please make sure JSON Server is running."
+      );
     }
   };
 
   const handleRemoveCoupon = (): void => {
     setAppliedCoupon(null);
-    setCouponCode("");
-    setCouponMessage("");
-    setAppliedRewardPoints(0);
-    setAppliedWalletAmount(0);
+    setCouponInput("");
+    setCouponError("");
   };
 
-  const validateLatestRewardsBeforeOrder = async (): Promise<boolean> => {
-    if (!currentUser || !rewardRedemption.rewardsApplied) {
-      return true;
-    }
-
-    try {
-      const [latestRewardTransactions, latestRewardRules] = await Promise.all([
-        rewardService.getTransactionsByUserId(currentUser.id),
-        rewardService.getRules(),
-      ]);
-
-      const latestActiveRewardRule =
-        rewardService.getActiveRule(latestRewardRules);
-
-      const latestAvailableRewardPoints = getRewardBalance(
-        latestRewardTransactions,
-      );
-
-      const latestRewardRedemption = calculateRewardRedemption(
-        latestAvailableRewardPoints,
-        grandTotal,
-        rewardRedemption.pointsUsed,
-        latestActiveRewardRule,
-      );
-
-      if (
-        latestRewardRedemption.errorMessage ||
-        !latestRewardRedemption.rewardsApplied ||
-        latestRewardRedemption.pointsUsed !== rewardRedemption.pointsUsed
-      ) {
-        const message =
-          latestRewardRedemption.errorMessage ??
-          "Reward points changed during checkout. Please apply rewards again.";
-
-        setAppliedRewardPoints(0);
-        setAppliedWalletAmount(0);
-        setRewardTransactions(latestRewardTransactions);
-        setRewardRules(latestRewardRules);
-        setServerError(message);
-        showToast("Warning", message, "warning");
-
-        return false;
-      }
-
-      return true;
-    } catch {
-      const message =
-        "Unable to verify reward points. Please remove rewards and try again.";
-
-      setAppliedRewardPoints(0);
-      setAppliedWalletAmount(0);
-      setServerError(message);
-      showToast("Error", message, "danger");
-
-      return false;
-    }
-  };
-
-  const goToStep = async (nextStep: CheckoutStep): Promise<void> => {
-    if (nextStep === "payment method") {
-      if (validateAddressStep()) {
-        setCurrentStep("payment method");
-      }
-
+  // Handlers: Donation
+  const handleSelectDonation = (amount: number): void => {
+    if (donationEnabled && donationAmount === amount) {
+      setDonationEnabled(false);
+      setDonationAmount(0);
       return;
     }
-
-    if (nextStep === "review") {
-      if (payableAmount === 0 || validatePaymentStep()) {
-        setCurrentStep("review");
-      }
-
-      return;
-    }
-
-    if (nextStep === "price") {
-      setCurrentStep("price");
-    }
+    setDonationEnabled(true);
+    setDonationAmount(amount);
   };
 
-  const goToPreviousStep = (): void => {
-    if (currentStep === "payment method") {
-      setCurrentStep("address");
-      return;
-    }
-
-    if (currentStep === "review") {
-      setCurrentStep("payment method");
-      return;
-    }
-
-    if (currentStep === "price") {
-      setCurrentStep("review");
-    }
-  };
-
-  const createCheckoutSnapshot = (): CheckoutPaymentSnapshot => {
-    if (!currentUser || !deliveryPromise) {
-      throw new Error("Checkout details are incomplete.");
-    }
-
-    const orderId = generateOrderId();
-
-    const rewardTransactionId = rewardRedemption.rewardsApplied
-      ? `RWD-${Date.now()}`
-      : undefined;
-
-    const walletTransactionId =
-      walletRedemption.walletAmountUsed > 0 ? `WAL-${Date.now()}` : undefined;
-
-    const rewardRedemptionSnapshot: RewardRedemptionSnapshot | null =
-      rewardRedemption.rewardsApplied
-        ? {
-            rewardsApplied: true,
-            pointsUsed: rewardRedemption.pointsUsed,
-            rewardDiscountAmount: rewardRedemption.rewardDiscountAmount,
-            payableAmountAfterRewards:
-              rewardRedemption.payableAmountAfterRewards,
-            rewardTransactionId,
-          }
-        : null;
-
-    const walletRedemptionSnapshot: WalletRedemptionSnapshot | null =
-      walletRedemption.walletApplied
-        ? {
-            walletApplied: true,
-            walletAmountUsed: walletRedemption.walletAmountUsed,
-            payableAmount: walletRedemption.payableAmount,
-            walletTransactionId,
-          }
-        : null;
-
-    const finalPaymentMethod =
-      payableAmount === 0
-        ? ("Wallet" as PaymentMethod)
-        : (values.paymentMethod as PaymentMethod);
-
-    const orderPayload: CreateOrderPayload = {
-      userId: currentUser.id,
-      orderId,
-      orderDate: new Date().toISOString(),
-      items: cartItems.map((item) => ({
-        productId: item.productId,
-        name: item.name,
-        brand: item.brand,
-        price: item.price,
-        image: item.image,
-        quantity: item.quantity,
-        subtotal: item.price * item.quantity,
-        selectedSize: item.selectedSize,
-        category: item.category,
-        sellerId: item.sellerId,
-        sellerName: item.sellerName,
-      })),
-      totalAmount: grandTotal,
-      paymentMethod: finalPaymentMethod,
-      deliveryAddress: values.deliveryAddress,
-      deliveryPromise,
-      rewardRedemption: rewardRedemptionSnapshot,
-      walletRedemption: walletRedemptionSnapshot,
-      orderStatus: "Order Placed",
-      fulfillmentStatus: "PENDING",
-      trackingSteps: getInitialTrackingSteps(),
-      trackingEvents: getInitialTrackingEvents(),
-      subtotalAmount: cartTotal,
-      discountAmount,
-      deliveryFee,
-      couponCode: appliedCoupon?.coupon.code,
-      couponId: appliedCoupon?.coupon.id,
-    };
-
-    return {
-      user: {
-        id: currentUser.id,
-        name: currentUser.name,
-        email: currentUser.email,
-      },
-      orderPayload,
-      subtotalAmount: cartTotal,
-      couponDiscountAmount: discountAmount,
-      deliveryFee,
-      totalAmount: grandTotal,
-      rewardRedemption: rewardRedemptionSnapshot,
-      walletRedemption: walletRedemptionSnapshot,
-      couponRedemption:
-        appliedCoupon && discountAmount > 0
-          ? {
-              couponId: appliedCoupon.coupon.id,
-              couponCode: appliedCoupon.coupon.code,
-              cartTotal,
-              discountAmount,
-              finalOrderAmount: grandTotal,
-            }
-          : null,
-      rewardTransaction:
-        rewardRedemption.rewardsApplied && rewardTransactionId
-          ? {
-              transactionId: rewardTransactionId,
-              pointsUsed: rewardRedemption.pointsUsed,
-            }
-          : null,
-      walletTransaction:
-        walletRedemption.walletAmountUsed > 0 && walletTransactionId
-          ? {
-              transactionId: walletTransactionId,
-              walletAmountUsed: walletRedemption.walletAmountUsed,
-            }
-          : null,
-    };
-  };
-
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>,
+  // Handlers: Address Creation
+  const handleCreateAddress = async (
+    values: Omit<CreateAddressPayload, "userId">
   ): Promise<void> => {
-    event.preventDefault();
+    if (!currentUser) return;
+    if (values.isDefault) {
+      await addressService.clearDefaultAddressForUser(currentUser.id);
+    }
+    const created = await addressService.createAddress({
+      userId: currentUser.id,
+      ...values,
+    });
+    setAddresses((prev) => [created, ...prev]);
+    setSelectedAddressId(created.id);
+    setShowAddAddressModal(false);
+    setShowAddressPicker(false);
+    showToast("Address saved", "Delivery address updated.", "success");
+  };
 
-    if (currentStep === "address") {
-      await goToStep("payment method");
+  // Handlers: Cart Filler Add To Bag
+  const handleAddFillerToBag = (product: Product): void => {
+    const defaultSize =
+      product.sizeOptions && product.sizeOptions.length > 0
+        ? typeof product.sizeOptions[0] === "string"
+          ? product.sizeOptions[0]
+          : product.sizeOptions[0].size
+        : undefined;
+    addToCart(product, defaultSize);
+    showToast("Added to bag", `${product.name} added to your bag.`, "success");
+  };
+
+  // Handlers: Primary CTA & Order Creation
+  const handlePrimaryAction = (): void => {
+    if (selectedCartItems.length === 0) {
+      showToast(
+        "No items selected",
+        "Select at least one item in your bag to proceed.",
+        "warning"
+      );
       return;
     }
 
-    if (currentStep === "payment method") {
-      await goToStep("review");
+    if (activeStep === "BAG") {
+      setActiveStep("ADDRESS");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
-    if (currentStep === "review") {
-      await goToStep("price");
+    if (activeStep === "ADDRESS") {
+      if (!selectedAddress) {
+        setShowAddAddressModal(true);
+        showToast(
+          "Address required",
+          "Please select or add a delivery address.",
+          "warning"
+        );
+        return;
+      }
+      setActiveStep("PAYMENT");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
-    if (currentStep !== "price") {
-      return;
-    }
+    void handlePlaceOrder();
+  };
+
+  const handlePlaceOrder = async (event?: FormEvent): Promise<void> => {
+    if (event) event.preventDefault();
+    setPaymentError("");
 
     if (!currentUser) {
-      navigate("/login", {
-        replace: true,
-      });
+      navigate("/login");
       return;
     }
 
-    if (cartItems.length === 0) {
-      setServerError(
-        "Your cart is empty. Please add products before checkout.",
-      );
+    if (!selectedAddress) {
+      setActiveStep("ADDRESS");
+      setShowAddAddressModal(true);
       return;
     }
 
-    if (!deliveryPromise) {
-      setServerError(
-        "Delivery estimate is unavailable for this pincode. Please check your delivery address.",
-      );
+    if (selectedCartItems.length === 0) {
+      showToast("Bag empty", "Please select at least one item.", "warning");
       return;
     }
 
-    if (payableAmount > 0 && !values.paymentMethod) {
-      setServerError(
-        "Please select a payment method for the remaining amount.",
-      );
-      return;
+    const needsExternalPayment = priceSummary.totalAmount > 0;
+    if (needsExternalPayment && paymentMethod === "UPI") {
+      if (!/^[\w.-]+@[\w.-]+$/.test(upiId.trim())) {
+        setPaymentError("Please enter a valid UPI ID (e.g., name@upi).");
+        return;
+      }
     }
 
-    const isRewardValidationSuccessful =
-      await validateLatestRewardsBeforeOrder();
-
-    if (!isRewardValidationSuccessful) {
-      return;
+    if (needsExternalPayment && paymentMethod === "Credit Card") {
+      const digits = cardNumber.replace(/\D/g, "");
+      if (digits.length < 16) {
+        setPaymentError("Please enter a valid 16-digit card number.");
+        return;
+      }
+      if (!cardHolderName.trim()) {
+        setPaymentError("Card holder name is required.");
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(cardExpiry.trim())) {
+        setPaymentError("Use MM/YY format for expiry date.");
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cardCvv.trim())) {
+        setPaymentError("Enter a valid 3 or 4 digit CVV.");
+        return;
+      }
     }
 
     try {
-      setIsSubmitting(true);
-      setServerError("");
+      setIsPlacingOrder(true);
+      const orderId = generateOrderId();
+      const checkoutReferenceId = generateCheckoutReferenceId();
 
-      const checkoutSnapshot = createCheckoutSnapshot();
+      const rewardTransactionId =
+        appliedRewardPoints > 0 ? `RWD-${Date.now()}` : undefined;
+      const walletTransactionId =
+        priceSummary.walletUsed > 0 ? `WAL-${Date.now()}` : undefined;
 
-      if (payableAmount > 0 && isGatewayPaymentMethod(values.paymentMethod)) {
-        const checkoutReferenceId = generateCheckoutReferenceId();
+      const rewardRedemptionSnapshot: RewardRedemptionSnapshot | null =
+        appliedRewardPoints > 0 && priceSummary.rewardDiscount > 0
+          ? {
+              rewardsApplied: true,
+              pointsUsed: appliedRewardPoints,
+              rewardDiscountAmount: priceSummary.rewardDiscount,
+              payableAmountAfterRewards: priceSummary.payableAfterRewards,
+              rewardTransactionId,
+            }
+          : null;
 
-        const paymentIntent = await paymentGatewayService.createPaymentIntent({
-          userId: currentUser.id,
-          amount: payableAmount,
-          paymentMethod: values.paymentMethod,
-          checkoutReferenceId,
-        });
+      const walletRedemptionSnapshot: WalletRedemptionSnapshot | null =
+        priceSummary.walletUsed > 0
+          ? {
+              walletApplied: true,
+              walletAmountUsed: priceSummary.walletUsed,
+              payableAmount: priceSummary.totalAmount,
+              walletTransactionId,
+            }
+          : null;
 
-        await checkoutPaymentSessionService.createSession({
-          checkoutReferenceId,
-          paymentId: paymentIntent.paymentId,
-          userId: currentUser.id,
-          checkoutSnapshot,
-        });
+      const resolvedMethod: PaymentMethod =
+        priceSummary.totalAmount === 0 ? "Wallet" : paymentMethod;
 
+      const orderPayload: CreateOrderPayload = {
+        userId: currentUser.id,
+        orderId,
+        orderDate: new Date().toISOString(),
+        items: selectedCartItems.map((item) => {
+          const product = productMap.get(item.productId);
+          const unitPrice = product
+            ? getDiscountedPrice(product.price, product.discount)
+            : item.price;
+
+          return {
+            id: item.cartItemId,
+            productId: item.productId,
+            name: item.name,
+            brand: item.brand,
+            price: unitPrice,
+            image: item.image,
+            quantity: item.quantity,
+            subtotal: unitPrice * item.quantity,
+            selectedSize: item.selectedSize,
+            category: item.category,
+            sellerId: item.sellerId,
+            sellerName: item.sellerName,
+          };
+        }),
+        totalAmount: priceSummary.totalAmount,
+        paymentMethod: resolvedMethod,
+        deliveryAddress: {
+          fullName: selectedAddress.fullName,
+          mobile: selectedAddress.mobile,
+          addressLine: selectedAddress.addressLine,
+          city: selectedAddress.city,
+          state: selectedAddress.state,
+          pincode: selectedAddress.pincode,
+        },
+        deliveryPromise: deliveryPromise ?? undefined,
+        rewardRedemption: rewardRedemptionSnapshot,
+        walletRedemption: walletRedemptionSnapshot,
+        orderStatus: "Order Placed",
+        fulfillmentStatus: "PENDING",
+        trackingSteps: getInitialTrackingSteps(),
+        trackingEvents: getInitialTrackingEvents(),
+        subtotalAmount: priceSummary.afterMrpDiscount,
+        discountAmount: priceSummary.couponDiscount,
+        deliveryFee: priceSummary.platformFee,
+        couponCode: appliedCoupon?.coupon.code,
+        couponId: appliedCoupon?.coupon.id,
+      };
+
+      const snapshot: CheckoutPaymentSnapshot = {
+        user: {
+          id: currentUser.id,
+          name: currentUser.name,
+          email: currentUser.email,
+        },
+        orderPayload,
+        subtotalAmount: priceSummary.afterMrpDiscount,
+        couponDiscountAmount: priceSummary.couponDiscount,
+        deliveryFee: priceSummary.platformFee,
+        totalAmount: priceSummary.totalAmount,
+        rewardRedemption: rewardRedemptionSnapshot,
+        walletRedemption: walletRedemptionSnapshot,
+        couponRedemption:
+          appliedCoupon && priceSummary.couponDiscount > 0
+            ? {
+                couponId: appliedCoupon.coupon.id,
+                couponCode: appliedCoupon.coupon.code,
+                cartTotal: priceSummary.afterMrpDiscount,
+                discountAmount: priceSummary.couponDiscount,
+                finalOrderAmount: priceSummary.totalAmount,
+              }
+            : null,
+        rewardTransaction:
+          rewardRedemptionSnapshot && rewardTransactionId
+            ? {
+                transactionId: rewardTransactionId,
+                pointsUsed: appliedRewardPoints,
+              }
+            : null,
+        walletTransaction:
+          walletRedemptionSnapshot && walletTransactionId
+            ? {
+                transactionId: walletTransactionId,
+                walletAmountUsed: priceSummary.walletUsed,
+              }
+            : null,
+      };
+
+      if (resolvedMethod === "Cash on Delivery" || resolvedMethod === "Wallet") {
+        const result =
+          await checkoutOrderCreationService.createOrderFromCheckoutSnapshot(
+            snapshot
+          );
+        clearCart();
         showToast(
-          "Payment initiated",
-          "Redirecting to secure payment simulation. Your order will be created after successful payment.",
-          "success",
+          "Order placed",
+          `Order ${result.order.orderId} confirmed!`,
+          "success"
         );
-
-        navigate(`/payment-processing/${paymentIntent.paymentId}`, {
-          replace: true,
-        });
-
+        navigate(`/order-success/${result.order.orderId}`, { replace: true });
         return;
       }
 
-      const result =
-        await checkoutOrderCreationService.createOrderFromCheckoutSnapshot(
-          checkoutSnapshot,
-        );
+      const paymentIntent = await paymentGatewayService.createPaymentIntent({
+        userId: currentUser.id,
+        amount: priceSummary.totalAmount,
+        paymentMethod: resolvedMethod,
+        checkoutReferenceId,
+      });
 
-      if (!result.invoiceCreated) {
-        showToast(
-          "Invoice warning",
-          "Order placed, but invoice could not be generated right now.",
-          "warning",
-        );
-      }
+      await checkoutPaymentSessionService.createSession({
+        checkoutReferenceId,
+        paymentId: paymentIntent.paymentId,
+        userId: currentUser.id,
+        checkoutSnapshot: snapshot,
+      });
 
-      if (!result.couponRedemptionSaved) {
-        showToast(
-          "Warning",
-          "Order placed, but coupon redemption history could not be saved right now.",
-          "warning",
-        );
-      }
-
-      clearCart();
-
-      navigate(`/order-success/${result.order.orderId}`, {
+      navigate(`/payment-processing/${paymentIntent.paymentId}`, {
         replace: true,
       });
     } catch (error) {
@@ -1217,849 +877,1068 @@ export const CheckoutPage = () => {
         error instanceof Error
           ? error.message
           : "Unable to place order. Please try again.";
-
-      setServerError(message);
-      showToast("Error", message, "danger");
+      setPaymentError(message);
+      showToast("Order failed", message, "danger");
     } finally {
-      setIsSubmitting(false);
+      setIsPlacingOrder(false);
     }
   };
 
-  const currentStepIndex = checkoutSteps.findIndex(
-    (step) => step.key === currentStep,
-  );
-
-  if (cartItems.length === 0) {
+  if (isLoading) {
     return (
-      <main className="checkout-page bg-light shopease-brand-page">
-        <div className="container-fluid py-5 text-center">
-          <h4 className="mb-3">Your cart is empty</h4>
-          <Link to="/products" className="btn btn-primary">
-            Browse Products
-          </Link>
+      <div className="chk-layout">
+        <div className="container py-5">
+          <Loader message="Loading your bag..." />
         </div>
-      </main>
+      </div>
     );
   }
 
+  const estimatedDeliveryLabel = deliveryPromise
+    ? new Date(deliveryPromise.estimatedDeliveryDate).toLocaleDateString(
+        "en-IN",
+        {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }
+      )
+    : "3–5 business days";
+
   return (
-    <main className="checkout-page checkout-premium-page bg-light shopease-brand-page">
-      <section className="checkout-premium-header bg-white border-bottom">
-        <div className="container-fluid py-3">
-          <div className="d-flex justify-content-between align-items-center gap-3">
-            <Link to="/cart" className="btn btn-outline-secondary btn-sm">
-              <i className="bi bi-arrow-left me-2" />
-              Cart
-            </Link>
+    <div className="chk-layout">
+      {/* Minimal Checkout Header */}
+      <header className="chk-header">
+        <div className="chk-header-inner">
+          <Link to="/home" className="chk-logo-link" aria-label="ShopEase Home">
+            <img src={ShopEaseLogo} alt="" className="chk-brand-logo" />
+          </Link>
 
-            <div
-              className="checkout-premium-stepper"
-              aria-label="Checkout steps"
+          <ol className="chk-steps" aria-label="Checkout progress">
+            <li
+              className={`chk-step ${activeStep === "BAG" ? "active" : "done"}`}
+              onClick={() => setActiveStep("BAG")}
             >
-              {checkoutSteps.map((step, index) => {
-                const isActive = step.key === currentStep;
-                const isCompleted = index < currentStepIndex;
+              BAG
+            </li>
+            <li className="chk-divider" aria-hidden="true" />
+            <li
+              className={`chk-step ${
+                activeStep === "ADDRESS"
+                  ? "active"
+                  : activeStep === "PAYMENT"
+                  ? "done"
+                  : ""
+              }`}
+              onClick={() =>
+                selectedCartItems.length > 0 && setActiveStep("ADDRESS")
+              }
+            >
+              ADDRESS
+            </li>
+            <li className="chk-divider" aria-hidden="true" />
+            <li
+              className={`chk-step ${activeStep === "PAYMENT" ? "active" : ""}`}
+              onClick={() =>
+                selectedCartItems.length > 0 &&
+                selectedAddress &&
+                setActiveStep("PAYMENT")
+              }
+            >
+              PAYMENT
+            </li>
+          </ol>
 
-                return (
-                  <div
-                    className={`checkout-premium-step ${
-                      isActive ? "active" : ""
-                    } ${isCompleted ? "completed" : ""}`}
-                    key={step.key}
-                  >
-                    <span className="checkout-premium-step-dot">
-                      {isCompleted ? <i className="bi bi-check" /> : index + 1}
-                    </span>
-                    <span className="checkout-premium-step-label">
-                      {step.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="checkout-secure-badge">
-              <i className="bi bi-shield-check" />
-              Secure
-            </div>
+          <div className="chk-secure">
+            <i
+              className="bi bi-shield-fill-check chk-icon-badge chk-secure-icon"
+              aria-hidden="true"
+            />
+            <span>100% SECURE</span>
           </div>
         </div>
-      </section>
+      </header>
 
-      <section className="container-fluid py-4">
-        <form onSubmit={handleSubmit} noValidate>
-          {serverError ? (
-            <div className="alert alert-danger" role="alert">
-              {serverError}
+      {/* Main Content */}
+      <main className="chk-main">
+        {cartItems.length === 0 ? (
+          <div className="chk-empty-wrap">
+            <EmptyState
+              iconClassName="bi bi-bag"
+              title="Hey, it feels so light!"
+              message="There is nothing in your bag. Let's add some items."
+              action={
+                <Link to="/wishlist" className="btn chk-outline-pink-btn">
+                  ADD ITEMS FROM WISHLIST
+                </Link>
+              }
+            />
+          </div>
+        ) : (
+          <div className="chk-grid">
+            {/* LEFT COLUMN */}
+            <div className="chk-left">
+              {activeStep === "BAG" && (
+                <>
+                  {/* Address Strip */}
+                  <div className="chk-address-strip">
+                    <div className="chk-address-info">
+                      {selectedAddress ? (
+                        <>
+                          <div className="chk-address-title">
+                            Deliver to:{" "}
+                            <span className="chk-highlight">
+                              {selectedAddress.fullName}
+                            </span>
+                            <span className="chk-highlight">
+                              , {selectedAddress.pincode}
+                            </span>
+                          </div>
+                          <div className="chk-address-sub">
+                            {selectedAddress.addressLine},{" "}
+                            {selectedAddress.city}, {selectedAddress.state}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="chk-address-title">
+                          No delivery address selected
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="chk-change-btn"
+                      onClick={() => setShowAddressPicker(true)}
+                    >
+                      {selectedAddress ? "CHANGE ADDRESS" : "ADD ADDRESS"}
+                    </button>
+                  </div>
+
+                  {/* Available Offers Carousel */}
+                  <section className="chk-offers-card">
+                    <div className="chk-offers-head">
+                      <i
+                        className="bi bi-patch-check chk-icon-badge chk-icon-badge-sm"
+                        aria-hidden="true"
+                      />
+                      <span>Available Offers ({DEFAULT_OFFERS.length})</span>
+                    </div>
+
+                    <div className="chk-offers-carousel">
+                      <button
+                        type="button"
+                        className="chk-carousel-arrow"
+                        aria-label="Previous offer"
+                        onClick={() => scrollOffers("left")}
+                      >
+                        <i className="bi bi-chevron-left" />
+                      </button>
+
+                      <div className="chk-offers-track" ref={offersScrollRef}>
+                        {DEFAULT_OFFERS.map((offer) => (
+                          <div className="chk-offer-slide" key={offer.id}>
+                            <div className="chk-offer-badge">
+                              {offer.badgeText}
+                            </div>
+                            <div className="chk-offer-copy">
+                              <strong>{offer.heading}</strong>
+                              <p>{offer.message}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="chk-carousel-arrow"
+                        aria-label="Next offer"
+                        onClick={() => scrollOffers("right")}
+                      >
+                        <i className="bi bi-chevron-right" />
+                      </button>
+                    </div>
+
+                    <div className="chk-offer-dots">
+                      {DEFAULT_OFFERS.map((offer, idx) => (
+                        <button
+                          key={offer.id}
+                          type="button"
+                          className={`chk-dot ${
+                            idx === activeOfferIndex ? "active" : ""
+                          }`}
+                          aria-label={`Go to offer ${idx + 1}`}
+                          onClick={() => setActiveOfferIndex(idx)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Bulk Action Strip */}
+                  <div className="chk-bulk-strip">
+                    <button
+                      type="button"
+                      className="chk-check-btn"
+                      onClick={toggleSelectAll}
+                      aria-label="Select all items"
+                    >
+                      <span
+                        className={`chk-checkbox ${
+                          allSelected ? "checked" : ""
+                        }`}
+                      >
+                        {allSelected && <i className="bi bi-check-lg" />}
+                      </span>
+                      <span className="chk-bulk-text">
+                        {selectedCartItems.length}/{cartItems.length} ITEMS
+                        SELECTED
+                      </span>
+                    </button>
+
+                    <div className="chk-bulk-actions">
+                      <button
+                        type="button"
+                        className="chk-bulk-btn"
+                        disabled={selectedCartItems.length === 0}
+                        onClick={handleBulkRemove}
+                      >
+                        REMOVE
+                      </button>
+                      <span className="chk-bulk-sep" aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="chk-bulk-btn"
+                        disabled={selectedCartItems.length === 0}
+                        onClick={handleBulkMoveToWishlist}
+                      >
+                        MOVE TO WISHLIST
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Cart Item Cards */}
+                  <div className="chk-items-list">
+                    {cartItems.map((item) => {
+                      const product = productMap.get(item.productId);
+                      const mrp = product?.price ?? item.price;
+                      const discountPercent = product?.discount ?? 0;
+                      const sellingPrice =
+                        discountPercent > 0
+                          ? getDiscountedPrice(mrp, discountPercent)
+                          : mrp;
+                      const offAmount = Math.max(0, mrp - sellingPrice);
+                      const isChecked = selectedItemIds.has(item.cartItemId);
+
+                      return (
+                        <article
+                          className="chk-item-card"
+                          key={item.cartItemId}
+                        >
+                          <div className="chk-item-left">
+                            <button
+                              type="button"
+                              className="chk-item-check-wrap"
+                              aria-label={`Select ${item.name}`}
+                              onClick={() =>
+                                toggleItemSelection(item.cartItemId)
+                              }
+                            >
+                              <span
+                                className={`chk-checkbox ${
+                                  isChecked ? "checked" : ""
+                                }`}
+                              >
+                                {isChecked && <i className="bi bi-check-lg" />}
+                              </span>
+                            </button>
+
+                            <Link
+                              to={`/products/${item.productId}`}
+                              className="chk-item-img-link"
+                            >
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="chk-item-img"
+                              />
+                            </Link>
+                          </div>
+
+                          <div className="chk-item-right">
+                            <div className="chk-item-brand">{item.brand}</div>
+                            <Link
+                              to={`/products/${item.productId}`}
+                              className="chk-item-name"
+                            >
+                              {item.name}
+                            </Link>
+                            <div className="chk-item-seller">
+                              Sold by: {item.sellerName || "ShopEase Retail"}
+                            </div>
+
+                            <div className="chk-item-controls">
+                              {item.selectedSize && (
+                                <span className="chk-pill-control">
+                                  Size: {item.selectedSize}
+                                </span>
+                              )}
+
+                              <div className="chk-qty-control">
+                                <span className="chk-qty-label">Qty:</span>
+                                <button
+                                  type="button"
+                                  aria-label="Decrease quantity"
+                                  disabled={item.quantity <= 1}
+                                  onClick={() =>
+                                    decreaseQuantity(item.cartItemId)
+                                  }
+                                >
+                                  −
+                                </button>
+                                <strong>{item.quantity}</strong>
+                                <button
+                                  type="button"
+                                  aria-label="Increase quantity"
+                                  disabled={item.quantity >= item.stock}
+                                  onClick={() =>
+                                    increaseQuantity(item.cartItemId)
+                                  }
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="chk-item-price-row">
+                              <span className="chk-item-selling">
+                                {formatCurrency(sellingPrice * item.quantity)}
+                              </span>
+                              {offAmount > 0 && (
+                                <>
+                                  <span className="chk-item-mrp">
+                                    {formatCurrency(mrp * item.quantity)}
+                                  </span>
+                                  <span className="chk-item-off">
+                                    {formatCurrency(offAmount * item.quantity)}{" "}
+                                    OFF
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            <div className="chk-item-meta">
+                              <span className="chk-return-info">
+                                <i
+                                  className="bi bi-arrow-return-left chk-icon-badge chk-icon-badge-sm"
+                                  aria-hidden="true"
+                                />{" "}
+                                <strong>7 days</strong> return available
+                              </span>
+                              <span className="chk-delivery-info">
+                                <i
+                                  className="bi bi-check2 chk-icon-badge chk-icon-badge-sm chk-icon-badge-success"
+                                  aria-hidden="true"
+                                />{" "}
+                                Delivery by{" "}
+                                <strong>{estimatedDeliveryLabel}</strong>
+                              </span>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="chk-item-remove"
+                            aria-label={`Remove ${item.name}`}
+                            onClick={() => removeFromCart(item.cartItemId)}
+                          >
+                            <i className="bi bi-x-lg" />
+                          </button>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {/* Add More From Wishlist */}
+                  <Link to="/wishlist" className="chk-wishlist-strip">
+                    <i
+                      className="bi bi-bookmark chk-icon-badge chk-icon-badge-sm"
+                      aria-hidden="true"
+                    />
+                    <span>Add More From Wishlist</span>
+                    <i className="bi bi-chevron-right ms-auto" />
+                  </Link>
+                </>
+              )}
+
+              {activeStep === "ADDRESS" && (
+                <section className="chk-step-panel">
+                  <div className="chk-step-panel-head">
+                    <h2>Select Delivery Address</h2>
+                    <button
+                      type="button"
+                      className="chk-change-btn"
+                      onClick={() => setShowAddAddressModal(true)}
+                    >
+                      + ADD NEW ADDRESS
+                    </button>
+                  </div>
+
+                  {addresses.length === 0 ? (
+                    <div className="chk-no-addr">
+                      <p className="text-muted mb-3">
+                        No saved addresses found. Add one to continue.
+                      </p>
+                      <button
+                        type="button"
+                        className="chk-place-order-btn"
+                        style={{ width: "auto", padding: "0 24px" }}
+                        onClick={() => setShowAddAddressModal(true)}
+                      >
+                        ADD ADDRESS
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="chk-addr-list">
+                      {addresses.map((addr) => {
+                        const isSelected = selectedAddress?.id === addr.id;
+                        return (
+                          <label
+                            key={addr.id}
+                            className={`chk-addr-card ${
+                              isSelected ? "selected" : ""
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              className="form-check-input"
+                              name="deliveryAddress"
+                              checked={isSelected}
+                              onChange={() => setSelectedAddressId(addr.id)}
+                            />
+                            <div className="chk-addr-body">
+                              <div className="chk-addr-name-row">
+                                <strong>{addr.fullName}</strong>
+                                <span className="chk-addr-type">
+                                  {addr.addressType}
+                                </span>
+                                {addr.isDefault && (
+                                  <span className="chk-addr-default">
+                                    DEFAULT
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mb-1">
+                                {addr.addressLine}, {addr.city}, {addr.state} -{" "}
+                                {addr.pincode}
+                              </p>
+                              <p className="mb-0 text-muted small">
+                                Mobile: <strong>{addr.mobile}</strong>
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="mt-3">
+                    <CheckoutDeliveryPromise
+                      deliveryPromise={deliveryPromise}
+                    />
+                  </div>
+                </section>
+              )}
+
+              {activeStep === "PAYMENT" && (
+                <section className="chk-step-panel">
+                  <div className="chk-step-panel-head">
+                    <h2>Choose Payment Mode</h2>
+                    <button
+                      type="button"
+                      className="chk-text-link-btn"
+                      onClick={() => setActiveStep("ADDRESS")}
+                    >
+                      Edit Address
+                    </button>
+                  </div>
+
+                  {paymentError && (
+                    <div className="alert alert-danger py-2 small">
+                      {paymentError}
+                    </div>
+                  )}
+
+                  {priceSummary.totalAmount === 0 ? (
+                    <div className="alert alert-success">
+                      Your order total is fully covered by Rewards / Wallet.
+                      Click <strong>PLACE ORDER</strong> to complete checkout.
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={(e) => void handlePlaceOrder(e)}
+                      className="chk-payment-methods"
+                    >
+                      {(["UPI", "Credit Card", "Cash on Delivery"] as PaymentMethod[]).map(
+                        (method) => (
+                          <div
+                            key={method}
+                            className={`chk-payment-option ${
+                              paymentMethod === method ? "selected" : ""
+                            }`}
+                          >
+                            <label className="chk-payment-radio form-check">
+                              <input
+                                type="radio"
+                                className="form-check-input"
+                                name="paymentMethod"
+                                checked={paymentMethod === method}
+                                onChange={() => {
+                                  setPaymentMethod(method);
+                                  setPaymentError("");
+                                }}
+                              />
+                              <span className="form-check-label fw-semibold">
+                                {method}
+                              </span>
+                            </label>
+
+                            {paymentMethod === "UPI" && method === "UPI" && (
+                              <div className="chk-payment-fields">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter UPI ID (e.g., name@upi)"
+                                  value={upiId}
+                                  onChange={(e) => setUpiId(e.target.value)}
+                                />
+                              </div>
+                            )}
+
+                            {paymentMethod === "Credit Card" &&
+                              method === "Credit Card" && (
+                                <div className="chk-payment-fields row g-2">
+                                  <div className="col-12">
+                                    <input
+                                      type="text"
+                                      className="form-control"
+                                      placeholder="Card Number (16 digits)"
+                                      maxLength={19}
+                                      value={cardNumber}
+                                      onChange={(e) =>
+                                        setCardNumber(e.target.value)
+                                      }
+                                    />
+                                  </div>
+                                  <div className="col-12">
+                                    <input
+                                      type="text"
+                                      className="form-control"
+                                      placeholder="Name on Card"
+                                      value={cardHolderName}
+                                      onChange={(e) =>
+                                        setCardHolderName(e.target.value)
+                                      }
+                                    />
+                                  </div>
+                                  <div className="col-6">
+                                    <input
+                                      type="text"
+                                      className="form-control"
+                                      placeholder="MM/YY"
+                                      maxLength={5}
+                                      value={cardExpiry}
+                                      onChange={(e) =>
+                                        setCardExpiry(e.target.value)
+                                      }
+                                    />
+                                  </div>
+                                  <div className="col-6">
+                                    <input
+                                      type="password"
+                                      className="form-control"
+                                      placeholder="CVV"
+                                      maxLength={4}
+                                      value={cardCvv}
+                                      onChange={(e) =>
+                                        setCardCvv(e.target.value)
+                                      }
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                          </div>
+                        )
+                      )}
+                    </form>
+                  )}
+
+                  <div className="chk-payment-benefits">
+                    <h3 className="chk-payment-benefits-title">
+                      Rewards &amp; Wallet
+                    </h3>
+                    <div className="chk-loyalty-stack">
+                      <CheckoutRewardRedemption
+                        transactions={rewardTransactions}
+                        activeRule={activeRewardRule}
+                        orderAmount={
+                          priceSummary.afterMrpDiscount -
+                          priceSummary.couponDiscount
+                        }
+                        appliedPoints={appliedRewardPoints}
+                        onApplyRewards={setAppliedRewardPoints}
+                        onRemoveRewards={() => setAppliedRewardPoints(0)}
+                      />
+                      <CheckoutWalletRedemption
+                        transactions={walletTransactions}
+                        orderAmount={priceSummary.payableAfterRewards}
+                        appliedWalletAmount={appliedWalletAmount}
+                        onApplyWallet={setAppliedWalletAmount}
+                        onRemoveWallet={() => setAppliedWalletAmount(0)}
+                      />
+                    </div>
+                  </div>
+                </section>
+              )}
             </div>
-          ) : null}
 
-          {currentStep === "address" ? (
-            <div className="checkout-premium-card">
-              <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
-                <div>
-                  <h3 className="fw-bold mb-1">Delivery Address</h3>
-                  <p className="text-muted mb-0">
-                    Choose a saved address or add a new delivery address.
-                  </p>
+            {/* RIGHT COLUMN */}
+            <aside className="chk-right">
+              {/* Coupons Block */}
+              <div className="chk-side-section">
+                <div className="chk-side-label">COUPONS</div>
+                <div className="chk-coupon-row">
+                  <i
+                    className="bi bi-tag chk-icon-badge chk-coupon-icon"
+                    aria-hidden="true"
+                  />
+                  <div className="chk-coupon-text">
+                    {appliedCoupon ? (
+                      <>
+                        <strong>{appliedCoupon.coupon.code}</strong>
+                        <span className="chk-coupon-saved">
+                          You saved{" "}
+                          {formatCurrency(priceSummary.couponDiscount)}
+                        </span>
+                      </>
+                    ) : (
+                      <strong>Apply Coupons</strong>
+                    )}
+                  </div>
+                  {appliedCoupon ? (
+                    <button
+                      type="button"
+                      className="chk-apply-outline-btn"
+                      onClick={handleRemoveCoupon}
+                    >
+                      REMOVE
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="chk-apply-outline-btn"
+                      onClick={() => setShowCouponModal(true)}
+                    >
+                      APPLY
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Donation Block */}
+              <div className="chk-side-section">
+                <div className="chk-side-label">
+                  SUPPORT TRANSFORMATIVE SOCIAL WORK IN INDIA
+                </div>
+                <label className="chk-donation-toggle">
+                  <input
+                    type="checkbox"
+                    checked={donationEnabled}
+                    onChange={(e) => {
+                      setDonationEnabled(e.target.checked);
+                      if (!e.target.checked) setDonationAmount(0);
+                      else if (donationAmount === 0) setDonationAmount(20);
+                    }}
+                  />
+                  <span>Donate and make a difference</span>
+                </label>
+
+                <div className="chk-donation-pills">
+                  {DONATION_OPTIONS.map((amount) => (
+                    <button
+                      key={amount}
+                      type="button"
+                      className={`chk-donation-pill ${
+                        donationEnabled && donationAmount === amount
+                          ? "active"
+                          : ""
+                      }`}
+                      onClick={() => handleSelectDonation(amount)}
+                    >
+                      ₹{amount}
+                    </button>
+                  ))}
                 </div>
 
                 <button
                   type="button"
-                  className="btn btn-outline-primary checkout-addaddress-button"
-                  onClick={handleAddNewAddress}
+                  className="chk-know-more-btn"
+                  onClick={() => setShowDonationInfo((v) => !v)}
                 >
-                  <i className="bi bi-plus-lg me-2" />
-                  Add New Address
+                  Know More
                 </button>
+                {showDonationInfo && (
+                  <p className="chk-know-more-text">
+                    100% of your optional donation goes directly to partner NGOs
+                    supporting education and healthcare initiatives across India.
+                  </p>
+                )}
               </div>
 
-              {savedAddresses.length > 0 ? (
-                <div className="checkout-address-grid mb-4">
-                  {savedAddresses.map((address) => (
+              {/* Price Details Block */}
+              <div className="chk-price-block">
+                <div className="chk-side-label">
+                  PRICE DETAILS ({selectedCartItems.length}{" "}
+                  {selectedCartItems.length === 1 ? "Item" : "Items"})
+                </div>
+
+                <div className="chk-price-row">
+                  <span>Total MRP</span>
+                  <span>{formatCurrency(priceSummary.totalMrp)}</span>
+                </div>
+
+                <div className="chk-price-row">
+                  <span>Discount on MRP</span>
+                  <span className="chk-discount">
+                    − {formatCurrency(priceSummary.discountOnMrp)}
+                  </span>
+                </div>
+
+                <div className="chk-price-row">
+                  <span>Coupon Discount</span>
+                  {appliedCoupon ? (
+                    <span className="chk-discount">
+                      − {formatCurrency(priceSummary.couponDiscount)}
+                    </span>
+                  ) : (
                     <button
                       type="button"
-                      className={`checkout-address-card ${
-                        selectedSavedAddressId === address.id ? "active" : ""
-                      }`}
-                      key={address.id}
-                      onClick={() => handleSavedAddressSelect(address.id)}
+                      className="chk-price-action"
+                      onClick={() => setShowCouponModal(true)}
                     >
-                      <div className="d-flex justify-content-between gap-2">
-                        <strong>{address.fullName}</strong>
-                        {address.isDefault ? (
-                          <span className="badge text-bg-success">Default</span>
-                        ) : null}
-                      </div>
-
-                      <small>
-                        {address.addressLine}, {address.city}, {address.state} -{" "}
-                        {address.pincode}
-                      </small>
-
-                      <small>{address.mobile}</small>
+                      Apply Coupon
                     </button>
-                  ))}
+                  )}
                 </div>
-              ) : null}
 
-              <div className="checkout-address-form bg-light rounded-4 p-3 p-md-4">
-                <div className="row">
-                  <div className="col-md-6">
-                    <FormInput
-                      label="Full Name"
-                      name="fullName"
-                      type="text"
-                      placeholder="Enter full name"
-                      value={values.deliveryAddress.fullName}
-                      error={errors.fullName}
-                      onChange={handleAddressChange}
-                    />
+                {priceSummary.rewardDiscount > 0 && (
+                  <div className="chk-price-row">
+                    <span>Reward Points Discount</span>
+                    <span className="chk-discount">
+                      − {formatCurrency(priceSummary.rewardDiscount)}
+                    </span>
                   </div>
+                )}
 
-                  <div className="col-md-6">
-                    <FormInput
-                      label="Mobile Number"
-                      name="mobile"
-                      type="tel"
-                      placeholder="Enter mobile number"
-                      value={values.deliveryAddress.mobile}
-                      error={errors.mobile}
-                      onChange={handleAddressChange}
-                    />
+                {priceSummary.walletUsed > 0 && (
+                  <div className="chk-price-row">
+                    <span>Wallet Used</span>
+                    <span className="chk-discount">
+                      − {formatCurrency(priceSummary.walletUsed)}
+                    </span>
                   </div>
+                )}
 
-                  <div className="col-12">
-                    <FormInput
-                      label="Address Line"
-                      name="addressLine"
-                      type="text"
-                      placeholder="House number, street, area"
-                      value={values.deliveryAddress.addressLine}
-                      error={errors.addressLine}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
-
-                  <div className="col-md-4">
-                    <FormInput
-                      label="City"
-                      name="city"
-                      type="text"
-                      placeholder="Enter city"
-                      value={values.deliveryAddress.city}
-                      error={errors.city}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
-
-                  <div className="col-md-4">
-                    <FormInput
-                      label="State"
-                      name="state"
-                      type="text"
-                      placeholder="Enter state"
-                      value={values.deliveryAddress.state}
-                      error={errors.state}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
-
-                  <div className="col-md-4">
-                    <FormInput
-                      label="Pincode"
-                      name="pincode"
-                      type="text"
-                      placeholder="Enter pincode"
-                      value={values.deliveryAddress.pincode}
-                      error={errors.pincode}
-                      onChange={handleAddressChange}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {currentStep === "payment method" ? (
-            <div className="checkout-premium-card">
-              <div className="mb-4">
-                <h3 className="fw-bold mb-1">Payment</h3>
-                <p className="text-muted mb-0">
-                  Select a payment method, apply coupons, rewards, or wallet
-                  balance.
-                </p>
-              </div>
-
-              {payableAmount === 0 ? (
-                <div className="alert alert-success" role="alert">
-                  <i className="bi bi-wallet2 me-2" />
-                  Rewards and wallet cover the full payable amount. No
-                  additional payment method is required.
-                </div>
-              ) : null}
-
-              <div className="checkout-payment-layout">
-                <aside className="checkout-payment-tabs">
-                  {paymentTabs.map((tab) => (
-                    <button
-                      type="button"
-                      className={`checkout-payment-tab ${
-                        activePaymentTab === tab.key ? "active" : ""
-                      }`}
-                      key={tab.key}
-                      onClick={() => setPaymentMethodFromTab(tab.key)}
-                    >
-                      <i className={tab.icon} />
-                      <span>{tab.label}</span>
-                    </button>
-                  ))}
-                </aside>
-
-                <section className="checkout-payment-pane">
-                  {activePaymentTab === "CARD" ? (
-                    <div>
-                      <h5 className="fw-bold mb-3">Credit / Debit Card</h5>
-
-                      <div className="row">
-                        <div className="col-md-12">
-                          {/* Inner wrapper allows matching the layout of Image 2 & 3 */}
-                          <div className="position-relative">
-                            <FormInput
-                              label="Card Number"
-                              name="cardNumber"
-                              type="text"
-                              placeholder="Card Number"
-                              value={values.cardDetails.cardNumber}
-                              error={errors.cardNumber}
-                              onChange={handleCardDetailsChange}
-                            />
-                            {/* Inline Network Indicator Badge inside card number text input */}
-                            {cardNetwork && (
-                              <div
-                                className="position-absolute end-0 top-50 translate-middle-y me-3 fw-bold text-primary px-2 py-1 rounded"
-                                style={{
-                                  fontSize: "0.85rem",
-                                  backgroundColor: "#f0f4f9",
-                                  pointerEvents: "none",
-                                  zIndex: 5,
-                                  marginTop: errors.cardNumber
-                                    ? "-10px"
-                                    : "16px",
-                                }}
-                              >
-                                {cardNetwork === "Visa" ? "VISA" : cardNetwork}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="col-md-6 mt-3">
-                          <FormInput
-                            label="Card Holder Name"
-                            name="cardHolderName"
-                            type="text"
-                            placeholder="Name on card"
-                            value={values.cardDetails.cardHolderName}
-                            error={errors.cardHolderName}
-                            onChange={handleCardDetailsChange}
-                          />
-                        </div>
-
-                        <div className="col-md-3 mt-3">
-                          <FormInput
-                            label="Valid Thru (MM/YY)"
-                            name="expiryDate"
-                            type="text"
-                            placeholder="MM/YY"
-                            value={values.cardDetails.expiryDate}
-                            error={errors.expiryDate}
-                            onChange={handleCardDetailsChange}
-                          />
-                        </div>
-
-                        <div className="col-md-3 mt-3">
-                          <div className="position-relative">
-                            <FormInput
-                              label="CVV"
-                              name="cvv"
-                              type="password"
-                              placeholder="CVV"
-                              value={values.cardDetails.cvv}
-                              error={errors.cvv}
-                              onChange={handleCardDetailsChange}
-                            />
-                            {/* Interactive Info Icon positioned elegantly inside CVV input box */}
-                            <button
-                              type="button"
-                              className="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted px-3"
-                              style={{
-                                zIndex: 5,
-                                textDecoration: "none",
-                                outline: "none",
-                                border: "none",
-                                boxShadow: "none",
-                                marginTop: errors.cvv ? "-10px" : "15px",
-                              }}
-                              onClick={() => setShowCvvModal(true)}
-                              aria-label="How to find CVV"
-                            >
-                              <i className="bi bi-info-circle fs-5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="form-check mt-3 p-3 bg-white rounded-3 border">
-                        <input
-                          className="form-check-input ms-0 me-2"
-                          type="checkbox"
-                          id="secureCardCheckbox"
-                          checked={secureCard}
-                          onChange={(event) =>
-                            setSecureCard(event.target.checked)
-                          }
-                        />
-
-                        <label
-                          className="form-check-label d-inline fw-semibold text-dark"
-                          htmlFor="secureCardCheckbox"
-                        >
-                          Secure this card as per RBI Guideline{" "}
-                          <i
-                            className="bi bi-info-circle ms-1 small"
-                            title="Tokenisation protects your card details from leakage."
-                          />
-                        </label>
-
-                        <p
-                          className="text-muted mb-0 mt-1 small"
-                          style={{
-                            fontSize: "0.85rem",
-                            paddingLeft: "1.75rem",
-                          }}
-                        >
-                          By securing the card you can avoid entering the card
-                          details everytime for transaction on ShopEase.
-                        </p>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {activePaymentTab === "UPI" ? (
-                    <div>
-                      <h5 className="fw-bold mb-3">UPI</h5>
-                      <FormInput
-                        label="UPI ID"
-                        name="upiId"
-                        type="text"
-                        placeholder="example@upi"
-                        value={values.upiDetails.upiId}
-                        error={errors.upiId}
-                        onChange={handleUpiDetailsChange}
-                      />
-                      <div className="alert alert-light border mb-0">
-                        UPI payment will be processed through mock payment
-                        gateway before order creation.
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {[
-                    "GOOGLE_PAY",
-                    "PHONEPE",
-                    "PAYTM",
-                    "BHIM_UPI",
-                    "APPLE_PAY",
-                    "PAYPAL",
-                  ].includes(activePaymentTab) ? (
-                    <div className="checkout-wallet-gateway-box">
-                      <h5 className="fw-bold mb-2">
-                        {
-                          paymentTabs.find(
-                            (tab) => tab.key === activePaymentTab,
-                          )?.label
-                        }
-                      </h5>
-                      <p className="text-muted mb-3">
-                        This payment method will be simulated through the mock
-                        payment gateway.
-                      </p>
-                      <div className="alert alert-info mb-0">
-                        Click Proceed to Review and Place Order. The payment
-                        processing page will handle success, pending, and
-                        failure simulation.
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {activePaymentTab === "COD" ? (
-                    <div className="alert alert-info mb-0">
-                      <i className="bi bi-cash-coin me-2" />
-                      You can pay by cash when your order is delivered.
-                    </div>
-                  ) : null}
-
-                  {activePaymentTab === "COUPON" ? (
-                    <div>
-                      <h5 className="fw-bold mb-3">Apply Coupon</h5>
-                      <div className="input-group">
-                        <input
-                          id="couponCode"
-                          type="text"
-                          className="form-control text-uppercase"
-                          placeholder="WELCOME10"
-                          value={couponCode}
-                          onChange={(event) => {
-                            setCouponCode(event.target.value.toUpperCase());
-                            setCouponMessage("");
-                          }}
-                          disabled={Boolean(appliedCoupon)}
-                        />
-                        {appliedCoupon ? (
-                          <Button
-                            type="button"
-                            variant="outline-danger"
-                            onClick={handleRemoveCoupon}
-                          >
-                            Remove
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="primary"
-                            isLoading={isApplyingCoupon}
-                            onClick={handleApplyCoupon}
-                          >
-                            Apply
-                          </Button>
-                        )}
-                      </div>
-
-                      {couponMessage ? (
-                        <p
-                          className={`small mt-2 mb-0 ${
-                            appliedCoupon ? "text-success" : "text-danger"
-                          }`}
-                        >
-                          {couponMessage}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {activePaymentTab === "REWARDS" ? (
-                    <div>
-                      {rewardErrorMessage ? (
-                        <div className="alert alert-warning py-2 mb-3">
-                          {rewardErrorMessage}
-                        </div>
-                      ) : null}
-                      <CheckoutRewardRedemption
-                        transactions={rewardTransactions}
-                        activeRule={
-                          isRewardLoading ? undefined : activeRewardRule
-                        }
-                        orderAmount={grandTotal}
-                        appliedPoints={rewardRedemption.pointsUsed}
-                        onApplyRewards={(points) => {
-                          setAppliedRewardPoints(points);
-                          setAppliedWalletAmount(0);
-                          setRewardErrorMessage("");
-                        }}
-                        onRemoveRewards={() => {
-                          setAppliedRewardPoints(0);
-                          setAppliedWalletAmount(0);
-                          setRewardErrorMessage("");
-                        }}
-                      />
-                    </div>
-                  ) : null}
-
-                  {activePaymentTab === "WALLET" ? (
-                    <CheckoutWalletRedemption
-                      transactions={walletTransactions}
-                      orderAmount={amountAfterRewards}
-                      appliedWalletAmount={walletRedemption.walletAmountUsed}
-                      onApplyWallet={setAppliedWalletAmount}
-                      onRemoveWallet={() => setAppliedWalletAmount(0)}
-                    />
-                  ) : null}
-                </section>
-              </div>
-            </div>
-          ) : null}
-
-          {currentStep === "review" ? (
-            <div className="checkout-premium-card">
-              <div className="mb-4">
-                <h3 className="fw-bold mb-1">Review Items</h3>
-                <p className="text-muted mb-0">
-                  Review your items and delivery promise before final checkout.
-                </p>
-              </div>
-
-              {deliveryPromise ? (
-                <div className="checkout-delivery-banner mb-4">
-                  <CheckoutDeliveryPromise deliveryPromise={deliveryPromise} />
-                </div>
-              ) : null}
-
-              <div className="checkout-review-items">
-                {cartItems.map((item) => (
-                  <div
-                    key={`${item.productId}-${item.selectedSize ?? "no-size"}`}
-                    className="checkout-review-item align-items-center d-flex gap-3"
+                <div className="chk-price-row">
+                  <span>Platform Fee</span>
+                  <span
+                    className={
+                      priceSummary.platformFee === 0 ? "chk-discount" : undefined
+                    }
                   >
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="img-fluid rounded"
-                      style={{
-                        width: "60px",
-                        height: "60px",
-                        objectFit: "cover",
-                      }}
-                    />
+                    {priceSummary.platformFee === 0
+                      ? "FREE"
+                      : formatCurrency(priceSummary.platformFee)}
+                  </span>
+                </div>
 
-                    <div className="flex-grow-1">
-                      <h6 className="fw-bold mb-1">{item.name}</h6>
-                      <p className="text-muted small mb-1">{item.brand}</p>
-                      <p className="small mb-0">
-                        {item.selectedSize
-                          ? `Size: ${item.selectedSize} · `
-                          : ""}
-                        Qty: {item.quantity}
-                      </p>
-                    </div>
-
-                    <strong>
-                      {formatCurrency(item.price * item.quantity)}
-                    </strong>
+                {priceSummary.donation > 0 && (
+                  <div className="chk-price-row">
+                    <span>Social Work Donation</span>
+                    <span>{formatCurrency(priceSummary.donation)}</span>
                   </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
+                )}
 
-          {currentStep === "price" ? (
-            <div className="checkout-premium-card checkout-final-summary">
-              <div className="mb-4">
-                <h3 className="fw-bold mb-1">Price Details</h3>
-                <p className="text-muted mb-0">
-                  Confirm final pricing and place your order.
-                </p>
-              </div>
-
-              <div className="checkout-price-panel">
-                <div className="checkout-price-row">
-                  <span>Bag Total</span>
-                  <strong>{formatCurrency(cartTotal)}</strong>
-                </div>
-
-                <div className="checkout-price-row text-success">
-                  <span>Applied Coupon Discount</span>
-                  <strong>- {formatCurrency(discountAmount)}</strong>
-                </div>
-
-                {rewardRedemption.rewardsApplied ? (
-                  <div className="checkout-price-row text-success">
-                    <span>Reward Points</span>
-                    <strong>
-                      - {formatCurrency(rewardRedemption.rewardDiscountAmount)}
-                    </strong>
-                  </div>
-                ) : null}
-
-                {walletRedemption.walletAmountUsed > 0 ? (
-                  <div className="checkout-price-row text-success">
-                    <span>Wallet Balance</span>
-                    <strong>
-                      - {formatCurrency(walletRedemption.walletAmountUsed)}
-                    </strong>
-                  </div>
-                ) : null}
-
-                <div className="checkout-price-row">
-                  <span>Delivery Charges</span>
-                  <strong>
-                    {deliveryFee === 0 ? "Free" : formatCurrency(deliveryFee)}
-                  </strong>
-                </div>
-
-                <div className="checkout-price-total">
-                  <span>Order Total</span>
-                  <strong>
-                    {payableAmount === 0
-                      ? "Paid by Wallet / Rewards"
-                      : formatCurrency(payableAmount)}
-                  </strong>
+                <div className="chk-price-total">
+                  <span>Total Amount</span>
+                  <span>{formatCurrency(priceSummary.totalAmount)}</span>
                 </div>
               </div>
 
-              <div className="checkout-legal-note">
-                By placing the order, you agree to ShopEase's{" "}
-                <Link to="/terms-and-conditions">Terms of Use</Link> and{" "}
-                <Link to="/privacy-policy">Privacy Policy</Link>.
-              </div>
-            </div>
-          ) : null}
+              {/* Terms Notice */}
+              <p className="chk-terms">
+                By placing the order, you agree to ShopEase&apos;s{" "}
+                <Link to="/terms-and-conditions" target="_blank">
+                  Terms of Use
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy-policy" target="_blank">
+                  Privacy Policy
+                </Link>
+              </p>
 
-          <div className="checkout-premium-actions">
-            {currentStep !== "address" ? (
-              <Button
-                type="button"
-                variant="outline-secondary"
-                onClick={goToPreviousStep}
-              >
-                Back
-              </Button>
-            ) : (
-              <span />
-            )}
-
-            {currentStep === "address" ? (
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() => void goToStep("payment method")}
-              >
-                Proceed to Payment
-              </Button>
-            ) : null}
-
-            {currentStep === "payment method" ? (
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() => void goToStep("review")}
-              >
-                Proceed to Review
-              </Button>
-            ) : null}
-
-            {currentStep === "review" ? (
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() => void goToStep("price")}
-              >
-                Proceed to Final Summary
-              </Button>
-            ) : null}
-
-            {currentStep === "price" ? (
-              <Button type="submit" variant="primary" isLoading={isSubmitting}>
-                <i className="bi bi-bag-check me-2" />
-                Place Order
-              </Button>
-            ) : null}
-          </div>
-        </form>
-      </section>
-
-      {/* CVV Information Modal Dialog (recreates Image 4 layout and designs) */}
-      {showCvvModal && (
-        <div
-          className="modal fade show d-block"
-          tabIndex={-1}
-          style={{ backgroundColor: "rgba(0, 0, 0, 0.5)", zIndex: 1050 }}
-          role="dialog"
-        >
-          <div
-            className="modal-dialog modal-dialog-centered"
-            style={{ maxWidth: "450px" }}
-          >
-            <div className="modal-content rounded-4 p-4 border-0 shadow-lg position-relative">
-              {/* Close Button */}
+              {/* Primary CTA */}
               <button
                 type="button"
-                className="btn-close position-absolute end-0 top-0 m-3 fs-5"
-                onClick={() => setShowCvvModal(false)}
+                className="chk-place-order-btn"
+                disabled={isPlacingOrder || selectedCartItems.length === 0}
+                onClick={handlePrimaryAction}
+              >
+                {isPlacingOrder
+                  ? "PROCESSING..."
+                  : activeStep === "BAG"
+                  ? "PLACE ORDER"
+                  : activeStep === "ADDRESS"
+                  ? "CONTINUE TO PAYMENT"
+                  : "PAY & PLACE ORDER"}
+              </button>
+            </aside>
+          </div>
+        )}
+
+        {/* You May Also Like Section */}
+        {fillerProducts.length > 0 && (
+          <section className="chk-filler">
+            <h3 className="chk-filler-heading">You may also like:</h3>
+
+            <div className="chk-filler-pills">
+              {fillerCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`chk-filler-pill ${
+                    selectedFillerCategory === cat ? "active" : ""
+                  }`}
+                  onClick={() => setSelectedFillerCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="chk-filler-grid">
+              {fillerProducts.map((product) => {
+                const discounted = getDiscountedPrice(
+                  product.price,
+                  product.discount
+                );
+                return (
+                  <article className="chk-filler-card" key={product.id}>
+                    <Link
+                      to={`/products/${product.id}`}
+                      className="chk-filler-img-wrap"
+                    >
+                      <img src={product.image} alt={product.name} />
+                    </Link>
+                    <div className="chk-filler-info">
+                      <div className="chk-filler-brand">{product.brand}</div>
+                      <div className="chk-filler-desc">{product.name}</div>
+                      <div className="chk-filler-price">
+                        <strong>{formatCurrency(discounted)}</strong>
+                        {product.discount > 0 && (
+                          <>
+                            <span className="chk-item-mrp">
+                              {formatCurrency(product.price)}
+                            </span>
+                            <span className="chk-filler-off">
+                              ({product.discount}% OFF)
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="chk-filler-add-btn"
+                        onClick={() => handleAddFillerToBag(product)}
+                      >
+                        Add To Bag
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* Minimal Checkout Footer */}
+      <footer className="chk-footer">
+        <div className="chk-footer-inner">
+          <div className="chk-footer-badges">
+            <img
+              src={paymentMethodsImg}
+              alt="Accepted payment methods: Visa, Mastercard, Maestro, American Express, Diners Club, Discover, RuPay, Net Banking, Cash on Delivery, Easy EMI Options"
+              className="chk-footer-payment-img"
+            />
+          </div>
+          <Link to="/contact-support" className="chk-contact-link">
+            Need Help ? Contact Us
+          </Link>
+        </div>
+      </footer>
+
+      {/* Address Picker Modal */}
+      {showAddressPicker && (
+        <div
+          className="chk-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowAddressPicker(false)}
+        >
+          <div
+            className="chk-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="chk-modal-head">
+              <h5>Select Delivery Address</h5>
+              <button
+                type="button"
+                className="btn-close"
                 aria-label="Close"
-                style={{ outline: "none", boxShadow: "none" }}
+                onClick={() => setShowAddressPicker(false)}
               />
+            </div>
+            <div className="chk-modal-body">
+              <button
+                type="button"
+                className="chk-apply-outline-btn w-100 mb-3"
+                onClick={() => {
+                  setShowAddressPicker(false);
+                  setShowAddAddressModal(true);
+                }}
+              >
+                + ADD NEW ADDRESS
+              </button>
 
-              <div className="modal-body p-0 mt-2 text-start">
-                {/* Header Title */}
-                <h4 className="fw-bold text-dark mb-2">What is CVV Number?</h4>
-                <p
-                  className="text-secondary mb-4"
-                  style={{ fontSize: "0.95rem" }}
-                >
-                  It's a 3-digit code on the back of your card
+              {addresses.length === 0 ? (
+                <p className="text-muted small mb-0">
+                  No saved addresses yet. Add one above.
                 </p>
-
-                {/* SVG Mockup for standard 3-digit CVV Card Back */}
-                <div className="text-center mb-4">
-                  <svg
-                    width="220"
-                    height="120"
-                    viewBox="0 0 220 120"
-                    className="mx-auto"
-                  >
-                    <rect width="220" height="120" rx="12" fill="#d2e3fc" />
-                    <rect y="18" width="220" height="24" fill="#5f6368" />
-                    <rect
-                      x="15"
-                      y="58"
-                      width="120"
-                      height="14"
-                      fill="#ffffff"
-                      rx="2"
-                    />
-                    {/* Simulated card text */}
-                    <text
-                      x="75"
-                      y="69"
-                      fontSize="8"
-                      fontFamily="monospace"
-                      fill="#7f8c8d"
+              ) : (
+                <div className="chk-addr-list">
+                  {addresses.map((addr) => (
+                    <label
+                      key={addr.id}
+                      className={`chk-addr-card ${
+                        selectedAddress?.id === addr.id ? "selected" : ""
+                      }`}
                     >
-                      1234
-                    </text>
-                    {/* Simulated CVV Highlight Area */}
-                    <rect
-                      x="140"
-                      y="55"
-                      width="36"
-                      height="20"
-                      fill="none"
-                      stroke="#e74c3c"
-                      strokeWidth="1.5"
-                      rx="2"
-                    />
-                    <text
-                      x="146"
-                      y="69"
-                      fontSize="9"
-                      fontWeight="bold"
-                      fontFamily="monospace"
-                      fill="#e74c3c"
-                    >
-                      000
-                    </text>
-                  </svg>
+                      <input
+                        type="radio"
+                        className="form-check-input"
+                        name="modalAddress"
+                        checked={selectedAddress?.id === addr.id}
+                        onChange={() => {
+                          setSelectedAddressId(addr.id);
+                          setShowAddressPicker(false);
+                        }}
+                      />
+                      <div className="chk-addr-body">
+                        <div className="chk-addr-name-row">
+                          <strong>{addr.fullName}</strong>
+                          <span className="chk-addr-type">
+                            {addr.addressType}
+                          </span>
+                        </div>
+                        <p className="mb-1 small">
+                          {addr.addressLine}, {addr.city}, {addr.state} -{" "}
+                          {addr.pincode}
+                        </p>
+                        <p className="mb-0 text-muted small">
+                          Mobile: {addr.mobile}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
                 </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
-                <hr className="my-4 text-muted opacity-25" />
-
-                {/* American Express Header */}
-                <h5 className="fw-bold text-dark mb-2">
-                  Have American Express Card?
-                </h5>
-                <p
-                  className="text-secondary mb-4"
-                  style={{ fontSize: "0.95rem" }}
+      {/* Coupon Modal */}
+      {showCouponModal && (
+        <div
+          className="chk-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowCouponModal(false)}
+        >
+          <div className="chk-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="chk-modal-head">
+              <h5>Apply Coupon</h5>
+              <button
+                type="button"
+                className="btn-close"
+                aria-label="Close"
+                onClick={() => setShowCouponModal(false)}
+              />
+            </div>
+            <div className="chk-modal-body">
+              <div className="input-group mb-2">
+                <input
+                  type="text"
+                  className="form-control text-uppercase"
+                  placeholder="Enter coupon code"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value);
+                    setCouponError("");
+                  }}
+                />
+                <button
+                  type="button"
+                  className="chk-apply-outline-btn"
+                  onClick={() => void applyCouponCode(couponInput)}
                 >
-                  It's a 4-digit number on the front, just above your credit
-                  card number
-                </p>
+                  CHECK
+                </button>
+              </div>
+              {couponError && (
+                <p className="text-danger small mb-3">{couponError}</p>
+              )}
 
-                {/* SVG Mockup for American Express 4-digit CVV Card Front */}
-                <div className="text-center">
-                  <svg
-                    width="220"
-                    height="120"
-                    viewBox="0 0 220 120"
-                    className="mx-auto"
-                  >
-                    <rect width="220" height="120" rx="12" fill="#d2e3fc" />
-                    <circle
-                      cx="110"
-                      cy="60"
-                      r="28"
-                      fill="#ffffff"
-                      opacity="0.4"
-                    />
-                    <text
-                      x="20"
-                      y="94"
-                      fontSize="8"
-                      fontFamily="monospace"
-                      fill="#5f6368"
+              <div className="chk-coupon-list">
+                {coupons.map((coupon) => (
+                  <div className="chk-coupon-item" key={coupon.id}>
+                    <div className="chk-coupon-code-box">{coupon.code}</div>
+                    <p className="small fw-semibold mb-1">{coupon.title}</p>
+                    <p className="small text-muted mb-2">
+                      {coupon.description}
+                    </p>
+                    <button
+                      type="button"
+                      className="chk-text-link-btn"
+                      onClick={() => void applyCouponCode(coupon.code)}
                     >
-                      1234
-                    </text>
-                    <text
-                      x="80"
-                      y="94"
-                      fontSize="8"
-                      fontFamily="monospace"
-                      fill="#5f6368"
-                    >
-                      1234
-                    </text>
-
-                    {/* Simulated CVV Highlight Area on Front */}
-                    <rect
-                      x="150"
-                      y="32"
-                      width="42"
-                      height="20"
-                      fill="none"
-                      stroke="#e74c3c"
-                      strokeWidth="1.5"
-                      rx="2"
-                    />
-                    <text
-                      x="155"
-                      y="46"
-                      fontSize="9"
-                      fontWeight="bold"
-                      fontFamily="monospace"
-                      fill="#e74c3c"
-                    >
-                      0000
-                    </text>
-                  </svg>
-                </div>
+                      TAP TO APPLY
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       )}
-    </main>
+
+      {/* Add Address Modal (reuses existing app component) */}
+      {showAddAddressModal && (
+        <AddressFormModal
+          onClose={() => setShowAddAddressModal(false)}
+          onSubmit={handleCreateAddress}
+        />
+      )}
+    </div>
   );
 };
 

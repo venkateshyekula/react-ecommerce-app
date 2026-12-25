@@ -20,6 +20,7 @@ interface ProductListingToolbarProps {
   title: string;
   totalCount: number;
   filteredCount: number;
+  showHeading?: boolean;
   sortBy: ProductFilters["sortBy"];
   viewMode: ProductViewMode;
   onSortChange: (sortBy: ProductFilters["sortBy"]) => void;
@@ -93,6 +94,7 @@ const ProductListingToolbar = ({
   title,
   totalCount,
   filteredCount,
+  showHeading = true,
   sortBy,
   viewMode,
   onSortChange,
@@ -302,26 +304,30 @@ const ProductListingToolbar = ({
   return (
     <section
       className="product-listing-toolbar"
-      aria-labelledby="product-listing-toolbar-title"
+      aria-labelledby={
+        showHeading ? "product-listing-toolbar-title" : undefined
+      }
+      aria-label={showHeading ? undefined : "Product listing controls"}
     >
-      {/* Title and Count */}
-      <div className="product-listing-toolbar-heading">
-        <div>
-          <h1
-            id="product-listing-toolbar-title"
-            className="product-listing-toolbar-title"
-          >
-            {title}
-          </h1>
+      {showHeading ? (
+        <div className="product-listing-toolbar-heading">
+          <div>
+            <h1
+              id="product-listing-toolbar-title"
+              className="product-listing-toolbar-title"
+            >
+              {title}
+            </h1>
 
-          <p className="product-listing-toolbar-count" aria-live="polite">
-            Showing{" "}
-            <strong>{formatProductCount(normalizedFilteredCount)}</strong> of{" "}
-            <strong>{formatProductCount(normalizedTotalCount)}</strong>{" "}
-            {normalizedTotalCount === 1 ? "item" : "items"}
-          </p>
+            <p className="product-listing-toolbar-count" aria-live="polite">
+              Showing{" "}
+              <strong>{formatProductCount(normalizedFilteredCount)}</strong> of{" "}
+              <strong>{formatProductCount(normalizedTotalCount)}</strong>{" "}
+              {normalizedTotalCount === 1 ? "item" : "items"}
+            </p>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Toolbar Controls */}
       <div className="product-listing-toolbar-controls">
