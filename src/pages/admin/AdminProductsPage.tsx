@@ -32,6 +32,8 @@ interface ProductFormValues {
   description: string;
   category: ProductCategory;
   brand: string;
+  sellerId: string;
+  sellerName: string;
   price: string;
   rating: string;
   image: string;
@@ -45,6 +47,8 @@ const initialFormValues: ProductFormValues = {
   description: "",
   category: "Electronics",
   brand: "",
+  sellerId: "",
+  sellerName: "",
   price: "",
   rating: "",
   image: "",
@@ -140,6 +144,8 @@ const AdminProductsPage = () => {
         description: formValues.description.trim(),
         category: formValues.category,
         brand: formValues.brand.trim(),
+        sellerId: formValues.sellerId.trim(),
+        sellerName: formValues.sellerName.trim(),
         price: Number(formValues.price),
         rating: Number(formValues.rating),
         image: formValues.image.trim(),
@@ -158,9 +164,13 @@ const AdminProductsPage = () => {
       !payload.name ||
       !payload.description ||
       !payload.brand ||
-      !payload.image
+      !payload.image ||
+      !payload.sellerId ||
+      !payload.sellerName
     ) {
-      setErrorMessage("Name, description, brand, and image are required.");
+      setErrorMessage(
+        "Name, description, brand, seller ID, seller name, and image are required.",
+      );
       return false;
     }
 
@@ -246,6 +256,8 @@ const AdminProductsPage = () => {
       description: product.description,
       category: product.category,
       brand: product.brand,
+      sellerId: product.sellerId,
+      sellerName: product.sellerName,
       price: String(product.price),
       rating: String(product.rating),
       image: product.image,
@@ -357,6 +369,26 @@ const AdminProductsPage = () => {
                 name="brand"
                 className="form-control"
                 value={formValues.brand}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label fw-semibold">Seller ID</label>
+              <input
+                name="sellerId"
+                className="form-control"
+                value={formValues.sellerId}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label fw-semibold">Seller Name</label>
+              <input
+                name="sellerName"
+                className="form-control"
+                value={formValues.sellerName}
                 onChange={handleChange}
               />
             </div>

@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import HeaderSearchBar from "./HeaderSearchBar";
@@ -8,464 +14,14 @@ import { useAuth } from "../../context/useAuth";
 import { useCart } from "../../context/useCart";
 import { useWishlist } from "../../context/useWishlist";
 
+import { HEADER_NAV_ITEMS } from "../../data/headernavdata";
+
 import ShopEaseLogo from "../../assets/shopease.svg";
 import ShoppingBagIcon from "../../assets/shopping_bag.svg";
 import WishlistIcon from "../../assets/whishlist.svg";
 import ProfileIcon from "../../assets/profile.svg";
 
-interface CategoryLink {
-  label: string;
-  path: string;
-}
-
-interface CategoryColumn {
-  title: string;
-  links: CategoryLink[];
-}
-
-interface CategoryMenu {
-  label: string;
-  path: string;
-  accentClass: string;
-  badge?: string;
-  columns: CategoryColumn[];
-}
-
-const categoryMenus: CategoryMenu[] = [
-  {
-    label: "Men",
-    path: "/products?gender=men",
-    accentClass: "mega-accent-men",
-    columns: [
-      {
-        title: "Topwear & Bottomwear",
-        links: [
-          { label: "T-Shirts", path: "/products?category=T-Shirts&gender=men" },
-          {
-            label: "Casual Shirts",
-            path: "/products?category=Casual Shirts&gender=men",
-          },
-          {
-            label: "Formal Shirts",
-            path: "/products?category=Formal Shirts&gender=men",
-          },
-          { label: "Jeans", path: "/products?category=Jeans&gender=men" },
-          {
-            label: "Casual Trousers",
-            path: "/products?category=Casual Trousers&gender=men",
-          },
-          {
-            label: "Shorts & Track Pants",
-            path: "/products?category=Shorts&gender=men",
-          },
-        ],
-      },
-      {
-        title: "Footwear",
-        links: [
-          {
-            label: "Casual Shoes",
-            path: "/products?category=Casual Shoes&gender=men",
-          },
-          {
-            label: "Sports Shoes",
-            path: "/products?category=Sports Shoes&gender=men",
-          },
-          { label: "Sneakers", path: "/products?category=Sneakers&gender=men" },
-          {
-            label: "Formal Shoes",
-            path: "/products?category=Formal Shoes&gender=men",
-          },
-          { label: "Sandals", path: "/products?category=Sandals&gender=men" },
-        ],
-      },
-      {
-        title: "Men's Accessories",
-        links: [
-          { label: "Watches", path: "/products?category=Watches&gender=men" },
-          {
-            label: "Sunglasses",
-            path: "/products?category=Sunglasses&gender=men",
-          },
-          {
-            label: "Belts & Wallets",
-            path: "/products?category=Belts&gender=men",
-          },
-          {
-            label: "Bags & Backpacks",
-            path: "/products?category=Bags&gender=men",
-          },
-          { label: "Caps & Hats", path: "/products?category=Caps&gender=men" },
-        ],
-      },
-      {
-        title: "Men's Offers",
-        links: [
-          {
-            label: "All Men's Offers",
-            path: "/products?gender=men&discount=true",
-          },
-          {
-            label: "Topwear Deals",
-            path: "/products?category=T-Shirts&gender=men&discount=true",
-          },
-          {
-            label: "Footwear Flash Sale",
-            path: "/products?category=Casual+Shoes&gender=men&discount=true",
-          },
-          { label: "Under ₹499", path: "/products?gender=men&priceMax=499" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Women",
-    path: "/products?gender=women",
-    accentClass: "mega-accent-women",
-    columns: [
-      {
-        title: "Ethnic & Western Wear",
-        links: [
-          {
-            label: "Kurtas & Suits",
-            path: "/products?category=Kurtas and Suits&gender=women",
-          },
-          {
-            label: "Sarees & Lehengas",
-            path: "/products?category=Sarees&gender=women",
-          },
-          {
-            label: "Dresses & Jumpsuits",
-            path: "/products?category=Dresses&gender=women",
-          },
-          {
-            label: "Tops & Shirts",
-            path: "/products?category=Tops&gender=women",
-          },
-          {
-            label: "Jeans & Skirts",
-            path: "/products?category=Jeans&gender=women",
-          },
-        ],
-      },
-      {
-        title: "Footwear",
-        links: [
-          {
-            label: "Flats & Sandals",
-            path: "/products?category=Flats&gender=women",
-          },
-          { label: "Heels", path: "/products?category=Heels&gender=women" },
-          {
-            label: "Sneakers",
-            path: "/products?category=Sneakers&gender=women",
-          },
-          { label: "Boots", path: "/products?category=Boots&gender=women" },
-        ],
-      },
-      {
-        title: "Women's Accessories",
-        links: [
-          {
-            label: "Handbags & Clutches",
-            path: "/products?category=Handbags&gender=women",
-          },
-          {
-            label: "Jewellery",
-            path: "/products?category=Jewellery&gender=women",
-          },
-          { label: "Watches", path: "/products?category=Watches&gender=women" },
-          {
-            label: "Sunglasses",
-            path: "/products?category=Sunglasses&gender=women",
-          },
-          {
-            label: "Hair Accessories",
-            path: "/products?category=Hair Accessories&gender=women",
-          },
-        ],
-      },
-      {
-        title: "Women's Offers",
-        links: [
-          {
-            label: "All Women's Offers",
-            path: "/products?gender=women&discount=true",
-          },
-          {
-            label: "Ethnic Wear Deals",
-            path: "/products?category=Sarees&gender=women&discount=true",
-          },
-          {
-            label: "Footwear & Bags Sale",
-            path: "/products?category=Handbags&gender=women&discount=true",
-          },
-          { label: "Under ₹799", path: "/products?gender=women&priceMax=799" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Kids",
-    path: "/products?gender=kids",
-    accentClass: "mega-accent-kids",
-    columns: [
-      {
-        title: "Boys Clothing",
-        links: [
-          {
-            label: "T-Shirts",
-            path: "/products?category=T-Shirts&gender=kids",
-          },
-          { label: "Shirts", path: "/products?category=Shirts&gender=kids" },
-          { label: "Jeans", path: "/products?category=Jeans&gender=kids" },
-          { label: "Shorts", path: "/products?category=Shorts&gender=kids" },
-        ],
-      },
-      {
-        title: "Girls Clothing",
-        links: [
-          { label: "Dresses", path: "/products?category=Dresses&gender=kids" },
-          { label: "Tops", path: "/products?category=Tops&gender=kids" },
-          { label: "Skirts", path: "/products?category=Skirts&gender=kids" },
-          {
-            label: "Leggings",
-            path: "/products?category=Leggings&gender=kids",
-          },
-        ],
-      },
-      {
-        title: "Baby Care & Footwear",
-        links: [
-          { label: "Baby Clothing", path: "/products?category=Baby Clothing" },
-          {
-            label: "Diapers & Baby Toys",
-            path: "/products?category=Baby Toys",
-          },
-          {
-            label: "Casual & School Shoes",
-            path: "/products?category=School Shoes&gender=kids",
-          },
-        ],
-      },
-      {
-        title: "Kids Offers",
-        links: [
-          {
-            label: "All Kids Deals",
-            path: "/products?gender=kids&discount=true",
-          },
-          {
-            label: "Baby Care Offers",
-            path: "/products?category=Baby+Clothing&discount=true",
-          },
-          { label: "Under ₹399", path: "/products?gender=kids&priceMax=399" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Home",
-    path: "/products?category=Home",
-    accentClass: "mega-accent-home",
-    columns: [
-      {
-        title: "Home Decor & Living",
-        links: [
-          { label: "Bedsheets & Covers", path: "/products?category=Bedsheets" },
-          {
-            label: "Blankets & Comforters",
-            path: "/products?category=Blankets",
-          },
-          {
-            label: "Wall Decor & Clocks",
-            path: "/products?category=Wall Decor",
-          },
-          { label: "Lamps & Lighting", path: "/products?category=Lamps" },
-          { label: "Cookware & Dining", path: "/products?category=Cookware" },
-          { label: "Towels & Bath", path: "/products?category=Towels" },
-        ],
-      },
-      {
-        title: "Electronics & Gadgets",
-        links: [
-          {
-            label: "Smartphones & Mobiles",
-            path: "/products?category=Smartphones",
-          },
-          { label: "Laptops & Computers", path: "/products?category=Laptops" },
-          {
-            label: "Headphones & Audio",
-            path: "/products?category=Headphones",
-          },
-          {
-            label: "Smart TVs & Speakers",
-            path: "/products?category=Smart TVs",
-          },
-          {
-            label: "Mobile Accessories",
-            path: "/products?category=Mobile Covers",
-          },
-          {
-            label: "Home Appliances",
-            path: "/products?category=Refrigerators",
-          },
-        ],
-      },
-      {
-        title: "Grocery & Household",
-        links: [
-          { label: "Rice & Atta", path: "/products?category=Rice" },
-          { label: "Dals & Pulses", path: "/products?category=Dals" },
-          { label: "Oils & Ghee", path: "/products?category=Oil and Ghee" },
-          {
-            label: "Snacks, Tea & Coffee",
-            path: "/products?category=Biscuits",
-          },
-          {
-            label: "Cleaning & Detergents",
-            path: "/products?category=Detergents",
-          },
-        ],
-      },
-      {
-        title: "Home & Electronics Offers",
-        links: [
-          {
-            label: "Home & Appliance Deals",
-            path: "/products?category=Home&discount=true",
-          },
-          {
-            label: "Electronics Discounts",
-            path: "/products?category=Smartphones&discount=true",
-          },
-          {
-            label: "Grocery Bundles",
-            path: "/products?category=Rice&discount=true",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Beauty",
-    path: "/products?category=Beauty",
-    accentClass: "mega-accent-beauty",
-    columns: [
-      {
-        title: "Makeup",
-        links: [
-          { label: "Lipstick", path: "/products?category=Lipstick" },
-          { label: "Foundation", path: "/products?category=Foundation" },
-          { label: "Mascara & Eyeliner", path: "/products?category=Mascara" },
-          { label: "Compact Powder", path: "/products?category=Compact" },
-        ],
-      },
-      {
-        title: "Skincare",
-        links: [
-          { label: "Face Wash", path: "/products?category=Face Wash" },
-          { label: "Moisturizers", path: "/products?category=Moisturizers" },
-          { label: "Sunscreen", path: "/products?category=Sunscreen" },
-          { label: "Serums & Masks", path: "/products?category=Serums" },
-        ],
-      },
-      {
-        title: "Haircare & Fragrance",
-        links: [
-          {
-            label: "Shampoo & Conditioner",
-            path: "/products?category=Shampoo",
-          },
-          { label: "Hair Oil & Serum", path: "/products?category=Hair Oil" },
-          { label: "Perfume & Body Mist", path: "/products?category=Perfume" },
-          { label: "Deodorants", path: "/products?category=Deodorants" },
-        ],
-      },
-      {
-        title: "Beauty Offers",
-        links: [
-          {
-            label: "Skincare Combos",
-            path: "/products?category=Beauty&discount=true",
-          },
-          {
-            label: "Fragrance Sale",
-            path: "/products?category=Perfume&discount=true",
-          },
-          {
-            label: "Buy 1 Get 1 Deals",
-            path: "/products?category=Beauty&offer=bogo",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: "GenZ",
-    path: "/products?collection=genz",
-    accentClass: "mega-accent-genz",
-    badge: "New",
-    columns: [
-      {
-        title: "Trending Fits",
-        links: [
-          { label: "Crop Tops", path: "/products?category=Crop Tops" },
-          { label: "Graphic Tees", path: "/products?category=Graphic Tees" },
-          { label: "Corset Tops", path: "/products?category=Corset Tops" },
-          { label: "Co-ord Sets", path: "/products?category=Co-ord Sets" },
-        ],
-      },
-      {
-        title: "Streetwear",
-        links: [
-          { label: "Cargo Pants", path: "/products?category=Cargo Pants" },
-          {
-            label: "Oversized Hoodies",
-            path: "/products?category=Oversized Hoodies",
-          },
-          {
-            label: "Parachute Pants",
-            path: "/products?category=Parachute Pants",
-          },
-          {
-            label: "Varsity Jackets",
-            path: "/products?category=Varsity Jackets",
-          },
-        ],
-      },
-      {
-        title: "GenZ Accessories",
-        links: [
-          {
-            label: "Chunky Sneakers",
-            path: "/products?category=Chunky Sneakers",
-          },
-          { label: "Tote Bags", path: "/products?category=Tote Bags" },
-          { label: "Bucket Hats", path: "/products?category=Bucket Hats" },
-          { label: "Phone Charms", path: "/products?category=Phone Charms" },
-        ],
-      },
-      {
-        title: "GenZ Offers",
-        links: [
-          {
-            label: "College Edit Discounts",
-            path: "/products?collection=college-edit&discount=true",
-          },
-          {
-            label: "Trending Fits Sale",
-            path: "/products?collection=genz&discount=true",
-          },
-          {
-            label: "Clearance Drops",
-            path: "/products?collection=genz&deal=clearance",
-          },
-        ],
-      },
-    ],
-  },
-];
+import "./header.css";
 
 const Navbar = () => {
   const { isAuthenticated, currentUser, logout } = useAuth();
@@ -475,20 +31,86 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const profileRef = useRef<HTMLDivElement | null>(null);
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const [expandedMobileId, setExpandedMobileId] = useState<string | null>(null);
+  const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
+  const [openDesktopMenuId, setOpenDesktopMenuId] = useState<string | null>(
+    null,
+  );
+
+  /* Close menus on route change */
   useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location.pathname]);
+    setIsMobileMenuOpen(false);
+    setIsProfileOpen(false);
+    setOpenDesktopMenuId(null);
+  }, [location.pathname, location.search]);
+
+  /* Close profile dropdown on outside click or Escape */
+  useEffect(() => {
+    if (!isProfileOpen) return;
+
+    const handleOutsideClick = (event: globalThis.MouseEvent): void => {
+      if (!profileRef.current?.contains(event.target as Node)) {
+        setIsProfileOpen(false);
+      }
+    };
+
+    const handleEscape = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setIsProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isProfileOpen]);
+
+  /* Lock body scroll when mobile drawer is open */
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleEscape = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isMobileMenuOpen]);
+
+  const closeAllMenus = (): void => {
+    setIsMobileMenuOpen(false);
+    setIsProfileOpen(false);
+    setOpenDesktopMenuId(null);
+  };
 
   const handleLogout = (): void => {
     logout();
-    setIsMenuOpen(false);
+    closeAllMenus();
     navigate("/login");
   };
 
-  const closeMenu = (): void => {
-    setIsMenuOpen(false);
+  const handleMobileBackdropClick = (
+    event: MouseEvent<HTMLDivElement>,
+  ): void => {
+    if (event.target === event.currentTarget) {
+      setIsMobileMenuOpen(false);
+    }
   };
 
   const userRole = currentUser?.role;
@@ -519,500 +141,693 @@ const Navbar = () => {
   const currentFullPath = location.pathname + location.search;
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light sticky-top shopease-navbar py-2">
-      <div className="container-fluid">
-        <Link
-          className="navbar-brand shopease-brand d-flex align-items-center"
-          to="/home"
-          onClick={closeMenu}
-          aria-label="Go to ShopEase home"
-        >
-          <img src={ShopEaseLogo} alt="ShopEase Logo" height="36" />
-        </Link>
+    <>
+      <header className="desktop-container" id="desktop-header-cnt">
+        <div className="desktop-bound">
+          {/* Mobile Drawer Toggle */}
+          <button
+            type="button"
+            className="desktop-mobileToggle"
+            aria-label="Open navigation menu"
+            aria-expanded={isMobileMenuOpen}
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 5H17M3 10H17M3 15H17"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
 
-        <button
-          className="navbar-toggler shopease-toggler border-0"
-          type="button"
-          aria-controls="mainNavbar"
-          aria-expanded={isMenuOpen}
-          aria-label="Toggle navigation"
-          onClick={() => setIsMenuOpen((previousValue) => !previousValue)}
-        >
-          <span className="navbar-toggler-icon" />
-        </button>
-
-        <div
-          className={`collapse navbar-collapse shopease-navbar-collapse ${
-            isMenuOpen ? "show" : ""
-          }`}
-          id="mainNavbar"
-        >
-          <ul className="navbar-nav shopease-category-nav align-items-lg-center">
-            {categoryMenus.map((menu) => {
-              const isActive = currentFullPath === menu.path;
-
-              return (
-                <li
-                  className={`nav-item shopease-mega-item ${menu.accentClass}`}
-                  key={menu.label}
-                >
-                  <Link
-                    className={`nav-link shopease-category-link ${
-                      isActive ? "active" : ""
-                    }`}
-                    to={menu.path}
-                    onClick={closeMenu}
-                  >
-                    <span>{menu.label}</span>
-                    {menu.badge ? (
-                      <span className="shopease-menu-badge">{menu.badge}</span>
-                    ) : null}
-                  </Link>
-
-                  <div className={`shopease-mega-menu ${menu.accentClass}`}>
-                    <div className="shopease-mega-content">
-                      {menu.columns.map((column) => (
-                        <div className="shopease-mega-column" key={column.title}>
-                          <h6>{column.title}</h6>
-
-                          {column.links.map((link) => (
-                            <Link
-                              key={link.path}
-                              to={link.path}
-                              onClick={closeMenu}
-                            >
-                              {link.label}
-                            </Link>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="shopease-search-wrapper">
-            <HeaderSearchBar />
+          {/* Logo */}
+          <div className="desktop-logoContainer">
+            <Link
+              to="/home"
+              className="desktop-logo"
+              onClick={closeAllMenus}
+              aria-label="Go to ShopEase home"
+            >
+              <img src={ShopEaseLogo} alt="ShopEase Logo" />
+            </Link>
           </div>
-          {isAuthenticated ? <NotificationCenter /> : null}
 
-          <ul className="navbar-nav shopease-action-nav align-items-lg-center">
-            {/* PROFILE DROPDOWN (AUTHENTICATED & GUEST) */}
-            <li className="nav-item dropdown shopease-profile-dropdown">
-              <button
-                className="nav-link dropdown-toggle shopease-action-link shopease-profile-toggle"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                aria-label="Profile"
-              >
-                <img
-                    src={ProfileIcon}
-                    alt="Profile"
-                    width="20"
-                    height="20"
-                    className="shopease-action-icon"
-                  />
-                <span>Profile</span>
-              </button>
+          {/* Primary Navigation with 5-Column Mega-Menus */}
+          <nav className="desktop-navbar" aria-label="Main categories">
+            <div className="desktop-navLinks">
+              {HEADER_NAV_ITEMS.map((item) => {
+                const isActive = currentFullPath === item.path;
+                const isOpen = openDesktopMenuId === item.id;
+                const accentStyle = {
+                  "--nav-accent": item.color,
+                } as CSSProperties;
 
-              <ul className="dropdown-menu dropdown-menu-end shopease-user-menu">
-                {isAuthenticated ? (
-                  <>
-                    <li className="shopease-user-header">
-                      <div className="shopease-user-avatar">
-                        <i className="bi bi-person-fill" />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p className="shopease-user-name">
-                          {currentUser?.name}
-                        </p>
-                        <p className="shopease-user-email">
-                          {currentUser?.email}
-                        </p>
-
-                        {userRole ? (
-                          <span className="shopease-role-badge">
-                            <i className="bi bi-shield-check me-1" />
-                            {userRole}
+                return (
+                  <div className="desktop-navContent" key={item.id}>
+                    <div
+                      className={`desktop-navLink ${
+                        isOpen ? "desktop-navLink--open" : ""
+                      }`.trim()}
+                      style={accentStyle}
+                      onMouseEnter={() => setOpenDesktopMenuId(item.id)}
+                      onMouseLeave={() => setOpenDesktopMenuId(null)}
+                    >
+                      <Link
+                        to={item.path}
+                        className={`desktop-main ${
+                          isActive ? "desktop-main--active" : ""
+                        }`.trim()}
+                        data-group={item.id}
+                        data-color={item.color}
+                        onClick={closeAllMenus}
+                      >
+                        <span>{item.label}</span>
+                        {item.badge ? (
+                          <span className="desktop-newNavLink">
+                            <sup>{item.badge}</sup>
                           </span>
                         ) : null}
+                      </Link>
+
+                      {/* Mega-Menu / Studio Dropdown Backdrop */}
+                      <div className="desktop-backdropStyle">
+                        {item.isStudio ? (
+                          <div className="desktop-newPaneContent">
+                            <div className="desktop-studioBadgeRow">
+                              <span className="desktop-studioTitle">
+                                ShopEase Studio
+                              </span>
+                              <span className="desktop-studioTag">New</span>
+                            </div>
+                            <span className="desktop-YourDailyInspiration">
+                              Your daily inspiration for everything fashion
+                            </span>
+                            <div className="desktop-studioNavBanner">
+                              <div className="desktop-studioTile">
+                                Trending Looks
+                              </div>
+                              <div className="desktop-studioTile">
+                                Style Guides
+                              </div>
+                              <div className="desktop-studioTile">
+                                Creator Picks
+                              </div>
+                            </div>
+                            <Link
+                              className="desktop-exploreStudioBtn"
+                              to={item.path}
+                              onClick={closeAllMenus}
+                            >
+                              <span>EXPLORE STUDIO</span>
+                              <svg
+                                width="12"
+                                height="12"
+                                viewBox="0 0 12 12"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M4.5 2.5L8 6L4.5 9.5"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </Link>
+                          </div>
+                        ) : (
+                          <div className="desktop-paneContent">
+                            <ul
+                              className="desktop-categoryContainer"
+                              data-group={item.id}
+                            >
+                              {(item.columns ?? []).map((column) => (
+                                <li
+                                  key={column.id}
+                                  className={
+                                    column.isEven
+                                      ? "desktop-evenColumnContent"
+                                      : "desktop-oddColumnContent"
+                                  }
+                                >
+                                  <ul className="desktop-navBlock">
+                                    {column.sections.map((section) => (
+                                      <li key={section.title}>
+                                        <Link
+                                          to={section.titlePath}
+                                          className="desktop-categoryName"
+                                          onClick={closeAllMenus}
+                                        >
+                                          {section.title}
+                                        </Link>
+
+                                        {section.links?.map((link) => (
+                                          <Link
+                                            key={`${section.title}-${link.label}`}
+                                            to={link.path}
+                                            className="desktop-categoryLink"
+                                            onClick={closeAllMenus}
+                                          >
+                                            {link.label}
+                                          </Link>
+                                        ))}
+
+                                        {section.showDividerAfter ? (
+                                          <div className="desktop-hrLine" />
+                                        ) : null}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
-                    </li>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </nav>
 
-                    {isAdmin ? (
-                      <li>
-                        <Link
-                          className="dropdown-item shopease-dropdown-item"
-                          to="/admin/dashboard"
-                          data-bs-dismiss="dropdown"
-                          onClick={closeMenu}
-                        >
-                          <i className="bi bi-speedometer2 me-2 text-primary" />
-                          Admin Dashboard
-                        </Link>
-                      </li>
-                    ) : null}
+          {/* Search Bar */}
+          <div className="desktop-query">
+            <HeaderSearchBar />
+          </div>
 
-                    {isSeller ? (
-                      <li>
-                        <Link
-                          className="dropdown-item shopease-dropdown-item"
-                          to="/seller/dashboard"
-                          data-bs-dismiss="dropdown"
-                          onClick={closeMenu}
-                        >
-                          <i className="bi bi-shop me-2 text-primary" />
-                          Seller Dashboard
-                        </Link>
-                      </li>
-                    ) : null}
+          {/* Notification Center (Authenticated Users) */}
+          {isAuthenticated ? (
+            <div className="desktop-notificationSlot">
+              <NotificationCenter />
+            </div>
+          ) : null}
 
-                    {isSupport ? (
-                      <li>
-                        <Link
-                          className="dropdown-item shopease-dropdown-item"
-                          to="/support/dashboard"
-                          data-bs-dismiss="dropdown"
-                          onClick={closeMenu}
-                        >
-                          <i className="bi bi-headset me-2 text-primary" />
-                          Support Dashboard
-                        </Link>
-                      </li>
-                    ) : null}
+          {/* Right User Actions (Profile, Wishlist, Bag) */}
+          <div className="desktop-actions">
+            {/* Profile Dropdown */}
+            <div
+              ref={profileRef}
+              className={`desktop-user ${
+                isProfileOpen ? "desktop-user--open" : ""
+              }`.trim()}
+              onMouseEnter={() => setIsProfileOpen(true)}
+              onMouseLeave={() => setIsProfileOpen(false)}
+            >
+              <button
+                type="button"
+                className="desktop-userIconsContainer"
+                aria-haspopup="menu"
+                aria-expanded={isProfileOpen}
+                aria-label="Profile"
+                onClick={() => setIsProfileOpen((prev) => !prev)}
+              >
+                <img
+                  src={ProfileIcon}
+                  alt=""
+                  width="20"
+                  height="20"
+                  className="desktop-actionIcon"
+                />
+                <span className="desktop-userTitle">Profile</span>
+              </button>
 
-                    {isPickupAgent ? (
-                      <>
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/pickup-agent/dashboard"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-truck me-2 text-primary" />
-                            Pickup Agent Dashboard
-                          </Link>
-                        </li>
+              <div
+                className={`desktop-userActions ${
+                  canUseShoppingFeatures
+                    ? ""
+                    : "desktop-userActions--right-aligned"
+                }`}
+                role="menu"
+              >
+                <div className="desktop-userActionsArrow" />
 
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/pickup-agent/returns"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-box-arrow-in-left me-2 text-primary" />
-                            My Return Pickups
-                          </Link>
-                        </li>
-                      </>
-                    ) : null}
-
-                    {isDeliveryAgent || isLogisticsAgent ? (
-                      <li>
-                        <Link
-                          className="dropdown-item shopease-dropdown-item"
-                          to="/agent/dashboard"
-                          data-bs-dismiss="dropdown"
-                          onClick={closeMenu}
-                        >
-                          <i className="bi bi-geo-alt me-2 text-primary" />
-                          Agent Dashboard
-                        </Link>
-                      </li>
-                    ) : null}
-
-                    {isWarehouseAgent ? (
-                      <li>
-                        <Link
-                          className="dropdown-item shopease-dropdown-item"
-                          to="/warehouse/qc-dashboard"
-                          data-bs-dismiss="dropdown"
-                          onClick={closeMenu}
-                        >
-                          <i className="bi bi-box-seam me-2 text-primary" />
-                          Warehouse QC Dashboard
-                        </Link>
-                      </li>
-                    ) : null}
+                {isAuthenticated ? (
+                  <>
+                    <div className="desktop-contentInfo">
+                      <div className="desktop-infoTitle">
+                        Hello {currentUser?.name || "User"}
+                      </div>
+                      <div className="desktop-infoEmail">
+                        {currentUser?.email}
+                      </div>
+                      {userRole ? (
+                        <span className="desktop-roleBadge">{userRole}</span>
+                      ) : null}
+                    </div>
 
                     {hasOperationalRole ? (
-                      <li>
-                        <hr className="dropdown-divider my-2" />
-                      </li>
+                      <div className="desktop-getInLinks">
+                        {isAdmin ? (
+                          <Link
+                            to="/admin/dashboard"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
+                            Admin Dashboard
+                          </Link>
+                        ) : null}
+                        {isSeller ? (
+                          <Link
+                            to="/seller/dashboard"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
+                            Seller Dashboard
+                          </Link>
+                        ) : null}
+                        {isSupport ? (
+                          <Link
+                            to="/support/dashboard"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
+                            Support Dashboard
+                          </Link>
+                        ) : null}
+                        {isPickupAgent ? (
+                          <>
+                            <Link
+                              to="/pickup-agent/dashboard"
+                              className="desktop-info"
+                              onClick={closeAllMenus}
+                            >
+                              Pickup Agent Dashboard
+                            </Link>
+                            <Link
+                              to="/pickup-agent/returns"
+                              className="desktop-info"
+                              onClick={closeAllMenus}
+                            >
+                              My Return Pickups
+                            </Link>
+                          </>
+                        ) : null}
+                        {isDeliveryAgent || isLogisticsAgent ? (
+                          <Link
+                            to="/agent/dashboard"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
+                            Agent Dashboard
+                          </Link>
+                        ) : null}
+                        {isWarehouseAgent ? (
+                          <Link
+                            to="/support/returns/qc"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
+                            Warehouse QC Dashboard
+                          </Link>
+                        ) : null}
+                      </div>
                     ) : null}
 
-                    <li>
+                    <div className="desktop-getInLinks">
                       <Link
-                        className="dropdown-item shopease-dropdown-item"
                         to="/profile"
-                        data-bs-dismiss="dropdown"
-                        onClick={closeMenu}
+                        className="desktop-info"
+                        onClick={closeAllMenus}
                       >
-                        <i className="bi bi-person me-2 text-muted" />
                         My Profile
                       </Link>
-                    </li>
-
-                    {canSeeAddressBook ? (
-                      <li>
+                      {canSeeAddressBook ? (
                         <Link
-                          className="dropdown-item shopease-dropdown-item"
                           to="/addresses"
-                          data-bs-dismiss="dropdown"
-                          onClick={closeMenu}
+                          className="desktop-info"
+                          onClick={closeAllMenus}
                         >
-                          <i className="bi bi-geo-alt me-2 text-muted" />
-                          Address Book
+                          Saved Addresses
                         </Link>
-                      </li>
-                    ) : null}
-
-                    {canSeeCustomerOrders ? (
-                      <>
-                        <li>
+                      ) : null}
+                      {canSeeCustomerOrders ? (
+                        <>
                           <Link
-                            className="dropdown-item shopease-dropdown-item"
                             to="/orders"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
+                            className="desktop-info"
+                            onClick={closeAllMenus}
                           >
-                            <i className="bi bi-receipt me-2 text-muted" />
-                            My Orders
+                            Orders
                           </Link>
-                        </li>
-
-                        <li>
                           <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/support-tickets"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
+                            to="/wishlist"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
                           >
-                            <i className="bi bi-ticket-detailed me-2 text-muted" />
+                            Wishlist
+                          </Link>
+                          <Link
+                            to="/my-returns"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
+                            Returns
+                          </Link>
+                          <Link
+                            to="/support-tickets"
+                            className="desktop-info"
+                            onClick={closeAllMenus}
+                          >
                             My Tickets
                           </Link>
-                        </li>
+                        </>
+                      ) : null}
+                    </div>
 
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/returns"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-arrow-return-left me-2 text-muted" />
-                            My Returns
-                          </Link>
-                        </li>
-
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/wallet"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-wallet2 me-2 text-muted" />
-                            My Wallet
-                          </Link>
-                        </li>
-
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/rewards"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-stars me-2 text-muted" />
-                            Rewards
-                          </Link>
-                        </li>
-
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/savings"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-piggy-bank me-2 text-muted" />
-                            Savings
-                          </Link>
-                        </li>
-
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/coupon-history"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-ticket-perforated me-2 text-muted" />
-                            Coupons
-                          </Link>
-                        </li>
-
-                        <li>
-                          <Link
-                            className="dropdown-item shopease-dropdown-item"
-                            to="/recommended"
-                            data-bs-dismiss="dropdown"
-                            onClick={closeMenu}
-                          >
-                            <i className="bi bi-stars me-2 text-muted" />
-                            Recommended
-                          </Link>
-                        </li>
-                      </>
+                    {canSeeCustomerOrders ? (
+                      <div className="desktop-getInLinks">
+                        <Link
+                          to="/wallet"
+                          className="desktop-info"
+                          onClick={closeAllMenus}
+                        >
+                          My Wallet
+                        </Link>
+                        <Link
+                          to="/coupon-history"
+                          className="desktop-info"
+                          onClick={closeAllMenus}
+                        >
+                          Coupons
+                        </Link>
+                        <Link
+                          to="/rewards"
+                          className="desktop-info"
+                          onClick={closeAllMenus}
+                        >
+                          Rewards
+                        </Link>
+                        <Link
+                          to="/savings"
+                          className="desktop-info"
+                          onClick={closeAllMenus}
+                        >
+                          Savings
+                        </Link>
+                        <Link
+                          to="/recommended"
+                          className="desktop-info"
+                          onClick={closeAllMenus}
+                        >
+                          Recommended
+                        </Link>
+                      </div>
                     ) : null}
 
-                    <li>
-                      <hr className="dropdown-divider my-2" />
-                    </li>
-
-                    <li>
+                    <div className="desktop-getInLinks">
                       <button
-                        className="dropdown-item shopease-dropdown-item shopease-logout-item"
                         type="button"
-                        data-bs-dismiss="dropdown"
+                        className="desktop-info desktop-info--danger"
                         onClick={handleLogout}
                       >
-                        <i className="bi bi-box-arrow-right me-2" />
                         Logout
                       </button>
-                    </li>
+                    </div>
                   </>
                 ) : (
                   <>
-                    {/* GUEST / UNAUTHENTICATED PROFILE MENU */}
-                    <li className="p-3 bg-light rounded-3 mb-2">
-                      <p className="fw-bold mb-1 text-dark">Welcome</p>
-                      <p className="small text-muted mb-3">
+                    <div className="desktop-contentInfo">
+                      <div className="desktop-infoTitle">Welcome</div>
+                      <div className="desktop-infoEmail">
                         To access account and manage orders
-                      </p>
+                      </div>
+                    </div>
+
+                    <div className="desktop-getUserInLinks">
                       <Link
                         to="/login"
-                        className="btn btn-outline-danger btn-sm w-100 fw-bold rounded-1"
-                        data-bs-dismiss="dropdown"
-                        onClick={closeMenu}
+                        className="desktop-linkButton"
+                        onClick={closeAllMenus}
                       >
                         LOGIN / SIGNUP
                       </Link>
-                    </li>
+                    </div>
 
-                    <li>
-                      <hr className="dropdown-divider my-2" />
-                    </li>
-
-                    <li>
+                    <div className="desktop-getInLinks">
                       <Link
-                        className="dropdown-item shopease-dropdown-item rounded-2 py-2"
                         to="/orders"
-                        data-bs-dismiss="dropdown"
-                        onClick={closeMenu}
+                        className="desktop-info"
+                        onClick={closeAllMenus}
                       >
-                        <i className="bi bi-receipt me-2 text-muted" />
                         Orders
                       </Link>
-                    </li>
-                    <li>
                       <Link
-                        className="dropdown-item shopease-dropdown-item rounded-2 py-2"
                         to="/wishlist"
-                        data-bs-dismiss="dropdown"
-                        onClick={closeMenu}
+                        className="desktop-info"
+                        onClick={closeAllMenus}
                       >
-                        <i className="bi bi-heart me-2 text-muted" />
                         Wishlist
                       </Link>
-                    </li>
-                    <li>
                       <Link
-                        className="dropdown-item shopease-dropdown-item rounded-2 py-2"
-                        to="/giftcard"
-                        data-bs-dismiss="dropdown"
-                        onClick={closeMenu}
+                        to="/contact-support"
+                        className="desktop-info"
+                        onClick={closeAllMenus}
                       >
-                        <i className="bi bi-gift me-2 text-muted" />
-                        Gift Cards
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        className="dropdown-item shopease-dropdown-item rounded-2 py-2"
-                        to="/contactus"
-                        data-bs-dismiss="dropdown"
-                        onClick={closeMenu}
-                      >
-                        <i className="bi bi-headset me-2 text-muted" />
                         Contact Us
                       </Link>
-                    </li>
+                      <Link
+                        to="/rewards"
+                        className="desktop-info"
+                        onClick={closeAllMenus}
+                      >
+                        <div className="desktop-infoSection">
+                          <span>ShopEase Insider</span>
+                          <span className="desktop-superscriptTag">New</span>
+                        </div>
+                      </Link>
+                    </div>
+
+                    <div className="desktop-getInLinks">
+                      <Link
+                        to="/coupon-history"
+                        className="desktop-info"
+                        onClick={closeAllMenus}
+                      >
+                        Coupons
+                      </Link>
+                      <Link
+                        to="/addresses"
+                        className="desktop-info"
+                        onClick={closeAllMenus}
+                      >
+                        Saved Addresses
+                      </Link>
+                    </div>
                   </>
                 )}
-              </ul>
-            </li>
+              </div>
+            </div>
 
+            {/* Wishlist */}
             {canSeeWishlist ? (
-              <li className="nav-item">
-                <NavLink
-                  className="nav-link shopease-action-link position-relative"
-                  to="/wishlist"
-                  onClick={closeMenu}
-                  aria-label="Wishlist"
-                >
-                  <img
-                    src={WishlistIcon}
-                    alt="Wishlist"
-                    width="24"
-                    height="24"
-                    className="shopease-action-icon"
-                  />
-                  <span>Wishlist</span>
-
-                  {wishlistCount > 0 ? (
-                    <span className="shopease-count-badge">
-                      {wishlistCount}
-                    </span>
-                  ) : null}
-                </NavLink>
-              </li>
+              <NavLink
+                to="/wishlist"
+                className={({ isActive }) =>
+                  `desktop-wishlist ${
+                    isActive ? "desktop-action--active" : ""
+                  }`.trim()
+                }
+                onClick={closeAllMenus}
+                aria-label="Wishlist"
+              >
+                <img
+                  src={WishlistIcon}
+                  alt=""
+                  width="20"
+                  height="20"
+                  className="desktop-actionIcon"
+                />
+                {wishlistCount > 0 ? (
+                  <span className="desktop-badge">{wishlistCount}</span>
+                ) : null}
+                <span className="desktop-userTitle">Wishlist</span>
+              </NavLink>
             ) : null}
 
+            {/* Shopping Bag */}
             {canUseShoppingFeatures ? (
-              <li className="nav-item">
-                <NavLink
-                  className="nav-link shopease-action-link position-relative"
-                  to="/cart"
-                  onClick={closeMenu}
-                  aria-label="Shopping bag"
+              <NavLink
+                to="/cart"
+                className={({ isActive }) =>
+                  `desktop-cart ${
+                    isActive ? "desktop-action--active" : ""
+                  }`.trim()
+                }
+                onClick={closeAllMenus}
+                aria-label="Shopping bag"
+              >
+                <img
+                  src={ShoppingBagIcon}
+                  alt=""
+                  width="20"
+                  height="20"
+                  className="desktop-actionIcon"
+                />
+                <span
+                  className={`desktop-badge ${
+                    cartCount === 0 ? "desktop-grey" : ""
+                  }`.trim()}
                 >
-                  <img
-                    src={ShoppingBagIcon}
-                    alt="Shopping Bag"
-                    width="24"
-                    height="24"
-                    className="shopease-action-icon"
-                  />
-                  <span>Bag</span>
-
-                  {cartCount > 0 ? (
-                    <span className="shopease-count-badge">{cartCount}</span>
-                  ) : null}
-                </NavLink>
-              </li>
+                  {cartCount}
+                </span>
+                <span className="desktop-userTitle">Bag</span>
+              </NavLink>
             ) : null}
-          </ul>
+          </div>
         </div>
-      </div>
-    </nav>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen ? (
+        <div
+          className="mobile-nav-overlay"
+          role="presentation"
+          onMouseDown={handleMobileBackdropClick}
+        >
+          <aside
+            className="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+          >
+            <div className="mobile-nav-header">
+              <Link to="/home" onClick={closeAllMenus}>
+                <img src={ShopEaseLogo} alt="ShopEase Logo" height="28" />
+              </Link>
+              <button
+                type="button"
+                className="mobile-nav-close"
+                aria-label="Close navigation menu"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10.5 3.5L3.5 10.5M3.5 3.5L10.5 10.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="mobile-nav-search">
+              <HeaderSearchBar />
+            </div>
+
+            <ul className="mobile-nav-list">
+              {HEADER_NAV_ITEMS.map((item) => {
+                const isExpanded = expandedMobileId === item.id;
+                const hasColumns = Boolean(item.columns?.length);
+
+                return (
+                  <li key={item.id}>
+                    <div className="mobile-nav-row">
+                      <Link
+                        to={item.path}
+                        className="mobile-nav-link"
+                        onClick={closeAllMenus}
+                      >
+                        <span>{item.label}</span>
+                        {item.badge ? (
+                          <span className="desktop-superscriptTag">
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </Link>
+
+                      {hasColumns ? (
+                        <button
+                          type="button"
+                          className="mobile-nav-expand"
+                          aria-expanded={isExpanded}
+                          aria-label={`Toggle ${item.label} categories`}
+                          onClick={() =>
+                            setExpandedMobileId((prev) =>
+                              prev === item.id ? null : item.id,
+                            )
+                          }
+                        >
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            style={{
+                              transform: isExpanded
+                                ? "rotate(180deg)"
+                                : "rotate(0deg)",
+                              transition: "transform 0.15s ease",
+                            }}
+                          >
+                            <path
+                              d="M2.5 4.5L6 8L9.5 4.5"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {hasColumns && isExpanded ? (
+                      <div className="mobile-nav-submenu">
+                        {item.columns?.map((column) =>
+                          column.sections.map((section) => (
+                            <div key={section.title}>
+                              <Link
+                                to={section.titlePath}
+                                className="mobile-nav-subTitle"
+                                style={{ color: item.color }}
+                                onClick={closeAllMenus}
+                              >
+                                {section.title}
+                              </Link>
+                              {section.links?.map((link) => (
+                                <Link
+                                  key={`${section.title}-${link.label}`}
+                                  to={link.path}
+                                  className="mobile-nav-subLink"
+                                  onClick={closeAllMenus}
+                                >
+                                  {link.label}
+                                </Link>
+                              ))}
+                            </div>
+                          )),
+                        )}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
+        </div>
+      ) : null}
+    </>
   );
 };
 

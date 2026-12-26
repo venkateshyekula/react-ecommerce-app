@@ -1,18 +1,13 @@
-import {
-  useState,
-  type ChangeEvent,
-  type FormEvent
-} from "react";
+import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Button from "../components/common/Button";
-import FormInput from "../components/common/FormInput";
 import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/useToast";
 import type { RegisterPayload } from "../types/auth";
 import {
   validateRegisterForm,
-  type ValidationErrors
+  type ValidationErrors,
 } from "../utils/validation";
+import "../styles/auth.css";
 
 type RegisterErrorKey =
   | "name"
@@ -21,12 +16,27 @@ type RegisterErrorKey =
   | "mobile"
   | "address";
 
+type PasswordStrengthLevel = "weak" | "medium" | "strong";
+
 const initialRegisterValues: RegisterPayload = {
   name: "",
   email: "",
   password: "",
   mobile: "",
-  address: ""
+  address: "",
+};
+
+const getPasswordStrength = (password: string): PasswordStrengthLevel => {
+  let score = 0;
+
+  if (password.length >= 6) score += 1;
+  if (password.length >= 10) score += 1;
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
+  if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1;
+
+  if (score >= 3) return "strong";
+  if (score === 2) return "medium";
+  return "weak";
 };
 
 const RegisterPage = () => {
@@ -40,16 +50,22 @@ const RegisterPage = () => {
     useState<ValidationErrors<RegisterErrorKey>>({});
   const [serverError, setServerError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [hasAcceptedTerms, setHasAcceptedTerms] =
-    useState<boolean>(false);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+
+  const passwordStrength = useMemo(
+    () => (values.password ? getPasswordStrength(values.password) : null),
+    [values.password],
+  );
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = event.target;
     const fieldName = name as keyof RegisterPayload;
 
+    // Fixed bug from repo: previously wrote literal key `value` instead of `[fieldName]`
     setValues((previousValues) => ({
       ...previousValues,
-      value
+      [fieldName]: value,
     }));
 
     setErrors((previousErrors) => {
@@ -62,7 +78,7 @@ const RegisterPage = () => {
   };
 
   const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
+    event: FormEvent<HTMLFormElement>,
   ): Promise<void> => {
     event.preventDefault();
 
@@ -73,16 +89,7 @@ const RegisterPage = () => {
       showToast(
         "Please fix the highlighted fields",
         "Complete all required fields before creating your account.",
-        "warning"
-      );
-      return;
-    }
-
-    if (!hasAcceptedTerms) {
-      showToast(
-        "Agreement required",
-        "Please accept the Terms of Use and Privacy Policy to continue.",
-        "warning"
+        "warning",
       );
       return;
     }
@@ -96,11 +103,11 @@ const RegisterPage = () => {
       showToast(
         "Account created",
         "Your ShopEase account has been created successfully.",
-        "success"
+        "success",
       );
 
       navigate("/home", {
-        replace: true
+        replace: true,
       });
     } catch (error) {
       const message =
@@ -116,150 +123,265 @@ const RegisterPage = () => {
   };
 
   return (
-    <main className="auth-page bg-light">
-      <div className="container py-5">
-        <div className="row justify-content-center">
-          <div className="col-lg-6 col-xl-5">
-            <div className="auth-card register-card bg-white rounded-4 shadow-sm p-4 p-md-5">
-              <div className="text-center mb-4">
-                <div className="auth-icon mx-auto mb-3">
-                  <i className="bi bi-person-plus" />
-                </div>
+    <main className="auth-page">
+      <div className="auth-container auth-container--narrow">
+        <section className="auth-card" aria-labelledby="register-heading">
+          <div className="auth-promo-banner">
+            <div>
+              <p className="auth-promo-title">Join ShopEase</p>
+              <p className="auth-promo-subtitle">
+                Faster checkout, wishlist sync, and easy order tracking.
+              </p>
+            </div>
+            <span className="auth-promo-badge" aria-hidden="true">
+              <i className="bi bi-person-plus" />
+            </span>
+          </div>
 
-                <h2 className="fw-bold mb-1">Create your account</h2>
+          <div className="auth-card-body">
+            <h1 id="register-heading" className="auth-heading">
+              Create account <span className="auth-heading-light">&amp; start shopping</span>
+            </h1>
+            <p className="auth-subheading">
+              Fill in your details below to set up your ShopEase account.
+            </p>
 
-                <p className="text-muted mb-0">
-                  Register to access cart, checkout, profile, and order history.
-                </p>
+            {serverError ? (
+              <div className="auth-alert" role="alert">
+                <i className="bi bi-exclamation-circle" aria-hidden="true" />
+                <span>{serverError}</span>
               </div>
+            ) : null}
 
-              {serverError ? (
-                <div className="alert alert-danger" role="alert">
-                  {serverError}
-                </div>
-              ) : null}
-
-              <form onSubmit={handleSubmit} noValidate>
-                <FormInput
-                  label="Full Name"
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              <div className="auth-field">
+                <label htmlFor="register-name" className="auth-label">
+                  Full Name
+                </label>
+                <input
+                  id="register-name"
                   name="name"
                   type="text"
+                  className={`auth-input ${
+                    errors.name ? "auth-input--error" : ""
+                  }`}
                   placeholder="Enter your full name"
                   value={values.name}
-                  error={errors.name}
                   onChange={handleChange}
                   autoComplete="name"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "register-name-error" : undefined}
                 />
+                {errors.name ? (
+                  <span id="register-name-error" className="auth-field-error">
+                    {errors.name}
+                  </span>
+                ) : null}
+              </div>
 
-                <FormInput
-                  label="Email Address"
+              <div className="auth-field">
+                <label htmlFor="register-email" className="auth-label">
+                  Email Address
+                </label>
+                <input
+                  id="register-email"
                   name="email"
                   type="email"
+                  className={`auth-input ${
+                    errors.email ? "auth-input--error" : ""
+                  }`}
                   placeholder="Enter your email"
                   value={values.email}
-                  error={errors.email}
                   onChange={handleChange}
                   autoComplete="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={
+                    errors.email ? "register-email-error" : undefined
+                  }
                 />
+                {errors.email ? (
+                  <span id="register-email-error" className="auth-field-error">
+                    {errors.email}
+                  </span>
+                ) : null}
+              </div>
 
-                <FormInput
-                  label="Password"
-                  name="password"
-                  type="password"
-                  placeholder="Create a password"
-                  value={values.password}
-                  error={errors.password}
-                  onChange={handleChange}
-                  autoComplete="new-password"
-                />
-
-                <FormInput
-                  label="Mobile Number"
-                  name="mobile"
-                  type="tel"
-                  placeholder="Enter mobile number"
-                  value={values.mobile}
-                  error={errors.mobile}
-                  onChange={handleChange}
-                  autoComplete="tel"
-                />
-
-                <FormInput
-                  label="Address"
-                  name="address"
-                  type="text"
-                  placeholder="Enter address"
-                  value={values.address}
-                  error={errors.address}
-                  onChange={handleChange}
-                  autoComplete="street-address"
-                />
-
-                <div className="auth-agreement-box form-check mt-3">
+              <div className="auth-field">
+                <label htmlFor="register-password" className="auth-label">
+                  Password
+                </label>
+                <div className="auth-input-wrap">
                   <input
-                    id="registerTerms"
-                    className="form-check-input"
-                    type="checkbox"
-                    checked={hasAcceptedTerms}
-                    onChange={(event) =>
-                      setHasAcceptedTerms(event.target.checked)
+                    id="register-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    className={`auth-input auth-input--with-toggle ${
+                      errors.password ? "auth-input--error" : ""
+                    }`}
+                    placeholder="Create a password"
+                    value={values.password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={
+                      errors.password ? "register-password-error" : undefined
                     }
                   />
-
-                  <label
-                    className="form-check-label text-muted"
-                    htmlFor="registerTerms"
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    By continuing, I agree to the{" "}
-                    <Link
-                      to="/terms-and-conditions"
-                      className="fw-bold auth-policy-link"
-                      target="_blank"
-                    >
-                      Terms of Use
-                    </Link>{" "}
-                    &{" "}
-                    <Link
-                      to="/privacy-policy"
-                      className="fw-bold auth-policy-link"
-                      target="_blank"
-                    >
-                      Privacy Policy
-                    </Link>{" "}
-                    and I am above 18 years old.
-                  </label>
+                    <i
+                      className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  isLoading={isSubmitting}
-                  disabled={!hasAcceptedTerms || isSubmitting}
-                  className="mt-4"
-                >
-                  Continue
-                </Button>
-              </form>
-
-              <div className="text-center mt-4">
-                <p className="text-muted mb-2">
-                  Already have an account?{" "}
-                  <Link to="/login" className="fw-semibold">
-                    Login
-                  </Link>
-                </p>
-
-                <p className="text-muted mb-0">
-                  Need help creating an account?{" "}
-                  <Link to="/help-center" className="fw-bold">
-                    Get help
-                  </Link>
-                </p>
+                {passwordStrength ? (
+                  <div className="auth-strength" aria-live="polite">
+                    <div className="auth-strength-track">
+                      <div
+                        className={`auth-strength-fill auth-strength-fill--${passwordStrength}`}
+                      />
+                    </div>
+                    <span
+                      className={`auth-strength-label auth-strength-label--${passwordStrength}`}
+                    >
+                      {passwordStrength}
+                    </span>
+                  </div>
+                ) : null}
+                {errors.password ? (
+                  <span id="register-password-error" className="auth-field-error">
+                    {errors.password}
+                  </span>
+                ) : null}
               </div>
+
+              <div className="auth-field">
+                <label htmlFor="register-mobile" className="auth-label">
+                  Mobile Number
+                </label>
+                <input
+                  id="register-mobile"
+                  name="mobile"
+                  type="tel"
+                  className={`auth-input ${
+                    errors.mobile ? "auth-input--error" : ""
+                  }`}
+                  placeholder="Enter mobile number"
+                  value={values.mobile}
+                  onChange={handleChange}
+                  autoComplete="tel"
+                  aria-invalid={Boolean(errors.mobile)}
+                  aria-describedby={
+                    errors.mobile ? "register-mobile-error" : undefined
+                  }
+                />
+                {errors.mobile ? (
+                  <span id="register-mobile-error" className="auth-field-error">
+                    {errors.mobile}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="register-address" className="auth-label">
+                  Address
+                </label>
+                <input
+                  id="register-address"
+                  name="address"
+                  type="text"
+                  className={`auth-input ${
+                    errors.address ? "auth-input--error" : ""
+                  }`}
+                  placeholder="Enter address"
+                  value={values.address}
+                  onChange={handleChange}
+                  autoComplete="street-address"
+                  aria-invalid={Boolean(errors.address)}
+                  aria-describedby={
+                    errors.address ? "register-address-error" : undefined
+                  }
+                />
+                {errors.address ? (
+                  <span id="register-address-error" className="auth-field-error">
+                    {errors.address}
+                  </span>
+                ) : null}
+              </div>
+
+              <label htmlFor="registerTerms" className="auth-agreement">
+                <input
+                  id="registerTerms"
+                  type="checkbox"
+                  checked={hasAcceptedTerms}
+                  onChange={(event) =>
+                    setHasAcceptedTerms(event.target.checked)
+                  }
+                />
+                <span>
+                  By continuing, I agree to the{" "}
+                  <Link
+                    to="/terms-and-conditions"
+                    className="auth-policy-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Terms of Use
+                  </Link>{" "}
+                  &amp;{" "}
+                  <Link
+                    to="/privacy-policy"
+                    className="auth-policy-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Privacy Policy
+                  </Link>{" "}
+                  and I am above 18 years old.
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                className="auth-submit-btn"
+                disabled={!hasAcceptedTerms || isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm"
+                      role="status"
+                      aria-hidden="true"
+                    />
+                    Creating account...
+                  </>
+                ) : (
+                  "Continue"
+                )}
+              </button>
+            </form>
+
+            <div className="auth-footer">
+              <p>
+                Already have an account?{" "}
+                <Link to="/login" className="auth-policy-link">
+                  Login
+                </Link>
+              </p>
+              <p>
+                Need help creating an account?{" "}
+                <Link to="/help-center" className="auth-policy-link">
+                  Get help
+                </Link>
+              </p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </main>
   );

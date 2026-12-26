@@ -98,9 +98,12 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
             ) : (
               records.map((rule) => {
                 const triggerLabel =
-                  returnAutomationTriggerLabels[rule.triggerType] ?? rule.triggerType;
+                  returnAutomationTriggerLabels[rule.triggerType ?? rule.trigger] ??
+                  rule.triggerType ??
+                  rule.trigger;
                 const priorityLabel =
                   returnAutomationPriorityLabels[rule.priority] ?? rule.priority;
+                const actions = rule.actions ?? [];
 
                 return (
                   <tr key={rule.id}>
@@ -150,7 +153,7 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
                     {/* Actions */}
                     <td>
                       <div className="d-flex flex-column gap-1">
-                        {rule.actions.slice(0, 2).map((action, idx) => {
+                        {actions.slice(0, 2).map((action, idx) => {
                           const actionLabel =
                             returnAutomationActionLabels[action.actionType] ??
                             action.actionType;
@@ -166,9 +169,9 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
                           );
                         })}
 
-                        {rule.actions.length > 2 && (
+                        {actions.length > 2 && (
                           <small className="text-muted">
-                            +{rule.actions.length - 2} more
+                            +{actions.length - 2} more
                           </small>
                         )}
                       </div>
@@ -177,11 +180,11 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
                     {/* Executions */}
                     <td>
                       <div className="fw-semibold text-dark">
-                        {rule.executionCount.toLocaleString()}
+                        {(rule.executionCount ?? 0).toLocaleString()}
                       </div>
                       <small className="text-muted d-block">
-                        <span className="text-success">{rule.successCount}</span> /{" "}
-                        <span className="text-danger">{rule.failureCount}</span>
+                        <span className="text-success">{rule.successCount ?? 0}</span> /{" "}
+                        <span className="text-danger">{rule.failureCount ?? 0}</span>
                       </small>
                     </td>
 

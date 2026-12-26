@@ -10,7 +10,6 @@ export type SupportTicketCategory =
   | "OTHER";
 
 export type SupportTicketPriority =
-  | "ALL"
   | "LOW"
   | "MEDIUM"
   | "HIGH"

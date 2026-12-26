@@ -3,6 +3,16 @@
    ========================================================================== */
 
 .chk-layout {
+  --bs-primary: #ff3f6c;
+  --bs-primary-rgb: 255, 63, 108;
+  --bs-primary-bg-subtle: #fff1f5;
+  --bs-primary-border-subtle: #ffc2d1;
+  --bs-primary-text-emphasis: #e62e5c;
+  --bs-link-color: #ff3f6c;
+  --bs-link-color-rgb: 255, 63, 108;
+  --bs-link-hover-color: #e62e5c;
+  --bs-link-hover-color-rgb: 230, 46, 92;
+  --chk-accent: var(--bs-primary);
   min-height: 100vh;
   background-color: var(--bs-white);
   color: var(--bs-body-color);
@@ -65,8 +75,18 @@
 }
 
 .chk-step.active {
-  color: var(--bs-success);
-  border-bottom-color: var(--bs-success);
+  color: #0db7af;
+  border-bottom-color: #0db7af;
+}
+
+.chk-layout .form-check-input:checked {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+
+.chk-layout .form-check-input:focus {
+  border-color: rgba(var(--bs-primary-rgb), 0.5);
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
 }
 
 .chk-step.done {
@@ -85,7 +105,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 2px;
-  color: var(--bs-secondary-color);
+  color: #0db7af;
 }
 
 .chk-secure-icon {
@@ -93,7 +113,7 @@
   height: 32px;
   flex-basis: 32px;
   font-size: 16px;
-  color: var(--bs-success);
+  color: #0db7af;
 }
 
 .chk-layout .chk-icon-badge {
@@ -105,7 +125,7 @@
   height: 30px;
   border-radius: 50%;
   background-color: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
 }
 
 .chk-layout .chk-icon-badge-sm {
@@ -129,7 +149,7 @@
 
 .chk-layout .chk-secure-icon {
   background-color: transparent;
-  color: var(--bs-success);
+  color: #0db7af;
 }
 
 .chk-layout .checkout-delivery-promise-card.warning > .bi {
@@ -201,7 +221,7 @@
   flex-shrink: 0;
   border: 1px solid var(--bs-primary);
   background: transparent;
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-size: 12px;
   font-weight: 700;
   padding: 8px 14px;
@@ -264,7 +284,7 @@
   height: 38px;
   border-radius: 50%;
   background: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-weight: 700;
   font-size: 11px;
   display: inline-flex;
@@ -382,7 +402,7 @@
 }
 
 .chk-bulk-btn:hover:not(:disabled) {
-  color: var(--bs-primary);
+  color: var(--chk-accent);
 }
 
 .chk-bulk-btn:disabled {
@@ -469,7 +489,7 @@
 }
 
 .chk-item-name:hover {
-  color: var(--bs-primary);
+  color: var(--chk-accent);
 }
 
 .chk-item-seller {
@@ -561,7 +581,7 @@
 }
 
 .chk-item-remove:hover {
-  color: var(--bs-primary);
+  color: var(--chk-accent);
 }
 
 /* Wishlist Strip */
@@ -580,7 +600,7 @@
 
 .chk-wishlist-strip:hover {
   border-color: var(--bs-border-color);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
 }
 
 /* Step Panels (Address & Payment) */
@@ -760,7 +780,7 @@
 .chk-apply-outline-btn {
   border: 1px solid var(--bs-primary);
   background: transparent;
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-size: 12px;
   font-weight: 700;
   padding: 5px 14px;
@@ -803,7 +823,7 @@
 
 .chk-donation-pill.active {
   border-color: var(--bs-primary);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   background: var(--bs-primary-bg-subtle);
 }
 
@@ -811,7 +831,7 @@
 .chk-text-link-btn {
   border: none;
   background: transparent;
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-size: 12px;
   font-weight: 700;
   padding: 0;
@@ -853,7 +873,7 @@
 .chk-price-action {
   border: none;
   background: transparent;
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-size: 13px;
   font-weight: 600;
   padding: 0;
@@ -878,7 +898,7 @@
 }
 
 .chk-terms a {
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-weight: 600;
   text-decoration: none;
 }
@@ -907,7 +927,7 @@
 
 .chk-outline-pink-btn {
   border: 1px solid var(--bs-primary);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-weight: 700;
   font-size: 13px;
   padding: 10px 20px;
@@ -946,7 +966,7 @@
 
 .chk-filler-pill.active {
   border-color: var(--bs-primary);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   background: var(--bs-primary-bg-subtle);
 }
 
@@ -1021,7 +1041,7 @@
   border: none;
   border-top: 1px solid var(--bs-border-color);
   background: transparent;
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-size: 12px;
   font-weight: 700;
   padding: 8px 0 2px;
@@ -1072,7 +1092,7 @@
 }
 
 .chk-contact-link:hover {
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   text-decoration: underline;
 }
 
@@ -1155,7 +1175,7 @@
 .chk-coupon-code-box {
   display: inline-block;
   border: 1px dashed var(--bs-primary);
-  color: var(--bs-primary);
+  color: var(--chk-accent);
   font-weight: 700;
   font-size: 12px;
   padding: 3px 10px;

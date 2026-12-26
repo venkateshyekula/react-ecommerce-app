@@ -12,7 +12,6 @@ import type {
   Product,
   ProductCategory,
   ProductFilters,
-  ProductViewMode,
 } from "../types/product";
 import { getProductFiltersFromSearchParams } from "../utils/productFilterUrl";
 
@@ -112,7 +111,6 @@ const CategoryPage = () => {
       getInitialFilters(selectedCategory ?? "", globalSearch),
     ),
   );
-  const [viewMode, setViewMode] = useState<ProductViewMode>("grid");
   const [itemsPerPage, setItemsPerPage] = useState<number>(
     DEFAULT_ITEMS_PER_PAGE,
   );
@@ -367,9 +365,7 @@ const CategoryPage = () => {
                 totalCount={products.length}
                 filteredCount={filteredProducts.length}
                 sortBy={filters.sortBy}
-                viewMode={viewMode}
                 onSortChange={(sortBy) => handleFilterChange("sortBy", sortBy)}
-                onViewModeChange={setViewMode}
                 onOpenMobileFilters={() => setIsMobileFilterOpen(true)}
               />
 
@@ -394,27 +390,18 @@ const CategoryPage = () => {
                 </div>
               ) : (
                 <>
-                  <div
-                    className={
-                      viewMode === "grid"
-                        ? "row g-4"
-                        : "d-flex flex-column gap-3"
-                    }
-                  >
+                  <div className="row g-4">
                     {paginatedItems.map((product) => (
                       <div
-                        className={
-                          viewMode === "grid" ? "col-sm-6 col-xl-4" : ""
-                        }
+                        className="col-sm-6 col-xl-4"
                         key={product.id}
                       >
-                        <ProductCard product={product} viewMode={viewMode} />
+                        <ProductCard product={product} />
                       </div>
                     ))}
                   </div>
 
                   <Pagination
-                    variant="storefront"
                     currentPage={currentPage}
                     totalPages={totalPages}
                     totalItems={filteredProducts.length}

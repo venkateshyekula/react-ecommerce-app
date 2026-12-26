@@ -5,11 +5,10 @@ import {
   useRef,
   useState,
   type MouseEvent,
-  type SyntheticEvent
 } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 
-import Button from "../common/Button";
 import Loader from "../common/Loader";
 
 import { useCart } from "../../context/useCart";
@@ -17,12 +16,11 @@ import { useWishlist } from "../../context/useWishlist";
 
 import { productService } from "../../services/productService";
 
-import type { Product } from "../../types/product";
+import type { Product, ProductSizeOption } from "../../types/product";
 
-import {
-  formatCurrency,
-  getDiscountedPrice
-} from "../../utils/currencyFormatter";
+import { getDiscountedPrice } from "../../utils/currencyFormatter";
+
+import "../../styles/products.css";
 
 /* ==========================================================================
    Types
@@ -33,15 +31,19 @@ interface ViewSimilarModalProps {
   onClose: () => void;
 }
 
-type ProductSizeOption = { size: string };
-
 /* ==========================================================================
    Constants
    ========================================================================== */
 
 const MAX_SIMILAR_PRODUCTS = 8;
 const MAX_VISIBLE_SIZES = 4;
-const FALLBACK_PRODUCT_IMAGE = "/placeholder-image.png";
+
+const PASTEL_BACKGROUNDS = [
+  "product-bg-mint",
+  "product-bg-blue",
+  "product-bg-peach",
+  "product-bg-pink",
+] as const;
 
 const FOCUSABLE_ELEMENT_SELECTOR = [
   "a[href]",
@@ -49,89 +51,83 @@ const FOCUSABLE_ELEMENT_SELECTOR = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
-  ':not([tabindex="-1"])'
+  ':not([tabindex="-1"])',
 ].join(",");
 
 /* ==========================================================================
-   Product Helpers
+   Helpers
    ========================================================================== */
+
+const formatRsPrice = (amount: number): string => {
+  return `Rs. ${Math.round(amount).toLocaleString("en-IN")}`;
+};
+
+const getPastelClass = (id: string): string => {
+  let hash = 0;
+
+  for (let index = 0; index < id.length; index += 1) {
+    hash = (hash + id.charCodeAt(index)) % PASTEL_BACKGROUNDS.length;
+  }
+
+  return PASTEL_BACKGROUNDS[hash];
+};
+
+const isImageUrl = (image: string): boolean => {
+  const normalizedImage = image.trim().toLowerCase();
+
+  return (
+    normalizedImage.startsWith("http://") ||
+    normalizedImage.startsWith("https://") ||
+    normalizedImage.startsWith("data:image/") ||
+    normalizedImage.startsWith("blob:") ||
+    normalizedImage.startsWith("/") ||
+    normalizedImage.startsWith("./") ||
+    normalizedImage.startsWith("../") ||
+    normalizedImage.endsWith(".jpg") ||
+    normalizedImage.endsWith(".jpeg") ||
+    normalizedImage.endsWith(".png") ||
+    normalizedImage.endsWith(".webp") ||
+    normalizedImage.endsWith(".gif") ||
+    normalizedImage.endsWith(".avif")
+  );
+};
 
 const getProductImage = (product: Product): string => {
   const productMedia = product.media ?? [];
-
   const firstProductImage = productMedia.find(
     (mediaItem) =>
-      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim())
+      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim()),
   );
 
   if (firstProductImage?.url?.trim()) {
     return firstProductImage.url.trim();
   }
 
-  if (product.image?.trim()) {
-    return product.image.trim();
-  }
-
-  return FALLBACK_PRODUCT_IMAGE;
+  return product.image?.trim() ?? "";
 };
 
 const getProductImageAlt = (product: Product): string => {
   const productMedia = product.media ?? [];
-
   const firstProductImage = productMedia.find(
     (mediaItem) =>
-      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim())
+      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim()),
   );
 
-  const mediaAlt = firstProductImage?.alt?.trim();
-
-  if (mediaAlt) {
-    return mediaAlt;
-  }
-
-  return product.name;
+  return firstProductImage?.alt?.trim() || product.name;
 };
 
-const handleProductImageError = (
-  event: SyntheticEvent<HTMLImageElement>
-): void => {
-  const imageElement = event.currentTarget;
-  const currentSource = imageElement.getAttribute("src");
-
-  if (
-    currentSource === FALLBACK_PRODUCT_IMAGE ||
-    currentSource?.endsWith(FALLBACK_PRODUCT_IMAGE)
-  ) {
-    return;
-  }
-
-  imageElement.src = FALLBACK_PRODUCT_IMAGE;
-};
-
-const hasSizeOptions = (product: Product): boolean => {
-  if (!product.sizeOptions || product.sizeOptions.length === 0) {
-    return false;
-  }
-
-  return product.sizeOptions.some((opt: string | ProductSizeOption) => {
-    const sizeVal = typeof opt === "string" ? opt : opt?.size;
-    return Boolean(sizeVal?.trim());
-  });
+const getSizeLabel = (option: string | ProductSizeOption): string => {
+  return typeof option === "string" ? option : option?.size ?? "";
 };
 
 const getVisibleSizes = (product: Product): string[] => {
   const uniqueSizes = new Map<string, string>();
 
   product.sizeOptions?.forEach((opt: string | ProductSizeOption) => {
-    const sizeVal = typeof opt === "string" ? opt : opt?.size;
-    const trimmedSize = sizeVal?.trim();
-
-    if (!trimmedSize) {
-      return;
-    }
+    const trimmedSize = getSizeLabel(opt).trim();
+    if (!trimmedSize) return;
 
     const normalizedKey = trimmedSize.toLowerCase();
-
     if (!uniqueSizes.has(normalizedKey)) {
       uniqueSizes.set(normalizedKey, trimmedSize);
     }
@@ -140,17 +136,9 @@ const getVisibleSizes = (product: Product): string[] => {
   return Array.from(uniqueSizes.values());
 };
 
-/* ==========================================================================
-   Rating Helpers
-   ========================================================================== */
-
 const formatRating = (rating: number): string => {
-  if (!Number.isFinite(rating)) {
-    return "0.0";
-  }
-
-  const normalizedRating = Math.min(5, Math.max(0, rating));
-  return normalizedRating.toFixed(1);
+  if (!Number.isFinite(rating)) return "0.0";
+  return Math.min(5, Math.max(0, rating)).toFixed(1);
 };
 
 const getRatingCount = (product: Product): number | null => {
@@ -170,17 +158,13 @@ const getRatingCount = (product: Product): number | null => {
 const formatRatingCount = (count: number): string => {
   return new Intl.NumberFormat("en-IN", {
     notation: count >= 1000 ? "compact" : "standard",
-    maximumFractionDigits: 1
+    maximumFractionDigits: 1,
   }).format(Math.max(0, count));
 };
 
-/* ==========================================================================
-   Similarity Helpers
-   ========================================================================== */
-
 const calculateSimilarityScore = (
   candidateProduct: Product,
-  currentProduct: Product
+  currentProduct: Product,
 ): number => {
   let score = 0;
 
@@ -190,14 +174,14 @@ const calculateSimilarityScore = (
 
   const candidateBrand = candidateProduct.brand.trim().toLowerCase();
   const currentBrand = currentProduct.brand.trim().toLowerCase();
-
   if (candidateBrand && candidateBrand === currentBrand) {
     score += 40;
   }
 
-  const candidateSubcategory = candidateProduct.subcategory?.trim().toLowerCase();
+  const candidateSubcategory = candidateProduct.subcategory
+    ?.trim()
+    .toLowerCase();
   const currentSubcategory = currentProduct.subcategory?.trim().toLowerCase();
-
   if (
     candidateSubcategory &&
     currentSubcategory &&
@@ -208,12 +192,11 @@ const calculateSimilarityScore = (
 
   const currentProductPrice = getDiscountedPrice(
     currentProduct.price,
-    currentProduct.discount
+    currentProduct.discount,
   );
-
   const candidateProductPrice = getDiscountedPrice(
     candidateProduct.price,
-    candidateProduct.discount
+    candidateProduct.discount,
   );
 
   if (currentProductPrice > 0 && candidateProductPrice > 0) {
@@ -221,13 +204,9 @@ const calculateSimilarityScore = (
       Math.abs(candidateProductPrice - currentProductPrice) /
       currentProductPrice;
 
-    if (priceDifferenceRatio <= 0.1) {
-      score += 25;
-    } else if (priceDifferenceRatio <= 0.25) {
-      score += 15;
-    } else if (priceDifferenceRatio <= 0.5) {
-      score += 5;
-    }
+    if (priceDifferenceRatio <= 0.1) score += 25;
+    else if (priceDifferenceRatio <= 0.25) score += 15;
+    else if (priceDifferenceRatio <= 0.5) score += 5;
   }
 
   if (Number.isFinite(candidateProduct.rating)) {
@@ -239,26 +218,16 @@ const calculateSimilarityScore = (
 
 const sortSimilarProducts = (
   products: Product[],
-  currentProduct: Product
+  currentProduct: Product,
 ): Product[] => {
   return [...products].sort((firstProduct, secondProduct) => {
-    const firstScore = calculateSimilarityScore(
-      firstProduct,
-      currentProduct
-    );
-    const secondScore = calculateSimilarityScore(
-      secondProduct,
-      currentProduct
-    );
+    const firstScore = calculateSimilarityScore(firstProduct, currentProduct);
+    const secondScore = calculateSimilarityScore(secondProduct, currentProduct);
 
-    if (secondScore !== firstScore) {
-      return secondScore - firstScore;
-    }
-
+    if (secondScore !== firstScore) return secondScore - firstScore;
     if (secondProduct.rating !== firstProduct.rating) {
       return secondProduct.rating - firstProduct.rating;
     }
-
     if (secondProduct.discount !== firstProduct.discount) {
       return secondProduct.discount - firstProduct.discount;
     }
@@ -268,13 +237,10 @@ const sortSimilarProducts = (
 };
 
 /* ==========================================================================
-   View Similar Modal Component
+   View Similar Halfcard Slide-Over Drawer (Myntra Exact Style)
    ========================================================================== */
 
-const ViewSimilarModal = ({
-  product,
-  onClose
-}: ViewSimilarModalProps) => {
+const ViewSimilarModal = ({ product, onClose }: ViewSimilarModalProps) => {
   const generatedId = useId();
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -285,6 +251,7 @@ const ViewSimilarModal = ({
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
@@ -292,62 +259,58 @@ const ViewSimilarModal = ({
   const modalDescriptionId = `${generatedId}-description`;
 
   const modalTitle = useMemo(() => {
-    return `Similar ${product.category} Products`;
+    return `Similar ${product.category}`;
   }, [product.category]);
 
-  /* ==========================================================================
-     Load Similar Products
-     ========================================================================== */
-
+  /* ---------------- Load Similar Products ---------------- */
   useEffect(() => {
-  let isMounted = true;
+    let isMounted = true;
 
-  const loadSimilarProducts = async (): Promise<void> => {
-    try {
-      setIsLoading(true);
-      setErrorMessage("");
-      setSimilarProducts([]);
+    const loadSimilarProducts = async (): Promise<void> => {
+      try {
+        setIsLoading(true);
+        setErrorMessage("");
+        setSimilarProducts([]);
+        setFailedImages({});
 
-      const categoryProducts =
-        await productService.getProductsByCategory(product.category);
+        const categoryProducts = await productService.getProductsByCategory(
+          product.category,
+        );
 
-      if (!isMounted) return;
+        if (!isMounted) return;
 
-      const filteredProducts = categoryProducts.filter(
-        (candidateProduct) => candidateProduct.id !== product.id
-      );
+        const filteredProducts = categoryProducts.filter(
+          (candidateProduct) => candidateProduct.id !== product.id,
+        );
 
-      const sortedProducts = sortSimilarProducts(
-        filteredProducts,
-        product
-      ).slice(0, MAX_SIMILAR_PRODUCTS);
+        const sortedProducts = sortSimilarProducts(
+          filteredProducts,
+          product,
+        ).slice(0, MAX_SIMILAR_PRODUCTS);
 
-      setSimilarProducts(sortedProducts);
-    } catch {
-      if (!isMounted) return;
+        setSimilarProducts(sortedProducts);
+      } catch {
+        if (!isMounted) return;
 
-      setSimilarProducts([]);
-      setErrorMessage(
-        "Unable to load similar products. Please make sure JSON Server is running."
-      );
-    } finally {
-      if (isMounted) {
-        setIsLoading(false);
+        setSimilarProducts([]);
+        setErrorMessage(
+          "Unable to load similar products. Please make sure JSON Server is running.",
+        );
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
-    }
-  };
+    };
 
-  void loadSimilarProducts();
+    void loadSimilarProducts();
 
-  return () => {
-    isMounted = false;
-  };
-}, [product]); // <-- Clean single dependency
+    return () => {
+      isMounted = false;
+    };
+  }, [product]);
 
-  /* ==========================================================================
-     Body Scroll Lock and Focus Restoration
-     ========================================================================== */
-
+  /* ---------------- Body Scroll Lock & Focus Restoration ---------------- */
   useEffect(() => {
     previouslyFocusedElementRef.current =
       document.activeElement instanceof HTMLElement
@@ -370,10 +333,7 @@ const ViewSimilarModal = ({
     };
   }, []);
 
-  /* ==========================================================================
-     Escape and Focus Trap
-     ========================================================================== */
-
+  /* ---------------- Escape & Focus Trap ---------------- */
   useEffect(() => {
     const handleDocumentKeyDown = (event: globalThis.KeyboardEvent): void => {
       if (event.key === "Escape") {
@@ -382,15 +342,13 @@ const ViewSimilarModal = ({
         return;
       }
 
-      if (event.key !== "Tab") {
-        return;
-      }
+      if (event.key !== "Tab") return;
 
       const dialogElement = dialogRef.current;
       if (!dialogElement) return;
 
       const focusableElements = Array.from(
-        dialogElement.querySelectorAll<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)
+        dialogElement.querySelectorAll<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR),
       ).filter((element) => {
         const isDisabled = element.hasAttribute("disabled");
         const isAriaHidden = element.getAttribute("aria-hidden") === "true";
@@ -406,12 +364,14 @@ const ViewSimilarModal = ({
       }
 
       const firstFocusableElement = focusableElements[0];
-      const lastFocusableElement = focusableElements[focusableElements.length - 1];
+      const lastFocusableElement =
+        focusableElements[focusableElements.length - 1];
       const activeElement = document.activeElement;
 
       if (
         event.shiftKey &&
-        (activeElement === firstFocusableElement || activeElement === dialogElement)
+        (activeElement === firstFocusableElement ||
+          activeElement === dialogElement)
       ) {
         event.preventDefault();
         lastFocusableElement.focus();
@@ -431,10 +391,6 @@ const ViewSimilarModal = ({
     };
   }, [onClose]);
 
-  /* ==========================================================================
-     Handlers
-     ========================================================================== */
-
   const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>): void => {
     if (event.target === event.currentTarget) {
       onClose();
@@ -442,28 +398,26 @@ const ViewSimilarModal = ({
   };
 
   const handleAddToCart = (selectedProduct: Product): void => {
-    const selectedProductHasSizes = hasSizeOptions(selectedProduct);
-
-    if (selectedProduct.stock <= 0 || selectedProductHasSizes) {
+    const visibleSizes = getVisibleSizes(selectedProduct);
+    if (selectedProduct.stock <= 0 || visibleSizes.length > 0) {
       return;
     }
 
     addToCart(selectedProduct);
   };
 
-  const handleWishlistClick = (selectedProduct: Product): void => {
-    toggleWishlist(selectedProduct);
+  const handleImageFailed = (productId: string): void => {
+    setFailedImages((prev) => ({ ...prev, [productId]: true }));
   };
 
-  /* ==========================================================================
-     Render
-     ========================================================================== */
-
-  return (
-    <div className="view-similar-overlay" onMouseDown={handleBackdropMouseDown}>
+  return createPortal(
+    <div
+      className="halfcard-leftCardContainer"
+      onMouseDown={handleBackdropMouseDown}
+    >
       <div
         ref={dialogRef}
-        className="view-similar-modal"
+        className="halfcard-narrowLeftCard"
         role="dialog"
         aria-modal="true"
         aria-labelledby={modalTitleId}
@@ -471,115 +425,120 @@ const ViewSimilarModal = ({
         tabIndex={-1}
       >
         {/* Header */}
-        <header className="view-similar-header">
-          <div>
-            <h2 id={modalTitleId} className="view-similar-title">
+        <header className="halfcard-paddedHeader">
+          <div className="halfcard-headerText">
+            <h2 id={modalTitleId} className="halfcard-actualHeader">
               {modalTitle}
             </h2>
-
-            <p id={modalDescriptionId} className="view-similar-description">
-              Products related to <strong>{product.name}</strong>.
+            <p id={modalDescriptionId} className="halfcard-subHeader">
+              Inspired by <strong>{product.name}</strong>
             </p>
           </div>
 
           <button
             ref={closeButtonRef}
             type="button"
-            className="btn btn-light view-similar-close"
+            className="halfcard-closeBtn"
             onClick={onClose}
-            aria-label="Close similar products modal"
+            aria-label="Close similar products drawer"
           >
-            <i className="bi bi-x-lg" aria-hidden="true" />
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 14 14"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M10.5 3.5L3.5 10.5M3.5 3.5L10.5 10.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
         </header>
 
         {/* Body */}
-        <div className="view-similar-body">
+        <div className="halfcard-body">
           {isLoading ? <Loader message="Loading similar products..." /> : null}
 
           {!isLoading && errorMessage ? (
-            <div className="alert alert-danger" role="alert">
-              <i className="bi bi-exclamation-circle me-2" aria-hidden="true" />
-              {errorMessage}
+            <div className="halfcard-errorBox" role="alert">
+              <p>{errorMessage}</p>
             </div>
           ) : null}
 
           {!isLoading && !errorMessage && similarProducts.length === 0 ? (
-            <div className="view-similar-empty" role="status">
-              <span className="view-similar-empty-icon">
-                <i className="bi bi-box-seam" aria-hidden="true" />
-              </span>
-
-              <div>
-                <h3>No similar products found</h3>
-                <p>There are no other products available in this category.</p>
-              </div>
+            <div className="halfcard-emptyBox" role="status">
+              <h3>No similar products found</h3>
+              <p>There are no other products available in this category.</p>
             </div>
           ) : null}
 
           {!isLoading && !errorMessage && similarProducts.length > 0 ? (
-            <div className="view-similar-grid">
+            <ul className="halfcard-grid">
               {similarProducts.map((similarProduct) => {
                 const discountedPrice = getDiscountedPrice(
                   similarProduct.price,
-                  similarProduct.discount
+                  similarProduct.discount,
                 );
-
-                const savedAmount = Math.max(
-                  0,
-                  similarProduct.price - discountedPrice
-                );
-
-                const productHasSizes = hasSizeOptions(similarProduct);
                 const visibleSizes = getVisibleSizes(similarProduct);
+                const productHasSizes = visibleSizes.length > 0;
                 const isOutOfStock = similarProduct.stock <= 0;
                 const isWishlisted = isInWishlist(similarProduct.id);
                 const ratingCount = getRatingCount(similarProduct);
                 const productImage = getProductImage(similarProduct);
                 const productImageAlt = getProductImageAlt(similarProduct);
+                const showImage =
+                  Boolean(productImage) &&
+                  isImageUrl(productImage) &&
+                  !failedImages[similarProduct.id];
 
                 return (
-                  <article
-                    className={`view-similar-card ${
-                      isOutOfStock ? "view-similar-card-out-of-stock" : ""
-                    }`.trim()}
-                    key={similarProduct.id}
-                  >
-                    {/* Product Media */}
-                    <div className="view-similar-card-media">
+                  <li className="halfcard-card" key={similarProduct.id}>
+                    <div className="halfcard-cardMedia">
                       <Link
                         to={`/products/${similarProduct.id}`}
                         onClick={onClose}
-                        className="view-similar-image-link"
+                        className="halfcard-imageLink"
                         aria-label={`View details for ${similarProduct.name}`}
                       >
-                        <img
-                          src={productImage}
-                          alt={productImageAlt}
-                          onError={handleProductImageError}
-                          loading="lazy"
-                        />
+                        <div
+                          className={`halfcard-imageBox ${
+                            !showImage ? getPastelClass(similarProduct.id) : ""
+                          }`.trim()}
+                        >
+                          {showImage ? (
+                            <img
+                              src={productImage}
+                              alt={productImageAlt}
+                              onError={() =>
+                                handleImageFailed(similarProduct.id)
+                              }
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="product-imagePlaceholder">
+                              <strong>{similarProduct.name}</strong>
+                            </div>
+                          )}
+
+                          {isOutOfStock ? (
+                            <div className="product-outOfStockBadge">
+                              <span>Out of Stock</span>
+                            </div>
+                          ) : null}
+                        </div>
                       </Link>
 
-                      {similarProduct.discount > 0 ? (
-                        <span className="view-similar-discount">
-                          {similarProduct.discount}% OFF
-                        </span>
-                      ) : null}
-
-                      {isOutOfStock ? (
-                        <span className="view-similar-stock-badge">
-                          Out of Stock
-                        </span>
-                      ) : null}
-
-                      {/* Wishlist Button */}
                       <button
                         type="button"
-                        className={`view-similar-wishlist ${
-                          isWishlisted ? "active" : ""
+                        className={`halfcard-wishlistBtn ${
+                          isWishlisted ? "halfcard-wishlistBtn--active" : ""
                         }`.trim()}
-                        onClick={() => handleWishlistClick(similarProduct)}
+                        onClick={() => toggleWishlist(similarProduct)}
                         aria-label={
                           isWishlisted
                             ? `Remove ${similarProduct.name} from wishlist`
@@ -587,48 +546,53 @@ const ViewSimilarModal = ({
                         }
                         aria-pressed={isWishlisted}
                       >
-                        <i
-                          className={
-                            isWishlisted ? "bi bi-heart-fill" : "bi bi-heart"
-                          }
-                          aria-hidden="true"
-                        />
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill={isWishlisted ? "currentColor" : "none"}
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        </svg>
                       </button>
 
-                      {/* Rating */}
-                      <div
-                        className="view-similar-rating"
-                        aria-label={`${formatRating(
-                          similarProduct.rating
-                        )} out of 5 stars${
-                          ratingCount !== null
-                            ? ` from ${ratingCount} ratings`
-                            : ""
-                        }`}
-                      >
-                        <i className="bi bi-star-fill" aria-hidden="true" />
-                        <span>{formatRating(similarProduct.rating)}</span>
-
-                        {ratingCount !== null ? (
-                          <>
-                            <span
-                              className="view-similar-rating-separator"
-                              aria-hidden="true"
+                      {similarProduct.rating > 0 ? (
+                        <div className="product-ratingsContainer">
+                          <span>{formatRating(similarProduct.rating)}</span>
+                          <span className="product-starIcon" aria-hidden="true">
+                            <svg
+                              width="10"
+                              height="10"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              xmlns="http://www.w3.org/2000/svg"
                             >
-                              |
+                              <path d="M12 2L14.95 8.63L22 9.27L16.65 13.97L18.18 21L12 17.27L5.82 21L7.35 13.97L2 9.27L9.05 8.63L12 2Z" />
+                            </svg>
+                          </span>
+                          {ratingCount !== null ? (
+                            <span className="product-ratingsCount">
+                              <span
+                                className="product-separator"
+                                aria-hidden="true"
+                              >
+                                |
+                              </span>
+                              {formatRatingCount(ratingCount)}
                             </span>
-                            <span>{formatRatingCount(ratingCount)}</span>
-                          </>
-                        ) : null}
-                      </div>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </div>
 
-                    {/* Product Details */}
-                    <div className="view-similar-card-body">
+                    <div className="halfcard-cardInfo">
                       <Link
                         to={`/products/${similarProduct.id}`}
                         onClick={onClose}
-                        className="view-similar-brand"
+                        className="halfcard-brand"
                       >
                         {similarProduct.brand}
                       </Link>
@@ -636,101 +600,84 @@ const ViewSimilarModal = ({
                       <Link
                         to={`/products/${similarProduct.id}`}
                         onClick={onClose}
-                        className="view-similar-product-title"
+                        className="halfcard-productTitle"
                       >
                         {similarProduct.name}
                       </Link>
 
-                      {visibleSizes.length > 0 ? (
-                        <p className="view-similar-sizes">
-                          <span>Sizes:</span>{" "}
-                          <strong>
-                            {visibleSizes
-                              .slice(0, MAX_VISIBLE_SIZES)
-                              .join(", ")}
-                          </strong>
-                          {visibleSizes.length > MAX_VISIBLE_SIZES ? (
-                            <span>
-                              {" "}
-                              +{visibleSizes.length - MAX_VISIBLE_SIZES} more
-                            </span>
-                          ) : null}
+                      {productHasSizes ? (
+                        <p className="halfcard-sizes">
+                          Sizes:{" "}
+                          <span>
+                            {visibleSizes.slice(0, MAX_VISIBLE_SIZES).join(", ")}
+                            {visibleSizes.length > MAX_VISIBLE_SIZES
+                              ? ` +${visibleSizes.length - MAX_VISIBLE_SIZES}`
+                              : ""}
+                          </span>
                         </p>
                       ) : null}
 
-                      <div className="view-similar-price-row">
-                        <span className="view-similar-current-price">
-                          {formatCurrency(discountedPrice)}
+                      <div className="product-price">
+                        <span className="product-discountedPrice">
+                          {formatRsPrice(discountedPrice)}
                         </span>
 
                         {similarProduct.discount > 0 ? (
-                          <span className="view-similar-original-price">
-                            {formatCurrency(similarProduct.price)}
-                          </span>
+                          <>
+                            <span className="product-strike">
+                              {formatRsPrice(similarProduct.price)}
+                            </span>
+                            <span className="product-discountPercentage">
+                              ({similarProduct.discount}% OFF)
+                            </span>
+                          </>
                         ) : null}
                       </div>
 
-                      {savedAmount > 0 ? (
-                        <p className="view-similar-save">
-                          You save <strong>{formatCurrency(savedAmount)}</strong>
-                        </p>
-                      ) : null}
-
-                      {/* Product Action */}
-                      {productHasSizes ? (
-                        isOutOfStock ? (
+                      <div className="halfcard-cardAction">
+                        {productHasSizes ? (
+                          isOutOfStock ? (
+                            <button
+                              type="button"
+                              className="halfcard-actionBtn halfcard-actionBtn--disabled"
+                              disabled
+                            >
+                              Out of Stock
+                            </button>
+                          ) : (
+                            <Link
+                              to={`/products/${similarProduct.id}`}
+                              onClick={onClose}
+                              className="halfcard-actionBtn halfcard-actionBtn--primary"
+                            >
+                              Select Size
+                            </Link>
+                          )
+                        ) : (
                           <button
                             type="button"
-                            className="btn btn-secondary view-similar-action"
-                            disabled
-                          >
-                            <i
-                              className="bi bi-x-circle me-2"
-                              aria-hidden="true"
-                            />
-                            Out of Stock
-                          </button>
-                        ) : (
-                          <Link
-                            to={`/products/${similarProduct.id}`}
-                            onClick={onClose}
-                            className="btn btn-primary view-similar-action"
-                          >
-                            <i
-                              className="bi bi-rulers me-2"
-                              aria-hidden="true"
-                            />
-                            Select Size
-                          </Link>
-                        )
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="primary"
-                          className="view-similar-action"
-                          disabled={isOutOfStock}
-                          onClick={() => handleAddToCart(similarProduct)}
-                        >
-                          <i
-                            className={
+                            className={`halfcard-actionBtn ${
                               isOutOfStock
-                                ? "bi bi-x-circle me-2"
-                                : "bi bi-cart-plus me-2"
-                            }
-                            aria-hidden="true"
-                          />
-                          {isOutOfStock ? "Out of Stock" : "Add to Cart"}
-                        </Button>
-                      )}
+                                ? "halfcard-actionBtn--disabled"
+                                : "halfcard-actionBtn--primary"
+                            }`}
+                            disabled={isOutOfStock}
+                            onClick={() => handleAddToCart(similarProduct)}
+                          >
+                            {isOutOfStock ? "Out of Stock" : "Add to Bag"}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </article>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

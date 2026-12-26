@@ -122,6 +122,17 @@ export type ProductSortOption =
 
 export type ProductViewMode = "grid" | "list";
 
+export interface ProductAttributeFacetOption {
+  value: string;
+  count: number;
+}
+
+export interface ProductAttributeFacet {
+  key: string;
+  label: string;
+  options: ProductAttributeFacetOption[];
+}
+
 export interface ProductFilters {
   searchText: string;
   gender: ProductGenderFilter;
@@ -135,6 +146,8 @@ export interface ProductFilters {
   discount: DiscountFilter;
   availability: AvailabilityFilter;
   sortBy: ProductSortOption;
+  countryOfOrigin?: string;
+  attributes?: Record<string, string[]>;
 }
 
 /* ==========================================================================

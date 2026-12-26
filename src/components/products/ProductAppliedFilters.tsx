@@ -4,7 +4,7 @@ interface ProductAppliedFiltersProps {
   filters: ProductFilters;
   onFilterChange: <K extends keyof ProductFilters>(
     key: K,
-    value: ProductFilters[K]
+    value: ProductFilters[K],
   ) => void;
   onClearFilters: () => void;
 }
@@ -20,17 +20,17 @@ const priceRangeLabels: Record<
   Exclude<ProductFilters["priceRange"], "">,
   string
 > = {
-  BELOW_1000: "Below ₹1,000",
-  BETWEEN_1000_10000: "₹1,000 - ₹10,000",
-  BETWEEN_10000_50000: "₹10,000 - ₹50,000",
-  ABOVE_50000: "Above ₹50,000"
+  BELOW_1000: "Below Rs. 1,000",
+  BETWEEN_1000_10000: "Rs. 1,000 - Rs. 10,000",
+  BETWEEN_10000_50000: "Rs. 10,000 - Rs. 50,000",
+  ABOVE_50000: "Above Rs. 50,000",
 };
 
 const ratingLabels: Record<Exclude<ProductFilters["rating"], "">, string> = {
   ABOVE_5: "5★ and above",
   ABOVE_4: "4★ and above",
   ABOVE_3: "3★ and above",
-  ABOVE_2: "2★ and above"
+  ABOVE_2: "2★ and above",
 };
 
 const discountLabels: Record<
@@ -45,7 +45,7 @@ const discountLabels: Record<
   ABOVE_60: "60% and above",
   ABOVE_70: "70% and above",
   ABOVE_80: "80% and above",
-  ABOVE_90: "90% and above"
+  ABOVE_90: "90% and above",
 };
 
 const availabilityLabels: Record<
@@ -53,93 +53,93 @@ const availabilityLabels: Record<
   string
 > = {
   IN_STOCK: "In Stock",
-  OUT_OF_STOCK: "Out of Stock"
+  OUT_OF_STOCK: "Out of Stock",
 };
 
 const formatPrice = (price: number): string => {
   if (price >= MAX_PRICE) {
-    return "₹1,00,000+";
+    return "Rs. 1,00,000+";
   }
 
-  return `₹${price.toLocaleString("en-IN")}`;
+  return `Rs. ${price.toLocaleString("en-IN")}`;
 };
 
 const ProductAppliedFilters = ({
   filters,
   onFilterChange,
-  onClearFilters
+  onClearFilters,
 }: ProductAppliedFiltersProps) => {
   const chips: FilterChip[] = [];
 
   if (filters.searchText) {
     chips.push({
       key: "searchText",
-      label: `Search: ${filters.searchText}`
+      label: `Search: ${filters.searchText}`,
     });
   }
 
   if (filters.gender) {
     chips.push({
       key: "gender",
-      label: filters.gender
+      label: filters.gender,
     });
   }
 
   if (filters.category) {
     chips.push({
       key: "category",
-      label: filters.category
+      label: filters.category,
     });
   }
 
   if (filters.brand) {
     chips.push({
       key: "brand",
-      label: filters.brand
+      label: filters.brand,
     });
   }
 
   if (filters.color) {
     chips.push({
       key: "color",
-      label: filters.color
+      label: filters.color,
     });
   }
 
   if (filters.priceMin > 0 || filters.priceMax < MAX_PRICE) {
     chips.push({
       key: "priceMin",
-      label: `Price: ${formatPrice(filters.priceMin)} - ${formatPrice(
-        filters.priceMax
-      )}`
+      label: `${formatPrice(filters.priceMin)} - ${formatPrice(
+        filters.priceMax,
+      )}`,
     });
   }
 
   if (filters.priceRange) {
     chips.push({
       key: "priceRange",
-      label: priceRangeLabels[filters.priceRange]
+      label: priceRangeLabels[filters.priceRange],
     });
   }
 
   if (filters.rating) {
     chips.push({
       key: "rating",
-      label: ratingLabels[filters.rating]
+      label: ratingLabels[filters.rating],
     });
   }
 
   if (filters.discount) {
     chips.push({
       key: "discount",
-      label: discountLabels[filters.discount]
+      label: discountLabels[filters.discount],
     });
   }
 
   if (filters.availability) {
     chips.push({
       key: "availability",
-      label: availabilityLabels[filters.availability]
+      label: availabilityLabels[filters.availability],
     });
   }
 
@@ -205,24 +205,41 @@ const ProductAppliedFilters = ({
   };
 
   return (
-    <div className="product-applied-filters">
-      <div className="product-applied-filter-list">
+    <div className="filter-summary-selectedFilterContainer">
+      <ul className="filter-summary-filterList">
         {chips.map((chip) => (
-          <button
-            key={`${String(chip.key)}-${chip.label}`}
-            type="button"
-            className="product-applied-filter-chip"
-            onClick={() => handleRemoveFilter(chip.key)}
-          >
-            <span>{chip.label}</span>
-            <i className="bi bi-x-lg" />
-          </button>
+          <li key={`${String(chip.key)}-${chip.label}`}>
+            <button
+              type="button"
+              className="filter-summary-filter"
+              onClick={() => handleRemoveFilter(chip.key)}
+              aria-label={`Remove filter ${chip.label}`}
+            >
+              <span>{chip.label}</span>
+              <span className="filter-summary-removeIcon" aria-hidden="true">
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M9 3L3 9M3 3L9 9"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <button
         type="button"
-        className="product-applied-filter-clear"
+        className="filter-summary-clearBtn"
         onClick={onClearFilters}
       >
         Clear All

@@ -3,13 +3,13 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type MouseEvent
+  type MouseEvent,
 } from "react";
 
 import type {
+  ProductAttributeFacet,
   ProductFilters,
   ProductSortOption,
-  ProductViewMode
 } from "../../types/product";
 
 /* ==========================================================================
@@ -20,55 +20,33 @@ interface ProductListingToolbarProps {
   title: string;
   totalCount: number;
   filteredCount: number;
-  showHeading?: boolean;
   sortBy: ProductFilters["sortBy"];
-  viewMode: ProductViewMode;
   onSortChange: (sortBy: ProductFilters["sortBy"]) => void;
-  onViewModeChange: (viewMode: ProductViewMode) => void;
   onOpenMobileFilters: () => void;
+  attributeFacets?: ProductAttributeFacet[];
+  selectedAttributes?: Record<string, string[]>;
+  onToggleAttribute?: (facetKey: string, value: string) => void;
+  onClearAttributeFacet?: (facetKey: string) => void;
 }
 
 interface SortOption {
   value: ProductSortOption;
   label: string;
-  description: string;
 }
 
 /* ==========================================================================
    Constants
    ========================================================================== */
 
+const DEFAULT_VISIBLE_FACETS = 7;
+
 const sortOptions: SortOption[] = [
-  {
-    value: "RELEVANCE",
-    label: "Recommended",
-    description: "Show the most relevant products first."
-  },
-  {
-    value: "PRICE_LOW_TO_HIGH",
-    label: "Price: Low to High",
-    description: "Show lower-priced products first."
-  },
-  {
-    value: "PRICE_HIGH_TO_LOW",
-    label: "Price: High to Low",
-    description: "Show higher-priced products first."
-  },
-  {
-    value: "RATING_HIGH_TO_LOW",
-    label: "Customer Rating",
-    description: "Show higher-rated products first."
-  },
-  {
-    value: "DISCOUNT_HIGH_TO_LOW",
-    label: "Better Discount",
-    description: "Show products with higher discounts first."
-  },
-  {
-    value: "STOCK_HIGH_TO_LOW",
-    label: "Availability",
-    description: "Show products with higher stock availability first."
-  }
+  { value: "RELEVANCE", label: "Recommended" },
+  { value: "DISCOUNT_HIGH_TO_LOW", label: "Better Discount" },
+  { value: "PRICE_HIGH_TO_LOW", label: "Price: High to Low" },
+  { value: "PRICE_LOW_TO_HIGH", label: "Price: Low to High" },
+  { value: "RATING_HIGH_TO_LOW", label: "Customer Rating" },
+  { value: "STOCK_HIGH_TO_LOW", label: "Availability" },
 ];
 
 /* ==========================================================================
@@ -82,65 +60,74 @@ const getSortLabel = (sortValue: ProductFilters["sortBy"]): string => {
   );
 };
 
-const formatProductCount = (count: number): string => {
-  return new Intl.NumberFormat("en-IN").format(Math.max(0, count));
-};
-
 /* ==========================================================================
-   Product Listing Toolbar Component
+   Product Listing Toolbar Component (Myntra Horizontal Filters + ATSA Bar)
    ========================================================================== */
 
 const ProductListingToolbar = ({
   title,
   totalCount,
   filteredCount,
-  showHeading = true,
   sortBy,
-  viewMode,
   onSortChange,
-  onViewModeChange,
-  onOpenMobileFilters
+  onOpenMobileFilters,
+  attributeFacets = [],
+  selectedAttributes = {},
+  onToggleAttribute,
+  onClearAttributeFacet,
 }: ProductListingToolbarProps) => {
   const sortDropdownRef = useRef<HTMLDivElement | null>(null);
-  const sortMenuRef = useRef<HTMLDivElement | null>(null);
+  const sortMenuRef = useRef<HTMLUListElement | null>(null);
   const sortToggleRef = useRef<HTMLButtonElement | null>(null);
+  const atsaContainerRef = useRef<HTMLDivElement | null>(null);
 
   const [isSortMenuOpen, setIsSortMenuOpen] = useState<boolean>(false);
-
-  const normalizedTotalCount = Math.max(0, totalCount);
-
-  const normalizedFilteredCount = Math.max(
-    0,
-    Math.min(filteredCount, normalizedTotalCount)
-  );
+  const [openFacetKey, setOpenFacetKey] = useState<string | null>(null);
+  const [showAllFacets, setShowAllFacets] = useState<boolean>(false);
 
   const activeSortLabel = getSortLabel(sortBy);
 
-  /* ==========================================================================
-     Close Dropdown on Outside Click and Escape
-     ========================================================================== */
+  const visibleFacets = showAllFacets
+    ? attributeFacets
+    : attributeFacets.slice(0, DEFAULT_VISIBLE_FACETS);
+  const hiddenFacetCount = Math.max(
+    attributeFacets.length - visibleFacets.length,
+    0,
+  );
 
+  const openFacet = attributeFacets.find((facet) => facet.key === openFacetKey);
+
+  /* ---------------- Reset ATSA Tray When Facets Hide/Change ---------------- */
   useEffect(() => {
-    if (!isSortMenuOpen) {
+    if (attributeFacets.length === 0) {
+      setOpenFacetKey(null);
+      setShowAllFacets(false);
       return;
     }
 
+    if (
+      openFacetKey &&
+      !attributeFacets.some((facet) => facet.key === openFacetKey)
+    ) {
+      setOpenFacetKey(null);
+    }
+  }, [attributeFacets, openFacetKey]);
+
+  /* ---------------- Close Sort Dropdown ---------------- */
+  useEffect(() => {
+    if (!isSortMenuOpen) return;
+
     const handleDocumentMouseDown = (event: globalThis.MouseEvent): void => {
       const clickedNode = event.target as Node;
-
       if (!sortDropdownRef.current?.contains(clickedNode)) {
         setIsSortMenuOpen(false);
       }
     };
 
     const handleDocumentKeyDown = (event: globalThis.KeyboardEvent): void => {
-      if (event.key !== "Escape") {
-        return;
-      }
-
+      if (event.key !== "Escape") return;
       event.preventDefault();
       setIsSortMenuOpen(false);
-
       window.requestAnimationFrame(() => {
         sortToggleRef.current?.focus();
       });
@@ -155,29 +142,48 @@ const ProductListingToolbar = ({
     };
   }, [isSortMenuOpen]);
 
-  /* ==========================================================================
-     Dropdown Helpers
-     ========================================================================== */
+  /* ---------------- Close ATSA Attribute Tray ---------------- */
+  useEffect(() => {
+    if (!openFacetKey) return;
+
+    const handleOutsideClick = (event: globalThis.MouseEvent): void => {
+      if (!atsaContainerRef.current?.contains(event.target as Node)) {
+        setOpenFacetKey(null);
+      }
+    };
+
+    const handleEscape = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setOpenFacetKey(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [openFacetKey]);
 
   const focusSortOptionAtIndex = (index: number): void => {
     const sortButtons =
       sortMenuRef.current?.querySelectorAll<HTMLButtonElement>(
-        '[role="menuitemradio"]'
+        '[role="menuitemradio"]',
       );
-
     sortButtons?.[index]?.focus();
   };
 
   const openSortMenu = (focusOption: boolean): void => {
+    setOpenFacetKey(null);
     setIsSortMenuOpen(true);
 
-    if (!focusOption) {
-      return;
-    }
+    if (!focusOption) return;
 
     const activeIndex = Math.max(
       0,
-      sortOptions.findIndex((option) => option.value === sortBy)
+      sortOptions.findIndex((option) => option.value === sortBy),
     );
 
     window.requestAnimationFrame(() => {
@@ -195,21 +201,16 @@ const ProductListingToolbar = ({
     }
   };
 
-  /* ==========================================================================
-     Sort Handlers
-     ========================================================================== */
-
   const handleSortToggleClick = (): void => {
     if (isSortMenuOpen) {
       closeSortMenu();
       return;
     }
-
     openSortMenu(false);
   };
 
   const handleSortToggleKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>
+    event: KeyboardEvent<HTMLButtonElement>,
   ): void => {
     switch (event.key) {
       case "ArrowDown":
@@ -218,31 +219,26 @@ const ProductListingToolbar = ({
         event.preventDefault();
         openSortMenu(true);
         break;
-
       case "ArrowUp":
         event.preventDefault();
         setIsSortMenuOpen(true);
-
         window.requestAnimationFrame(() => {
           focusSortOptionAtIndex(sortOptions.length - 1);
         });
         break;
-
       default:
         break;
     }
   };
 
-  const handleSortSelection = (
-    sortValue: ProductFilters["sortBy"]
-  ): void => {
+  const handleSortSelection = (sortValue: ProductFilters["sortBy"]): void => {
     onSortChange(sortValue);
     closeSortMenu(true);
   };
 
   const handleSortOptionKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number
+    currentIndex: number,
   ): void => {
     let nextIndex = currentIndex;
 
@@ -252,207 +248,287 @@ const ProductListingToolbar = ({
         nextIndex =
           currentIndex === sortOptions.length - 1 ? 0 : currentIndex + 1;
         break;
-
       case "ArrowUp":
         event.preventDefault();
         nextIndex =
           currentIndex === 0 ? sortOptions.length - 1 : currentIndex - 1;
         break;
-
       case "Home":
         event.preventDefault();
         nextIndex = 0;
         break;
-
       case "End":
         event.preventDefault();
         nextIndex = sortOptions.length - 1;
         break;
-
       case "Tab":
         closeSortMenu();
         return;
-
       default:
-        // Native button click handles Enter / Space automatically
         return;
     }
 
     focusSortOptionAtIndex(nextIndex);
   };
 
-  const handleSortMenuClick = (event: MouseEvent<HTMLDivElement>): void => {
+  const handleSortMenuClick = (event: MouseEvent<HTMLUListElement>): void => {
     event.stopPropagation();
   };
 
-  /* ==========================================================================
-     View Mode Handlers
-     ========================================================================== */
-
-  const handleViewModeChange = (nextViewMode: ProductViewMode): void => {
-    if (nextViewMode === viewMode) {
-      return;
-    }
-
-    onViewModeChange(nextViewMode);
+  const handleFacetToggle = (facetKey: string): void => {
+    setIsSortMenuOpen(false);
+    setOpenFacetKey((previousKey) =>
+      previousKey === facetKey ? null : facetKey,
+    );
   };
-
-  /* ==========================================================================
-     Render
-     ========================================================================== */
 
   return (
     <section
-      className="product-listing-toolbar"
-      aria-labelledby={
-        showHeading ? "product-listing-toolbar-title" : undefined
-      }
-      aria-label={showHeading ? undefined : "Product listing controls"}
+      ref={atsaContainerRef}
+      className="horizontal-filters-base"
+      aria-label={`${title} toolbar showing ${filteredCount} of ${totalCount} items`}
     >
-      {showHeading ? (
-        <div className="product-listing-toolbar-heading">
-          <div>
-            <h1
-              id="product-listing-toolbar-title"
-              className="product-listing-toolbar-title"
+      <div className="horizontal-filters-topRow">
+        {/* Dynamic Attribute Filter Chips (atsa-base) */}
+        <div className="atsa-base">
+          {attributeFacets.length > 0 ? (
+            <ul className="atsa-filters">
+              {visibleFacets.map((facet) => {
+                const selectedCount = selectedAttributes[facet.key]?.length ?? 0;
+                const isOpen = openFacetKey === facet.key;
+                const isActive = selectedCount > 0;
+
+                return (
+                  <li key={facet.key}>
+                    <button
+                      type="button"
+                      className={[
+                        "atsa-filterBtn",
+                        isActive ? "atsa-filterBtn--active" : "",
+                        isOpen ? "atsa-filterBtn--open" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      onClick={() => handleFacetToggle(facet.key)}
+                      aria-expanded={isOpen}
+                    >
+                      <h4 className="atsa-title">{facet.label}</h4>
+                      {selectedCount > 0 ? (
+                        <span className="atsa-badgeCount">{selectedCount}</span>
+                      ) : null}
+                      <span className="atsa-chevron" aria-hidden="true">
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M2.5 4.5L6 8L9.5 4.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+
+              {hiddenFacetCount > 0 ? (
+                <li>
+                  <button
+                    type="button"
+                    className="atsa-more"
+                    onClick={() => setShowAllFacets(true)}
+                  >
+                    + {hiddenFacetCount} more
+                  </button>
+                </li>
+              ) : showAllFacets &&
+                attributeFacets.length > DEFAULT_VISIBLE_FACETS ? (
+                <li>
+                  <button
+                    type="button"
+                    className="atsa-more"
+                    onClick={() => setShowAllFacets(false)}
+                  >
+                    Show less
+                  </button>
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </div>
+
+        {/* Right Controls */}
+        <div className="horizontal-filters-controls">
+          <button
+            type="button"
+            className="horizontal-filters-mobileBtn"
+            onClick={onOpenMobileFilters}
+            aria-label="Open product filters"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              {title}
-            </h1>
-
-            <p className="product-listing-toolbar-count" aria-live="polite">
-              Showing{" "}
-              <strong>{formatProductCount(normalizedFilteredCount)}</strong> of{" "}
-              <strong>{formatProductCount(normalizedTotalCount)}</strong>{" "}
-              {normalizedTotalCount === 1 ? "item" : "items"}
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Toolbar Controls */}
-      <div className="product-listing-toolbar-controls">
-        {/* Mobile Filters Button */}
-        <button
-          type="button"
-          className="btn btn-outline-primary product-listing-mobile-filter-button"
-          onClick={onOpenMobileFilters}
-          aria-label="Open product filters"
-        >
-          <i className="bi bi-funnel" aria-hidden="true" />
-          <span>Filters</span>
-        </button>
-
-        {/* Sort Dropdown */}
-        <div
-          ref={sortDropdownRef}
-          className={`dropdown product-listing-sort-dropdown ${
-            isSortMenuOpen ? "show" : ""
-          }`.trim()}
-        >
-          <button
-            ref={sortToggleRef}
-            type="button"
-            id="product-listing-sort-toggle"
-            className="btn btn-outline-secondary dropdown-toggle product-listing-sort-toggle"
-            aria-haspopup="menu"
-            aria-expanded={isSortMenuOpen}
-            aria-controls="product-listing-sort-menu"
-            onClick={handleSortToggleClick}
-            onKeyDown={handleSortToggleKeyDown}
-          >
-            <span className="product-listing-sort-prefix">Sort by:</span>
-            <strong>{activeSortLabel}</strong>
+              <path
+                d="M2 3H14L9.5 8.5V13L6.5 11.5V8.5L2 3Z"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Filters</span>
           </button>
 
+          {/* Sort Dropdown */}
           <div
-            ref={sortMenuRef}
-            id="product-listing-sort-menu"
-            className={`dropdown-menu dropdown-menu-end product-listing-sort-menu ${
-              isSortMenuOpen ? "show" : ""
+            ref={sortDropdownRef}
+            className={`horizontal-filters-sortContainer ${
+              isSortMenuOpen ? "horizontal-filters-sortContainer--open" : ""
             }`.trim()}
-            role="menu"
-            aria-labelledby="product-listing-sort-toggle"
-            onClick={handleSortMenuClick}
           >
-            <div className="product-listing-sort-menu-header">
-              <strong>Sort Products</strong>
-              <span>Choose the display order</span>
-            </div>
-
-            {sortOptions.map((option, index) => {
-              const isSelected = option.value === sortBy;
-
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="menuitemradio"
-                  className={`dropdown-item product-listing-sort-option ${
-                    isSelected ? "active" : ""
-                  }`.trim()}
-                  aria-checked={isSelected}
-                  tabIndex={isSortMenuOpen && isSelected ? 0 : -1}
-                  onClick={() => handleSortSelection(option.value)}
-                  onKeyDown={(event) =>
-                    handleSortOptionKeyDown(event, index)
-                  }
+            <button
+              ref={sortToggleRef}
+              type="button"
+              id="product-listing-sort-toggle"
+              className="sort-sortBy"
+              aria-haspopup="menu"
+              aria-expanded={isSortMenuOpen}
+              aria-controls="product-listing-sort-menu"
+              onClick={handleSortToggleClick}
+              onKeyDown={handleSortToggleKeyDown}
+            >
+              <span>
+                <span className="sort-prefix">Sort by :</span>
+                <span className="sort-selectedLabel">{activeSortLabel}</span>
+              </span>
+              <span className="sort-downArrow" aria-hidden="true">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
                 >
-                  <span className="product-listing-sort-option-content">
-                    <strong>{option.label}</strong>
-                    <small>{option.description}</small>
-                  </span>
+                  <path
+                    d="M2.5 4.5L6 8L9.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
 
-                  {isSelected ? (
-                    <i
-                      className="bi bi-check-lg product-listing-sort-check"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
+            <ul
+              ref={sortMenuRef}
+              id="product-listing-sort-menu"
+              className={`sort-list ${
+                isSortMenuOpen ? "sort-list--open" : ""
+              }`.trim()}
+              role="menu"
+              aria-labelledby="product-listing-sort-toggle"
+              onClick={handleSortMenuClick}
+            >
+              {sortOptions.map((option, index) => {
+                const isSelected = option.value === sortBy;
+
+                return (
+                  <li key={option.value} role="none">
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      className={`sort-label ${
+                        isSelected ? "sort-label--active" : ""
+                      }`.trim()}
+                      aria-checked={isSelected}
+                      tabIndex={isSortMenuOpen && isSelected ? 0 : -1}
+                      onClick={() => handleSortSelection(option.value)}
+                      onKeyDown={(event) =>
+                        handleSortOptionKeyDown(event, index)
+                      }
+                    >
+                      <span>{option.label}</span>
+                      {isSelected ? (
+                        <span className="sort-checkIcon" aria-hidden="true">
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M3 8.5L6.5 12L13 4"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
-
-        {/* View Mode Toggle */}
-        <div
-          className="btn-group product-listing-view-toggle"
-          role="group"
-          aria-label="Product display mode"
-        >
-          <button
-            type="button"
-            className={`btn ${
-              viewMode === "grid"
-                ? "btn-primary active"
-                : "btn-outline-secondary"
-            }`}
-            aria-label="Grid view"
-            aria-pressed={viewMode === "grid"}
-            title="Grid view"
-            onClick={() => handleViewModeChange("grid")}
-          >
-            <i className="bi bi-grid-3x3-gap" aria-hidden="true" />
-            <span className="visually-hidden">Grid view</span>
-          </button>
-
-          <button
-            type="button"
-            className={`btn ${
-              viewMode === "list"
-                ? "btn-primary active"
-                : "btn-outline-secondary"
-            }`}
-            aria-label="List view"
-            aria-pressed={viewMode === "list"}
-            title="List view"
-            onClick={() => handleViewModeChange("list")}
-          >
-            <i className="bi bi-list-ul" aria-hidden="true" />
-            <span className="visually-hidden">List view</span>
-          </button>
         </div>
       </div>
+
+      {/* Expandable Attribute Options Tray (atsa-atsaFiltersOptionCtn) */}
+      {openFacet ? (
+        <div className="atsa-atsaFiltersOptionCtn">
+          {(selectedAttributes[openFacet.key]?.length ?? 0) > 0 &&
+          onClearAttributeFacet ? (
+            <div className="atsa-valuesHeader">
+              <button
+                type="button"
+                className="atsa-clearFacetBtn"
+                onClick={() => onClearAttributeFacet(openFacet.key)}
+              >
+                Clear {openFacet.label}
+              </button>
+            </div>
+          ) : null}
+
+          <ul className="atsa-values">
+            {openFacet.options.map((option) => {
+              const isChecked =
+                selectedAttributes[openFacet.key]?.includes(option.value) ??
+                false;
+
+              return (
+                <li className="atsa-valueItem" key={option.value}>
+                  <label className="common-customCheckbox atsa-valueLabel">
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() =>
+                        onToggleAttribute?.(openFacet.key, option.value)
+                      }
+                    />
+                    <span className="common-checkboxIndicator" />
+                    <span>{option.value}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 };

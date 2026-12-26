@@ -1,8 +1,8 @@
 import type {
   CustomerSupportTicket,
-  SupportTicketPriority,
   SupportTicketStatus
 } from "../types/customerSupport";
+import type { SupportTicketPriority } from "../types/support";
 
 export type SupportSlaState =
   | "RESOLVED"

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CustomToastContainer } from "../components/common/CustomToast";
+import { useCustomToast } from "../components/common/useCustomToast";
 import EmptyState from "../components/common/EmptyState";
 import Loader from "../components/common/Loader";
 import CustomerCompensationPanel from "../components/returns/CustomerCompensationPanel";
@@ -8,9 +10,12 @@ import CustomerReturnHelpPanel from "../components/returns/CustomerReturnHelpPan
 import CustomerReturnQcSummaryCard from "../components/returns/CustomerReturnQcSummaryCard";
 import ReturnRequestCard from "../components/returns/ReturnRequestCard";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
 import { returnRequestService } from "../services/returnRequestService";
 import type { ReturnRequest } from "../types/returnRequest";
+
+type StatusFilter = "ALL" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+
+const RETURNS_PER_PAGE = 5;
 
 const getStringValue = (
   request: ReturnRequest,
@@ -42,7 +47,12 @@ const formatStatusText = (status: string): string => {
     .join(" ");
 };
 
-const getReturnCustomerStatusClassName = (request: ReturnRequest): string => {
+const getStatusTone = (
+  request: ReturnRequest
+): {
+  modifier: "success" | "danger" | "info" | "primary" | "warning";
+  icon: string;
+} => {
   const status = getStringValue(
     request,
     ["status", "returnStatus", "requestStatus"],
@@ -50,34 +60,105 @@ const getReturnCustomerStatusClassName = (request: ReturnRequest): string => {
   ).toUpperCase();
 
   if (["COMPLETED", "REFUND_COMPLETED", "CLOSED"].includes(status)) {
-    return "text-bg-success";
+    return { modifier: "success", icon: "bi-check-circle-fill" };
   }
 
   if (["REJECTED", "CANCELLED", "QC_REJECTED"].includes(status)) {
-    return "text-bg-danger";
+    return { modifier: "danger", icon: "bi-x-circle-fill" };
   }
 
   if (["REFUND_INITIATED", "QC_COMPLETED", "PROCESSING"].includes(status)) {
-    return "text-bg-info";
+    return { modifier: "info", icon: "bi-arrow-repeat" };
   }
 
   if (["PICKUP_ASSIGNED", "OUT_FOR_PICKUP", "PICKED_UP"].includes(status)) {
-    return "text-bg-primary";
+    return { modifier: "primary", icon: "bi-truck" };
   }
 
-  return "text-bg-warning";
+  return { modifier: "warning", icon: "bi-clock-fill" };
 };
+
+const matchesStatusFilter = (
+  request: ReturnRequest,
+  filter: StatusFilter
+): boolean => {
+  if (filter === "ALL") return true;
+
+  const status = getStringValue(
+    request,
+    ["status", "returnStatus", "requestStatus"],
+    "Pending"
+  ).toUpperCase();
+
+  if (filter === "COMPLETED") {
+    return ["COMPLETED", "REFUND_COMPLETED", "CLOSED"].includes(status);
+  }
+
+  if (filter === "CANCELLED") {
+    return ["REJECTED", "CANCELLED", "QC_REJECTED"].includes(status);
+  }
+
+  return ![
+    "COMPLETED",
+    "REFUND_COMPLETED",
+    "CLOSED",
+    "REJECTED",
+    "CANCELLED",
+    "QC_REJECTED",
+  ].includes(status);
+};
+
+const getPageNumbers = (
+  currentPage: number,
+  totalPages: number
+): (number | "...")[] => {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const pages: (number | "...")[] = [1];
+
+  if (currentPage > 3) {
+    pages.push("...");
+  }
+
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+
+  for (let page = start; page <= end; page += 1) {
+    pages.push(page);
+  }
+
+  if (currentPage < totalPages - 2) {
+    pages.push("...");
+  }
+
+  pages.push(totalPages);
+
+  return pages;
+};
+
+const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "ALL", label: "All Returns" },
+  { value: "ACTIVE", label: "In Progress" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "CANCELLED", label: "Cancelled / Rejected" },
+];
 
 const MyReturnsPage = () => {
   const { currentUser } = useAuth();
-  const { showToast } = useToast();
+  const { toasts, showToast, dismissToast } = useCustomToast();
 
   const [returns, setReturns] = useState<ReturnRequest[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [updatingId, setUpdatingId] = useState<string>("");
   const [expandedReturnId, setExpandedReturnId] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const isMounted = useRef<boolean>(true);
+  const listTopRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     isMounted.current = true;
@@ -194,141 +275,384 @@ const MyReturnsPage = () => {
     [showToast]
   );
 
+  const filteredReturns = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return returns.filter((request) => {
+      if (!matchesStatusFilter(request, statusFilter)) {
+        return false;
+      }
+
+      if (!query) {
+        return true;
+      }
+
+      const orderId = getStringValue(
+        request,
+        ["orderId", "orderNumber"],
+        ""
+      ).toLowerCase();
+      const returnId = String(request.id ?? "").toLowerCase();
+      const rawStatus = getStringValue(
+        request,
+        ["status", "returnStatus", "requestStatus"],
+        ""
+      ).toLowerCase();
+
+      return (
+        returnId.includes(query) ||
+        orderId.includes(query) ||
+        rawStatus.includes(query)
+      );
+    });
+  }, [returns, searchQuery, statusFilter]);
+
+  // Reset to page 1 whenever search or status filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredReturns.length / RETURNS_PER_PAGE)
+  );
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const pageStartIndex = (safeCurrentPage - 1) * RETURNS_PER_PAGE;
+  const paginatedReturns = useMemo(
+    () =>
+      filteredReturns.slice(pageStartIndex, pageStartIndex + RETURNS_PER_PAGE),
+    [filteredReturns, pageStartIndex]
+  );
+
+  const rangeStart = filteredReturns.length === 0 ? 0 : pageStartIndex + 1;
+  const rangeEnd = Math.min(
+    pageStartIndex + RETURNS_PER_PAGE,
+    filteredReturns.length
+  );
+
+  const pageNumbers = useMemo(
+    () => getPageNumbers(safeCurrentPage, totalPages),
+    [safeCurrentPage, totalPages]
+  );
+
+  const handlePageChange = useCallback(
+    (nextPage: number): void => {
+      const clamped = Math.max(1, Math.min(totalPages, nextPage));
+      if (clamped === safeCurrentPage) return;
+
+      setCurrentPage(clamped);
+      listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    [safeCurrentPage, totalPages]
+  );
+
+  const activeCount = useMemo(
+    () => returns.filter((r) => matchesStatusFilter(r, "ACTIVE")).length,
+    [returns]
+  );
+
   if (isLoading) {
     return (
-      <main className="my-returns-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myReturns-page">
+        <div className="myReturns-loaderWrap">
           <Loader message="Loading returns..." />
         </div>
+        <CustomToastContainer toasts={toasts} onDismiss={dismissToast} />
       </main>
     );
   }
 
   return (
-    <main className="my-returns-page customer-return-experience-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">My Returns</h1>
-              <p className="text-muted mb-0">
-                Track return pickup, warehouse quality check, refund settlement,
-                and compensation status.
-              </p>
-            </div>
+    <main className="myReturns-page">
+      <div className="myReturns-inner">
+        <header className="myReturns-header">
+          <div className="myReturns-headerCopy">
+            <h1 className="myReturns-title">All returns</h1>
+            <p className="myReturns-subtitle">
+              Track return pickup, warehouse quality check, refund settlement,
+              and compensation status.
+            </p>
+          </div>
 
-            <div className="customer-return-header-card p-3 bg-light border rounded">
-              <span className="text-muted small d-block">Total returns</span>
-              <strong className="fs-4">{returns.length}</strong>
+          <div className="myReturns-stats">
+            <div className="myReturns-statBox">
+              <span className="myReturns-statLabel">Total returns</span>
+              <strong className="myReturns-statValue">{returns.length}</strong>
+            </div>
+            <div className="myReturns-statBox myReturns-statBox--accent">
+              <span className="myReturns-statLabel">In progress</span>
+              <strong className="myReturns-statValue">{activeCount}</strong>
             </div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <section className="container-fluid py-4">
-        {returns.length === 0 ? (
-          <EmptyState
-            title="No return requests"
-            message="You have not raised any return requests yet."
-            iconClassName="bi bi-arrow-return-left text-primary"
-          />
-        ) : (
-          <div className="row g-4">
-            {returns.map((request) => {
-              const isExpanded = expandedReturnId === request.id;
-              const rawStatus = getStringValue(
-                request,
-                ["status", "returnStatus", "requestStatus"],
-                "Pending"
-              );
-              const displayStatus = formatStatusText(rawStatus);
+        {returns.length > 0 && (
+          <section className="myReturns-toolbar" aria-label="Filter returns">
+            <div className="myReturns-searchBox">
+              <i
+                className="bi bi-search myReturns-searchIcon"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                className="myReturns-searchInput"
+                placeholder="Search by Return ID, Order ID, or status"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                aria-label="Search returns"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="myReturns-clearBtn"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                >
+                  <i className="bi bi-x" aria-hidden="true" />
+                </button>
+              )}
+            </div>
 
-              return (
-                <div className="col-xl-12" key={request.id}>
-                  <div className="customer-return-shell bg-white border rounded shadow-sm overflow-hidden">
-                    <div className="customer-return-shell-header p-3 border-bottom d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 bg-light-subtle">
-                      <div>
-                        <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-                          <h2 className="h5 fw-bold mb-0">
-                            Return #{request.id}
-                          </h2>
+            <div className="myReturns-filterPills" role="tablist">
+              {FILTER_OPTIONS.map((option) => {
+                const isActive = statusFilter === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`myReturns-filterPill ${
+                      isActive ? "is-active" : ""
+                    }`}
+                    onClick={() => setStatusFilter(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section className="myReturns-listSection" ref={listTopRef}>
+          {returns.length === 0 ? (
+            <div className="myReturns-emptyCard">
+              <EmptyState
+                title="No return requests"
+                message="You have not raised any return requests yet."
+                iconClassName="bi bi-arrow-return-left"
+              />
+            </div>
+          ) : filteredReturns.length === 0 ? (
+            <div className="myReturns-emptyCard">
+              <div className="myReturns-emptyIconWrap" aria-hidden="true">
+                <i className="bi bi-search" />
+              </div>
+              <h2 className="myReturns-emptyTitle">No matching returns</h2>
+              <p className="myReturns-emptyText">
+                Try clearing your search or switching the status filter.
+              </p>
+              <button
+                type="button"
+                className="myReturns-resetBtn"
+                onClick={() => {
+                  setSearchQuery("");
+                  setStatusFilter("ALL");
+                }}
+              >
+                RESET FILTERS
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="myReturns-resultsMeta">
+                Showing <strong>{rangeStart}</strong>–<strong>{rangeEnd}</strong>{" "}
+                of <strong>{filteredReturns.length}</strong>{" "}
+                {filteredReturns.length === 1 ? "return" : "returns"}
+              </div>
+
+              <div className="myReturns-list">
+                {paginatedReturns.map((request) => {
+                  const isExpanded = expandedReturnId === request.id;
+                  const rawStatus = getStringValue(
+                    request,
+                    ["status", "returnStatus", "requestStatus"],
+                    "Pending"
+                  );
+                  const displayStatus = formatStatusText(rawStatus);
+                  const tone = getStatusTone(request);
+                  const orderId = getStringValue(request, [
+                    "orderId",
+                    "orderNumber",
+                  ]);
+
+                  return (
+                    <article className="myReturns-card" key={request.id}>
+                      <div className="myReturns-cardHeader">
+                        <div className="myReturns-statusGroup">
                           <span
-                            className={`badge rounded-pill ${getReturnCustomerStatusClassName(
-                              request
-                            )}`}
+                            className={`myReturns-statusDot myReturns-statusDot--${tone.modifier}`}
+                            aria-hidden="true"
                           >
-                            {displayStatus}
+                            <i className={`bi ${tone.icon}`} />
                           </span>
+
+                          <div className="myReturns-statusCopy">
+                            <div className="myReturns-statusTop">
+                              <span
+                                className={`myReturns-statusLabel myReturns-statusLabel--${tone.modifier}`}
+                              >
+                                {displayStatus}
+                              </span>
+                              <span className="myReturns-returnId">
+                                Return #{request.id}
+                              </span>
+                            </div>
+
+                            <p className="myReturns-orderMeta">
+                              Order ID:{" "}
+                              <span className="myReturns-orderValue">
+                                {orderId}
+                              </span>
+                            </p>
+                          </div>
                         </div>
 
-                        <p className="text-muted small mb-0">
-                          Order ID:{" "}
-                          <span className="fw-semibold text-dark">
-                            {getStringValue(request, ["orderId", "orderNumber"])}
+                        <button
+                          type="button"
+                          className={`myReturns-toggleBtn ${
+                            isExpanded ? "is-expanded" : ""
+                          }`}
+                          onClick={() => handleToggleExpandedReturn(request.id)}
+                          aria-expanded={isExpanded}
+                        >
+                          <span>
+                            {isExpanded ? "Hide details" : "View full details"}
                           </span>
-                        </p>
+                          <i
+                            className={`bi ${
+                              isExpanded ? "bi-chevron-up" : "bi-chevron-down"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
                       </div>
 
-                      <button
-                        type="button"
-                        className="btn btn-outline-primary btn-sm"
-                        onClick={() => handleToggleExpandedReturn(request.id)}
-                        aria-expanded={isExpanded}
-                      >
-                        <i
-                          className={`bi ${
-                            isExpanded ? "bi-chevron-up" : "bi-chevron-down"
-                          } me-2`}
+                      <div className="myReturns-cardBody">
+                        <ReturnRequestCard
+                          request={request}
+                          mode="CUSTOMER"
+                          isUpdating={updatingId === request.id}
+                          onCancel={handleCancel}
                         />
-                        {isExpanded ? "Hide details" : "View full details"}
-                      </button>
-                    </div>
+                      </div>
 
-                    <div className="customer-return-card-wrapper p-3">
-                      <ReturnRequestCard
-                        request={request}
-                        mode="CUSTOMER"
-                        isUpdating={updatingId === request.id}
-                        onCancel={handleCancel}
-                      />
-                    </div>
-
-                    {isExpanded && (
-                      <div className="customer-return-expanded-area p-3 border-top bg-light-subtle">
-                        <div className="row g-3">
-                          <div className="col-12">
+                      {isExpanded && (
+                        <div className="myReturns-expandedArea">
+                          <div className="myReturns-expandedFull">
                             <CustomerReturnExperienceTimeline request={request} />
                           </div>
 
-                          <div className="col-xl-4 col-lg-6">
-                            <CustomerReturnQcSummaryCard request={request} />
+                          <div className="myReturns-summaryGrid">
+                            <div className="myReturns-summaryCell">
+                              <CustomerReturnQcSummaryCard request={request} />
+                            </div>
+
+                            <div className="myReturns-summaryCell">
+                              <CustomerRefundStatusCard request={request} />
+                            </div>
+
+                            <div className="myReturns-summaryCell">
+                              <CustomerCompensationPanel request={request} />
+                            </div>
                           </div>
 
-                          <div className="col-xl-4 col-lg-6">
-                            <CustomerRefundStatusCard request={request} />
-                          </div>
-
-                          <div className="col-xl-4">
-                            <CustomerCompensationPanel request={request} />
-                          </div>
-
-                          <div className="col-12">
+                          <div className="myReturns-expandedFull">
                             <CustomerReturnHelpPanel
                               request={request}
-                              onContactSupport={() => handleContactSupport(request)}
+                              onContactSupport={() =>
+                                handleContactSupport(request)
+                              }
                               onRaiseIssue={() => handleRaiseIssue(request)}
                             />
                           </div>
                         </div>
-                      </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  className="myReturns-pagination"
+                  aria-label="Returns pagination"
+                >
+                  <button
+                    type="button"
+                    className="myReturns-pageBtn myReturns-pageBtn--nav"
+                    onClick={() => handlePageChange(safeCurrentPage - 1)}
+                    disabled={safeCurrentPage === 1}
+                    aria-label="Previous page"
+                  >
+                    <i className="bi bi-chevron-left" aria-hidden="true" />
+                    <span>Prev</span>
+                  </button>
+
+                  <div className="myReturns-pageNumbers">
+                    {pageNumbers.map((page, index) =>
+                      page === "..." ? (
+                        <span
+                          key={`ellipsis-${index}`}
+                          className="myReturns-pageEllipsis"
+                          aria-hidden="true"
+                        >
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={page}
+                          type="button"
+                          className={`myReturns-pageBtn ${
+                            page === safeCurrentPage ? "is-active" : ""
+                          }`}
+                          onClick={() => handlePageChange(page)}
+                          aria-current={
+                            page === safeCurrentPage ? "page" : undefined
+                          }
+                        >
+                          {page}
+                        </button>
+                      )
                     )}
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+
+                  <button
+                    type="button"
+                    className="myReturns-pageBtn myReturns-pageBtn--nav"
+                    onClick={() => handlePageChange(safeCurrentPage + 1)}
+                    disabled={safeCurrentPage === totalPages}
+                    aria-label="Next page"
+                  >
+                    <span>Next</span>
+                    <i className="bi bi-chevron-right" aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+
+      <CustomToastContainer toasts={toasts} onDismiss={dismissToast} />
     </main>
   );
 };

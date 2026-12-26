@@ -100,6 +100,11 @@ import AdminAgentEscalationReassignmentPage from "../pages/admin/AdminAgentEscal
 import AdminUnifiedOperationsAuditPage from "../pages/admin/AdminUnifiedOperationsAuditPage";
 import AgentMobileExperiencePage from "../pages/agent/AgentMobileExperiencePage";
 import AdminAgentGeoTrackingPage from "../pages/admin/AdminAgentGeoTrackingPage";
+import AccountOverviewPage from "../pages/AccountOverviewPage";
+import DeleteAccountPage from "../pages/DeleteAccountPage";
+import SavedCardsPage from "../pages/SavedCardsPage";
+import SavedUpiPage from "../pages/SavedUpiPage";
+import SavedWalletsPage from "../pages/SavedWalletsPage";
 
 const AppRoutes = () => {
   return (
@@ -153,6 +158,11 @@ const AppRoutes = () => {
           path="/returns/request/:orderId"
           element={<ReturnRequestPage />}
         />
+        <Route path="/account/overview" element={<AccountOverviewPage />} />
+        <Route path="/saved-cards" element={<SavedCardsPage />} />
+        <Route path="/saved-upi" element={<SavedUpiPage />} />
+        <Route path="/saved-wallets" element={<SavedWalletsPage />} />
+        <Route path="/delete-account" element={<DeleteAccountPage />} />
       </Route>
 
       {/* Admin routes */}

@@ -6,14 +6,13 @@ import ViewSimilarModal from "./ViewSimilarModal";
 import { useAuth } from "../../context/useAuth";
 import { useWishlist } from "../../context/useWishlist";
 
-import type { Product, ProductViewMode } from "../../types/product";
+import type {
+  Product,
+  ProductSizeOption,
+  ProductViewMode,
+} from "../../types/product";
 
-import {
-  formatCurrency,
-  getDiscountedPrice,
-} from "../../utils/currencyFormatter";
-
-import "./ProductCard.css";
+import { getDiscountedPrice } from "../../utils/currencyFormatter";
 
 interface ProductCardProps {
   product: Product;
@@ -22,16 +21,15 @@ interface ProductCardProps {
 
 const MAX_VISIBLE_SIZES = 4;
 
-/**
- * Generates a consistent display count when the Product model
- * provides only a rating value.
- */
+const PASTEL_BACKGROUNDS = [
+  "product-bg-mint",
+  "product-bg-blue",
+  "product-bg-peach",
+  "product-bg-pink",
+] as const;
+
 const getRatingCount = (rating: number): string => {
   const count = Math.max(120, Math.round(rating * 485));
-
-  if (count >= 100000) {
-    return `${(count / 1000).toFixed(1)}k`;
-  }
 
   if (count >= 1000) {
     return `${(count / 1000).toFixed(1)}k`;
@@ -40,10 +38,24 @@ const getRatingCount = (rating: number): string => {
   return String(count);
 };
 
-/**
- * Supports remote URLs, data URLs, public-folder paths,
- * and local relative image paths.
- */
+const formatRsPrice = (amount: number): string => {
+  return `Rs. ${Math.round(amount).toLocaleString("en-IN")}`;
+};
+
+const getSizeLabel = (option: string | ProductSizeOption): string => {
+  return typeof option === "string" ? option : option.size;
+};
+
+const getPastelClass = (id: string): string => {
+  let hash = 0;
+
+  for (let index = 0; index < id.length; index += 1) {
+    hash = (hash + id.charCodeAt(index)) % PASTEL_BACKGROUNDS.length;
+  }
+
+  return PASTEL_BACKGROUNDS[hash];
+};
+
 const isImageUrl = (image: string): boolean => {
   const normalizedImage = image.trim().toLowerCase();
 
@@ -67,37 +79,38 @@ const isImageUrl = (image: string): boolean => {
 const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
   const { currentUser } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const navigate = useNavigate();
 
   const [isViewSimilarOpen, setIsViewSimilarOpen] = useState<boolean>(false);
-
-  const [hasImageError] = useState<boolean>(false);
+  const [hasImageError, setHasImageError] = useState<boolean>(false);
 
   const userRole = currentUser?.role;
-
   const canUseWishlist =
-  !currentUser ||
-  userRole === "CUSTOMER" ||
-  userRole === "ADMIN";
+    !currentUser || userRole === "CUSTOMER" || userRole === "ADMIN";
 
   const productRoute = `/products/${product.id}`;
-
   const discountedPrice = getDiscountedPrice(product.price, product.discount);
 
   const isOutOfStock = product.stock <= 0;
   const isLowStock = product.stock > 0 && product.stock <= 5;
   const isWishlisted = isInWishlist(product.id);
-  const navigate = useNavigate();
+  const isNewProduct =
+    Boolean(product.qualityVerified) && product.rating >= 4.5;
 
-  const sizeOptions = (product.sizeOptions ?? []).map((sizeOption) =>
-    typeof sizeOption === "string" ? sizeOption : sizeOption.size
-  );
+  const sizeOptions = useMemo<string[]>(() => {
+    return (product.sizeOptions ?? []).map(getSizeLabel).filter(Boolean);
+  }, [product.sizeOptions]);
+
   const visibleSizes = sizeOptions.slice(0, MAX_VISIBLE_SIZES);
-
   const hiddenSizeCount = Math.max(sizeOptions.length - visibleSizes.length, 0);
 
   const ratingCount = useMemo<string>(() => {
     return getRatingCount(product.rating);
   }, [product.rating]);
+
+  const pastelClass = useMemo<string>(() => {
+    return getPastelClass(product.id);
+  }, [product.id]);
 
   const handleWishlistClick = (event: MouseEvent<HTMLButtonElement>): void => {
     event.preventDefault();
@@ -110,7 +123,6 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
           message: "Please log in to add products to your wishlist.",
         },
       });
-
       return;
     }
 
@@ -126,7 +138,6 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
   ): void => {
     event.preventDefault();
     event.stopPropagation();
-
     setIsViewSimilarOpen(true);
   };
 
@@ -134,243 +145,255 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
     setIsViewSimilarOpen(false);
   };
 
+  const showImage = isImageUrl(product.image) && !hasImageError;
+
   return (
     <>
       <article
         className={[
-          "myntra-product-card",
-          viewMode === "list" ? "myntra-product-card-list" : "",
-          isOutOfStock ? "myntra-product-card-out-of-stock" : "",
+          "product-base",
+          viewMode === "list" ? "product-base--list" : "",
+          isOutOfStock ? "product-base--outOfStock" : "",
         ]
           .filter(Boolean)
           .join(" ")}
       >
-        {/* Product Image Area */}
-        <div className="myntra-product-media">
+        <div className="product-mediaWrap">
           <Link
             to={productRoute}
-            className="myntra-product-image-link"
+            className="product-cardLink"
             aria-label={`View details for ${product.name}`}
           >
-            {isImageUrl(product.image) && !hasImageError ? (
-              <img
-                src={product.image}
-                alt={product.name}
-                className="fashion-product-image"
-                loading="lazy"
-              />
-            ) : (
-              <div className="fashion-product-image-placeholder">
-                <i className="bi bi-image" aria-hidden="true" />
+            <div
+              className={`product-imageSliderContainer ${
+                !showImage ? pastelClass : ""
+              }`.trim()}
+            >
+              {isNewProduct ? (
+                <div className="xcelerator-plpXceleratorImageTag">NEW</div>
+              ) : null}
 
-                <strong>{product.name}</strong>
-              </div>
-            )}
+              {showImage ? (
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="product-imgResponsive"
+                  loading="lazy"
+                  onError={() => setHasImageError(true)}
+                />
+              ) : (
+                <div className="product-imagePlaceholder">
+                  <strong>{product.name}</strong>
+                </div>
+              )}
+
+              {isOutOfStock ? (
+                <div className="product-outOfStockBadge">
+                  <span>Out of Stock</span>
+                </div>
+              ) : null}
+            </div>
           </Link>
 
-          {/* Out-of-stock Overlay */}
-          {isOutOfStock ? (
-            <div className="myntra-product-unavailable-overlay">
-              <span>Out of Stock</span>
-            </div>
-          ) : null}
-
-          {/* Rating Overlay */}
           {product.rating > 0 ? (
             <div
-              className="myntra-product-rating"
+              className="product-ratingsContainer"
               aria-label={`${product.rating} rating from ${ratingCount} users`}
             >
               <span>{product.rating}</span>
-
-              <i className="bi bi-star-fill" aria-hidden="true" />
-
-              <span
-                className="myntra-product-rating-divider"
-                aria-hidden="true"
-              >
-                |
+              <span className="product-starIcon" aria-hidden="true">
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M12 2L14.95 8.63L22 9.27L16.65 13.97L18.18 21L12 17.27L5.82 21L7.35 13.97L2 9.27L9.05 8.63L12 2Z" />
+                </svg>
               </span>
-
-              <span>{ratingCount}</span>
+              <span className="product-ratingsCount">
+                <span className="product-separator" aria-hidden="true">
+                  |
+                </span>
+                {ratingCount}
+              </span>
             </div>
           ) : null}
 
-          {/* Desktop Hover Controls */}
-          <div className="myntra-product-hover-actions">
-            <div className="myntra-product-hover-top-row">
-              <button
-                type="button"
-                className="myntra-view-similar-btn"
-                onClick={handleViewSimilarClick}
-                aria-label={`View products similar to ${product.name}`}
-              >
-                <i className="bi bi-grid-3x3-gap" aria-hidden="true" />
-
-                <span>View Similar</span>
-              </button>
-
-              {canUseWishlist ? (
-                <button
-                  type="button"
-                  className={[
-                    "myntra-wishlist-btn",
-                    isWishlisted ? "active" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-label={
-                    !currentUser
-                      ? `Log in to add ${product.name} to wishlist`
-                      : isWishlisted
-                        ? `Remove ${product.name} from wishlist`
-                        : `Add ${product.name} to wishlist`
-                  }
-                  aria-pressed={currentUser ? isWishlisted : false}
-                  title={
-                    !currentUser
-                      ? "Log in to add to Wishlist"
-                      : isWishlisted
-                        ? "Remove from Wishlist"
-                        : "Add to Wishlist"
-                  }
-                  onClick={handleWishlistClick}
-                >
-                  <i
-                    className={
-                      isWishlisted ? "bi bi-heart-fill" : "bi bi-heart"
-                    }
-                    aria-hidden="true"
-                  />
-                </button>
-              ) : null}
-            </div>
-
-            {sizeOptions.length > 0 ? (
-              <div className="myntra-hover-size-selector">
-                <span className="myntra-hover-size-title">Select a size</span>
-
-                <div className="myntra-hover-size-list">
-                  {visibleSizes.map((size) => (
-                    <Link
-                      key={size}
-                      to={productRoute}
-                      className="myntra-hover-size-option"
-                      aria-label={`Select size ${size} for ${product.name}`}
-                    >
-                      {size}
-                    </Link>
-                  ))}
-
-                  {hiddenSizeCount > 0 ? (
-                    <Link
-                      to={productRoute}
-                      className="myntra-hover-size-option muted"
-                      aria-label={`View ${hiddenSizeCount} more sizes`}
-                    >
-                      +{hiddenSizeCount}
-                    </Link>
-                  ) : null}
-                </div>
-              </div>
-            ) : (
-              <Link to={productRoute} className="myntra-view-product-link">
-                View Product
-                <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-
-          {/* Mobile Controls */}
-          <div className="myntra-product-mobile-actions">
+          {viewMode === "grid" ? (
             <button
               type="button"
-              className="myntra-mobile-similar-btn"
-              aria-label={`View products similar to ${product.name}`}
+              className="product-similarItemCta"
               onClick={handleViewSimilarClick}
+              aria-label={`View products similar to ${product.name}`}
             >
-              <i className="bi bi-grid-3x3-gap" aria-hidden="true" />
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1.5"
+                  y="2"
+                  width="5"
+                  height="5"
+                  rx="0.8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+                <rect
+                  x="9.5"
+                  y="2"
+                  width="5"
+                  height="5"
+                  rx="0.8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+                <rect
+                  x="1.5"
+                  y="9"
+                  width="5"
+                  height="5"
+                  rx="0.8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+                <rect
+                  x="9.5"
+                  y="9"
+                  width="5"
+                  height="5"
+                  rx="0.8"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+              </svg>
+              <span>View Similar</span>
             </button>
+          ) : null}
+        </div>
 
-            {canUseWishlist ? (
+        <div className="product-infoWrap">
+          <Link
+            to={productRoute}
+            className="product-cardLink"
+            aria-label={`Open ${product.name}`}
+          >
+            <div className="product-productMetaInfo">
+              <h3 className="product-brand" title={product.brand}>
+                {product.brand}
+              </h3>
+
+              <h4 className="product-product" title={product.name}>
+                {product.name}
+              </h4>
+
+              {sizeOptions.length > 0 ? (
+                <p className="product-sizes">
+                  Sizes:{" "}
+                  <span>
+                    {visibleSizes.join(", ")}
+                    {hiddenSizeCount > 0 ? ` +${hiddenSizeCount}` : ""}
+                  </span>
+                </p>
+              ) : null}
+
+              <div className="product-price">
+                <span className="product-discountedPrice">
+                  {formatRsPrice(discountedPrice)}
+                </span>
+
+                {product.discount > 0 ? (
+                  <>
+                    <span className="product-strike">
+                      {formatRsPrice(product.price)}
+                    </span>
+                    <span className="product-discountPercentage">
+                      ({product.discount}% OFF)
+                    </span>
+                  </>
+                ) : null}
+              </div>
+
+              {isLowStock ? (
+                <p className="product-lowStock">Only Few Left!</p>
+              ) : null}
+
+              {isOutOfStock ? (
+                <p className="product-outOfStockText">Currently unavailable</p>
+              ) : null}
+            </div>
+          </Link>
+
+          {canUseWishlist ? (
+            <div className="product-actions">
               <button
                 type="button"
                 className={[
-                  "myntra-mobile-wishlist-btn",
-                  isWishlisted ? "active" : "",
+                  "product-actionsButton",
+                  isWishlisted ? "product-actionsButton--active" : "",
                 ]
                   .filter(Boolean)
                   .join(" ")}
                 aria-label={
-                  isWishlisted
-                    ? `Remove ${product.name} from wishlist`
-                    : `Add ${product.name} to wishlist`
+                  !currentUser
+                    ? `Log in to add ${product.name} to wishlist`
+                    : isWishlisted
+                      ? `Remove ${product.name} from wishlist`
+                      : `Add ${product.name} to wishlist`
                 }
-                aria-pressed={isWishlisted}
+                aria-pressed={currentUser ? isWishlisted : false}
                 onClick={handleWishlistClick}
               >
-                <i
-                  className={isWishlisted ? "bi bi-heart-fill" : "bi bi-heart"}
+                <span
+                  className={
+                    isWishlisted ? "product-wishlistIcon--active" : undefined
+                  }
                   aria-hidden="true"
-                />
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        {/* Product Information */}
-        <div className="myntra-product-information">
-          <Link
-            to={productRoute}
-            className="myntra-product-content-link"
-            aria-label={`Open ${product.name}`}
-          >
-            <h3 className="myntra-product-brand" title={product.brand}>
-              {product.brand}
-            </h3>
-
-            <h4 className="myntra-product-name" title={product.name}>
-              {product.name}
-            </h4>
-
-            {sizeOptions.length > 0 ? (
-              <p className="myntra-product-sizes">
-                Sizes:{" "}
-                <span>
-                  {visibleSizes.join(", ")}
-                  {hiddenSizeCount > 0 ? ` +${hiddenSizeCount}` : ""}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill={isWishlisted ? "currentColor" : "none"}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                  </svg>
                 </span>
-              </p>
-            ) : null}
+                <span>{isWishlisted ? "WISHLISTED" : "WISHLIST"}</span>
+              </button>
 
-            <div className="myntra-product-price-row">
-              <span className="myntra-product-current-price">
-                {formatCurrency(discountedPrice)}
-              </span>
-
-              {product.discount > 0 ? (
-                <>
-                  <span className="myntra-product-original-price">
-                    {formatCurrency(product.price)}
+              {sizeOptions.length > 0 && viewMode === "grid" ? (
+                <div className="product-sizeDisplayDiv">
+                  <span>Sizes:</span>
+                  <span className="product-sizeButtonsContaier">
+                    {visibleSizes.map((size) => (
+                      <Link
+                        key={size}
+                        to={productRoute}
+                        className="product-sizeChip"
+                      >
+                        {size}
+                      </Link>
+                    ))}
+                    {hiddenSizeCount > 0 ? (
+                      <Link to={productRoute} className="product-sizeChip">
+                        +{hiddenSizeCount}
+                      </Link>
+                    ) : null}
                   </span>
-
-                  <span className="myntra-product-discount">
-                    ({product.discount}% OFF)
-                  </span>
-                </>
+                </div>
               ) : null}
             </div>
-
-            {isLowStock ? (
-              <p className="myntra-product-low-stock">Only Few Left!</p>
-            ) : null}
-
-            {isOutOfStock ? (
-              <p className="myntra-product-out-of-stock-text">
-                Currently unavailable
-              </p>
-            ) : null}
-          </Link>
+          ) : null}
         </div>
       </article>
 

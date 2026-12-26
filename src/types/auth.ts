@@ -7,6 +7,9 @@ export type UserRole =
   | "DELIVERY_AGENT"
   | "LOGISTICS_AGENT"
   | "WAREHOUSE_AGENT";
+
+export type UserGender = "MALE" | "FEMALE" | "OTHER";
+
 export interface User {
   id: string;
   name: string;
@@ -15,6 +18,11 @@ export interface User {
   mobile?: string;
   phone?: string;
   address?: string;
+  gender?: UserGender;
+  dateOfBirth?: string;
+  location?: string;
+  alternateMobile?: string;
+  hintName?: string;
   role?: UserRole;
   supportTeamCode?: string;
   supportTeamRole?: string;
@@ -36,6 +44,11 @@ export interface AuthUser {
   mobile?: string;
   phone?: string;
   address?: string;
+  gender?: UserGender;
+  dateOfBirth?: string;
+  location?: string;
+  alternateMobile?: string;
+  hintName?: string;
   role: UserRole;
   supportTeamCode?: string;
   supportTeamRole?: string;
@@ -61,10 +74,24 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface UpdateProfilePayload {
+  name: string;
+  email?: string;
+  mobile?: string;
+  gender?: UserGender;
+  dateOfBirth?: string;
+  location?: string;
+  alternateMobile?: string;
+  hintName?: string;
+  address?: string;
+}
+
 export interface AuthContextValue {
   currentUser: AuthUser | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<AuthUser>;
+  deleteAccount: () => Promise<void>;
   logout: () => void;
 }

@@ -1,9 +1,10 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { authService } from "../services/authService";
 import type {
   AuthContextValue,
   AuthUser,
   RegisterPayload,
+  UpdateProfilePayload,
   UserRole,
 } from "../types/auth";
 import {
@@ -34,6 +35,11 @@ const normalizeStoredUser = (user: StoredAuthUser): AuthUser | null => {
     mobile: user.mobile,
     phone: user.phone,
     address: user.address,
+    gender: user.gender,
+    dateOfBirth: user.dateOfBirth,
+    location: user.location,
+    alternateMobile: user.alternateMobile,
+    hintName: user.hintName,
     role: user.role ?? DEFAULT_CUSTOMER_ROLE,
     supportTeamCode: user.supportTeamCode,
     supportTeamRole: user.supportTeamRole,
@@ -42,6 +48,7 @@ const normalizeStoredUser = (user: StoredAuthUser): AuthUser | null => {
     isActive: user.isActive,
     partnerId: user.partnerId,
     pickupPartnerId: user.pickupPartnerId,
+    deliveryPartnerId: user.deliveryPartnerId,
     partnerName: user.partnerName,
   };
 };
@@ -56,33 +63,62 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return normalizeStoredUser(storedUser);
   });
 
-  const login = async (
-    email: string,
-    password: string,
-  ): Promise<AuthUser> => {
-    const loggedInUser = await authService.loginUser(email, password);
+  const login = useCallback(
+    async (email: string, password: string): Promise<AuthUser> => {
+      const loggedInUser = await authService.loginUser(email, password);
 
-    setCurrentUser(loggedInUser);
-    setToStorage<AuthUser>(STORAGE_KEYS.CURRENT_USER, loggedInUser);
+      setCurrentUser(loggedInUser);
+      setToStorage<AuthUser>(STORAGE_KEYS.CURRENT_USER, loggedInUser);
 
-    return loggedInUser;
-  };
+      return loggedInUser;
+    },
+    [],
+  );
 
-  const register = async (
-    payload: RegisterPayload,
-  ): Promise<AuthUser> => {
-    const registeredUser = await authService.registerUser(payload);
+  const register = useCallback(
+    async (payload: RegisterPayload): Promise<AuthUser> => {
+      const registeredUser = await authService.registerUser(payload);
 
-    setCurrentUser(registeredUser);
-    setToStorage<AuthUser>(STORAGE_KEYS.CURRENT_USER, registeredUser);
+      setCurrentUser(registeredUser);
+      setToStorage<AuthUser>(STORAGE_KEYS.CURRENT_USER, registeredUser);
 
-    return registeredUser;
-  };
+      return registeredUser;
+    },
+    [],
+  );
 
-  const logout = (): void => {
+  const logout = useCallback((): void => {
     setCurrentUser(null);
     removeFromStorage(STORAGE_KEYS.CURRENT_USER);
-  };
+  }, []);
+
+  const updateProfile = useCallback(
+    async (payload: UpdateProfilePayload): Promise<AuthUser> => {
+      if (!currentUser) {
+        throw new Error("You must be logged in to update your profile.");
+      }
+
+      const updatedUser = await authService.updateUserProfile(
+        currentUser.id,
+        payload,
+      );
+
+      setCurrentUser(updatedUser);
+      setToStorage<AuthUser>(STORAGE_KEYS.CURRENT_USER, updatedUser);
+
+      return updatedUser;
+    },
+    [currentUser],
+  );
+
+  const deleteAccount = useCallback(async (): Promise<void> => {
+    if (!currentUser) {
+      throw new Error("You must be logged in to delete your account.");
+    }
+
+    await authService.deactivateUser(currentUser.id);
+    logout();
+  }, [currentUser, logout]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -90,9 +126,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       isAuthenticated: Boolean(currentUser),
       login,
       register,
+      updateProfile,
+      deleteAccount,
       logout,
     }),
-    [currentUser],
+    [currentUser, login, register, updateProfile, deleteAccount, logout],
   );
 
   return (

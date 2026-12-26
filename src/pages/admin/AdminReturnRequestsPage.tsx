@@ -13,8 +13,15 @@ const statuses: ReturnRequestStatus[] = [
   "REJECTED",
   "PICKUP_SCHEDULED",
   "PICKED_UP",
+  "PICKUP_COMPLETED",
+  "RECEIVED_AT_WAREHOUSE",
+  "QUALITY_CHECK_PENDING",
+  "QUALITY_CHECK_PASSED",
+  "QUALITY_CHECK_FAILED",
   "REFUND_INITIATED",
   "REFUNDED",
+  "REFUND_COMPLETED",
+  "CANCELLED",
   "CLOSED"
 ];
 
@@ -24,8 +31,15 @@ const statusLabels: Record<ReturnRequestStatus, string> = {
   REJECTED: "Rejected",
   PICKUP_SCHEDULED: "Pickup Scheduled",
   PICKED_UP: "Picked Up",
+  PICKUP_COMPLETED: "Pickup Completed",
+  RECEIVED_AT_WAREHOUSE: "Received at Warehouse",
+  QUALITY_CHECK_PENDING: "Quality Check Pending",
+  QUALITY_CHECK_PASSED: "Quality Check Passed",
+  QUALITY_CHECK_FAILED: "Quality Check Failed",
   REFUND_INITIATED: "Refund Initiated",
   REFUNDED: "Refunded",
+  REFUND_COMPLETED: "Refund Completed",
+  CANCELLED: "Cancelled",
   CLOSED: "Closed"
 };
 
@@ -34,17 +48,26 @@ const getBadgeClass = (status: ReturnRequestStatus): string => {
     case "APPROVED":
     case "PICKUP_SCHEDULED":
     case "PICKED_UP":
+    case "PICKUP_COMPLETED":
+    case "RECEIVED_AT_WAREHOUSE":
+    case "QUALITY_CHECK_PENDING":
       return "bg-primary";
 
+    case "QUALITY_CHECK_PASSED":
     case "REFUND_INITIATED":
       return "bg-info";
 
     case "REFUNDED":
+    case "REFUND_COMPLETED":
     case "CLOSED":
       return "bg-success";
 
     case "REJECTED":
+    case "QUALITY_CHECK_FAILED":
       return "bg-danger";
+
+    case "CANCELLED":
+      return "bg-secondary";
 
     case "REQUESTED":
     default:

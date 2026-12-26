@@ -31,7 +31,8 @@ export type ReturnQualityCheckStatus =
   | "IN_PROGRESS"
   | "NOT_STARTED"
   | "PENDING"
-  | "PASSED";
+  | "PASSED"
+  | "FAILED";
 
 export type ReturnRefundPreference =
   | "ORIGINAL_PAYMENT_MODE"

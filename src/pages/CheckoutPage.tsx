@@ -68,7 +68,7 @@ import { calculateWalletRedemption } from "../utils/walletRedemption";
 import { calculatePlatformFee } from "../utils/platformFee";
 import ShopEaseLogo from "../assets/shopease.svg";
 import paymentMethodsImg from "../assets/payment-method.svg";
-import "./CheckoutPage.css";
+import "./CheckOutPage.css";
 
 type CheckoutStep = "BAG" | "ADDRESS" | "PAYMENT";
 

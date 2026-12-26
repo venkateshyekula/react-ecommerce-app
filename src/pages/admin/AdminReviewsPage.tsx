@@ -49,7 +49,7 @@ const AdminReviewsPage = () => {
       const matchesSearch =
         !query ||
         review.userName.toLowerCase().includes(query) ||
-        review.title.toLowerCase().includes(query) ||
+        (review.title ?? "").toLowerCase().includes(query) ||
         review.comment.toLowerCase().includes(query) ||
         review.productId.toLowerCase().includes(query);
 

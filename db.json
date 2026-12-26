@@ -472,7 +472,21 @@
       "addressType": "HOME",
       "isDefault": true,
       "createdAt": "2026-07-06T10:00:00.000Z",
-      "updatedAt": "2026-07-06T10:00:00.000Z"
+      "updatedAt": "2026-12-25T19:45:16.132Z"
+    },
+    {
+      "id": "address-1798225267024",
+      "createdAt": "2026-12-25T19:01:07.024Z",
+      "updatedAt": "2026-12-25T19:45:16.098Z",
+      "userId": "user-001",
+      "fullName": "Yekula Venkateswararao",
+      "mobile": "8618298898",
+      "addressLine": "Rentapalla, Sattenapalli",
+      "city": "Guntur",
+      "state": "Andhra Pradesh",
+      "pincode": "522403",
+      "addressType": "HOME",
+      "isDefault": false
     }
   ],
   "productQuestions": [
@@ -3271,7 +3285,11 @@
       "password": "password123",
       "mobile": "9876543210",
       "address": "MG Road, Bengaluru, Karnataka",
-      "role": "CUSTOMER"
+      "role": "CUSTOMER",
+      "gender": "MALE",
+      "dateOfBirth": "1991-06-04",
+      "location": "Bangalore",
+      "updatedAt": "2026-12-25T19:11:01.202Z"
     },
     {
       "id": "admin-001",
@@ -6782,6 +6800,28 @@
       "description": "Expired reward points from RWD-EXPIRING-001",
       "createdAt": "2026-07-17T10:13:14.682Z",
       "referenceId": "reward-expiry-reward-db-expiring-001"
+    },
+    {
+      "id": "reward-db-1798222020047",
+      "transactionId": "RWD-EXP-1798222020047",
+      "userId": "user-001",
+      "type": "EXPIRED",
+      "source": "EXPIRY",
+      "points": 500,
+      "description": "Expired reward points from RWD-PROMO-20260708-001",
+      "createdAt": "2026-12-25T18:07:00.047Z",
+      "referenceId": "reward-expiry-reward-db-004"
+    },
+    {
+      "id": "reward-db-1798222020097",
+      "transactionId": "RWD-EXP-1798222020097",
+      "userId": "user-001",
+      "type": "EXPIRED",
+      "source": "EXPIRY",
+      "points": 500,
+      "description": "Expired reward points from RWD-PROMO-20260708-001",
+      "createdAt": "2026-12-25T18:07:00.097Z",
+      "referenceId": "reward-expiry-reward-db-004"
     }
   ],
   "supportTickets": [

@@ -1,10 +1,11 @@
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
-  type KeyboardEvent
+  type KeyboardEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
 import { productService } from "../../services/productService";
@@ -12,7 +13,7 @@ import type { Product } from "../../types/product";
 import {
   clearRecentSearches,
   getRecentSearches,
-  saveRecentSearch
+  saveRecentSearch,
 } from "../../utils/recentSearchStorage";
 
 type SearchSuggestionType = "PRODUCT" | "CATEGORY" | "BRAND" | "SUBCATEGORY";
@@ -26,7 +27,9 @@ interface SearchSuggestion {
 }
 
 const getProductSubcategory = (product: Product): string => {
-  return String((product as Product & { subcategory?: string }).subcategory ?? "");
+  return String(
+    (product as Product & { subcategory?: string }).subcategory ?? "",
+  );
 };
 
 const getProductColor = (product: Product): string => {
@@ -41,16 +44,12 @@ const getSuggestionIcon = (type: SearchSuggestionType): string => {
   switch (type) {
     case "PRODUCT":
       return "bi bi-box-seam";
-
     case "CATEGORY":
       return "bi bi-grid";
-
     case "BRAND":
       return "bi bi-shop";
-
     case "SUBCATEGORY":
       return "bi bi-tags";
-
     default:
       return "bi bi-search";
   }
@@ -60,28 +59,45 @@ const HeaderSearchBar = () => {
   const navigate = useNavigate();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const listboxId = useId();
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [productLoadError, setProductLoadError] = useState<string>("");
   const [searchText, setSearchText] = useState<string>("");
   const [debouncedSearchText, setDebouncedSearchText] = useState<string>("");
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
-  const [recentSearches, setRecentSearches] = useState<string[]>(
-    getRecentSearches()
+  // Lazy initializer avoids reading localStorage on every render
+  const [recentSearches, setRecentSearches] = useState<string[]>(() =>
+    getRecentSearches(),
   );
 
+  // Guard state updates if the component unmounts before products finish loading
   useEffect(() => {
+    let isMounted = true;
+
     const loadProducts = async (): Promise<void> => {
       try {
         const result = await productService.getProducts();
-        setProducts(result);
+        if (isMounted) {
+          setProducts(result);
+          setProductLoadError("");
+        }
       } catch {
-        setProducts([]);
+        if (isMounted) {
+          setProductLoadError(
+            "Search suggestions are unavailable. Press Enter to search anyway.",
+          );
+        }
       }
     };
 
     void loadProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -137,7 +153,7 @@ const HeaderSearchBar = () => {
           product.description,
           getProductSubcategory(product),
           getProductColor(product),
-          getProductIdealFor(product)
+          getProductIdealFor(product),
         ]
           .join(" ")
           .toLowerCase();
@@ -150,7 +166,7 @@ const HeaderSearchBar = () => {
         label: product.name,
         subtitle: `${product.brand} • ${product.category}`,
         type: "PRODUCT",
-        target: `/products/${product.id}`
+        target: `/products/${product.id}`,
       }));
   }, [products, query]);
 
@@ -167,7 +183,7 @@ const HeaderSearchBar = () => {
         label: category,
         subtitle: "Category",
         type: "CATEGORY",
-        target: `/categories/${encodeURIComponent(category)}`
+        target: `/categories/${encodeURIComponent(category)}`,
       }));
   }, [products, query]);
 
@@ -184,7 +200,7 @@ const HeaderSearchBar = () => {
         label: brand,
         subtitle: "Brand",
         type: "BRAND",
-        target: `/products?search=${encodeURIComponent(brand)}`
+        target: `/products?search=${encodeURIComponent(brand)}`,
       }));
   }, [products, query]);
 
@@ -197,8 +213,8 @@ const HeaderSearchBar = () => {
       new Set(
         products
           .map((product) => getProductSubcategory(product))
-          .filter(Boolean)
-      )
+          .filter(Boolean),
+      ),
     )
       .filter((subcategory) => subcategory.toLowerCase().includes(query))
       .slice(0, 5)
@@ -207,7 +223,7 @@ const HeaderSearchBar = () => {
         label: subcategory,
         subtitle: "Collection",
         type: "SUBCATEGORY",
-        target: `/products?search=${encodeURIComponent(subcategory)}`
+        target: `/products?search=${encodeURIComponent(subcategory)}`,
       }));
   }, [products, query]);
 
@@ -216,18 +232,24 @@ const HeaderSearchBar = () => {
       ...productSuggestions,
       ...categorySuggestions,
       ...brandSuggestions,
-      ...subcategorySuggestions
+      ...subcategorySuggestions,
     ];
   }, [
     productSuggestions,
     categorySuggestions,
     brandSuggestions,
-    subcategorySuggestions
+    subcategorySuggestions,
   ]);
 
+  // Direct O(1) offsets instead of calling findIndex inside .map()
+  const categoryOffset = productSuggestions.length;
+  const brandOffset = categoryOffset + categorySuggestions.length;
+  const subcategoryOffset = brandOffset + brandSuggestions.length;
+
+  // Reset highlighted index whenever results refresh or dropdown closes/opens
   useEffect(() => {
     setActiveIndex(-1);
-  }, [searchText]);
+  }, [debouncedSearchText, isOpen]);
 
   const handleInputFocus = (): void => {
     setRecentSearches(getRecentSearches());
@@ -278,42 +300,22 @@ const HeaderSearchBar = () => {
     return combinedSuggestions.length;
   }, [isSearching, query, recentSearches.length, combinedSuggestions.length]);
 
+  const activeOptionId =
+    isOpen && !isSearching && activeIndex >= 0
+      ? `${listboxId}-option-${activeIndex}`
+      : undefined;
+
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "Escape") {
       setIsOpen(false);
-      return;
-    }
-
-    if (isSearching) {
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-
-      setActiveIndex((previousIndex) =>
-        previousIndex < totalSuggestionsCount - 1
-          ? previousIndex + 1
-          : previousIndex
-      );
-
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-
-      setActiveIndex((previousIndex) =>
-        previousIndex > -1 ? previousIndex - 1 : -1
-      );
-
+      setActiveIndex(-1);
       return;
     }
 
     if (event.key === "Enter") {
       event.preventDefault();
 
-      if (activeIndex === -1) {
+      if (isSearching || activeIndex === -1) {
         submitSearch();
         return;
       }
@@ -333,17 +335,79 @@ const HeaderSearchBar = () => {
       if (selectedSuggestion) {
         handleSuggestionClick(selectedSuggestion);
       }
+
+      return;
+    }
+
+    if (isSearching) {
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+      }
+
+      setActiveIndex((previousIndex) =>
+        previousIndex < totalSuggestionsCount - 1
+          ? previousIndex + 1
+          : previousIndex,
+      );
+
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      setActiveIndex((previousIndex) =>
+        previousIndex > -1 ? previousIndex - 1 : -1,
+      );
     }
   };
+
+  const renderSuggestionButton = (
+    suggestion: SearchSuggestion,
+    globalIndex: number,
+  ) => (
+    <button
+      key={suggestion.id}
+      id={`${listboxId}-option-${globalIndex}`}
+      type="button"
+      role="option"
+      aria-selected={activeIndex === globalIndex}
+      className={`header-search-result ${
+        activeIndex === globalIndex ? "bg-light active-suggestion" : ""
+      }`}
+      onClick={() => handleSuggestionClick(suggestion)}
+    >
+      <i className={`${getSuggestionIcon(suggestion.type)} me-2 text-muted`} />
+
+      <span>
+        <span className="d-block">{suggestion.label}</span>
+
+        {suggestion.subtitle ? (
+          <small className="text-muted">{suggestion.subtitle}</small>
+        ) : null}
+      </span>
+    </button>
+  );
 
   return (
     <div className="header-search-container" ref={wrapperRef}>
       <div className="header-search-box position-relative d-flex align-items-center">
-        <i className="bi bi-search header-search-icon" />
+        <i className="bi bi-search header-search-icon" aria-hidden="true" />
 
         <input
           ref={inputRef}
           type="search"
+          role="combobox"
+          aria-label="Search products, brands and more"
+          aria-autocomplete="list"
+          aria-expanded={isOpen}
+          aria-controls={listboxId}
+          aria-activedescendant={activeOptionId}
           className="form-control header-search-input"
           placeholder="Search products, brands and more"
           value={searchText}
@@ -362,13 +426,18 @@ const HeaderSearchBar = () => {
             onClick={handleClearInput}
             aria-label="Clear search input"
           >
-            <i className="bi bi-x-lg" />
+            <i className="bi bi-x-lg" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
       {isOpen ? (
-        <div className="header-search-dropdown">
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label="Search suggestions"
+          className="header-search-dropdown"
+        >
           {isSearching ? (
             <div className="p-4 text-center text-muted">
               <div
@@ -377,7 +446,7 @@ const HeaderSearchBar = () => {
                 style={{
                   width: "1.5rem",
                   height: "1.5rem",
-                  borderWidth: "0.2em"
+                  borderWidth: "0.2em",
                 }}
               >
                 <span className="visually-hidden">Searching...</span>
@@ -398,6 +467,7 @@ const HeaderSearchBar = () => {
                   onClick={() => {
                     clearRecentSearches();
                     setRecentSearches([]);
+                    setActiveIndex(-1);
                   }}
                 >
                   Clear
@@ -407,13 +477,19 @@ const HeaderSearchBar = () => {
               {recentSearches.map((item, index) => (
                 <button
                   key={item}
+                  id={`${listboxId}-option-${index}`}
                   type="button"
+                  role="option"
+                  aria-selected={activeIndex === index}
                   className={`header-search-result ${
                     activeIndex === index ? "bg-light active-suggestion" : ""
                   }`}
                   onClick={() => submitSearch(item)}
                 >
-                  <i className="bi bi-clock-history me-2 text-muted" />
+                  <i
+                    className="bi bi-clock-history me-2 text-muted"
+                    aria-hidden="true"
+                  />
                   <span>{item}</span>
                 </button>
               ))}
@@ -425,135 +501,39 @@ const HeaderSearchBar = () => {
               {productSuggestions.length > 0 ? (
                 <>
                   <strong className="d-block mb-1">Products</strong>
-
-                  {productSuggestions.map((suggestion, index) => (
-                    <button
-                      key={suggestion.id}
-                      type="button"
-                      className={`header-search-result ${
-                        activeIndex === index ? "bg-light active-suggestion" : ""
-                      }`}
-                      onClick={() => handleSuggestionClick(suggestion)}
-                    >
-                      <i
-                        className={`${getSuggestionIcon(
-                          suggestion.type
-                        )} me-2 text-muted`}
-                      />
-
-                      <span>
-                        <span className="d-block">{suggestion.label}</span>
-
-                        {suggestion.subtitle ? (
-                          <small className="text-muted">
-                            {suggestion.subtitle}
-                          </small>
-                        ) : null}
-                      </span>
-                    </button>
-                  ))}
+                  {productSuggestions.map((suggestion, index) =>
+                    renderSuggestionButton(suggestion, index),
+                  )}
                 </>
               ) : null}
 
               {categorySuggestions.length > 0 ? (
                 <>
                   <strong className="d-block mt-3 mb-1">Categories</strong>
-
-                  {categorySuggestions.map((suggestion) => {
-                    const suggestionIndex = combinedSuggestions.findIndex(
-                      (item) => item.id === suggestion.id
-                    );
-
-                    return (
-                      <button
-                        key={suggestion.id}
-                        type="button"
-                        className={`header-search-result ${
-                          activeIndex === suggestionIndex
-                            ? "bg-light active-suggestion"
-                            : ""
-                        }`}
-                        onClick={() => handleSuggestionClick(suggestion)}
-                      >
-                        <i className="bi bi-grid me-2 text-muted" />
-
-                        <span>
-                          <span className="d-block">{suggestion.label}</span>
-                          <small className="text-muted">
-                            {suggestion.subtitle}
-                          </small>
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {categorySuggestions.map((suggestion, index) =>
+                    renderSuggestionButton(suggestion, categoryOffset + index),
+                  )}
                 </>
               ) : null}
 
               {brandSuggestions.length > 0 ? (
                 <>
                   <strong className="d-block mt-3 mb-1">Brands</strong>
-
-                  {brandSuggestions.map((suggestion) => {
-                    const suggestionIndex = combinedSuggestions.findIndex(
-                      (item) => item.id === suggestion.id
-                    );
-
-                    return (
-                      <button
-                        key={suggestion.id}
-                        type="button"
-                        className={`header-search-result ${
-                          activeIndex === suggestionIndex
-                            ? "bg-light active-suggestion"
-                            : ""
-                        }`}
-                        onClick={() => handleSuggestionClick(suggestion)}
-                      >
-                        <i className="bi bi-shop me-2 text-muted" />
-
-                        <span>
-                          <span className="d-block">{suggestion.label}</span>
-                          <small className="text-muted">
-                            {suggestion.subtitle}
-                          </small>
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {brandSuggestions.map((suggestion, index) =>
+                    renderSuggestionButton(suggestion, brandOffset + index),
+                  )}
                 </>
               ) : null}
 
               {subcategorySuggestions.length > 0 ? (
                 <>
                   <strong className="d-block mt-3 mb-1">Collections</strong>
-
-                  {subcategorySuggestions.map((suggestion) => {
-                    const suggestionIndex = combinedSuggestions.findIndex(
-                      (item) => item.id === suggestion.id
-                    );
-
-                    return (
-                      <button
-                        key={suggestion.id}
-                        type="button"
-                        className={`header-search-result ${
-                          activeIndex === suggestionIndex
-                            ? "bg-light active-suggestion"
-                            : ""
-                        }`}
-                        onClick={() => handleSuggestionClick(suggestion)}
-                      >
-                        <i className="bi bi-tags me-2 text-muted" />
-
-                        <span>
-                          <span className="d-block">{suggestion.label}</span>
-                          <small className="text-muted">
-                            {suggestion.subtitle}
-                          </small>
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {subcategorySuggestions.map((suggestion, index) =>
+                    renderSuggestionButton(
+                      suggestion,
+                      subcategoryOffset + index,
+                    ),
+                  )}
                 </>
               ) : null}
             </div>
@@ -561,7 +541,8 @@ const HeaderSearchBar = () => {
 
           {!isSearching && query && combinedSuggestions.length === 0 ? (
             <div className="p-3 text-center text-muted small">
-              No recommendations match &quot;{searchText}&quot;
+              {productLoadError ||
+                `No recommendations match "${searchText}"`}
             </div>
           ) : null}
 

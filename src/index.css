@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap');
-
+@import "./styles/fonts.css";
 /* ==========================================================================
    Root Theme Tokens
    ========================================================================== */
@@ -91,7 +90,19 @@ h6 {
     url("./assets/fonts/Figtree-Regular.otf") format("opentype"),
     url("./assets/fonts/Figtree-Regular.ttf") format("truetype"),
     url("./assets/fonts/Figtree-Italic.otf") format("opentype"),
-    url("./assets/fonts/Figtree-Italic.ttf") format("truetype");
+    url("./assets/fonts/Figtree-Italic.ttf") format("truetype"),
+    url("./assets/fonts/Figtree-Regular.woff") format("woff"),
+    url("./assets/fonts/Figtree-Italic.woff") format("woff"),
+    url("./assets/fonts/Figtree-Regular.svg#Figtree") format("svg"),
+    url("./assets/fonts/Figtree-Italic.svg#Figtree") format("svg"),
+    url("./assets/fonts/Figtree-Regular.eot") format("embedded-opentype"),
+    url("./assets/fonts/Figtree-Italic.eot") format("embedded-opentype"),
+    url("./assets/fonts/Figtree-Regular.eot?#iefix") format("embedded-opentype"),
+    url("./assets/fonts/Figtree-Italic.eot?#iefix") format("embedded-opentype"),
+    url("./assets/fonts/Figtree-Regular.ttf") format("truetype"),
+    url("./assets/fonts/Figtree-Italic.ttf") format("truetype"),
+    url("./assets/fonts/Figtree-Regular.otf") format("opentype"),
+    url("./assets/fonts/Figtree-Italic.otf") format("opentype");
     
   font-weight: 400;
   font-style: normal;
@@ -1020,7 +1031,7 @@ main {
    -------------------------------------------------------------------------- */
 .admin-top-subnav {
   position: sticky;
-  top: var(--main-navbar-height, 0px);
+  top: 80px;
   z-index: 1040;
   background-color: #fff;
   border-bottom: 1.5px solid #eef0f4 !important;
@@ -1551,11 +1562,13 @@ main {
   }
 }
 
-@media (max-width: 575.98px) {
+@media (max-width: 1024px) {
   .admin-top-subnav {
-    top: 50px;
+    top: 64px;
   }
+}
 
+@media (max-width: 575.98px) {
   .admin-top-subnav .dropdown-menu,
   .admin-top-subnav .admin-subnav-menu {
     min-width: 240px;
@@ -1603,6 +1616,8 @@ main {
    Phase 10A - Global Header Search
    ========================================================================== */
 
+/* Navbar search styles moved to components/layout/header.css. */
+@media not all {
 .navbar-search-wrapper {
   flex: 1;
   max-width: 750px;
@@ -1759,6 +1774,7 @@ main {
 
 .header-search-pill:hover {
   background-color: rgba(13, 110, 253, 0.12);
+}
 }
 
 /* ==========================================================================
@@ -4519,10 +4535,12 @@ main {
     max-width: 100%;
   }
 
-  .navbar-search-wrapper {
-    width: 100%;
-    max-width: 100%;
-    margin: 1rem 0;
+  @media not all {
+    .navbar-search-wrapper {
+      width: 100%;
+      max-width: 100%;
+      margin: 1rem 0;
+    }
   }
 }
 
@@ -4669,9 +4687,11 @@ main {
     gap: 0.75rem;
   }
 
-  .header-search-input {
-    height: 44px;
-    font-size: 0.9rem;
+  @media not all {
+    .header-search-input {
+      height: 44px;
+      font-size: 0.9rem;
+    }
   }
 }
 
@@ -5339,12 +5359,12 @@ main {
 }
 
 .auth-policy-link {
-  color: var(--bs-primary, #ff3f6c);
+  color: #ff3f6c;
   text-decoration: none;
 }
 
 .auth-policy-link:hover {
-  color: var(--bs-primary, #ff3f6c);
+  color: #e62e5c;
   text-decoration: underline;
 }
 
@@ -5782,6 +5802,8 @@ main {
    Enhancement Phase 10C - Notification Center and Toasts
    ========================================================================== */
 
+/* Navbar notification styles moved to components/layout/header.css. */
+@media not all {
 .notification-center {
   position: relative;
 }
@@ -6060,6 +6082,7 @@ main {
   font-size: 1.8rem;
   color: #94a3b8;
 }
+}
 
 /* Toasts */
 
@@ -6134,38 +6157,42 @@ main {
 }
 
 @media (max-width: 991.98px) {
-  .notification-center {
-    margin-top: 0.5rem;
-  }
+  @media not all {
+    .notification-center {
+      margin-top: 0.5rem;
+    }
 
-  .notification-dropdown {
-    left: 0;
-    right: auto;
-    top: calc(100% + 12px);
-  }
+    .notification-dropdown {
+      left: 0;
+      right: auto;
+      top: calc(100% + 12px);
+    }
 
-  .notification-dropdown::before {
-    left: 18px;
-    right: auto;
-  }
+    .notification-dropdown::before {
+      left: 18px;
+      right: auto;
+    }
 
-  .notification-dropdown::after {
-    left: 16px;
-    right: auto;
+    .notification-dropdown::after {
+      left: 16px;
+      right: auto;
+    }
   }
 }
 
 @media (max-width: 575.98px) {
-  .notification-dropdown {
-    width: calc(100vw - 2rem);
-  }
+  @media not all {
+    .notification-dropdown {
+      width: calc(100vw - 2rem);
+    }
 
-  .notification-item {
-    padding: 0.8rem 0.9rem;
-  }
+    .notification-item {
+      padding: 0.8rem 0.9rem;
+    }
 
-  .notification-item:hover {
-    transform: none;
+    .notification-item:hover {
+      transform: none;
+    }
   }
 
   .app-toast-container {
@@ -6192,10 +6219,12 @@ main {
 }
 
 /* Notification delete fade-out animation */
+@media not all {
 .notification-item.fade-out {
   animation: notificationFadeOut 0.26s ease-in forwards;
   pointer-events: none;
   overflow: hidden;
+}
 }
 
 @keyframes toastSlideIn {
@@ -6222,6 +6251,7 @@ main {
   }
 }
 
+@media not all {
 @keyframes notificationFadeOut {
   from {
     opacity: 1;
@@ -6239,15 +6269,21 @@ main {
     border-bottom-color: transparent;
   }
 }
+}
 
 /* Accessibility: reduce motion if user prefers less animation */
 @media (prefers-reduced-motion: reduce) {
 
   .app-toast,
-  .app-toast.leaving,
-  .notification-item.fade-out,
-  .notification-count-badge {
+  .app-toast.leaving {
     animation: none !important;
+  }
+
+  @media not all {
+    .notification-item.fade-out,
+    .notification-count-badge {
+      animation: none !important;
+    }
   }
 }
 
@@ -7883,8 +7919,7 @@ opacity: 0.72;
 
 /* Hide native inputs */
 .radio-option input,
-.checkbox-option input,
-.more-filter-option input {
+.checkbox-option input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
@@ -7946,14 +7981,12 @@ opacity: 0.72;
   transition: transform 0.16s ease;
 }
 
-.checkbox-option input:checked+.checkbox-ui,
-.more-filter-option input:checked+.checkbox-ui {
+.checkbox-option input:checked+.checkbox-ui {
   background-color: var(--product-filter-accent);
   border-color: var(--product-filter-accent);
 }
 
-.checkbox-option input:checked+.checkbox-ui::after,
-.more-filter-option input:checked+.checkbox-ui::after {
+.checkbox-option input:checked+.checkbox-ui::after {
   transform: rotate(-45deg) scale(1);
 }
 
@@ -7998,37 +8031,34 @@ opacity: 0.72;
   text-decoration: underline;
 }
 
-/* ==========================================================================
-   Enhancement Phase 11B Patch - Dynamic Flow Filter Modals
-   ========================================================================== */
+/* Filter modal styles are managed by styles/products.css.
+   Keep the old override block disabled to avoid competing selectors. */
+@media not all {
 
-/* 1. Page-Relative Layout Base Position Wrapper */
+/* 1. Section-Relative Layout Base Position Wrapper */
 .more-filter-overlay-base {
   position: absolute !important;
-  /* FIX: absolute allows moving with page layout scrolls */
-  left: 50px !important;
-  right: 300px !important;
+  top: calc(100% + 8px) !important;
+  left: 0 !important;
+  right: auto !important;
+  width: min(980px, calc(100vw - 290px)) !important;
   bottom: auto !important;
   height: 340px !important;
-  /* Locks structural height to prevent spilling */
   z-index: 1000;
   background-color: transparent !important;
-  /* Eliminates full-viewport darkening */
   display: block;
   padding: 0;
   pointer-events: none;
-  /* Allows back-layer layouts to be hovered */
 }
 
-/* Category panel: stops above the BRAND section */
+/* Keep both panels anchored below their own filter section. */
 .categories-filter-overlay-specific {
-  top: 495px !important;
-  height: 340px !important; /* adjust 360px–400px to match your divider line */
+  top: calc(100% + 8px) !important;
+  height: 340px !important;
 }
 
-/* Brand panel — matches Categories height, stops above PRICE */
 .brands-filter-overlay-specific {
-  top: 905px !important; /* nudged up from 890px so it sits right under BRAND */
+  top: calc(100% + 8px) !important;
   height: 340px !important;
 }
 
@@ -8229,25 +8259,20 @@ body.more-filter-open {
 
 @media (max-width: 1199.98px) {
   .more-filter-overlay-base {
-    left: 300px !important;
-    right: 24px !important;
-  }
-
-  .categories-filter-overlay-specific,
-  .brands-filter-overlay-specific {
-    top: 215px !important;
-    /* Sync layout positions on medium viewports */
+    left: 0 !important;
+    right: auto !important;
+    width: min(980px, calc(100vw - 290px)) !important;
   }
 }
 
 @media (max-width: 991.98px) {
   .more-filter-overlay-base {
-    position: fixed !important;
-    /* Falls back to centered configuration window targets on mobile viewports */
-    top: 160px !important;
-    left: 16px !important;
-    right: 16px !important;
-    bottom: 16px !important;
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    bottom: auto !important;
     height: auto !important;
   }
 
@@ -8263,6 +8288,7 @@ body.more-filter-open {
     gap: 0.5rem !important;
     overflow-x: auto !important;
   }
+}
 }
 
 /* ==========================================================================
@@ -8295,19 +8321,8 @@ body.more-filter-open {
   border-color: var(--product-filter-accent);
 }
 
-/* Make sure products do not cover modal */
-.fashion-product-card,
-.product-card,
-.product-list-card {
-  position: relative;
-  z-index: 1;
-}
-
-/* Hide floating recently viewed while more filter modal is open */
-body.more-filter-open .recent-drawer-floating-btn {
-  display: none !important;
-}
-
+/* Legacy modal positioning rules are disabled; use styles/products.css. */
+@media not all {
 @media (max-width: 1199.98px) {
   .more-filter-overlay {
     left: 300px !important;
@@ -8361,6 +8376,7 @@ body.more-filter-open .recent-drawer-floating-btn {
     column-count: 2;
     column-gap: 1.5rem;
   }
+}
 }
 
 /* ==========================================================================

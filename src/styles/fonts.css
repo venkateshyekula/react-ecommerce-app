@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Global Figtree Font Configuration (src/styles/fonts.css)
+   Import this file once in src/index.css or in any page/component CSS file:
+     @import "../styles/fonts.css";
+   (or @import "./fonts.css"; from inside src/styles/)
+   ========================================================================== */
+
+/* 400 - Regular */
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-Regular.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-Regular.otf") format("opentype"),
+    url("../assets/fonts/Figtree-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-Italic.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-Italic.otf") format("opentype"),
+    url("../assets/fonts/Figtree-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 500 - Medium */
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-Medium.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-MediumItalic.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-MediumItalic.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 600 - SemiBold */
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-SemiBold.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-SemiBoldItalic.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-SemiBoldItalic.otf") format("opentype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* 700 - Bold */
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-Bold.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src:
+    url("../assets/fonts/Figtree-BoldItalic.woff2") format("woff2"),
+    url("../assets/fonts/Figtree-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Global typography tokens */
+:root {
+  --font-figtree:
+    "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-figtree);
+  --font-body: var(--font-figtree);
+  --font-heading: var(--font-figtree);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/* Global font defaults */
+html,
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Reusable font helper classes */
+.font-figtree {
+  font-family: var(--font-figtree);
+}
+
+.font-regular {
+  font-weight: var(--font-weight-regular);
+}
+
+.font-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+.font-semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+.font-bold {
+  font-weight: var(--font-weight-bold);
+}
+
+.font-italic {
+  font-style: italic;
+}
