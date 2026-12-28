@@ -1,9 +1,9 @@
 import type {
   SellerReturnDispute,
-  SellerReturnDisputeActivity
+  SellerReturnDisputeActivity,
 } from "../../types/sellerReturnDispute";
+import "../../styles/adminPortal.css";
 
-// Extend type locally if subEvents isn't already defined in your types
 export type DisputeSubEvent = {
   id: string;
   label: string;
@@ -29,8 +29,8 @@ const buildFallbackActivities = (
       description: `${dispute.sellerName || "Seller"} created dispute ${dispute.disputeId}.`,
       createdAt: dispute.createdAt,
       createdByRole: "SELLER",
-      createdByName: dispute.sellerName
-    }
+      createdByName: dispute.sellerName,
+    },
   ];
 
   if (dispute.reviewedAt && dispute.adminRemarks) {
@@ -43,7 +43,7 @@ const buildFallbackActivities = (
       description: dispute.adminRemarks,
       createdAt: dispute.reviewedAt,
       createdByRole: "ADMIN",
-      createdByName: dispute.reviewedByName
+      createdByName: dispute.reviewedByName,
     });
   }
 
@@ -55,52 +55,47 @@ const buildFallbackActivities = (
       createdAt: dispute.sellerRespondedAt,
       createdByRole: "SELLER",
       createdByName: dispute.sellerName,
-      // Example sub-events mapping for seller evidence files
       subEvents: (dispute.sellerEvidence ?? []).map((evidence) => ({
         id: evidence.id,
         label: `File Attached: ${evidence.fileName}`,
         description: evidence.fileType,
-        createdAt: evidence.uploadedAt
-      }))
+        createdAt: evidence.uploadedAt,
+      })),
     });
   }
 
   return activities;
 };
 
-const getRoleBadgeClass = (role: string): string => {
-  if (role === "ADMIN") {
-    return "text-bg-primary";
-  }
-
-  if (role === "SELLER") {
-    return "text-bg-warning text-dark";
-  }
-
-  return "text-bg-secondary";
+const getRolePillClass = (role: string): string => {
+  if (role === "ADMIN") return "is-pink";
+  if (role === "SELLER") return "is-warning";
+  return "is-info";
 };
 
-// Dynamic Bootstrap Icon mapper based on role and activity label
-const getActivityIcon = (role: string, label: string): string => {
+const getActivityIcon = (
+  role: string,
+  label: string
+): { className: string; color: string } => {
   const normalizedLabel = label.toLowerCase();
 
   if (normalizedLabel.includes("created")) {
-    return "bi-plus-circle-fill text-success";
+    return { className: "bi-plus-circle-fill", color: "#03a685" };
   }
 
   if (normalizedLabel.includes("evidence")) {
-    return "bi-file-earmark-arrow-up-fill text-info";
+    return { className: "bi-file-earmark-arrow-up-fill", color: "#ff3f6c" };
   }
 
   if (role === "ADMIN") {
-    return "bi-shield-check text-primary";
+    return { className: "bi-shield-check", color: "#282c3f" };
   }
 
-  return "bi-clock-history text-secondary";
+  return { className: "bi-clock-history", color: "#7e818c" };
 };
 
 const AdminReturnDisputeTimeline = ({
-  dispute
+  dispute,
 }: AdminReturnDisputeTimelineProps) => {
   const rawActivities = dispute.activities?.length
     ? (dispute.activities as ExtendedDisputeActivity[])
@@ -113,60 +108,74 @@ const AdminReturnDisputeTimeline = ({
   );
 
   return (
-    <div className="border rounded-4 p-3 bg-white">
-      <h6 className="fw-bold mb-3">Dispute Decision Timeline</h6>
+    <div className="myn-subpanel is-white">
+      <h3 className="myn-subpanel-title">Dispute Decision Timeline</h3>
 
-      <div className="d-flex flex-column gap-3 position-relative">
+      <div className="myn-timeline-list">
         {activities.map((activity, index) => {
           const isLast = index === activities.length - 1;
+          const icon = getActivityIcon(activity.createdByRole, activity.label);
 
           return (
-            <div className="d-flex gap-3 position-relative" key={activity.id}>
-              {/* Timeline Icon Node */}
-              <div className="d-flex flex-column align-items-center">
-                <span className="fs-5 lh-1">
-                  <i className={`bi ${getActivityIcon(activity.createdByRole, activity.label)}`} />
-                </span>
-                {/* Vertical connector line between nodes */}
-                {!isLast ? (
-                  <div
-                    className="bg-light-subtle border-start my-1 flex-grow-1"
-                    style={{ width: "2px" }}
-                  />
-                ) : null}
+            <div className="myn-timeline-row" key={activity.id}>
+              <div className="myn-timeline-rail">
+                <i
+                  className={`bi ${icon.className} myn-timeline-icon`}
+                  style={{ color: icon.color }}
+                  aria-hidden="true"
+                />
+                {!isLast ? <div className="myn-timeline-line" /> : null}
               </div>
 
-              {/* Activity Details */}
-              <div className="flex-grow-1 pb-2">
-                <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-                  <strong className="small">{activity.label}</strong>
+              <div style={{ flex: 1, minWidth: 0, paddingBottom: 4 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: 6,
+                    marginBottom: 4,
+                  }}
+                >
+                  <strong style={{ fontSize: 12.5, color: "#282c3f" }}>
+                    {activity.label}
+                  </strong>
                   <span
-                    className={`badge ${getRoleBadgeClass(
+                    className={`myn-seller-pill ${getRolePillClass(
                       activity.createdByRole
                     )}`}
+                    style={{ padding: "2px 8px", fontSize: 10 }}
                   >
                     {activity.createdByRole}
                   </span>
                 </div>
 
-                <p className="small text-muted mb-1">{activity.description}</p>
+                <p className="myn-seller-cell-meta" style={{ marginBottom: 2 }}>
+                  {activity.description}
+                </p>
 
-                <div className="small text-muted mb-2">
+                <p className="myn-seller-cell-meta" style={{ fontSize: 11 }}>
                   {activity.createdByName ? `${activity.createdByName} · ` : ""}
                   {new Date(activity.createdAt).toLocaleString("en-IN")}
-                </div>
+                </p>
 
-                {/* Sub-events rendering block */}
                 {activity.subEvents && activity.subEvents.length > 0 ? (
-                  <div className="border-start border-2 ps-3 ms-1 my-2 d-flex flex-column gap-1 bg-light rounded-2 p-2">
+                  <div className="myn-timeline-subevents">
                     {activity.subEvents.map((subEvent) => (
-                      <div className="small" key={subEvent.id}>
-                        <div className="fw-semibold text-dark">
-                          <i className="bi bi-arrow-return-right me-1 text-muted" />
+                      <div key={subEvent.id} style={{ fontSize: 12 }}>
+                        <strong style={{ color: "#282c3f" }}>
+                          <i
+                            className="bi bi-arrow-return-right"
+                            style={{ marginRight: 5, color: "#7e818c" }}
+                            aria-hidden="true"
+                          />
                           {subEvent.label}
-                        </div>
+                        </strong>
                         {subEvent.description ? (
-                          <div className="text-muted small ms-3">
+                          <div
+                            className="myn-seller-cell-meta"
+                            style={{ marginLeft: 18 }}
+                          >
                             {subEvent.description}
                           </div>
                         ) : null}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import { useToast } from "../../context/useToast";
+import { useCustomToast } from "../../context/useCustomToast";
 import { notificationService } from "../../services/notificationService";
 import type {
   AppNotification,
@@ -100,7 +100,7 @@ const getCurrentUserRole = (
 
 const NotificationCenter = () => {
   const { currentUser, isAuthenticated } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const navigate = useNavigate();
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);

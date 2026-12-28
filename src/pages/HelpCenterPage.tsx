@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import "../styles/helpCenter.css";
 
 type HelpTopicKey =
   | "orders"
@@ -23,47 +24,52 @@ interface HelpQuestion {
   answer: string;
 }
 
+interface HelpQuestionWithTopic extends HelpQuestion {
+  topicKey: HelpTopicKey;
+  topicTitle: string;
+}
+
 const helpTopics: HelpTopic[] = [
   {
     key: "orders",
     title: "Orders",
-    description: "Track, cancel, reorder and view order details.",
+    description: "Track, change or manage orders",
     iconClassName: "bi bi-box-seam"
   },
   {
     key: "returns",
     title: "Returns & Refunds",
-    description: "Return eligibility, refund status and refund timelines.",
-    iconClassName: "bi bi-arrow-counterclockwise"
+    description: "Initiate returns, track refunds",
+    iconClassName: "bi bi-arrow-return-left"
   },
   {
     key: "payments",
     title: "Payments",
-    description: "Payment methods, failed payments and payable amount.",
+    description: "Payment methods, failures & billing",
     iconClassName: "bi bi-credit-card"
   },
   {
     key: "wallet",
     title: "Wallet & Rewards",
-    description: "Wallet balance, reward points, expiry and savings.",
+    description: "ShopEase Wallet, rewards & cashbacks",
     iconClassName: "bi bi-wallet2"
   },
   {
     key: "coupons",
     title: "Coupons & Offers",
-    description: "Coupon usage, coupon history and offer limits.",
-    iconClassName: "bi bi-ticket-perforated"
+    description: "Apply coupons, offers & promotions",
+    iconClassName: "bi bi-tag"
   },
   {
     key: "account",
     title: "Account & Profile",
-    description: "Profile, saved addresses and account security.",
-    iconClassName: "bi bi-person-circle"
+    description: "Manage your account, details & security",
+    iconClassName: "bi bi-person"
   },
   {
     key: "delivery",
     title: "Shipping & Delivery",
-    description: "Delivery promises, fulfillment and tracking timeline.",
+    description: "Delivery timelines, tracking & issues",
     iconClassName: "bi bi-truck"
   }
 ];
@@ -73,7 +79,7 @@ const helpQuestions: Record<HelpTopicKey, HelpQuestion[]> = {
     {
       question: "How do I track my order?",
       answer:
-        "Go to Orders & Returns and open the order card. You can view the delivery promise, fulfillment timeline, tracking events and order status."
+        "You can track your order from the Orders section in your account. Select the order and click Track Order to see the latest delivery status and tracking details."
     },
     {
       question: "Can I cancel an order?",
@@ -88,9 +94,9 @@ const helpQuestions: Record<HelpTopicKey, HelpQuestion[]> = {
   ],
   returns: [
     {
-      question: "How do I request a return?",
+      question: "What is your return and refund policy?",
       answer:
-        "Open Orders & Returns, find the eligible delivered order and start the return request from the order card."
+        "Open Orders & Returns, find the eligible delivered order and start the return request from the order card. Refund status is updated as soon as pickup and verification complete."
     },
     {
       question: "Where can I see refund status?",
@@ -156,14 +162,14 @@ const helpQuestions: Record<HelpTopicKey, HelpQuestion[]> = {
   ],
   account: [
     {
+      question: "Can I change my delivery address after placing an order?",
+      answer:
+        "Open Address Book to manage saved delivery addresses before placing an order. Once an order is packed or shipped, address edits may no longer be available."
+    },
+    {
       question: "How do I manage my profile?",
       answer:
         "Open My Profile to view account details, contact information and quick account actions."
-    },
-    {
-      question: "How do I add or edit addresses?",
-      answer:
-        "Open Address Book to add, edit, delete or set a default delivery address."
     },
     {
       question: "How do I keep my account secure?",
@@ -190,323 +196,329 @@ const helpQuestions: Record<HelpTopicKey, HelpQuestion[]> = {
   ]
 };
 
+const getFirstName = (fullName?: string): string => {
+  const trimmed = fullName?.trim() ?? "";
+  if (!trimmed) {
+    return "";
+  }
+  return trimmed.split(/\s+/)[0] ?? "";
+};
+
 const HelpCenterPage = () => {
   const { isAuthenticated, currentUser } = useAuth();
 
   const [activeTopic, setActiveTopic] = useState<HelpTopicKey>("orders");
   const [searchText, setSearchText] = useState<string>("");
+  const [openQuestionKey, setOpenQuestionKey] = useState<string>(
+    "orders-How do I track my order?"
+  );
+
+  const firstName = isAuthenticated ? getFirstName(currentUser?.name) : "";
+  const isSearching = searchText.trim().length > 0;
 
   const activeTopicDetails = helpTopics.find(
     (topic) => topic.key === activeTopic
   );
 
-  const filteredQuestions = useMemo(() => {
+  const displayedQuestions = useMemo<HelpQuestionWithTopic[]>(() => {
     const query = searchText.trim().toLowerCase();
-    const questions = helpQuestions[activeTopic];
 
     if (!query) {
-      return questions;
+      return helpQuestions[activeTopic].map((item) => ({
+        ...item,
+        topicKey: activeTopic,
+        topicTitle: activeTopicDetails?.title ?? ""
+      }));
     }
 
-    return questions.filter((item) =>
-      `${item.question} ${item.answer}`.toLowerCase().includes(query)
-    );
-  }, [activeTopic, searchText]);
+    const matches: HelpQuestionWithTopic[] = [];
+
+    for (const topic of helpTopics) {
+      for (const item of helpQuestions[topic.key]) {
+        const haystack =
+          `${topic.title} ${topic.description} ${item.question} ${item.answer}`.toLowerCase();
+        if (haystack.includes(query)) {
+          matches.push({
+            ...item,
+            topicKey: topic.key,
+            topicTitle: topic.title
+          });
+        }
+      }
+    }
+
+    return matches;
+  }, [activeTopic, activeTopicDetails, searchText]);
+
+  const handleSelectTopic = (topicKey: HelpTopicKey): void => {
+    setActiveTopic(topicKey);
+    setSearchText("");
+    const firstQuestion = helpQuestions[topicKey][0];
+    setOpenQuestionKey(firstQuestion ? `${topicKey}-${firstQuestion.question}` : "");
+  };
+
+  const handleToggleQuestion = (itemKey: string): void => {
+    setOpenQuestionKey((prev) => (prev === itemKey ? "" : itemKey));
+  };
 
   return (
-    <main className="help-center-page bg-light">
-      <section className="help-center-hero bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="row justify-content-center">
-            <div className="col-xl-10">
-              <div className="d-flex flex-column flex-lg-row justify-content-between gap-4">
-                <div>
-                  <p className="text-uppercase text-muted small fw-bold mb-2">
-                    ShopEase Support
-                  </p>
+    <main className="hcp-page">
+      <div className="hcp-shell">
+        {/* Standalone Header */}
+        <header className="hcp-header">
+          <h1 className="hcp-title">Help Center</h1>
+          <p className="hcp-subtitle">
+            Find answers, guides and solutions to common questions.
+          </p>
+        </header>
 
-                  <h4 className="fw-bold mb-2">Help Center</h4>
+        {/* Hero Greeting & Search Card */}
+        <section className="hcp-card hcp-hero" aria-label="Search help articles">
+          <div className="hcp-hero__top">
+            <div className="hcp-hero__copy">
+              <h2 className="hcp-hero__title">
+                {firstName
+                  ? `Hi ${firstName}, how can we help you today?`
+                  : "How can we help you today?"}
+              </h2>
+              <p className="hcp-hero__desc">
+                Search our help articles or browse topics to find quick answers.
+              </p>
+            </div>
 
-                  <p className="text-muted mb-0">
-                    Get help with orders, returns, refunds, wallet, rewards,
-                    coupons, delivery and account settings.
-                  </p>
-
-                  <div className="d-flex flex-wrap gap-2 mt-3">
-                    <Link to="/faqs" className="btn btn-outline-secondary btn-sm">
-                      <i className="bi bi-question-circle me-2" />
-                      View FAQs
-                    </Link>
-
-                    <Link
-                      to="/contact-support"
-                      className="btn btn-outline-secondary btn-sm"
-                    >
-                      <i className="bi bi-headset me-2" />
-                      Contact Support
-                    </Link>
-
-                    <Link to="/orders" className="btn btn-outline-secondary btn-sm">
-                      <i className="bi bi-box-seam me-2" />
-                      Orders & Returns
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="help-center-user-card border rounded-4 p-3 bg-light">
-                  {isAuthenticated ? (
-                    <>
-                      <p className="small text-muted mb-1">Signed in as</p>
-                      <h6 className="fw-bold mb-1">{currentUser?.name}</h6>
-                      <p className="small text-muted mb-3">
-                        Use your account pages for order-specific help.
-                      </p>
-
-                      <div className="d-flex flex-wrap gap-2">
-                        <Link to="/faqs" className="btn btn-sm btn-outline-secondary">
-                          <i className="bi bi-question-circle me-2" />
-                          Browse FAQs
-                        </Link>
-
-                        <Link
-                          to="/support-tickets"
-                          className="btn btn-sm btn-outline-secondary"
-                        >
-                          <i className="bi bi-ticket-detailed me-2" />
-                          My Tickets
-                        </Link>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className="small text-muted mb-1">Need faster help?</p>
-                      <h6 className="fw-bold mb-2">Login to view your orders</h6>
-
-                      <div className="d-flex flex-wrap gap-2">
-                        <Link to="/login" className="btn btn-sm btn-outline-secondary">
-                          Login
-                        </Link>
-
-                        <Link to="/faqs" className="btn btn-sm btn-outline-secondary">
-                          FAQs
-                        </Link>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <div className="help-search-card mt-4">
-                <div className="input-group input-group-lg">
-                  <span className="input-group-text bg-white">
-                    <i className="bi bi-search text-muted" />
-                  </span>
-
-                  <input
-                    className="form-control"
-                    placeholder="Search help topics like refund, coupon, wallet, delivery..."
-                    value={searchText}
-                    onChange={(event) => setSearchText(event.target.value)}
-                  />
-                </div>
-              </div>
+            <div className="hcp-hero__art" aria-hidden="true">
+              <svg
+                className="hcp-hero__svg"
+                viewBox="0 0 220 120"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M28 74C22 46 52 18 94 14C138 10 182 20 198 48C214 76 196 108 152 110C106 112 36 104 28 74Z"
+                  fill="#E8F8F4"
+                />
+                <circle cx="176" cy="24" r="6" fill="#D4F2EA" />
+                <circle cx="44" cy="96" r="5" fill="#D4F2EA" />
+                <path
+                  d="M36 28L52 44"
+                  stroke="#FF3F6C"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M20 50L44 54"
+                  stroke="#FF3F6C"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M26 74L48 66"
+                  stroke="#FF3F6C"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M84 68V56C84 37.2223 99.2223 22 118 22C136.778 22 152 37.2223 152 56V68"
+                  stroke="#03A685"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <rect x="74" y="56" width="16" height="30" rx="8" fill="#03A685" />
+                <rect x="146" y="56" width="16" height="30" rx="8" fill="#03A685" />
+                <path
+                  d="M154 82C154 96 141 102 124 102H118"
+                  stroke="#03A685"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="115" cy="102" r="5.5" fill="#03A685" />
+              </svg>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <div className="row justify-content-center">
-          <div className="col-xl-10">
-            <div className="row g-4">
-              <aside className="col-lg-4">
-                <div className="help-sidebar bg-white">
-                  <div className="p-4 border-bottom">
-                    <h5 className="fw-bold mb-2">Help Topics</h5>
-                    <p className="text-muted small mb-0">
-                      Select a topic to find answers.
-                    </p>
-                  </div>
+          <div className="hcp-search" role="search">
+            <i className="bi bi-search hcp-search__icon" aria-hidden="true" />
+            <input
+              type="search"
+              className="hcp-search__input"
+              aria-label="Search for help articles, guides or topics"
+              placeholder="Search for help articles, guides or topics"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+            {isSearching ? (
+              <button
+                type="button"
+                className="hcp-search__clear"
+                onClick={() => setSearchText("")}
+                aria-label="Clear search"
+              >
+                <i className="bi bi-x-lg" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        </section>
 
-                  <div className="list-group list-group-flush help-topic-list">
-                    {helpTopics.map((topic) => (
-                      <button
-                        type="button"
-                        className={`list-group-item list-group-item-action ${
-                          activeTopic === topic.key ? "active" : ""
-                        }`}
-                        key={topic.key}
-                        onClick={() => {
-                          setActiveTopic(topic.key);
-                          setSearchText("");
-                        }}
-                      >
-                        <span className="help-topic-list-icon">
-                          <i className={topic.iconClassName} />
-                        </span>
+        {/* Main 2-Column Content */}
+        <div className="hcp-grid">
+          {/* Left Card: Browse Topics */}
+          <section
+            className="hcp-card hcp-panel"
+            aria-labelledby="browse-topics-heading"
+          >
+            <h2 id="browse-topics-heading" className="hcp-panel__title">
+              Browse Topics
+            </h2>
 
-                        <span>
-                          <strong>{topic.title}</strong>
-                          <small>{topic.description}</small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            <div className="hcp-topics" role="list">
+              {helpTopics.map((topic) => {
+                const isActive = !isSearching && activeTopic === topic.key;
+                return (
+                  <button
+                    type="button"
+                    key={topic.key}
+                    className={`hcp-topic${isActive ? " is-active" : ""}`}
+                    onClick={() => handleSelectTopic(topic.key)}
+                    aria-pressed={isActive}
+                  >
+                    <span
+                      className={`hcp-topic__icon hcp-topic__icon--${topic.key}`}
+                      aria-hidden="true"
+                    >
+                      <i className={topic.iconClassName} />
+                    </span>
 
-                <div className="help-contact-card bg-white  p-4 mt-4">
-                  <h5 className="fw-bold mb-2">Still need help?</h5>
-                  <p className="text-muted small mb-3">
-                    Visit FAQs, support, or account pages for order-specific
-                    assistance.
-                  </p>
-
-                  <div className="d-grid gap-2">
-                    <Link to="/faqs" className="btn btn-outline-secondary">
-                      <i className="bi bi-question-circle me-2" />
-                      View FAQs
-                    </Link>
-
-                    <Link to="/orders" className="btn btn-outline-secondary">
-                      <i className="bi bi-box-seam me-2" />
-                      Orders & Returns
-                    </Link>
-
-                    <Link to="/contact-support" className="btn btn-secondary">
-                      <i className="bi bi-headset me-2" />
-                      Contact Support
-                    </Link>
-                  </div>
-                </div>
-              </aside>
-
-              <section className="col-lg-8">
-                <div className="help-content-card bg-white">
-                  <div className="p-4 border-bottom">
-                    <div className="d-flex align-items-start gap-3">
-                      <span className="help-content-icon bg-light border">
-                        <i className={activeTopicDetails?.iconClassName} />
+                    <span className="hcp-topic__text">
+                      <span className="hcp-topic__title">{topic.title}</span>
+                      <span className="hcp-topic__desc">
+                        {topic.description}
                       </span>
+                    </span>
 
-                      <div>
-                        <h4 className="fw-bold mb-1">
-                          {activeTopicDetails?.title}
-                        </h4>
-                        <p className="text-muted mb-0">
-                          {activeTopicDetails?.description}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-4">
-                    {filteredQuestions.length === 0 ? (
-                      <div className="text-center py-5">
-                        <i className="bi bi-search fs-1 text-muted d-block mb-3" />
-                        <h5 className="fw-bold">No help articles found</h5>
-                        <p className="text-muted mb-0">
-                          Try another keyword or select a different help topic.
-                        </p>
-                      </div>
-                    ) : (
-                      <div
-                        className="accordion help-accordion"
-                        id="helpCenterAccordion"
-                      >
-                        {filteredQuestions.map((item, index) => {
-                          const collapseId = `help-${activeTopic}-${index}`;
-                          const headingId = `help-heading-${activeTopic}-${index}`;
-
-                          return (
-                            <div
-                              className="accordion-item border mb-3 overflow-hidden"
-                              key={item.question}
-                            >
-                              <h2 className="accordion-header" id={headingId}>
-                                <button
-                                  className={`accordion-button fw-bold ${
-                                    index === 0 ? "" : "collapsed"
-                                  }`}
-                                  type="button"
-                                  data-bs-toggle="collapse"
-                                  data-bs-target={`#${collapseId}`}
-                                  aria-expanded={index === 0}
-                                  aria-controls={collapseId}
-                                >
-                                  {item.question}
-                                </button>
-                              </h2>
-
-                              <div
-                                id={collapseId}
-                                className={`accordion-collapse collapse ${
-                                  index === 0 ? "show" : ""
-                                }`}
-                                aria-labelledby={headingId}
-                                data-bs-parent="#helpCenterAccordion"
-                              >
-                                <div className="accordion-body text-muted">
-                                  {item.answer}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="row g-3 mt-1">
-                  <div className="col-md-3 col-sm-6">
-                    <Link
-                      to="/orders"
-                      className="help-quick-link-card bg-white border rounded-4 p-3 text-decoration-none"
-                    >
-                      <i className="bi bi-box-seam" />
-                      <strong>Track Orders</strong>
-                      <span>View order timeline</span>
-                    </Link>
-                  </div>
-
-                  <div className="col-md-3 col-sm-6">
-                    <Link
-                      to="/wallet"
-                      className="help-quick-link-card bg-white border rounded-4 p-3 text-decoration-none"
-                    >
-                      <i className="bi bi-wallet2" />
-                      <strong>Wallet</strong>
-                      <span>Check credits</span>
-                    </Link>
-                  </div>
-
-                  <div className="col-md-3 col-sm-6">
-                    <Link
-                      to="/coupon-history"
-                      className="help-quick-link-card bg-white border rounded-4 p-3 text-decoration-none"
-                    >
-                      <i className="bi bi-ticket-perforated" />
-                      <strong>Coupons</strong>
-                      <span>View usage</span>
-                    </Link>
-                  </div>
-
-                  <div className="col-md-3 col-sm-6">
-                    <Link
-                      to="/faqs"
-                      className="help-quick-link-card bg-white border rounded-4 p-3 text-decoration-none"
-                    >
-                      <i className="bi bi-question-circle" />
-                      <strong>FAQs</strong>
-                      <span>Browse all topics</span>
-                    </Link>
-                  </div>
-                </div>
-              </section>
+                    <i
+                      className="bi bi-chevron-right hcp-topic__chevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          </section>
+
+          {/* Right Card: Frequently Asked Questions + Still need help */}
+          <section
+            className="hcp-card hcp-panel"
+            aria-labelledby="faq-heading"
+          >
+            <h2 id="faq-heading" className="hcp-panel__title">
+              Frequently Asked Questions
+            </h2>
+
+            {isSearching ? (
+              <p className="hcp-panel__meta">
+                Showing {displayedQuestions.length} matching{" "}
+                {displayedQuestions.length === 1 ? "article" : "articles"} for
+                &ldquo;{searchText.trim()}&rdquo;
+              </p>
+            ) : activeTopicDetails ? (
+              <p className="hcp-panel__meta">{activeTopicDetails.title}</p>
+            ) : null}
+
+            {displayedQuestions.length === 0 ? (
+              <div className="hcp-empty">
+                <i
+                  className="bi bi-search hcp-empty__icon"
+                  aria-hidden="true"
+                />
+                <h3 className="hcp-empty__title">No help articles found</h3>
+                <p className="hcp-empty__desc">
+                  Try another keyword or browse a topic on the left.
+                </p>
+                <button
+                  type="button"
+                  className="hcp-empty__btn"
+                  onClick={() => setSearchText("")}
+                >
+                  Reset Search
+                </button>
+              </div>
+            ) : (
+              <div className="hcp-faq-list">
+                {displayedQuestions.map((item) => {
+                  const itemKey = `${item.topicKey}-${item.question}`;
+                  const isOpen = openQuestionKey === itemKey;
+                  const panelId = `hcp-faq-panel-${itemKey
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")}`;
+
+                  return (
+                    <div
+                      className={`hcp-faq-item${isOpen ? " is-open" : ""}`}
+                      key={itemKey}
+                    >
+                      <h3 className="hcp-faq-heading">
+                        <button
+                          type="button"
+                          className="hcp-faq-trigger"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => handleToggleQuestion(itemKey)}
+                        >
+                          <span className="hcp-faq-qwrap">
+                            {isSearching ? (
+                              <span className="hcp-faq-topic-pill">
+                                {item.topicTitle}
+                              </span>
+                            ) : null}
+                            <span>{item.question}</span>
+                          </span>
+
+                          <i
+                            className={`bi ${
+                              isOpen ? "bi-chevron-up" : "bi-chevron-down"
+                            } hcp-faq-chevron`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </h3>
+
+                      {isOpen ? (
+                        <div
+                          id={panelId}
+                          className="hcp-faq-body"
+                          role="region"
+                        >
+                          {item.answer}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Soft Pink Still Need Help Card */}
+            <div className="hcp-help-card">
+              <div className="hcp-help-card__head">
+                <i
+                  className="bi bi-headset hcp-help-card__icon"
+                  aria-hidden="true"
+                />
+                <h3 className="hcp-help-card__title">Still need help?</h3>
+              </div>
+
+              <p className="hcp-help-card__desc">
+                Can&apos;t find what you&apos;re looking for? Our support team
+                is here to help.
+              </p>
+
+              <Link to="/contact-support" className="hcp-cta-btn">
+                Contact Support
+              </Link>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </main>
   );
 };

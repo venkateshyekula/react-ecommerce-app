@@ -5,8 +5,10 @@ import Loader from "../components/common/Loader";
 import { invoiceService } from "../services/invoiceService";
 import type { Invoice } from "../types/invoice";
 import { buildGstInvoiceSummary } from "../utils/gstInvoiceUtils";
+import { getInvoiceSellerName } from "../utils/invoiceUtils";
 import { downloadInvoicePdf } from "../utils/invoicePdfUtils";
 import { formatCurrency } from "../utils/currencyFormatter";
+import "../styles/accountBenefits.css";
 
 type LegacyInvoice = Invoice &
   Partial<{
@@ -51,7 +53,7 @@ const InvoicePage = () => {
       setInvoice(data);
     } catch {
       setErrorMessage(
-        "Unable to load invoice. Please make sure JSON Server is running.",
+        "Unable to load invoice. Please make sure JSON Server is running."
       );
     } finally {
       setIsLoading(false);
@@ -71,7 +73,7 @@ const InvoicePage = () => {
 
     const itemSubtotalAmount = invoice.items.reduce(
       (total, item) => total + item.subtotal,
-      0,
+      0
     );
 
     const paymentBreakup = invoice.paymentBreakup ?? {
@@ -87,7 +89,7 @@ const InvoicePage = () => {
         Math.max(
           0,
           (legacyInvoice.totalAmount ?? itemSubtotalAmount) -
-            (legacyInvoice.walletAmountUsed ?? 0),
+            (legacyInvoice.walletAmountUsed ?? 0)
         ),
     };
 
@@ -128,15 +130,15 @@ const InvoicePage = () => {
         supplierAddress: SHOP_EASE_SUPPLIER.address,
         supplierGstin: SHOP_EASE_SUPPLIER.gstin,
         supplierPan: SHOP_EASE_SUPPLIER.pan,
-        supplierState: SHOP_EASE_SUPPLIER.state
+        supplierState: SHOP_EASE_SUPPLIER.state,
       },
     });
   };
 
   if (isLoading) {
     return (
-      <main className="invoice-page bg-light">
-        <div className="container-fluid py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading invoice..." />
         </div>
       </main>
@@ -145,123 +147,118 @@ const InvoicePage = () => {
 
   if (errorMessage) {
     return (
-      <main className="invoice-page bg-light">
-        <section className="container-fluid py-5">
-          <div className="alert alert-danger" role="alert">
+      <main className="myn-page">
+        <div className="myn-container">
+          <div className="myn-alert-error" role="alert">
             {errorMessage}
           </div>
-
-          <Link to="/orders" className="btn btn-primary">
+          <Link to="/orders" className="myn-btn-primary">
             Back to Orders
           </Link>
-        </section>
+        </div>
       </main>
     );
   }
 
   if (!normalizedInvoice || !normalizedInvoice.shippingAddress || !gstSummary) {
     return (
-      <main className="invoice-page bg-light">
-        <section className="container-fluid py-5 text-center">
+      <main className="myn-page">
+        <div className="myn-container">
           <EmptyState
             title="Invoice Not Found"
             message={`We couldn't find any invoice linked to order ID: ${
               orderId ?? "-"
             }`}
           />
-
-          <Link to="/orders" className="btn btn-primary mt-3">
-            Back to Orders
-          </Link>
-        </section>
+          <div className="myn-mt-20">
+            <Link to="/orders" className="myn-btn-primary">
+              Back to Orders
+            </Link>
+          </div>
+        </div>
       </main>
     );
   }
 
+  const sellerName = getInvoiceSellerName(normalizedInvoice.items);
+
   return (
-    <main className="invoice-page bg-light">
-      <section className="page-header bg-white border-bottom invoice-no-print">
-        <div className="container-fluid py-3">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="mb-1">Tax Invoice</h1>
-              <p className="text-muted mb-0">
-                Invoice for order {normalizedInvoice.orderId}
-              </p>
-            </div>
-
-            <div className="invoice-header-actions">
-              <Link
-                to="/orders"
-                className="btn btn-outline-secondary invoice-action-btn"
-              >
-                <i className="bi bi-arrow-left" />
-                <span>Back</span>
-              </Link>
-
-              <button
-                type="button"
-                className="btn btn-outline-success invoice-action-btn"
-                onClick={handleDownloadPdf}
-              >
-                <i className="bi bi-file-earmark-pdf" />
-                <span>PDF</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline-primary invoice-action-btn"
-                onClick={handlePrint}
-              >
-                <i className="bi bi-printer" />
-                <span>Print</span>
-              </button>
-            </div>
+    <main className="myn-page">
+      <div className="myn-container">
+        <header className="myn-page-header invoice-no-print">
+          <div>
+            <h1 className="myn-page-title">Tax Invoice</h1>
+            <p className="myn-page-subtitle">
+              Invoice for order {normalizedInvoice.orderId}
+            </p>
           </div>
-        </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <div className="tax-invoice-document bg-white border rounded-3 mx-auto position-relative">
-          <div className="tax-invoice-title-row">
+          <div className="myn-header-actions">
+            <Link to="/orders" className="myn-btn-outline">
+              <i className="bi bi-arrow-left" aria-hidden="true" />
+              Back
+            </Link>
+
+            <button
+              type="button"
+              className="myn-btn-success-outline"
+              onClick={handleDownloadPdf}
+            >
+              <i className="bi bi-file-earmark-pdf" aria-hidden="true" />
+              PDF
+            </button>
+
+            <button
+              type="button"
+              className="myn-btn-primary"
+              onClick={handlePrint}
+            >
+              <i className="bi bi-printer" aria-hidden="true" />
+              Print
+            </button>
+          </div>
+        </header>
+
+        <article className="myn-inv-doc">
+          <div className="myn-inv-head">
             <div>
               <h2>Tax Invoice</h2>
               <p>ShopEase Marketplace Order Invoice</p>
             </div>
 
-            <div className="tax-invoice-brand">
+            <div className="myn-inv-brand">
               <strong>ShopEase</strong>
               <span>Purchase made on ShopEase</span>
             </div>
           </div>
 
-          <div className="tax-invoice-meta-grid">
+          <div className="myn-inv-meta-grid">
             <div>
-              <span>Invoice Number:</span>
+              <span>Invoice Number</span>
               <strong>{normalizedInvoice.invoiceNumber}</strong>
             </div>
 
             <div>
-              <span>Invoice Date:</span>
+              <span>Invoice Date</span>
               <strong>
                 {new Date(normalizedInvoice.invoiceDate).toLocaleDateString(
-                  "en-IN",
+                  "en-IN"
                 )}
               </strong>
             </div>
 
             <div>
-              <span>Packet ID:</span>
+              <span>Packet ID</span>
               <strong>{normalizedInvoice.orderDbId}</strong>
             </div>
 
             <div>
-              <span>Order Number:</span>
+              <span>Order Number</span>
               <strong>{normalizedInvoice.orderId}</strong>
             </div>
 
             <div>
-              <span>Nature of Transaction:</span>
+              <span>Nature of Transaction</span>
               <strong>
                 {gstSummary.supplyType === "INTRA_STATE"
                   ? "Intra-State"
@@ -270,24 +267,24 @@ const InvoicePage = () => {
             </div>
 
             <div>
-              <span>Nature of Supply:</span>
+              <span>Nature of Supply</span>
               <strong>Goods</strong>
             </div>
 
             <div>
-              <span>Place of Supply:</span>
+              <span>Place of Supply</span>
               <strong>{gstSummary.placeOfSupply}</strong>
             </div>
 
             <div>
-              <span>Reverse Charge:</span>
+              <span>Reverse Charge</span>
               <strong>{gstSummary.reverseCharge}</strong>
             </div>
           </div>
 
-          <div className="tax-invoice-party-grid">
+          <div className="myn-inv-party-grid">
             <div>
-              <h6>Bill to / Ship to:</h6>
+              <h6>Bill to / Ship to</h6>
               <p>
                 <strong>{normalizedInvoice.userName}</strong>
                 <br />
@@ -303,7 +300,7 @@ const InvoicePage = () => {
             </div>
 
             <div>
-              <h6>Bill From:</h6>
+              <h6>Bill From</h6>
               <p>
                 <strong>{SHOP_EASE_SUPPLIER.name}</strong>
                 <br />
@@ -316,7 +313,7 @@ const InvoicePage = () => {
             </div>
 
             <div>
-              <h6>Ship From:</h6>
+              <h6>Ship From</h6>
               <p>
                 <strong>{SHOP_EASE_SUPPLIER.name}</strong>
                 <br />
@@ -325,18 +322,18 @@ const InvoicePage = () => {
             </div>
           </div>
 
-          <div className="table-responsive">
-            <table className="table tax-invoice-table mb-0">
+          <div className="myn-inv-table-wrap">
+            <table className="myn-inv-table">
               <thead>
                 <tr>
                   <th>Particulars</th>
                   <th>HSN/SAC</th>
-                  <th className="text-end">Qty</th>
-                  <th className="text-end">Unit</th>
-                  <th className="text-end">Gross Amount</th>
-                  <th className="text-end">Discount</th>
-                  <th className="text-end">Taxable Amount</th>
-                  <th className="text-end">Total Amount</th>
+                  <th className="is-num">Qty</th>
+                  <th className="is-num">Unit</th>
+                  <th className="is-num">Gross Amount</th>
+                  <th className="is-num">Discount</th>
+                  <th className="is-num">Taxable Amount</th>
+                  <th className="is-num">Total Amount</th>
                 </tr>
               </thead>
 
@@ -345,52 +342,40 @@ const InvoicePage = () => {
                   <tr key={line.id}>
                     <td>
                       <strong>{line.description}</strong>
-
-                      <div className="small text-muted">
+                      <div className="myn-inv-table-sub">
                         GST Rate: {line.gstRate}% · HSN/SAC: {line.hsnCode}
                       </div>
                     </td>
-
                     <td>{line.hsnCode}</td>
-
-                    <td className="text-end">{line.quantity}</td>
-
-                    <td className="text-end">{line.unit}</td>
-
-                    <td className="text-end">
+                    <td className="is-num">{line.quantity}</td>
+                    <td className="is-num">{line.unit}</td>
+                    <td className="is-num">
                       {formatCurrency(line.grossAmount)}
                     </td>
-
-                    <td className="text-end">
+                    <td className="is-num">
                       {formatCurrency(line.discountAmount)}
                     </td>
-
-                    <td className="text-end">
+                    <td className="is-num">
                       {formatCurrency(line.taxableAmount)}
                     </td>
-
-                    <td className="text-end fw-bold">
-                      {formatCurrency(line.totalAmount)}
+                    <td className="is-num">
+                      <strong>{formatCurrency(line.totalAmount)}</strong>
                     </td>
                   </tr>
                 ))}
 
-                <tr className="tax-invoice-total-row">
+                <tr className="myn-inv-total-row">
                   <td colSpan={4}>TOTAL</td>
-
-                  <td className="text-end">
+                  <td className="is-num">
                     {formatCurrency(gstSummary.grossTotal)}
                   </td>
-
-                  <td className="text-end">
+                  <td className="is-num">
                     {formatCurrency(gstSummary.discountTotal)}
                   </td>
-
-                  <td className="text-end">
+                  <td className="is-num">
                     {formatCurrency(gstSummary.taxableTotal)}
                   </td>
-
-                  <td className="text-end">
+                  <td className="is-num">
                     {formatCurrency(gstSummary.totalAmount)}
                   </td>
                 </tr>
@@ -398,60 +383,53 @@ const InvoicePage = () => {
             </table>
           </div>
 
-          <div className="tax-invoice-bottom-grid">
-            <div className="tax-invoice-declaration">
-              <h6>DECLARATION</h6>
-
+          <div className="myn-inv-bottom-grid">
+            <div className="myn-inv-declaration">
+              <h6>Declaration</h6>
               <p>
                 The goods sold as part of this shipment are intended for
                 end-user consumption and are not for retail sale.
               </p>
-
-              <p className="mb-0">
+              <p>
                 If you have any questions, please contact ShopEase customer care
                 from the Help Center.
               </p>
             </div>
 
-            <div className="tax-invoice-summary">
-              <div>
+            <div className="myn-inv-summary">
+              <div className="myn-inv-summary-row">
                 <span>Gross Amount</span>
                 <strong>{formatCurrency(gstSummary.grossTotal)}</strong>
               </div>
-
-              <div>
+              <div className="myn-inv-summary-row">
                 <span>Discount</span>
-                <strong className="text-success">
+                <strong className="is-credit">
                   - {formatCurrency(gstSummary.discountTotal)}
                 </strong>
               </div>
-
-              <div>
+              <div className="myn-inv-summary-row">
                 <span>Other Charges</span>
                 <strong>{formatCurrency(gstSummary.otherChargesTotal)}</strong>
               </div>
-
-              <div>
+              <div className="myn-inv-summary-row">
                 <span>Taxable Amount</span>
                 <strong>{formatCurrency(gstSummary.taxableTotal)}</strong>
               </div>
-
-              <div>
+              <div className="myn-inv-summary-row">
                 <span>Wallet Used</span>
-                <strong className="text-success">
+                <strong className="is-credit">
                   - {formatCurrency(gstSummary.walletAmountUsed)}
                 </strong>
               </div>
-
-              <div className="tax-invoice-grand-total">
+              <div className="myn-inv-grand-total">
                 <span>Total Amount</span>
                 <strong>{formatCurrency(gstSummary.payableAmount)}</strong>
               </div>
             </div>
           </div>
 
-          <div className="tax-invoice-gst-section">
-            <div className="tax-invoice-gst-header">
+          <div className="myn-inv-gst">
+            <div className="myn-inv-gst-head">
               <div>
                 <h6>GST Details</h6>
                 <p>
@@ -461,10 +439,10 @@ const InvoicePage = () => {
               </div>
 
               <span
-                className={`badge ${
+                className={`myn-pill ${
                   gstSummary.supplyType === "INTRA_STATE"
-                    ? "text-bg-info"
-                    : "text-bg-primary"
+                    ? "is-info"
+                    : "is-pink"
                 }`}
               >
                 {gstSummary.supplyType === "INTRA_STATE"
@@ -473,52 +451,43 @@ const InvoicePage = () => {
               </span>
             </div>
 
-            <div className="tax-invoice-gst-grid">
+            <div className="myn-inv-gst-grid">
               <div>
                 <span>Supplier GSTIN</span>
                 <strong>{SHOP_EASE_SUPPLIER.gstin}</strong>
               </div>
-
               <div>
                 <span>Supplier State</span>
                 <strong>{SHOP_EASE_SUPPLIER.state}</strong>
               </div>
-
               <div>
                 <span>Place of Supply</span>
                 <strong>{gstSummary.placeOfSupply}</strong>
               </div>
-
               <div>
                 <span>Reverse Charge</span>
                 <strong>{gstSummary.reverseCharge}</strong>
               </div>
-
               <div>
                 <span>Taxable Amount</span>
                 <strong>{formatCurrency(gstSummary.taxableTotal)}</strong>
               </div>
-
               <div>
                 <span>CGST</span>
                 <strong>{formatCurrency(gstSummary.cgstTotal)}</strong>
               </div>
-
               <div>
                 <span>SGST / UGST</span>
                 <strong>{formatCurrency(gstSummary.sgstTotal)}</strong>
               </div>
-
               <div>
                 <span>IGST</span>
                 <strong>{formatCurrency(gstSummary.igstTotal)}</strong>
               </div>
-
               <div>
                 <span>Cess</span>
                 <strong>{formatCurrency(gstSummary.cessTotal)}</strong>
               </div>
-
               <div>
                 <span>Total Tax</span>
                 <strong>
@@ -526,29 +495,37 @@ const InvoicePage = () => {
                     gstSummary.cgstTotal +
                       gstSummary.sgstTotal +
                       gstSummary.igstTotal +
-                      gstSummary.cessTotal,
+                      gstSummary.cessTotal
                   )}
                 </strong>
               </div>
             </div>
 
-            <p className="tax-invoice-gst-note">
+            <p className="myn-inv-gst-note">
               For intra-state supply, GST is split equally as CGST and
               SGST/UGST. For inter-state supply, GST is charged as IGST.
             </p>
           </div>
 
-          <div className="tax-invoice-signature mb-4">
-            <strong>{SHOP_EASE_SUPPLIER.name}</strong>
-            <span>Authorized Signatory</span>
+          <div className="myn-inv-signatures">
+            <div className="myn-inv-signature">
+              <strong>For {SHOP_EASE_SUPPLIER.name}</strong>
+              <span className="myn-inv-signature-line" aria-hidden="true" />
+              <span>Authorized Signatory</span>
+            </div>
+            <div className="myn-inv-signature">
+              <strong>For {sellerName}</strong>
+              <span className="myn-inv-signature-line" aria-hidden="true" />
+              <span>Seller Authorized Signatory</span>
+            </div>
           </div>
 
-          {/* System Generated Invoice Footnote */}
-          <div className="border-top pt-3 mt-4 text-center text-muted text-gray small fst-italic">
-            This is a computer-generated invoice and does not require a physical signature.
+          <div className="myn-inv-footnote">
+            This is a computer-generated invoice and does not require a physical
+            signature.
           </div>
-        </div>
-      </section>
+        </article>
+      </div>
     </main>
   );
 };

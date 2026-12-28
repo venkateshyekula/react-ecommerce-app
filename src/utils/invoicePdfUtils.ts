@@ -2,6 +2,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { Invoice } from "../types/invoice";
 import type { GstInvoiceSummary } from "./gstInvoiceUtils";
+import { getInvoiceSellerName } from "./invoiceUtils";
 import { FIGTREE_REGULAR_BASE64 } from "../assets/fonts/figtreeBase64";
 
 interface InvoicePdfOptions {
@@ -369,14 +370,56 @@ export const downloadInvoicePdf = ({
 
   y += 35;
 
-  doc.text(supplier.supplierName, pageWidth - margin, y, {
-    align: "right"
-  });
+  const signatureBoxHeight = 82;
+  const signatureBoxGap = 16;
+  const signatureBoxWidth =
+    (pageWidth - margin * 2 - signatureBoxGap) / 2;
+  let signatureY = y - 14;
 
-  y += 18;
+  if (signatureY + signatureBoxHeight > pageHeight - 34) {
+    doc.addPage();
+    signatureY = margin;
+  }
 
-  doc.text("Authorized Signatory", pageWidth - margin, y, {
-    align: "right"
+  const signatureBoxes = [
+    {
+      x: margin,
+      title: `For ${supplier.supplierName}`,
+      signatory: "Authorized Signatory"
+    },
+    {
+      x: margin + signatureBoxWidth + signatureBoxGap,
+      title: `For ${getInvoiceSellerName(invoice.items)}`,
+      signatory: "Seller Authorized Signatory"
+    }
+  ];
+
+  signatureBoxes.forEach(({ x, title, signatory }) => {
+    doc.setDrawColor(212, 213, 217);
+    doc.setLineWidth(0.7);
+    doc.rect(x, signatureY, signatureBoxWidth, signatureBoxHeight);
+
+    doc.setFontSize(8);
+    doc.setTextColor(40, 44, 63);
+    doc.text(
+      doc.splitTextToSize(title, signatureBoxWidth - 20),
+      x + signatureBoxWidth / 2,
+      signatureY + 16,
+      { align: "center" }
+    );
+
+    doc.line(
+      x + 12,
+      signatureY + 54,
+      x + signatureBoxWidth - 12,
+      signatureY + 54
+    );
+
+    doc.setFontSize(7.5);
+    doc.setTextColor(126, 129, 140);
+    doc.text(signatory, x + signatureBoxWidth / 2, signatureY + 69, {
+      align: "center"
+    });
   });
 
   // System Generated Invoice Footnote (E-commerce Portal Style)

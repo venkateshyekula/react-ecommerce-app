@@ -1,19 +1,37 @@
 import type { ReturnPickupAttempt } from "../../types/returnPickup";
-import {
-  formatPickupLabel,
-  getPickupAttemptStatusBadgeClass,
-} from "../../utils/returnPickupUtils";
+import { formatPickupLabel } from "../../utils/returnPickupUtils";
+import "../support/SupportLayout.css";
 
 interface PickupAttemptHistoryProps {
   attempts: ReturnPickupAttempt[];
 }
 
+// Flat Myntra pill mapping for pickup attempt status values.
+const getAttemptStatusPillClass = (status: string): string => {
+  switch (status.toUpperCase()) {
+    case "PICKED_UP":
+    case "COMPLETED":
+      return "is-success";
+    case "FAILED":
+    case "FAILED_ATTEMPT":
+      return "is-danger";
+    case "OUT_FOR_PICKUP":
+    case "RESCHEDULED":
+      return "is-warning";
+    case "ASSIGNED":
+    case "SCHEDULED":
+      return "is-info";
+    default:
+      return "is-neutral";
+  }
+};
+
 const PickupAttemptHistory = ({ attempts }: PickupAttemptHistoryProps) => {
   if (attempts.length === 0) {
     return (
-      <div className="pickup-attempt-history border rounded-4 p-3 bg-light">
-        <h6 className="fw-bold mb-1">Pickup Attempt History</h6>
-        <p className="text-muted small mb-0">
+      <div className="myn-sup-pickup-hist">
+        <h6 className="myn-sup-pickup-hist-title">Pickup Attempt History</h6>
+        <p className="myn-sup-pickup-hist-sub">
           No pickup attempts have been recorded yet.
         </p>
       </div>
@@ -21,60 +39,60 @@ const PickupAttemptHistory = ({ attempts }: PickupAttemptHistoryProps) => {
   }
 
   return (
-    <div className="pickup-attempt-history border rounded-4 p-3 bg-light">
-      <div className="d-flex justify-content-between gap-2 mb-3">
+    <div className="myn-sup-pickup-hist">
+      <div className="myn-sup-pickup-hist-head">
         <div>
-          <h6 className="fw-bold mb-1">Pickup Attempt History</h6>
-          <p className="text-muted small mb-0">
+          <h6 className="myn-sup-pickup-hist-title">Pickup Attempt History</h6>
+          <p className="myn-sup-pickup-hist-sub">
             Partner assignment, pickup progress, and failed attempts.
           </p>
         </div>
 
-        <span className="badge align-self-start text-bg-light border">
+        <span className="myn-sup-pill is-neutral">
           {attempts.length} attempts
         </span>
       </div>
 
-      <div className="d-flex flex-column gap-2">
+      <div className="myn-sup-pickup-hist-list">
         {attempts.map((attempt) => (
-          <div className="pickup-attempt-row" key={attempt.id}>
+          <div className="myn-sup-pickup-hist-row" key={attempt.id}>
             <div>
               <strong>
                 Attempt #{attempt.attemptNumber} · {attempt.partnerName}
               </strong>
 
-              <p className="text-muted small mb-0">
+              <p className="myn-sup-pickup-hist-meta">
                 {attempt.scheduledPickupDate
-                  ? new Date(
-                      attempt.scheduledPickupDate,
-                    ).toLocaleDateString("en-IN")
+                  ? new Date(attempt.scheduledPickupDate).toLocaleDateString(
+                      "en-IN",
+                    )
                   : "Date pending"}{" "}
                 · {attempt.pickupSlot}
               </p>
 
               {attempt.failureReason ? (
-                <p className="text-danger small mb-0">
+                <p className="myn-sup-pickup-hist-fail">
                   Failure: {attempt.failureReason}
                 </p>
               ) : null}
 
               {attempt.pickupProofCode ? (
-                <p className="text-success small mb-0">
+                <p className="myn-sup-pickup-hist-proof">
                   Proof: {attempt.pickupProofCode}
                 </p>
               ) : null}
             </div>
 
-            <div className="text-end">
+            <div className="myn-sup-pickup-hist-right">
               <span
-                className={`badge ${getPickupAttemptStatusBadgeClass(
+                className={`myn-sup-pill ${getAttemptStatusPillClass(
                   attempt.status,
                 )}`}
               >
                 {formatPickupLabel(attempt.status)}
               </span>
 
-              <p className="text-muted small mb-0 mt-1">
+              <p className="myn-sup-pickup-hist-meta">
                 {new Date(attempt.updatedAt).toLocaleString("en-IN")}
               </p>
             </div>

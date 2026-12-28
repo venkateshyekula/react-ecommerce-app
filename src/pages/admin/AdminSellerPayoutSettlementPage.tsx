@@ -4,6 +4,7 @@ import SellerPayoutSettlementSummaryCards from "../../components/admin/SellerPay
 import SellerPayoutSettlementTable from "../../components/admin/SellerPayoutSettlementTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { sellerPayoutSettlementService } from "../../services/sellerPayoutSettlementService";
 import type {
@@ -16,6 +17,24 @@ import type {
 
 type RiskFilter = "ALL" | SellerPayoutRiskLevel;
 type SettlementStatusFilter = "ALL" | SellerPayoutSettlementStatus;
+
+const RISK_FILTER_OPTIONS = [
+  { value: "ALL", label: "All Risk Levels" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" }
+];
+
+const SETTLEMENT_STATUS_OPTIONS = [
+  { value: "ALL", label: "All Statuses" },
+  { value: "PENDING", label: "Pending" },
+  { value: "UNDER_REVIEW", label: "Under Review" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "SETTLED", label: "Settled" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "ON_HOLD", label: "On Hold" }
+];
 
 const AdminSellerPayoutSettlementPage = () => {
   const { showToast } = useToast();
@@ -127,8 +146,8 @@ const AdminSellerPayoutSettlementPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-seller-payout-settlement-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <Loader message="Loading seller payout settlement dashboard..." />
         </div>
       </main>
@@ -137,142 +156,121 @@ const AdminSellerPayoutSettlementPage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-seller-payout-settlement-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <EmptyState
             title="Seller payout settlement unavailable"
             message="Seller payout settlement dashboard could not be loaded."
-            iconClassName="bi bi-wallet2 text-primary"
+            iconClassName="bi bi-wallet2"
           />
-        </section>
+          <div style={{ marginTop: 16 }}>
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-primary"
+              onClick={() => void loadDashboard()}
+            >
+              <i className="bi bi-arrow-clockwise" />
+              Retry Loading
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-seller-payout-settlement-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Seller Payout Adjustment + Liability Settlement
+          </h1>
+          <p className="myn-admin-page-sub">
+            Adjust seller payouts using return outcomes, dispute decisions,
+            damaged inventory value, refund liability, and seller risk score.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </header>
+
+      <SellerPayoutSettlementSummaryCards summary={dashboardData.summary} />
+
+      <SellerPayoutSettlementCharts summary={dashboardData.summary} />
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-filter-grid myn-admin-filter-grid--single-row">
           <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12R
-            </span>
+            <label htmlFor="seller-search-input" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="seller-search-input"
+              type="text"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search seller, status, risk, settlement reason..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
 
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Seller Payout Adjustment + Liability Settlement
-              </h1>
+          <div>
+            <label className="myn-admin-label">Risk Level</label>
+            <ResponsiveDropdown
+              value={riskFilter}
+              options={RISK_FILTER_OPTIONS}
+              placeholder="All Risk Levels"
+              ariaLabel="Filter by risk level"
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
 
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1"
-                onClick={() => void loadDashboard()}
-              >
-                <i className="bi bi-arrow-clockwise me-2" />
-                Refresh
-              </button>
-            </div>
+          <div>
+            <label className="myn-admin-label">Settlement Status</label>
+            <ResponsiveDropdown
+              value={settlementStatusFilter}
+              options={SETTLEMENT_STATUS_OPTIONS}
+              placeholder="All Statuses"
+              ariaLabel="Filter by settlement status"
+              onChange={(value) =>
+                setSettlementStatusFilter(value as SettlementStatusFilter)
+              }
+            />
+          </div>
 
-            <p className="text-muted mb-0">
-              Adjust seller payouts using return outcomes, dispute decisions,
-              damaged inventory value, refund liability, and seller risk score.
-            </p>
+          <div className="myn-admin-filter-reset">
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-secondary"
+              aria-label="Clear filters"
+              title="Reset all filters"
+              disabled={!hasActiveFilters}
+              onClick={() => {
+                setSearchText("");
+                setRiskFilter("ALL");
+                setSettlementStatusFilter("ALL");
+              }}
+            >
+              <i className="bi bi-x-circle" />
+              Reset
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        <SellerPayoutSettlementSummaryCards summary={dashboardData.summary} />
-
-        <SellerPayoutSettlementCharts summary={dashboardData.summary} />
-
-        {/* Filters Toolbar */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-5">
-              <label htmlFor="seller-search-input" className="form-label fw-semibold">
-                Search
-              </label>
-              <input
-                id="seller-search-input"
-                className="form-control"
-                value={searchText}
-                placeholder="Search seller, status, risk, settlement reason..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label htmlFor="risk-level-select" className="form-label fw-semibold">
-                Risk Level
-              </label>
-              <select
-                id="risk-level-select"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All Risk Levels</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label htmlFor="settlement-status-select" className="form-label fw-semibold">
-                Settlement Status
-              </label>
-              <select
-                id="settlement-status-select"
-                className="form-select"
-                value={settlementStatusFilter}
-                onChange={(event) =>
-                  setSettlementStatusFilter(
-                    event.target.value as SettlementStatusFilter
-                  )
-                }
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="PENDING">Pending</option>
-                <option value="UNDER_REVIEW">Under Review</option>
-                <option value="APPROVED">Approved</option>
-                <option value="SETTLED">Settled</option>
-                <option value="REJECTED">Rejected</option>
-                <option value="ON_HOLD">On Hold</option>
-              </select>
-            </div>
-
-            <div className="col-lg-1 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                aria-label="Clear filters"
-                title="Reset all filters"
-                disabled={!hasActiveFilters}
-                onClick={() => {
-                  setSearchText("");
-                  setRiskFilter("ALL");
-                  setSettlementStatusFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Data Table */}
-        <SellerPayoutSettlementTable
-          rows={filteredRows}
-          onSettlementAction={(row, action) =>
-            void handleSettlementAction(row, action)
-          }
-        />
-      </section>
+      <SellerPayoutSettlementTable
+        rows={filteredRows}
+        onSettlementAction={(row, action) =>
+          void handleSettlementAction(row, action)
+        }
+      />
     </main>
   );
 };

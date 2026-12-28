@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import SupportTeamAssignmentPicker from "./SupportTeamAssignmentPicker";
 import SupportEscalationEvidencePanel from "./SupportEscalationEvidencePanel";
 import SupportEscalationResolutionGuide from "./SupportEscalationResolutionGuide";
@@ -20,8 +21,6 @@ import type { SupportTeamMember } from "../../types/supportTeam";
 import {
   buildDefaultEscalationReason,
   formatEscalationLabel,
-  getEscalationPriorityBadgeClass,
-  getEscalationStatusBadgeClass,
   hasActiveEscalation,
   isActiveEscalation,
   mapTicketPriorityToEscalationPriority,
@@ -30,6 +29,7 @@ import {
   supportEscalationTeamOptions
 } from "../../utils/supportEscalationUtils";
 import { getSupportTeamTextGuidance } from "../../utils/supportTicketAccessUtils";
+import "./SupportLayout.css";
 
 interface SupportEscalationPanelProps {
   ticket: CustomerSupportTicket;
@@ -69,6 +69,42 @@ interface SupportEscalationPanelProps {
   }) => Promise<void>;
 }
 
+// Strict union mapping for escalation status pills matching src/types/supportEscalation.ts
+const getEscalationStatusPillClass = (
+  status: SupportEscalationStatus
+): string => {
+  switch (status) {
+    case "RESOLVED":
+      return "is-success";
+    case "CANCELLED":
+      return "is-neutral";
+    case "WAITING_FOR_EXTERNAL_TEAM":
+      return "is-warning";
+    case "IN_PROGRESS":
+    case "ASSIGNED":
+      return "is-info";
+    case "OPEN":
+    default:
+      return "is-danger";
+  }
+};
+
+// Strict union mapping for escalation priority pills matching src/types/supportEscalation.ts
+const getEscalationPriorityPillClass = (
+  priority: SupportEscalationPriority
+): string => {
+  switch (priority) {
+    case "URGENT":
+    case "HIGH":
+      return "is-danger";
+    case "MEDIUM":
+      return "is-warning";
+    case "LOW":
+    default:
+      return "is-neutral";
+  }
+};
+
 const SupportEscalationPanel = ({
   ticket,
   escalations,
@@ -97,27 +133,61 @@ const SupportEscalationPanel = ({
     buildDefaultEscalationReason({ ticket, recommendedAction })
   );
 
-  // Tracks selected values locally per row entry before final execution save actions
-  const [localStatusById, setLocalStatusById] = useState<Record<string, SupportEscalationStatus>>({});
-  const [resolutionNoteById, setResolutionNoteById] = useState<Record<string, string>>({});
+  // Local staged edits keyed by escalation ID so dropdown/note changes only persist on Save Status click.
+  const [localStatusById, setLocalStatusById] = useState<
+    Record<string, SupportEscalationStatus>
+  >({});
+  const [resolutionNoteById, setResolutionNoteById] = useState<
+    Record<string, string>
+  >({});
+
   const { id: ticketId, priority: ticketPriority } = ticket;
 
+  // Reset form defaults when switching to a different ticket or when recommended team/action changes.
   useEffect(() => {
-  setTeam(suggestedTeam);
-  // Pass the primitive values if you can refactor your helper, OR read them directly
-  setPriority(mapTicketPriorityToEscalationPriority(ticket)); 
-  setReason(buildDefaultEscalationReason({ ticket, recommendedAction }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [ticketId, ticketPriority, suggestedTeam, recommendedAction]); // Swapped out complex ticket dependency layout for strict primitive identification
+    setTeam(suggestedTeam);
+    setPriority(mapTicketPriorityToEscalationPriority(ticket));
+    setReason(buildDefaultEscalationReason({ ticket, recommendedAction }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ticketId, ticketPriority, suggestedTeam, recommendedAction]);
 
   const activeEscalationExists = useMemo(() => {
     return hasActiveEscalation(escalations);
   }, [escalations]);
 
+  // Normalized options arrays for ResponsiveDropdown components.
+  const statusDropdownOptions = useMemo(
+    () =>
+      supportEscalationStatusOptions.map((option) => ({
+        value: option.value,
+        label: option.label
+      })),
+    []
+  );
+
+  const teamDropdownOptions = useMemo(
+    () =>
+      supportEscalationTeamOptions.map((option) => ({
+        value: option.value,
+        label: option.label
+      })),
+    []
+  );
+
+  const priorityDropdownOptions = useMemo(
+    () =>
+      supportEscalationPriorityOptions.map((option) => ({
+        value: option.value,
+        label: option.label
+      })),
+    []
+  );
+
   const getResolutionPlaceholder = (teamCode: SupportEscalationTeam): string => {
     return getSupportTeamTextGuidance(teamCode).resolutionNotePlaceholder;
   };
 
+  // Submits a new escalation routed to the selected team and priority.
   const handleCreateEscalation = async (): Promise<void> => {
     if (!currentUser || !reason.trim()) return;
 
@@ -136,56 +206,54 @@ const SupportEscalationPanel = ({
   };
 
   return (
-    <div className="support-escalation-panel border rounded-4 p-3 mb-3">
-      <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+    <div className="myn-sup-esc-panel">
+      {/* Section header with active escalation badge */}
+      <div className="myn-sup-esc-panel-head">
         <div>
-          <h6 className="fw-bold mb-1">Escalation Workflow</h6>
-          <p className="text-muted small mb-0">
+          <h6 className="myn-sup-esc-panel-title">Escalation Workflow</h6>
+          <p className="myn-sup-esc-panel-sub">
             Route unresolved issues to the correct internal team.
           </p>
         </div>
 
         {activeEscalationExists ? (
-          <span className="badge text-bg-danger align-self-start">
-            Active Escalation
-          </span>
+          <span className="myn-sup-pill is-danger">Active Escalation</span>
         ) : (
-          <span className="badge text-bg-light border align-self-start">
-            No Active Escalation
-          </span>
+          <span className="myn-sup-pill is-neutral">No Active Escalation</span>
         )}
       </div>
 
       {isLoading ? (
-        <div className="d-flex align-items-center gap-2 py-3">
-          <span className="spinner-border spinner-border-sm" />
-          <span className="text-muted">Loading escalation details...</span>
+        <div className="myn-sup-loading-inline">
+          <span className="myn-sup-spinner" />
+          <span>Loading escalation details...</span>
         </div>
       ) : (
         <>
+          {/* Existing escalation cards */}
           {escalations.length > 0 ? (
-            <div className="d-flex flex-column gap-2 mb-3">
+            <div className="myn-sup-esc-list">
               {escalations.map((escalation) => {
                 const resolutionNote = resolutionNoteById[escalation.id] ?? "";
-                const currentStatus = localStatusById[escalation.id] ?? escalation.status;
+                const currentStatus =
+                  localStatusById[escalation.id] ?? escalation.status;
 
                 return (
-                  <div
-                    className="support-escalation-card border rounded-4 p-3"
-                    key={escalation.id}
-                  >
-                    <div className="d-flex flex-column flex-lg-row justify-content-between gap-2 mb-2">
+                  <div className="myn-sup-esc-item" key={escalation.id}>
+                    <div className="myn-sup-esc-item-head">
                       <div>
-                        <strong>{escalation.escalationId}</strong>
-                        <p className="text-muted small mb-0">
+                        <strong className="myn-sup-esc-item-id">
+                          {escalation.escalationId}
+                        </strong>
+                        <p className="myn-sup-esc-item-meta">
                           {formatEscalationLabel(escalation.team)} ·{" "}
                           {new Date(escalation.createdAt).toLocaleString("en-IN")}
                         </p>
                       </div>
 
-                      <div className="d-flex gap-2">
+                      <div className="myn-sup-esc-item-badges">
                         <span
-                          className={`badge align-self-start ${getEscalationStatusBadgeClass(
+                          className={`myn-sup-pill ${getEscalationStatusPillClass(
                             escalation.status
                           )}`}
                         >
@@ -193,7 +261,7 @@ const SupportEscalationPanel = ({
                         </span>
 
                         <span
-                          className={`badge align-self-start ${getEscalationPriorityBadgeClass(
+                          className={`myn-sup-pill ${getEscalationPriorityPillClass(
                             escalation.priority
                           )}`}
                         >
@@ -202,8 +270,9 @@ const SupportEscalationPanel = ({
                       </div>
                     </div>
 
-                    <p className="small text-muted mb-2">{escalation.reason}</p>
+                    <p className="myn-sup-esc-item-reason">{escalation.reason}</p>
 
+                    {/* Linked evidence snapshot (order, payment, wallet, rewards, coupons, refunds) */}
                     <SupportEscalationEvidencePanel
                       escalation={escalation}
                       ticket={ticket}
@@ -216,24 +285,26 @@ const SupportEscalationPanel = ({
                       isLoading={isEvidenceLoading}
                     />
 
+                    {/* Team-specific checklist and resolution guidance */}
                     <SupportEscalationResolutionGuide team={escalation.team} />
 
                     {escalation.assignedToName ? (
-                      <p className="small mb-2 mt-2">
+                      <p className="myn-sup-esc-assigned">
                         Assigned To: <strong>{escalation.assignedToName}</strong>
                       </p>
                     ) : null}
 
                     {escalation.resolutionNote ? (
-                      <div className="alert alert-success py-2 small mb-2 mt-2">
+                      <div className="myn-sup-alert is-success">
                         <strong>Resolution:</strong> {escalation.resolutionNote}
                       </div>
                     ) : null}
 
+                    {/* Active escalation controls: team assignment + staged status update */}
                     {isActiveEscalation(escalation) ? (
                       <>
                         {isTeamMemberView ? (
-                          <div className="alert alert-info border small mb-3 mt-2">
+                          <div className="myn-sup-alert is-info" style={{ marginTop: 10 }}>
                             <strong>Team member workspace:</strong> Update
                             escalation status and add resolution notes. Main ticket
                             status and final customer-facing replies are managed by
@@ -241,7 +312,7 @@ const SupportEscalationPanel = ({
                           </div>
                         ) : null}
 
-                        <div className="mb-3 mt-3">
+                        <div className="myn-sup-esc-picker-wrap">
                           <SupportTeamAssignmentPicker
                             teamCode={escalation.team}
                             selectedUserId={escalation.assignedToUserId}
@@ -256,38 +327,33 @@ const SupportEscalationPanel = ({
                           />
                         </div>
 
-                        {/* FIXED: Form layout handles staging selections and explicitly triggers changes on a save click button */}
-                        <div className="row g-2 align-items-end">
-                          <div className="col-md-4">
-                            <label className="form-label small fw-semibold">
+                        <div className="myn-sup-esc-update-grid">
+                          <div className="myn-sup-field">
+                            <label className="myn-sup-field-label">
                               Update Status
                             </label>
-                            <select
-                              className="form-select form-select-sm"
+                            <ResponsiveDropdown
+                              options={statusDropdownOptions}
                               value={currentStatus}
                               disabled={isSaving}
-                              onChange={(event) =>
+                              onChange={(val) =>
                                 setLocalStatusById((prev) => ({
                                   ...prev,
-                                  [escalation.id]: event.target.value as SupportEscalationStatus
+                                  [escalation.id]: val as SupportEscalationStatus
                                 }))
                               }
-                            >
-                              {supportEscalationStatusOptions.map((option) => (
-                                <option value={option.value} key={option.value}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </select>
+                            />
                           </div>
 
-                          <div className="col-md-5">
-                            <label className="form-label small fw-semibold">
+                          <div className="myn-sup-field">
+                            <label className="myn-sup-field-label">
                               Resolution Note
                             </label>
                             <input
-                              className="form-control form-control-sm"
-                              placeholder={getResolutionPlaceholder(escalation.team)}
+                              className="myn-sup-input is-sm"
+                              placeholder={getResolutionPlaceholder(
+                                escalation.team
+                              )}
                               value={resolutionNote}
                               disabled={isSaving}
                               onChange={(event) =>
@@ -299,22 +365,24 @@ const SupportEscalationPanel = ({
                             />
                           </div>
 
-                          <div className="col-md-3">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-primary w-100"
-                              disabled={isSaving || (currentStatus === "RESOLVED" && !resolutionNote.trim())}
-                              onClick={() =>
-                                void onUpdateEscalationStatus({
-                                  escalation,
-                                  status: currentStatus,
-                                  resolutionNote: resolutionNote.trim()
-                                })
-                              }
-                            >
-                              Save Status
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            className="myn-sup-btn is-sm is-primary is-full"
+                            disabled={
+                              isSaving ||
+                              (currentStatus === "RESOLVED" &&
+                                !resolutionNote.trim())
+                            }
+                            onClick={() =>
+                              void onUpdateEscalationStatus({
+                                escalation,
+                                status: currentStatus,
+                                resolutionNote: resolutionNote.trim()
+                              })
+                            }
+                          >
+                            Save Status
+                          </button>
                         </div>
                       </>
                     ) : null}
@@ -324,51 +392,43 @@ const SupportEscalationPanel = ({
             </div>
           ) : null}
 
+          {/* Create Escalation form (shown only when no active escalation exists) */}
           {!activeEscalationExists ? (
-            <div className="support-escalation-create-box border rounded-4 p-3">
-              <h6 className="fw-bold mb-3">Create Escalation</h6>
+            <div className="myn-sup-esc-create-box">
+              <h6
+                className="myn-sup-esc-panel-title"
+                style={{ marginBottom: 12 }}
+              >
+                Create Escalation
+              </h6>
 
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold">Team</label>
-                  <select
-                    className="form-select"
+              <div className="myn-sup-esc-create-grid">
+                <div className="myn-sup-field">
+                  <label className="myn-sup-field-label">Team</label>
+                  <ResponsiveDropdown
+                    options={teamDropdownOptions}
                     value={team}
                     disabled={isSaving}
-                    onChange={(event) =>
-                      setTeam(event.target.value as SupportEscalationTeam)
-                    }
-                  >
-                    {supportEscalationTeamOptions.map((option) => (
-                      <option value={option.value} key={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setTeam(val as SupportEscalationTeam)}
+                  />
                 </div>
 
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold">Priority</label>
-                  <select
-                    className="form-select"
+                <div className="myn-sup-field">
+                  <label className="myn-sup-field-label">Priority</label>
+                  <ResponsiveDropdown
+                    options={priorityDropdownOptions}
                     value={priority}
                     disabled={isSaving}
-                    onChange={(event) =>
-                      setPriority(event.target.value as SupportEscalationPriority)
+                    onChange={(val) =>
+                      setPriority(val as SupportEscalationPriority)
                     }
-                  >
-                    {supportEscalationPriorityOptions.map((option) => (
-                      <option value={option.value} key={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
-                <div className="col-12">
-                  <label className="form-label fw-semibold">Reason</label>
+                <div className="myn-sup-field myn-sup-esc-create-full">
+                  <label className="myn-sup-field-label">Reason</label>
                   <textarea
-                    className="form-control"
+                    className="myn-sup-textarea"
                     rows={3}
                     disabled={isSaving}
                     value={reason}
@@ -379,18 +439,18 @@ const SupportEscalationPanel = ({
 
               <button
                 type="button"
-                className="btn btn-outline-danger w-100 mt-3"
+                className="myn-sup-btn is-danger-outline is-full"
                 disabled={!reason.trim() || isSaving || !currentUser}
                 onClick={() => void handleCreateEscalation()}
               >
                 {isSaving ? (
                   <>
-                    <span className="spinner-border spinner-border-sm me-2" />
+                    <span className="myn-sup-spinner" />
                     Creating Escalation...
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-exclamation-triangle me-2" />
+                    <i className="bi bi-exclamation-triangle" />
                     Create Escalation
                   </>
                 )}

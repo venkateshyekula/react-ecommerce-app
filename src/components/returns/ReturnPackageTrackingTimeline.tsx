@@ -1,28 +1,49 @@
 import type { ReturnPackageTrackingEvent } from "../../types/returnPackageTracking";
-import {
-  formatReturnTrackingStatus,
-  getReturnTrackingStatusBadgeClass,
-} from "../../utils/returnPackageTrackingUtils";
+import { formatReturnTrackingStatus } from "../../utils/returnPackageTrackingUtils";
+import "../support/SupportLayout.css";
 
 interface ReturnPackageTrackingTimelineProps {
   events: ReturnPackageTrackingEvent[];
 }
+
+// Flat Myntra pill mapping for return package tracking statuses.
+const getTrackingStatusPillClass = (status: string): string => {
+  switch (status.toUpperCase()) {
+    case "DELIVERED_TO_RETURN_WAREHOUSE":
+    case "RECEIVED_AT_WAREHOUSE":
+    case "QC_COMPLETED":
+      return "is-success";
+    case "PICKUP_FAILED":
+    case "DAMAGED_IN_TRANSIT":
+    case "LOST_IN_TRANSIT":
+      return "is-danger";
+    case "PICKUP_ATTEMPTED":
+    case "DELAYED":
+      return "is-warning";
+    case "PICKUP_COMPLETED":
+    case "IN_TRANSIT_TO_HUB":
+    case "IN_TRANSIT_TO_WAREHOUSE":
+      return "is-info";
+    default:
+      return "is-neutral";
+  }
+};
 
 const ReturnPackageTrackingTimeline = ({
   events,
 }: ReturnPackageTrackingTimelineProps) => {
   if (events.length === 0) {
     return (
-      <div className="alert alert-light border small mb-0">
+      <div className="myn-sup-alert is-info">
         No package tracking events have been added yet.
       </div>
     );
   }
 
-  // NOTE: Reversing the array ensures the latest updates sit at the top of the feed
+  // Reverse so the newest tracking update sits at the top of the feed.
   const visibleEvents = [...events].reverse();
 
-  // Helper function to format timestamp consistently
+  // Consistent Indian locale timestamp formatter.
   const formatTimestamp = (dateString: string): string => {
     try {
       return new Date(dateString).toLocaleString("en-IN", {
@@ -35,60 +56,72 @@ const ReturnPackageTrackingTimeline = ({
   };
 
   return (
-    <div className="return-package-tracking-timeline">
-      {visibleEvents.map((event, index) => (
-        <div className="return-package-tracking-event" key={event.id}>
-          <div className="return-package-tracking-marker">
-            <span className="return-package-tracking-dot">
-              <i className="bi bi-box-seam" />
-            </span>
+    <div className="myn-sup-ptl-list">
+      {visibleEvents.map((event, index) => {
+        const isLatest = index === 0;
+        const isDelivered =
+          event.status.toUpperCase() === "DELIVERED_TO_RETURN_WAREHOUSE" ||
+          event.status.toUpperCase() === "RECEIVED_AT_WAREHOUSE";
 
-            {index < visibleEvents.length - 1 ? (
-              <span className="return-package-tracking-line" />
-            ) : null}
-          </div>
+        return (
+          <div
+            className={`myn-sup-ptl-row ${isLatest ? "is-latest" : ""} ${
+              isDelivered ? "is-delivered" : ""
+            }`}
+            key={event.id}
+          >
+            {/* Left icon marker + vertical connector rail */}
+            <div className="myn-sup-ptl-marker">
+              <span className="myn-sup-ptl-icon">
+                <i className="bi bi-box-seam" />
+              </span>
 
-          <div className="return-package-tracking-content text-start">
-            <div className="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2 mb-2">
-              <div>
-                <h6 className="fw-bold mb-1">{event.title}</h6>
-                <p className="text-muted small mb-0">
-                  {event.description}
-                </p>
+              {index < visibleEvents.length - 1 ? (
+                <span className="myn-sup-ptl-line" />
+              ) : null}
+            </div>
+
+            {/* Right event card */}
+            <div className="myn-sup-ptl-card">
+              <div className="myn-sup-ptl-top">
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <h6 className="myn-sup-ptl-title">{event.title}</h6>
+                  <p className="myn-sup-ptl-desc">{event.description}</p>
+                </div>
+
+                <span
+                  className={`myn-sup-pill ${getTrackingStatusPillClass(
+                    event.status,
+                  )}`}
+                >
+                  {formatReturnTrackingStatus(event.status)}
+                </span>
               </div>
 
-              <span
-                className={`badge align-self-start ${getReturnTrackingStatusBadgeClass(
-                  event.status,
-                )}`}
-              >
-                {formatReturnTrackingStatus(event.status)}
-              </span>
-            </div>
+              <div className="myn-sup-ptl-meta">
+                {event.location ? (
+                  <span>
+                    <i className="bi bi-geo-alt" />
+                    {event.location}
+                  </span>
+                ) : null}
 
-            <div className="d-flex flex-wrap gap-3 small text-muted mt-1">
-              {event.location ? (
+                {event.handledByName ? (
+                  <span>
+                    <i className="bi bi-person-check" />
+                    {event.handledByName}
+                  </span>
+                ) : null}
+
                 <span>
-                  <i className="bi bi-geo-alt me-1" />
-                  {event.location}
+                  <i className="bi bi-clock" />
+                  {formatTimestamp(event.createdAt)}
                 </span>
-              ) : null}
-
-              {event.handledByName ? (
-                <span>
-                  <i className="bi bi-person-check me-1" />
-                  {event.handledByName}
-                </span>
-              ) : null}
-
-              <span>
-                <i className="bi bi-clock me-1" />
-                {formatTimestamp(event.createdAt)}
-              </span>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

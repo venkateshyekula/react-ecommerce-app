@@ -9,7 +9,7 @@ type SummaryCard = {
   label: string;
   value: number;
   iconClassName: string;
-  badgeClassName: string;
+  toneClassName: string;
 };
 
 const ReturnSlaSummaryCards = ({ summary }: ReturnSlaSummaryCardsProps) => {
@@ -19,97 +19,96 @@ const ReturnSlaSummaryCards = ({ summary }: ReturnSlaSummaryCardsProps) => {
       label: "SLA Records",
       value: summary.totalSlaRows,
       iconClassName: "bi bi-clock-history",
-      badgeClassName: "text-bg-primary"
+      toneClassName: "is-charcoal"
     },
     {
       id: "within-sla",
       label: "Within SLA",
       value: summary.withinSlaCount,
       iconClassName: "bi bi-check-circle",
-      badgeClassName: "text-bg-success"
+      toneClassName: "is-teal"
     },
     {
       id: "warnings",
       label: "Warnings",
       value: summary.warningCount,
       iconClassName: "bi bi-exclamation-circle",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       id: "breached",
       label: "Breached",
       value: summary.breachedCount,
       iconClassName: "bi bi-x-octagon",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       id: "escalated",
       label: "Escalated",
       value: summary.escalatedCount,
       iconClassName: "bi bi-arrow-up-circle",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       id: "completed",
       label: "Completed",
       value: summary.completedCount,
       iconClassName: "bi bi-check2-circle",
-      badgeClassName: "text-bg-success"
+      toneClassName: "is-teal"
     },
     {
       id: "pickup-breaches",
       label: "Pickup Breaches",
       value: summary.pickupBreaches,
       iconClassName: "bi bi-truck",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       id: "qc-breaches",
       label: "QC Breaches",
       value: summary.qcBreaches,
       iconClassName: "bi bi-clipboard-check",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       id: "refund-breaches",
       label: "Refund Breaches",
       value: summary.refundBreaches,
       iconClassName: "bi bi-cash-stack",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       id: "open-escalations",
       label: "Open Escalations",
       value: summary.openEscalations,
       iconClassName: "bi bi-headset",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     }
   ];
 
   return (
-    <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-4">
+    <section className="myn-admin-kpi-5-grid">
       {cards.map((card) => (
-        <div className="col" key={card.id}>
-          <div className="bg-white border rounded-4 p-3 h-100 shadow-sm d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <span className="text-muted small d-block text-truncate">
-                  {card.label}
-                </span>
-                <strong className="fs-5">{card.value}</strong>
-              </div>
-
-              <span
-                className={`badge rounded-pill d-inline-flex align-items-center justify-content-center ${card.badgeClassName}`}
-                style={{ width: "2rem", height: "2rem" }}
-              >
-                <i className={`${card.iconClassName} fs-6`} />
-              </span>
-            </div>
+        <div className="myn-admin-kpi-compact" key={card.id}>
+          <div style={{ minWidth: 0 }}>
+            <span className="myn-admin-cell-sub">{card.label}</span>
+            <strong
+              className="myn-admin-cell-main"
+              style={{ display: "block", marginTop: 4, fontSize: 16 }}
+            >
+              {card.value}
+            </strong>
           </div>
+
+          <span
+            className={`myn-admin-kpi-compact-icon myn-admin-kpi-icon ${card.toneClassName}`}
+            aria-hidden="true"
+          >
+            <i className={card.iconClassName} />
+          </span>
         </div>
       ))}
-    </div>
+    </section>
   );
 };
 

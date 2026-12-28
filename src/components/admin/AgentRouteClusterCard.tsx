@@ -1,5 +1,6 @@
 import { agentRoutePlanningService } from "../../services/agentRoutePlanningService";
 import type { AgentRouteCluster } from "../../types/agentRoutePlanning";
+import "../../styles/adminPortal.css";
 
 type AgentRouteClusterCardProps = {
   cluster: AgentRouteCluster;
@@ -16,16 +17,16 @@ const formatLabel = (value?: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
-const getPriorityBadgeClass = (priority?: string): string => {
+const getPriorityPillClass = (priority?: string): string => {
   if (priority === "URGENT" || priority === "HIGH") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (priority === "MEDIUM") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
-  return "text-bg-secondary";
+  return "is-muted";
 };
 
 const AgentRouteClusterCard = ({ cluster }: AgentRouteClusterCardProps) => {
@@ -33,174 +34,167 @@ const AgentRouteClusterCard = ({ cluster }: AgentRouteClusterCardProps) => {
   const tasks = cluster?.tasks ?? [];
 
   return (
-    <div className="card border-0 shadow-sm rounded-3 h-100">
-      <div className="card-body p-4 d-flex flex-column justify-content-between">
+    <article className="myn-admin-task-card">
+      <div className="myn-admin-task-head">
         <div>
-          {/* Header Section */}
-          <div className="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-3">
-            <div>
-              <div className="d-flex flex-wrap gap-2 mb-2">
-                <span className="badge align-self-start text-bg-light border">
-                  Pincode {cluster.pincode}
-                </span>
+          <div className="myn-admin-chip-row">
+            <span className="myn-admin-chip">Pincode {cluster.pincode}</span>
 
-                {cluster.city ? (
-                  <span className="badge align-self-start text-bg-light border">
-                    {cluster.city}
-                  </span>
-                ) : null}
+            {cluster.city ? (
+              <span className="myn-admin-chip">{cluster.city}</span>
+            ) : null}
 
-                <span className="badge align-self-start text-bg-light border">
-                  {formatLabel(cluster.taskType)}
-                </span>
-              </div>
-
-              <h5 className="fw-bold mb-1">
-                {cluster.totalTasks} task{cluster.totalTasks === 1 ? "" : "s"} in
-                this cluster
-              </h5>
-
-              <p className="text-muted small mb-0">
-                Scheduled:{" "}
-                {agentRoutePlanningService.formatDate(cluster.scheduledDate)}
-              </p>
-            </div>
-
-            {cluster.urgentTasks > 0 ? (
-              <span className="badge text-bg-danger align-self-start">
-                {cluster.urgentTasks} high priority
-              </span>
-            ) : (
-              <span className="badge text-bg-success align-self-start">
-                Normal priority
-              </span>
-            )}
+            <span className="myn-admin-chip">
+              {formatLabel(cluster.taskType)}
+            </span>
           </div>
 
-          {/* Stats Overview */}
-          <div className="row g-2 mb-3">
-            <div className="col-6 col-md-3">
-              <div className="border rounded-3 p-2 bg-light">
-                <span className="small text-muted d-block">Pickups</span>
-                <strong className="fs-6">{cluster.pickupTasks}</strong>
-              </div>
-            </div>
+          <h3 className="myn-admin-task-title">
+            {cluster.totalTasks} task{cluster.totalTasks === 1 ? "" : "s"} in
+            this cluster
+          </h3>
 
-            <div className="col-6 col-md-3">
-              <div className="border rounded-3 p-2 bg-light">
-                <span className="small text-muted d-block">Deliveries</span>
-                <strong className="fs-6">{cluster.deliveryTasks}</strong>
-              </div>
-            </div>
+          <p className="myn-admin-task-meta">
+            Scheduled:{" "}
+            {agentRoutePlanningService.formatDate(cluster.scheduledDate)}
+          </p>
+        </div>
 
-            <div className="col-6 col-md-3">
-              <div className="border rounded-3 p-2 bg-light">
-                <span className="small text-muted d-block">Unassigned</span>
-                <strong className="fs-6">{cluster.unassignedTasks}</strong>
-              </div>
-            </div>
+        {cluster.urgentTasks > 0 ? (
+          <span className="myn-admin-pill is-danger">
+            {cluster.urgentTasks} high priority
+          </span>
+        ) : (
+          <span className="myn-admin-pill is-success">Normal priority</span>
+        )}
+      </div>
 
-            <div className="col-6 col-md-3">
-              <div className="border rounded-3 p-2 bg-light">
-                <span className="small text-muted d-block">Assigned</span>
-                <strong className="fs-6">{cluster.assignedTasks}</strong>
-              </div>
-            </div>
-          </div>
+      <div className="myn-admin-mini-stats">
+        <div className="myn-admin-mini-stat">
+          <span className="myn-admin-mini-stat-label">Pickups</span>
+          <span className="myn-admin-mini-stat-value">
+            {cluster.pickupTasks}
+          </span>
+        </div>
 
-          {/* Suggested Agents Box */}
-          <div className="border rounded-3 p-3 mb-3">
-            <h6 className="fw-bold mb-2">Suggested Agents</h6>
+        <div className="myn-admin-mini-stat">
+          <span className="myn-admin-mini-stat-label">Deliveries</span>
+          <span className="myn-admin-mini-stat-value">
+            {cluster.deliveryTasks}
+          </span>
+        </div>
 
-            {suggestedAgents.length === 0 ? (
-              <div className="alert alert-warning small mb-0">
-                No available agent suggestions found. Check agent service pincodes,
-                agent type, or max daily capacity.
-              </div>
-            ) : (
-              <div className="d-flex flex-column gap-2">
-                {suggestedAgents.map((suggestion) => (
-                  <div
-                    className="border rounded-3 p-2 bg-light"
-                    key={suggestion.agent.agentId || suggestion.agent.id}
-                  >
-                    <div className="d-flex flex-column flex-md-row justify-content-between gap-2">
-                      <div>
-                        <strong>{suggestion.agent.name}</strong>
-                        <div className="small text-muted">
-                          {suggestion.agent.agentId} ·{" "}
-                          {formatLabel(suggestion.agent.agentType)}
-                        </div>
-                      </div>
+        <div className="myn-admin-mini-stat">
+          <span className="myn-admin-mini-stat-label">Unassigned</span>
+          <span className="myn-admin-mini-stat-value">
+            {cluster.unassignedTasks}
+          </span>
+        </div>
 
-                      <div className="text-md-end">
-                        <span
-                          className={`badge ${
-                            suggestion.isPincodeSupported
-                              ? "text-bg-success"
-                              : "text-bg-warning text-dark"
-                          }`}
-                        >
-                          Score {suggestion.score}
-                        </span>
-                        <div className="small text-muted mt-1">
-                          Capacity: {suggestion.remainingCapacity}
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="small text-muted mb-0 mt-1">
-                      {suggestion.recommendationReason}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Cluster Tasks List */}
-          <div className="border rounded-3 p-3 bg-light">
-            <h6 className="fw-bold mb-2">Cluster Tasks</h6>
-
-            <div
-              className="d-flex flex-column gap-2"
-              style={{ maxHeight: "280px", overflowY: "auto" }}
-            >
-              {tasks.map((task) => (
-                <div
-                  className="bg-white border rounded-3 p-2 small shadow-sm"
-                  key={task.assignment?.id || task.taskId}
-                >
-                  <div className="d-flex flex-column flex-md-row justify-content-between gap-2">
-                    <div>
-                      <strong>{task.taskId}</strong>
-                      <div className="text-muted">
-                        {formatLabel(task.taskType)} · {task.customerName}
-                      </div>
-                    </div>
-
-                    <div className="text-md-end">
-                      <span
-                        className={`badge ${getPriorityBadgeClass(
-                          task.priority
-                        )}`}
-                      >
-                        {formatLabel(task.priority)}
-                      </span>
-                      <div className="small text-muted mt-1">
-                        {task.agentName ?? "Unassigned"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="small text-muted mt-1">{task.address}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="myn-admin-mini-stat">
+          <span className="myn-admin-mini-stat-label">Assigned</span>
+          <span className="myn-admin-mini-stat-value">
+            {cluster.assignedTasks}
+          </span>
         </div>
       </div>
-    </div>
+
+      <div className="myn-admin-sub-box is-white">
+        <h4 className="myn-admin-sub-title">Suggested Agents</h4>
+
+        {suggestedAgents.length === 0 ? (
+          <div className="myn-admin-capacity-box is-full">
+            No available agent suggestions found. Check agent service pincodes,
+            agent type, or max daily capacity.
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {suggestedAgents.map((suggestion) => (
+              <div
+                className="myn-admin-list-item is-soft"
+                key={suggestion.agent.agentId || suggestion.agent.id}
+              >
+                <div className="myn-admin-list-item-row">
+                  <div>
+                    <div className="myn-admin-cell-main">
+                      {suggestion.agent.name}
+                    </div>
+                    <div className="myn-admin-cell-sub">
+                      {suggestion.agent.agentId} ·{" "}
+                      {formatLabel(suggestion.agent.agentType)}
+                    </div>
+                  </div>
+
+                  <div style={{ textAlign: "right" }}>
+                    <span
+                      className={`myn-admin-pill ${
+                        suggestion.isPincodeSupported
+                          ? "is-success"
+                          : "is-warning"
+                      }`}
+                    >
+                      Score {suggestion.score}
+                    </span>
+                    <div
+                      className="myn-admin-cell-sub"
+                      style={{ marginTop: 4 }}
+                    >
+                      Capacity: {suggestion.remainingCapacity}
+                    </div>
+                  </div>
+                </div>
+
+                <p
+                  className="myn-admin-cell-sub"
+                  style={{ margin: "6px 0 0" }}
+                >
+                  {suggestion.recommendationReason}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="myn-admin-sub-box">
+        <h4 className="myn-admin-sub-title">Cluster Tasks</h4>
+
+        <div className="myn-admin-scroll-list">
+          {tasks.map((task) => (
+            <div
+              className="myn-admin-list-item"
+              key={task.assignment?.id || task.taskId}
+            >
+              <div className="myn-admin-list-item-row">
+                <div>
+                  <div className="myn-admin-cell-main">{task.taskId}</div>
+                  <div className="myn-admin-cell-sub">
+                    {formatLabel(task.taskType)} · {task.customerName}
+                  </div>
+                </div>
+
+                <div style={{ textAlign: "right" }}>
+                  <span
+                    className={`myn-admin-pill ${getPriorityPillClass(
+                      task.priority,
+                    )}`}
+                  >
+                    {formatLabel(task.priority)}
+                  </span>
+                  <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                    {task.agentName ?? "Unassigned"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="myn-admin-cell-sub" style={{ marginTop: 6 }}>
+                {task.address}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
   );
 };
 

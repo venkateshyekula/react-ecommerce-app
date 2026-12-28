@@ -56,6 +56,19 @@ export const mapOrderItemsToInvoiceItems = (
   }));
 };
 
+export const getInvoiceSellerName = (items: InvoiceItem[]): string => {
+  const sellerNames = Array.from(
+    new Set(
+      items.flatMap((item) => {
+        const sellerName = item.sellerName?.trim();
+        return sellerName ? [sellerName] : [];
+      })
+    )
+  );
+
+  return sellerNames.length > 0 ? sellerNames.join(", ") : "Seller";
+};
+
 export const buildInvoicePayload = ({
   order,
   user,

@@ -31,7 +31,7 @@ const PaymentReconciliationCard = ({
 
   const handleRefundClick = async (): Promise<void> => {
     const confirmMessage = `Are you sure you want to initialize a refund request of ${formatCurrency(
-      payment.amount,
+      payment.amount
     )} for Payment ID: ${payment.paymentId}?`;
 
     if (window.confirm(confirmMessage)) {
@@ -40,104 +40,101 @@ const PaymentReconciliationCard = ({
   };
 
   return (
-    <div className="payment-reconciliation-card bg-white border rounded-4 p-4 h-100 d-flex flex-column justify-content-between">
+    <article className="myn-sup-card">
       <div>
-        {/* Header Block */}
-        <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+        {/* Header */}
+        <div className="myn-sup-card-head">
           <div>
-            <span className="badge text-bg-light border mb-2">
-              {payment.paymentId}
-            </span>
-            <h5 className="fw-bold mb-1">{record.title}</h5>
-            <p className="text-muted small mb-0">
+            <span className="myn-sup-pill">{payment.paymentId}</span>
+            <h3 className="myn-sup-card-title">{record.title}</h3>
+            <p className="myn-sup-card-sub">
               {formatReconciliationIssueType(record.issueType)}
             </p>
           </div>
 
-          <div className="d-flex flex-wrap gap-2 align-items-start">
+          <div className="myn-sup-card-badges">
             <PaymentReconciliationStatusBadge severity={record.severity} />
-            <span className="badge text-bg-light border">{payment.status}</span>
+            <span className="myn-sup-pill">{payment.status}</span>
           </div>
         </div>
 
         {/* Description */}
-        <p className="text-muted mb-3">{record.description}</p>
+        <p className="myn-sup-card-desc">{record.description}</p>
 
-        {/* Data Matrix Grid */}
-        <div className="payment-reconciliation-grid mb-3">
-          <div>
+        {/* Data Matrix */}
+        <div className="myn-sup-meta-matrix">
+          <div className="myn-sup-meta-cell">
             <span>Amount</span>
             <strong>{formatCurrency(payment.amount)}</strong>
           </div>
-          <div>
+
+          <div className="myn-sup-meta-cell">
             <span>Payment Method</span>
             <strong>{payment.paymentMethod}</strong>
           </div>
-          <div>
+
+          <div className="myn-sup-meta-cell">
             <span>Gateway Status</span>
-            <strong className="text-uppercase">
-              {payment.gatewayStatus ?? "-"}
-            </strong>
+            <strong>{(payment.gatewayStatus ?? "-").toUpperCase()}</strong>
           </div>
-          <div className="payment-reconciliation-grid-item payment-reconciliation-grid-item-wide">
-            <span>Gateway Reference</span>
-            <strong
-              className="payment-reconciliation-long-value"
-              title={formatDisplayValue(payment.gatewayReferenceId)}
-            >
-              {formatDisplayValue(payment.gatewayReferenceId)}
-            </strong>
-          </div>
-          <div>
+
+          <div className="myn-sup-meta-cell">
             <span>Order ID</span>
             <strong>{payment.orderId ?? "Not linked"}</strong>
           </div>
-          <div>
-  <span>Refund Status</span>
-  <strong className="payment-reconciliation-long-value">
-    {formatDisplayValue(payment.refundStatus ?? "NOT_REQUIRED")}
-  </strong>
-</div>
-          <div>
+
+          <div className="myn-sup-meta-cell myn-sup-meta-cell--wide">
+            <span>Gateway Reference</span>
+            <strong title={formatDisplayValue(payment.gatewayReferenceId)}>
+              {formatDisplayValue(payment.gatewayReferenceId)}
+            </strong>
+          </div>
+
+          <div className="myn-sup-meta-cell">
+            <span>Refund Status</span>
+            <strong>
+              {formatDisplayValue(payment.refundStatus ?? "NOT_REQUIRED")}
+            </strong>
+          </div>
+
+          <div className="myn-sup-meta-cell">
             <span>Issue Flag</span>
             <strong>{payment.issueFlag ?? "-"}</strong>
           </div>
-          <div>
-  <span>Checkout Session</span>
-  <strong className="payment-reconciliation-long-value">
-    {formatDisplayValue(checkoutSession?.status ?? "Not found")}
-  </strong>
-</div>
+
+          <div className="myn-sup-meta-cell myn-sup-meta-cell--wide">
+            <span>Checkout Session</span>
+            <strong>
+              {formatDisplayValue(checkoutSession?.status ?? "Not found")}
+            </strong>
+          </div>
         </div>
 
-        {/* Action Recommendation */}
-        <div className="alert alert-light border small mb-3">
-          <strong>Recommended action:</strong> {record.recommendedAction}
+        {/* Recommended Action */}
+        <div className="myn-sup-notice myn-sup-mb-3">
+          <i className="bi bi-lightbulb" aria-hidden="true" />
+          <span>
+            <strong>Recommended action:</strong> {record.recommendedAction}
+          </span>
         </div>
 
-        {/* Linked Histories */}
+        {/* Linked Refund Requests */}
         {refundRequests && refundRequests.length > 0 ? (
-          <div className="payment-reconciliation-refunds mb-3">
-            <h6 className="fw-bold mb-2 small text-secondary text-uppercase tracking-wider">
+          <div>
+            <h4 className="myn-sup-card-section-title">
               Linked Refund Requests
-            </h6>
-            <div className="d-flex flex-column gap-2">
+            </h4>
+            <div className="myn-sup-stack">
               {refundRequests.map((refund) => (
-                <div
-                  className="payment-reconciliation-refund-row p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center"
-                  key={refund.id}
-                >
+                <div className="myn-sup-mini-row" key={refund.id}>
                   <div>
-                    <strong className="small">{refund.refundId}</strong>
-                    <p
-                      className="text-muted small mb-0"
-                      style={{ fontSize: "0.75rem" }}
-                    >
+                    <strong>{refund.refundId}</strong>
+                    <p>
                       {formatCurrency(refund.amount)} ·{" "}
                       {refund.refundMode.replace(/_/g, " ")}
                     </p>
                   </div>
-                  <span className="badge text-bg-light border shadow-sm">
+                  <span className="myn-sup-pill">
                     {formatRefundStatus(refund)}
                   </span>
                 </div>
@@ -147,19 +144,19 @@ const PaymentReconciliationCard = ({
         ) : null}
       </div>
 
-      {/* Primary Action Button Bar */}
+      {/* Primary Action */}
       {record.canCreateRefundRequest ? (
-        <div className="pt-2 border-top mt-auto">
+        <div className="myn-sup-card-foot">
           <button
             type="button"
-            className="btn btn-sm btn-outline-danger d-inline-flex align-items-center"
+            className="myn-sup-btn myn-sup-btn--danger-outline myn-sup-btn--sm"
             disabled={isCreatingRefund}
-            onClick={handleRefundClick}
+            onClick={() => void handleRefundClick()}
           >
             {isCreatingRefund ? (
               <>
                 <span
-                  className="spinner-border spinner-border-sm me-2"
+                  className="myn-sup-spinner"
                   role="status"
                   aria-hidden="true"
                 />
@@ -167,14 +164,14 @@ const PaymentReconciliationCard = ({
               </>
             ) : (
               <>
-                <i className="bi bi-arrow-counterclockwise me-1" />
+                <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
                 Create Refund Request
               </>
             )}
           </button>
         </div>
       ) : null}
-    </div>
+    </article>
   );
 };
 

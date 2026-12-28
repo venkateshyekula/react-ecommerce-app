@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../components/common/EmptyState";
 import { useWishlist } from "../context/useWishlist";
 import { useCart } from "../context/useCart";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { productService } from "../services/productService";
 import type { Product } from "../types/product";
 import "./WishlistPage.css";
@@ -63,7 +63,7 @@ const WishlistPage = () => {
   const { wishlistItems, wishlistCount, removeFromWishlist, clearWishlist } =
     useWishlist();
   const { addToCart } = useCart();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const [similarTarget, setSimilarTarget] = useState<Product | null>(null);
   const [allProducts, setAllProducts] = useState<Product[]>([]);

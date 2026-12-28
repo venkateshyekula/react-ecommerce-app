@@ -1,5 +1,6 @@
 import type { SupportTicketMessage } from "../../types/customerSupport";
 import SupportAttachmentPreview from "./SupportAttachmentPreview";
+import "./SupportLayout.css";
 
 interface SupportConversationThreadProps {
   messages: SupportTicketMessage[];
@@ -7,6 +8,7 @@ interface SupportConversationThreadProps {
   emptyMessage?: string;
 }
 
+// Extracts up to two uppercase initials for chat avatars (falls back to "U" for empty names).
 const getInitials = (name: string): string => {
   if (!name.trim()) {
     return "U";
@@ -20,6 +22,7 @@ const getInitials = (name: string): string => {
     .join("");
 };
 
+// Converts message author role enum into a display-friendly badge label.
 const getRoleLabel = (role: SupportTicketMessage["authorRole"]): string => {
   switch (role) {
     case "SUPPORT":
@@ -37,50 +40,53 @@ const getRoleLabel = (role: SupportTicketMessage["authorRole"]): string => {
 const SupportConversationThread = ({
   messages,
   title = "Conversation",
-  emptyMessage = "No conversation messages available yet.",
+  emptyMessage = "No conversation messages available yet."
 }: SupportConversationThreadProps) => {
+  // Always display messages in ascending chronological order without mutating the source prop array.
   const sortedMessages = [...messages].sort(
     (firstMessage, secondMessage) =>
       new Date(firstMessage.createdAt).getTime() -
-      new Date(secondMessage.createdAt).getTime(),
+      new Date(secondMessage.createdAt).getTime()
   );
 
   return (
-    <div className="support-chat-thread">
-      <div className="support-chat-header">
+    <div className="myn-sup-chat-thread">
+      {/* Thread header with message count and indicator badge */}
+      <div className="myn-sup-chat-header">
         <div>
-          <h6 className="fw-bold mb-1">{title}</h6>
-          <p className="text-muted small mb-0">
+          <h6 className="myn-sup-chat-title">{title}</h6>
+          <p className="myn-sup-chat-count">
             {sortedMessages.length} message
             {sortedMessages.length === 1 ? "" : "s"}
           </p>
         </div>
 
-        <span className="support-chat-live-badge">
+        <span className="myn-sup-chat-live-badge">
           <i className="bi bi-chat-dots" />
           Thread
         </span>
       </div>
 
+      {/* Empty state vs. chronological message bubble list */}
       {sortedMessages.length === 0 ? (
-        <div className="support-chat-empty">
+        <div className="myn-sup-chat-empty">
           <i className="bi bi-chat-square-text" />
           <span>{emptyMessage}</span>
         </div>
       ) : (
-        <div className="support-chat-message-list">
+        <div className="myn-sup-chat-list">
           {sortedMessages.map((message) => {
             const isSupport = message.authorRole === "SUPPORT";
             const isCustomer = message.authorRole === "CUSTOMER";
+            const roleClass = isSupport
+              ? "is-support"
+              : isCustomer
+              ? "is-customer"
+              : "is-system";
 
             return (
-              <div
-                className={`support-chat-message-row ${
-                  isSupport ? "support" : isCustomer ? "customer" : "system"
-                }`}
-                key={message.id}
-              >
-                <div className="support-chat-avatar">
+              <div className={`myn-sup-chat-row ${roleClass}`} key={message.id}>
+                <div className="myn-sup-chat-avatar">
                   {message.authorRole === "SYSTEM" ? (
                     <i className="bi bi-info-circle" />
                   ) : (
@@ -88,20 +94,18 @@ const SupportConversationThread = ({
                   )}
                 </div>
 
-                <div className="support-chat-bubble-wrap">
-                  <div className="support-chat-meta">
+                <div className="myn-sup-chat-wrap">
+                  <div className="myn-sup-chat-meta">
                     <strong>{message.authorName}</strong>
-
-                    <span className="support-chat-role">
+                    <span className="myn-sup-chat-role">
                       {getRoleLabel(message.authorRole)}
                     </span>
-
-                    <span className="support-chat-time">
+                    <span className="myn-sup-chat-time">
                       {new Date(message.createdAt).toLocaleString("en-IN")}
                     </span>
                   </div>
 
-                  <div className="support-chat-bubble">
+                  <div className="myn-sup-chat-bubble">
                     <p>{message.message}</p>
                     {message.attachments && message.attachments.length > 0 ? (
                       <SupportAttachmentPreview

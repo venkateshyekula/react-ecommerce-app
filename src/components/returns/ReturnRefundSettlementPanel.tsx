@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import type { ReturnRequest } from "../../types/returnRequest";
 import type {
   ReturnRefundFailureReason,
@@ -10,9 +11,9 @@ import { formatCurrency } from "../../utils/currencyFormatter";
 import {
   formatSettlementLabel,
   getReturnRefundAmount,
-  getSettlementStatusBadgeClass,
   returnRefundSettlementModeOptions,
 } from "../../utils/returnRefundSettlementUtils";
+import "../support/SupportLayout.css";
 
 interface ReturnRefundSettlementPanelProps {
   request: ReturnRequest;
@@ -24,6 +25,37 @@ interface ReturnRefundSettlementPanelProps {
   canManageSettlement?: boolean;
   onSettlementChanged: () => Promise<void>;
 }
+
+const failureReasonOptions: Array<{
+  value: ReturnRefundFailureReason;
+  label: string;
+}> = [
+  { value: "PAYMENT_GATEWAY_FAILURE", label: "Payment Gateway Failure" },
+  { value: "BANK_REVERSAL_FAILED", label: "Bank Reversal Failed" },
+  { value: "WALLET_CREDIT_FAILED", label: "Wallet Credit Failed" },
+  { value: "COUPON_GENERATION_FAILED", label: "Coupon Generation Failed" },
+  { value: "CUSTOMER_ACCOUNT_MISMATCH", label: "Customer Account Mismatch" },
+  { value: "MANUAL_REVIEW_REQUIRED", label: "Manual Review Required" },
+  { value: "OTHER", label: "Other" },
+];
+
+// Flat Myntra pill mapping for settlement status values.
+const getSettlementStatusPillClass = (status: string): string => {
+  switch (status) {
+    case "SETTLED":
+    case "COMPLETED":
+      return "is-success";
+    case "FAILED":
+      return "is-danger";
+    case "MANUAL_REVIEW":
+    case "QUEUED":
+      return "is-warning";
+    case "PROCESSING":
+      return "is-info";
+    default:
+      return "is-neutral";
+  }
+};
 
 const ReturnRefundSettlementPanel = ({
   request,
@@ -49,6 +81,16 @@ const ReturnRefundSettlementPanel = ({
     return getReturnRefundAmount(request);
   }, [request]);
 
+  const settlementModeDropdownOptions = useMemo(
+    () =>
+      returnRefundSettlementModeOptions.map((option) => ({
+        value: option.value,
+        label: option.label,
+      })),
+    [],
+  );
+
+  // Action permission guards based on QC pass and current settlement status.
   const canQueue =
     canManageSettlement && !settlement && request.qualityCheckStatus === "PASSED";
 
@@ -150,11 +192,14 @@ const ReturnRefundSettlementPanel = ({
   };
 
   return (
-    <div className="return-refund-settlement-panel bg-white border rounded-4 p-4 shadow-sm">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+    <div className="myn-sup-ret-panel">
+      {/* Header with current settlement status pill */}
+      <div className="myn-sup-ret-panel-head">
         <div>
-          <h5 className="fw-bold mb-1">Refund Settlement Automation</h5>
-          <p className="text-muted small mb-0">
+          <h5 className="myn-sup-ret-panel-title">
+            Refund Settlement Automation
+          </h5>
+          <p className="myn-sup-ret-panel-sub">
             Queue and process refund through original payment, wallet, or coupon
             compensation.
           </p>
@@ -162,84 +207,79 @@ const ReturnRefundSettlementPanel = ({
 
         {settlement ? (
           <span
-            className={`badge align-self-start ${getSettlementStatusBadgeClass(
+            className={`myn-sup-pill ${getSettlementStatusPillClass(
               settlement.settlementStatus,
             )}`}
           >
             {formatSettlementLabel(settlement.settlementStatus)}
           </span>
         ) : (
-          <span className="badge text-bg-light border align-self-start">
-            Not Started
-          </span>
+          <span className="myn-sup-pill is-neutral">Not Started</span>
         )}
       </div>
 
       {errorMessage ? (
-        <div className="alert alert-danger small mb-3">{errorMessage}</div>
+        <div className="myn-sup-alert is-primary" style={{ marginBottom: 12 }}>
+          {errorMessage}
+        </div>
       ) : null}
 
       {!canManageSettlement ? (
-        <div className="alert alert-info small mb-3">
+        <div className="myn-sup-alert is-info" style={{ marginBottom: 12 }}>
           You can view settlement details, but only Admin or Refund Support users
           can queue and process settlements.
         </div>
       ) : null}
 
-      <div className="return-refund-settlement-meta-grid mb-3">
+      {/* Core return / refund KPI summary */}
+      <div className="myn-sup-settle-meta">
         <div>
           <span>Return ID</span>
           <strong>{request.returnRequestId ?? request.requestId}</strong>
         </div>
-
         <div>
           <span>Order ID</span>
           <strong>{request.orderId}</strong>
         </div>
-
         <div>
           <span>Refund Amount</span>
           <strong>{formatCurrency(refundAmount)}</strong>
         </div>
-
         <div>
           <span>QC Status</span>
           <strong>{request.qualityCheckStatus ?? "-"}</strong>
         </div>
       </div>
 
+      {/* Existing settlement ledger details */}
       {settlement ? (
-        <div className="return-refund-settlement-details mb-3">
-          <div className="row g-3 small">
-            <div className="col-md-6">
+        <div className="myn-sup-settle-details">
+          <div className="myn-sup-settle-details-grid">
+            <div>
               <span>Settlement ID</span>
               <strong>{settlement.settlementId}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               <span>Mode</span>
               <strong>{formatSettlementLabel(settlement.settlementMode)}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               <span>Gateway Reference</span>
               <strong>{settlement.gatewayReferenceId ?? "-"}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               <span>Wallet Transaction</span>
               <strong>{settlement.walletTransactionId ?? "-"}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               <span>Coupon Code</span>
               <strong>{settlement.couponCode ?? "-"}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               <span>Settled At</span>
               <strong>
-                {settlement.settledAt && !isNaN(new Date(settlement.settledAt).getTime())
+                {settlement.settledAt &&
+                !isNaN(new Date(settlement.settledAt).getTime())
                   ? new Date(settlement.settledAt).toLocaleString("en-IN")
                   : "-"}
               </strong>
@@ -247,7 +287,7 @@ const ReturnRefundSettlementPanel = ({
           </div>
 
           {settlement.failureRemarks ? (
-            <div className="alert alert-danger small mt-3 mb-0">
+            <div className="myn-sup-alert is-primary" style={{ marginTop: 12 }}>
               <strong>Failure:</strong>{" "}
               {formatSettlementLabel(settlement.failureReason)} -{" "}
               {settlement.failureRemarks}
@@ -256,31 +296,20 @@ const ReturnRefundSettlementPanel = ({
         </div>
       ) : null}
 
+      {/* Queue settlement form (before a settlement record exists) */}
       {!settlement ? (
-        <div className="return-refund-settlement-form-stack">
-          <div>
-            <label className="form-label small fw-semibold">
-              Settlement Mode
-            </label>
-
-            <select
-              className="form-select"
+        <div className="myn-sup-settle-form">
+          <div className="myn-sup-field">
+            <label className="myn-sup-field-label">Settlement Mode</label>
+            <ResponsiveDropdown
+              options={settlementModeDropdownOptions}
               value={settlementMode}
               disabled={isUpdating || !canQueue}
-              onChange={(event) =>
-                setSettlementMode(
-                  event.target.value as ReturnRefundSettlementMode,
-                )
+              onChange={(val) =>
+                setSettlementMode(val as ReturnRefundSettlementMode)
               }
-            >
-              {returnRefundSettlementModeOptions.map((option) => (
-                <option value={option.value} key={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-
-            <p className="text-muted small mt-2 mb-0">
+            />
+            <p className="myn-sup-settle-desc">
               {
                 returnRefundSettlementModeOptions.find(
                   (option) => option.value === settlementMode,
@@ -289,13 +318,10 @@ const ReturnRefundSettlementPanel = ({
             </p>
           </div>
 
-          <div className="mt-3">
-            <label className="form-label small fw-semibold">
-              Settlement Remarks
-            </label>
-
+          <div className="myn-sup-field">
+            <label className="myn-sup-field-label">Settlement Remarks</label>
             <textarea
-              className="form-control"
+              className="myn-sup-textarea"
               rows={3}
               value={remarks}
               disabled={isUpdating || !canQueue}
@@ -306,13 +332,14 @@ const ReturnRefundSettlementPanel = ({
 
           <button
             type="button"
-            className="btn btn-primary mt-3"
+            className="myn-sup-btn is-primary"
+            style={{ alignSelf: "flex-start" }}
             disabled={isUpdating || !canQueue}
             onClick={() => void handleQueueSettlement()}
           >
             {isUpdating ? (
               <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" />
+                <span className="myn-sup-spinner on-dark" />
                 Queueing...
               </>
             ) : (
@@ -322,17 +349,18 @@ const ReturnRefundSettlementPanel = ({
         </div>
       ) : null}
 
+      {/* Process or fail controls (when a settlement record exists) */}
       {settlement ? (
-        <div className="return-refund-settlement-actions mt-3">
+        <div>
           <button
             type="button"
-            className="btn btn-success me-2 mb-3"
+            className="myn-sup-btn is-success"
             disabled={isUpdating || !canProcess}
             onClick={() => void handleProcessSettlement()}
           >
             {isUpdating ? (
               <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" />
+                <span className="myn-sup-spinner on-dark" />
                 Processing...
               </>
             ) : (
@@ -340,38 +368,21 @@ const ReturnRefundSettlementPanel = ({
             )}
           </button>
 
-          <div className="return-refund-failure-box p-3 border rounded bg-light">
-            <label className="form-label small fw-semibold">
-              Failure Reason
-            </label>
-
-            <select
-              className="form-select"
-              value={failureReason}
-              disabled={isUpdating || !canFail}
-              onChange={(event) =>
-                setFailureReason(event.target.value as ReturnRefundFailureReason)
-              }
-            >
-              <option value="PAYMENT_GATEWAY_FAILURE">
-                Payment Gateway Failure
-              </option>
-              <option value="BANK_REVERSAL_FAILED">Bank Reversal Failed</option>
-              <option value="WALLET_CREDIT_FAILED">Wallet Credit Failed</option>
-              <option value="COUPON_GENERATION_FAILED">
-                Coupon Generation Failed
-              </option>
-              <option value="CUSTOMER_ACCOUNT_MISMATCH">
-                Customer Account Mismatch
-              </option>
-              <option value="MANUAL_REVIEW_REQUIRED">
-                Manual Review Required
-              </option>
-              <option value="OTHER">Other</option>
-            </select>
+          <div className="myn-sup-settle-failure-box">
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Failure Reason</label>
+              <ResponsiveDropdown
+                options={failureReasonOptions}
+                value={failureReason}
+                disabled={isUpdating || !canFail}
+                onChange={(val) =>
+                  setFailureReason(val as ReturnRefundFailureReason)
+                }
+              />
+            </div>
 
             <textarea
-              className="form-control mt-2"
+              className="myn-sup-textarea"
               rows={2}
               value={failureRemarks}
               disabled={isUpdating || !canFail}
@@ -381,7 +392,8 @@ const ReturnRefundSettlementPanel = ({
 
             <button
               type="button"
-              className="btn btn-outline-danger mt-2"
+              className="myn-sup-btn is-danger-outline"
+              style={{ alignSelf: "flex-start" }}
               disabled={
                 isUpdating || !canFail || failureRemarks.trim().length === 0
               }

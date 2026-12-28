@@ -1,19 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAuth } from "../../context/useAuth";
 import { productQuestionService } from "../../services/productQuestionService";
 import type {
   ProductQuestion,
-  ProductQuestionStatus
+  ProductQuestionStatus,
 } from "../../types/productQuestion";
 import { useToast } from "../../context/useToast";
+import "../../styles/adminPortal.css";
 
-const statusOptions: Array<ProductQuestionStatus | ""> = [
-  "",
-  "OPEN",
-  "ANSWERED",
-  "HIDDEN"
+const statusFilterOptions = [
+  { value: "", label: "All Statuses" },
+  { value: "OPEN", label: "Open" },
+  { value: "ANSWERED", label: "Answered" },
+  { value: "HIDDEN", label: "Hidden" },
+];
+
+const rowStatusOptions = [
+  { value: "OPEN", label: "OPEN" },
+  { value: "ANSWERED", label: "ANSWERED" },
+  { value: "HIDDEN", label: "HIDDEN" },
 ];
 
 const AdminQuestionsPage = () => {
@@ -91,7 +98,7 @@ const AdminQuestionsPage = () => {
         {
           answer,
           answeredByUserId: currentUser.id,
-          answeredByName: currentUser.name
+          answeredByName: currentUser.name,
         }
       );
 
@@ -105,7 +112,7 @@ const AdminQuestionsPage = () => {
 
       setAnswerTextByQuestionId((previousValues) => ({
         ...previousValues,
-        [question.id]: ""
+        [question.id]: "",
       }));
     } catch {
       setErrorMessage("Unable to answer question.");
@@ -118,11 +125,17 @@ const AdminQuestionsPage = () => {
     question: ProductQuestion,
     status: ProductQuestionStatus
   ): Promise<void> => {
+    if (status === question.status) {
+      return;
+    }
+
     try {
       setUpdatingQuestionId(question.id);
 
-      const updatedQuestion =
-        await productQuestionService.updateQuestionStatus(question.id, status);
+      const updatedQuestion = await productQuestionService.updateQuestionStatus(
+        question.id,
+        status
+      );
 
       setQuestions((previousQuestions) =>
         previousQuestions.map((existingQuestion) =>
@@ -153,11 +166,12 @@ const AdminQuestionsPage = () => {
       setQuestions((previousQuestions) =>
         previousQuestions.filter((question) => question.id !== questionId)
       );
+
       showToast(
-"Question deleted",
-"Question was deleted successfully.",
-"success"
-);
+        "Question deleted",
+        "Question was deleted successfully.",
+        "success"
+      );
     } catch {
       showToast("Unable to delete question", "Please try again.", "danger");
     }
@@ -168,59 +182,71 @@ const AdminQuestionsPage = () => {
   }
 
   return (
-    <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Product Questions</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-seller-title">Product Questions</h1>
+          <p className="myn-seller-subtitle">
             Moderate customer questions and seller/admin answers.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadQuestions()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadQuestions()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <div className="row g-3">
-          <div className="col-md-8">
-            <input
-              className="form-control"
-              placeholder="Search by product, question, customer, or seller..."
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <select
-              className="form-select"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as ProductQuestionStatus | "")
-              }
-            >
-              {statusOptions.map((status) => (
-                <option key={status || "ALL"} value={status}>
-                  {status || "All Statuses"}
-                </option>
-              ))}
-            </select>
-          </div>
+      <section className="myn-admin-filter-bar">
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Search</label>
+          <input
+            className="myn-admin-input"
+            placeholder="Search by product, question, customer, or seller..."
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
         </div>
-      </div>
 
-      <div className="admin-panel-card">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Status</label>
+          <ResponsiveDropdown
+            value={statusFilter}
+            options={statusFilterOptions}
+            onChange={(nextValue) =>
+              setStatusFilter(nextValue as ProductQuestionStatus | "")
+            }
+            ariaLabel="Filter question status"
+          />
+        </div>
+
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          disabled={!searchText && !statusFilter}
+          onClick={() => {
+            setSearchText("");
+            setStatusFilter("");
+          }}
+        >
+          <i className="bi bi-x-circle" aria-hidden="true" />
+          Clear
+        </button>
+      </section>
+
+      <section className="myn-seller-panel">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Question</th>
@@ -234,22 +260,29 @@ const AdminQuestionsPage = () => {
             <tbody>
               {filteredQuestions.map((question) => (
                 <tr key={question.id}>
-                  <td>
-                    <h6 className="fw-semibold mb-1">{question.question}</h6>
+                  <td style={{ maxWidth: 320 }}>
+                    <p className="myn-seller-cell-title">{question.question}</p>
 
                     {question.imageUrls?.length ? (
-                      <div className="question-attachment-list mt-2 mb-2">
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 8,
+                          flexWrap: "wrap",
+                          margin: "8px 0",
+                        }}
+                      >
                         {question.imageUrls.map((imageUrl, index) => (
                           <a
                             key={`${question.id}-admin-image-${index}`}
                             href={imageUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="question-attachment"
                           >
                             <img
                               src={imageUrl}
                               alt={`Question attachment ${index + 1}`}
+                              className="myn-admin-thumb"
                             />
                           </a>
                         ))}
@@ -257,17 +290,17 @@ const AdminQuestionsPage = () => {
                     ) : null}
 
                     {question.answer ? (
-                      <p className="small text-muted mb-0">
-                        Answer: {question.answer}
+                      <p className="myn-seller-cell-meta" style={{ marginTop: 4 }}>
+                        <strong>Answer:</strong> {question.answer}
                       </p>
                     ) : null}
                   </td>
 
                   <td>
-                    <h6 className="fw-semibold mb-1">
+                    <p className="myn-seller-cell-title">
                       {question.productName}
-                    </h6>
-                    <p className="small text-muted mb-0">
+                    </p>
+                    <p className="myn-seller-cell-meta">
                       Seller: {question.sellerName ?? "-"}
                     </p>
                   </td>
@@ -275,55 +308,56 @@ const AdminQuestionsPage = () => {
                   <td>{question.userName}</td>
 
                   <td>
-                    <select
-                      className="form-select form-select-sm admin-question-status-select"
-                      value={question.status}
-                      disabled={updatingQuestionId === question.id}
-                      onChange={(event) =>
-                        void handleStatusChange(
-                          question,
-                          event.target.value as ProductQuestionStatus
-                        )
-                      }
-                    >
-                      <option value="OPEN">OPEN</option>
-                      <option value="ANSWERED">ANSWERED</option>
-                      <option value="HIDDEN">HIDDEN</option>
-                    </select>
+                    <div style={{ minWidth: 132 }}>
+                      <ResponsiveDropdown
+                        value={question.status}
+                        disabled={updatingQuestionId === question.id}
+                        options={rowStatusOptions}
+                        onChange={(nextValue) =>
+                          void handleStatusChange(
+                            question,
+                            nextValue as ProductQuestionStatus
+                          )
+                        }
+                        ariaLabel={`Update status for question by ${question.userName}`}
+                      />
+                    </div>
                   </td>
 
-                  <td>
-                    <div className="d-flex flex-column gap-2">
+                  <td style={{ minWidth: 240 }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       <textarea
-                        className="form-control"
+                        className="myn-admin-textarea"
                         rows={2}
                         placeholder="Write answer..."
                         value={answerTextByQuestionId[question.id] ?? ""}
                         onChange={(event) =>
                           setAnswerTextByQuestionId((previousValues) => ({
                             ...previousValues,
-                            [question.id]: event.target.value
+                            [question.id]: event.target.value,
                           }))
                         }
                       />
 
-                      <div className="d-flex gap-2">
-                        <Button
-                          variant="primary"
-                          className="btn-sm"
-                          isLoading={updatingQuestionId === question.id}
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button
+                          type="button"
+                          className="myn-seller-btn-primary"
+                          disabled={updatingQuestionId === question.id}
                           onClick={() => void handleAnswer(question)}
                         >
                           {question.answer ? "Update" : "Answer"}
-                        </Button>
+                        </button>
 
-                        <Button
-                          variant="outline-danger"
-                          className="btn-sm"
+                        <button
+                          type="button"
+                          className="myn-admin-icon-btn is-delete"
                           onClick={() => void handleDelete(question.id)}
+                          aria-label={`Delete question by ${question.userName}`}
+                          title="Delete"
                         >
-                          Delete
-                        </Button>
+                          <i className="bi bi-trash3" aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
                   </td>
@@ -332,15 +366,15 @@ const AdminQuestionsPage = () => {
 
               {filteredQuestions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center text-muted py-4">
-                    No questions found.
+                  <td colSpan={5}>
+                    <p className="myn-seller-empty">No questions found.</p>
                   </td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

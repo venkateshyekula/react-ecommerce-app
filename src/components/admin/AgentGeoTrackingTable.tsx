@@ -4,8 +4,9 @@ import { agentGeoTrackingService } from "../../services/agentGeoTrackingService"
 import type {
   AgentGeoRiskLevel,
   AgentGeoTrackingRow,
-  AgentGeoTrackingStatus
+  AgentGeoTrackingStatus,
 } from "../../types/agentGeoTracking";
+import "../../styles/adminPortal.css";
 
 type AgentGeoTrackingTableProps = {
   rows: AgentGeoTrackingRow[];
@@ -13,36 +14,36 @@ type AgentGeoTrackingTableProps = {
 
 const pageSizeOptions = [5, 10, 20, 50];
 
-const getRiskBadgeClass = (riskLevel: AgentGeoRiskLevel): string => {
+const getRiskPillClass = (riskLevel: AgentGeoRiskLevel): string => {
   if (riskLevel === "CRITICAL") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (riskLevel === "HIGH") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
   if (riskLevel === "MEDIUM") {
-    return "text-bg-info";
+    return "is-info";
   }
 
-  return "text-bg-success";
+  return "is-success";
 };
 
-const getTrackingBadgeClass = (status: AgentGeoTrackingStatus): string => {
+const getTrackingPillClass = (status: AgentGeoTrackingStatus): string => {
   if (status === "LIVE") {
-    return "text-bg-success";
+    return "is-success";
   }
 
   if (status === "STALE") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
   if (status === "NO_LOCATION" || status === "FAILED") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
-  return "text-bg-secondary";
+  return "is-muted";
 };
 
 const formatLabel = (value: string): string => {
@@ -71,182 +72,193 @@ const AgentGeoTrackingTable = ({ rows }: AgentGeoTrackingTableProps) => {
   const endItem = Math.min(currentPage * pageSize, rows.length);
 
   return (
-    <div className="card border-0 shadow-sm rounded-4">
-      <div className="card-body p-4">
-        <h5 className="fw-bold mb-1">
+    <div className="myn-admin-panel">
+      <div style={{ marginBottom: 14 }}>
+        <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
           Agent Geo Tracking + Live Task Monitoring
-        </h5>
-        <p className="small text-muted mb-3">
+        </h2>
+        <p className="myn-admin-page-sub">
           Monitor live agent location, task progress, stale GPS updates, SLA
           risk, and customer distance.
         </p>
-
-        {rows.length === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No tracking rows match the selected filters.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Task</th>
-                    <th>Agent</th>
-                    <th>Customer / Address</th>
-                    <th>Tracking</th>
-                    <th>SLA</th>
-                    <th>Flags</th>
-                    <th>Risk</th>
-                    <th className="text-end">Map</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {paginatedRows.map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        <div className="fw-semibold">{row.taskId || "N/A"}</div>
-                        <div className="small text-muted">
-                          {formatLabel(row.taskType)}
-                        </div>
-                        <div className="small text-muted">
-                          Status: {formatLabel(row.taskStatus)}
-                        </div>
-                        <div className="small text-muted">
-                          Return: {row.returnRequestId ?? "N/A"}
-                        </div>
-                        <div className="small text-muted">
-                          Order: {row.orderId ?? "N/A"}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>{row.agentName}</div>
-                        <div className="small text-muted">{row.agentId}</div>
-                        <div className="small text-muted">
-                          {row.agentPhone ?? "Phone N/A"}
-                        </div>
-                      </td>
-
-                      <td style={{ minWidth: 240 }}>
-                        <div>{row.customerName ?? "Customer N/A"}</div>
-                        <div className="small text-muted">
-                          {row.customerPhone ?? "Phone N/A"}
-                        </div>
-                        <div className="small text-muted">
-                          {[row.addressLine, row.city, row.state, row.pincode]
-                            .filter(Boolean)
-                            .join(", ") || "Address N/A"}
-                        </div>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`badge ${getTrackingBadgeClass(
-                            row.trackingStatus
-                          )}`}
-                        >
-                          {formatLabel(row.trackingStatus)}
-                        </span>
-
-                        <div className="small text-muted mt-1">
-                          Age: {row.lastLocationAgeMinutes} min
-                        </div>
-
-                        <div className="small text-muted">
-                          Distance:{" "}
-                          {row.distanceKm !== undefined
-                            ? `${row.distanceKm} km`
-                            : "N/A"}
-                        </div>
-
-                        <div className="small text-muted">
-                          Last GPS:{" "}
-                          {agentGeoTrackingService.formatDateTime(
-                            row.agentLocation.capturedAt
-                          )}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Elapsed: {row.elapsedHours} hrs</div>
-                        {row.breachedHours > 0 ? (
-                          <div className="small text-danger">
-                            Breached: {row.breachedHours} hrs
-                          </div>
-                        ) : (
-                          <div className="small text-muted">Within SLA</div>
-                        )}
-                      </td>
-
-                      <td style={{ minWidth: 250 }}>
-                        <ul className="small mb-0 ps-3">
-                          {row.issueFlags.slice(0, 3).map((flag, index) => (
-                            <li key={`${row.id}-flag-${index}`}>{flag}</li>
-                          ))}
-                        </ul>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`badge ${getRiskBadgeClass(row.riskLevel)}`}
-                        >
-                          {row.riskLevel}
-                        </span>
-                      </td>
-
-                      <td className="text-end">
-                        <div className="d-flex flex-column gap-1 align-items-end">
-                          <a
-                            href={agentGeoTrackingService.buildMapUrl(
-                              row.agentLocation
-                            )}
-                            className="btn btn-sm btn-outline-primary w-100"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Agent
-                          </a>
-
-                          <a
-                            href={agentGeoTrackingService.buildMapUrl(
-                              row.customerLocation
-                            )}
-                            className="btn btn-sm btn-outline-secondary w-100"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Customer
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-3">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={rows.length}
-                pageSize={pageSize}
-                itemsPerPage={pageSize}
-                itemsPerPageOptions={pageSizeOptions}
-                startItem={startItem}
-                endItem={endItem}
-                onPageChange={setCurrentPage}
-                onItemsPerPageChange={(nextPageSize: number) => {
-                  setPageSize(nextPageSize);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-          </>
-        )}
       </div>
+
+      {rows.length === 0 ? (
+        <div className="myn-admin-empty-box">
+          No tracking rows match the selected filters.
+        </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Agent</th>
+                  <th>Customer / Address</th>
+                  <th>Tracking</th>
+                  <th>SLA</th>
+                  <th>Flags</th>
+                  <th>Risk</th>
+                  <th style={{ textAlign: "right" }}>Map</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {paginatedRows.map((row) => (
+                  <tr key={row.id}>
+                    <td style={{ minWidth: 160 }}>
+                      <div className="myn-admin-cell-main">
+                        {row.taskId || "N/A"}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        {formatLabel(row.taskType)}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Status: {formatLabel(row.taskStatus)}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Return: {row.returnRequestId ?? "N/A"}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Order: {row.orderId ?? "N/A"}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">{row.agentName}</div>
+                      <div className="myn-admin-cell-sub">{row.agentId}</div>
+                      <div className="myn-admin-cell-sub">
+                        {row.agentPhone ?? "Phone N/A"}
+                      </div>
+                    </td>
+
+                    <td style={{ minWidth: 220 }}>
+                      <div className="myn-admin-cell-main">
+                        {row.customerName ?? "Customer N/A"}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        {row.customerPhone ?? "Phone N/A"}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        {[row.addressLine, row.city, row.state, row.pincode]
+                          .filter(Boolean)
+                          .join(", ") || "Address N/A"}
+                      </div>
+                    </td>
+
+                    <td style={{ minWidth: 170 }}>
+                      <span
+                        className={`myn-admin-pill ${getTrackingPillClass(
+                          row.trackingStatus,
+                        )}`}
+                      >
+                        {formatLabel(row.trackingStatus)}
+                      </span>
+
+                      <div
+                        className="myn-admin-cell-sub"
+                        style={{ marginTop: 6 }}
+                      >
+                        Age: {row.lastLocationAgeMinutes} min
+                      </div>
+
+                      <div className="myn-admin-cell-sub">
+                        Distance:{" "}
+                        {row.distanceKm !== undefined
+                          ? `${row.distanceKm} km`
+                          : "N/A"}
+                      </div>
+
+                      <div className="myn-admin-cell-sub">
+                        Last GPS:{" "}
+                        {agentGeoTrackingService.formatDateTime(
+                          row.agentLocation.capturedAt,
+                        )}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Elapsed: {row.elapsedHours} hrs
+                      </div>
+                      {row.breachedHours > 0 ? (
+                        <div className="myn-admin-overdue">
+                          Breached: {row.breachedHours} hrs
+                        </div>
+                      ) : (
+                        <div className="myn-admin-cell-sub">Within SLA</div>
+                      )}
+                    </td>
+
+                    <td style={{ minWidth: 220 }}>
+                      <ul className="myn-admin-reason-list">
+                        {row.issueFlags.slice(0, 3).map((flag, index) => (
+                          <li key={`${row.id}-flag-${index}`}>{flag}</li>
+                        ))}
+                      </ul>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`myn-admin-pill ${getRiskPillClass(
+                          row.riskLevel,
+                        )}`}
+                      >
+                        {row.riskLevel}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-map-links">
+                        <a
+                          href={agentGeoTrackingService.buildMapUrl(
+                            row.agentLocation,
+                          )}
+                          className="myn-admin-action-btn is-charcoal"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Agent
+                        </a>
+
+                        <a
+                          href={agentGeoTrackingService.buildMapUrl(
+                            row.customerLocation,
+                          )}
+                          className="myn-admin-action-btn is-muted"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Customer
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="myn-admin-pagination-wrap">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={rows.length}
+              pageSize={pageSize}
+              itemsPerPage={pageSize}
+              itemsPerPageOptions={pageSizeOptions}
+              startItem={startItem}
+              endItem={endItem}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={(nextPageSize: number) => {
+                setPageSize(nextPageSize);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

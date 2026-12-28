@@ -1,14 +1,14 @@
+import "../styles/myReturns.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CustomToastContainer } from "../components/common/CustomToast";
 import { useCustomToast } from "../components/common/useCustomToast";
 import EmptyState from "../components/common/EmptyState";
+import AccountLayout from "../components/layout/AccountLayout";
 import Loader from "../components/common/Loader";
 import CustomerCompensationPanel from "../components/returns/CustomerCompensationPanel";
 import CustomerRefundStatusCard from "../components/returns/CustomerRefundStatusCard";
 import CustomerReturnExperienceTimeline from "../components/returns/CustomerReturnExperienceTimeline";
 import CustomerReturnHelpPanel from "../components/returns/CustomerReturnHelpPanel";
 import CustomerReturnQcSummaryCard from "../components/returns/CustomerReturnQcSummaryCard";
-import ReturnRequestCard from "../components/returns/ReturnRequestCard";
 import { useAuth } from "../context/useAuth";
 import { returnRequestService } from "../services/returnRequestService";
 import type { ReturnRequest } from "../types/returnRequest";
@@ -16,6 +16,14 @@ import type { ReturnRequest } from "../types/returnRequest";
 type StatusFilter = "ALL" | "ACTIVE" | "COMPLETED" | "CANCELLED";
 
 const RETURNS_PER_PAGE = 5;
+
+const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "ALL", label: "All Returns" },
+  { value: "ACTIVE", label: "In Progress" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "CANCELLED", label: "Cancelled / Rejected" },
+];
+
 
 const getStringValue = (
   request: ReturnRequest,
@@ -39,6 +47,54 @@ const getStringValue = (
   return fallback;
 };
 
+const getPrimaryItemInfo = (
+  request: ReturnRequest
+): { title: string; image?: string } => {
+  const source = request as unknown as Record<string, unknown>;
+
+  const directTitle =
+    (typeof source.productName === "string" && source.productName.trim()) ||
+    (typeof source.itemName === "string" && source.itemName.trim()) ||
+    (typeof source.title === "string" && source.title.trim()) ||
+    "";
+
+  const directImage =
+    (typeof source.productImage === "string" && source.productImage.trim()) ||
+    (typeof source.imageUrl === "string" && source.imageUrl.trim()) ||
+    (typeof source.image === "string" && source.image.trim()) ||
+    undefined;
+
+  const items = Array.isArray(source.items)
+    ? (source.items as Record<string, unknown>[])
+    : [];
+
+  const firstItem = items[0];
+
+  const itemTitle =
+    (firstItem &&
+      ((typeof firstItem.productName === "string" &&
+        firstItem.productName.trim()) ||
+        (typeof firstItem.name === "string" && firstItem.name.trim()) ||
+        (typeof firstItem.title === "string" && firstItem.title.trim()))) ||
+    "";
+
+  const itemImage =
+    (firstItem &&
+      ((typeof firstItem.productImage === "string" &&
+        firstItem.productImage.trim()) ||
+        (typeof firstItem.imageUrl === "string" && firstItem.imageUrl.trim()) ||
+        (typeof firstItem.image === "string" && firstItem.image.trim()))) ||
+    undefined;
+
+  const extraCount = items.length > 1 ? ` + ${items.length - 1} more` : "";
+  const resolvedTitle = `${directTitle || itemTitle || "Return Request"}${extraCount}`;
+
+  return {
+    title: resolvedTitle,
+    image: directImage || itemImage,
+  };
+};
+
 const formatStatusText = (status: string): string => {
   return status
     .toLowerCase()
@@ -47,35 +103,64 @@ const formatStatusText = (status: string): string => {
     .join(" ");
 };
 
-const getStatusTone = (
+const getStatusModifier = (
   request: ReturnRequest
-): {
-  modifier: "success" | "danger" | "info" | "primary" | "warning";
-  icon: string;
-} => {
+): "success" | "danger" | "info" | "warning" | "neutral" => {
   const status = getStringValue(
     request,
     ["status", "returnStatus", "requestStatus"],
     "Pending"
   ).toUpperCase();
 
-  if (["COMPLETED", "REFUND_COMPLETED", "CLOSED"].includes(status)) {
-    return { modifier: "success", icon: "bi-check-circle-fill" };
+  if (["COMPLETED", "REFUND_COMPLETED", "REFUNDED", "CLOSED"].includes(status)) {
+    return "success";
   }
 
-  if (["REJECTED", "CANCELLED", "QC_REJECTED"].includes(status)) {
-    return { modifier: "danger", icon: "bi-x-circle-fill" };
+  if (
+    ["REJECTED", "CANCELLED", "QC_REJECTED", "QUALITY_CHECK_FAILED"].includes(
+      status
+    )
+  ) {
+    return "danger";
   }
 
-  if (["REFUND_INITIATED", "QC_COMPLETED", "PROCESSING"].includes(status)) {
-    return { modifier: "info", icon: "bi-arrow-repeat" };
+  if (
+    [
+      "REFUND_INITIATED",
+      "REFUND_PROCESSING",
+      "QC_COMPLETED",
+      "PROCESSING",
+      "PICKUP_ASSIGNED",
+      "PICKUP_SCHEDULED",
+      "OUT_FOR_PICKUP",
+      "PICKED_UP",
+      "PICKUP_COMPLETED",
+    ].includes(status)
+  ) {
+    return "info";
   }
 
-  if (["PICKUP_ASSIGNED", "OUT_FOR_PICKUP", "PICKED_UP"].includes(status)) {
-    return { modifier: "primary", icon: "bi-truck" };
+  if (["REQUESTED", "PENDING", "QUALITY_CHECK_PENDING"].includes(status)) {
+    return "warning";
   }
 
-  return { modifier: "warning", icon: "bi-clock-fill" };
+  return "neutral";
+};
+
+const canCancelRequest = (request: ReturnRequest): boolean => {
+  const status = getStringValue(
+    request,
+    ["status", "returnStatus", "requestStatus"],
+    ""
+  ).toUpperCase();
+
+  return [
+    "REQUESTED",
+    "PENDING",
+    "APPROVED",
+    "PICKUP_ASSIGNED",
+    "PICKUP_SCHEDULED",
+  ].includes(status);
 };
 
 const matchesStatusFilter = (
@@ -91,20 +176,29 @@ const matchesStatusFilter = (
   ).toUpperCase();
 
   if (filter === "COMPLETED") {
-    return ["COMPLETED", "REFUND_COMPLETED", "CLOSED"].includes(status);
+    return ["COMPLETED", "REFUND_COMPLETED", "REFUNDED", "CLOSED"].includes(
+      status
+    );
   }
 
   if (filter === "CANCELLED") {
-    return ["REJECTED", "CANCELLED", "QC_REJECTED"].includes(status);
+    return [
+      "REJECTED",
+      "CANCELLED",
+      "QC_REJECTED",
+      "QUALITY_CHECK_FAILED",
+    ].includes(status);
   }
 
   return ![
     "COMPLETED",
     "REFUND_COMPLETED",
+    "REFUNDED",
     "CLOSED",
     "REJECTED",
     "CANCELLED",
     "QC_REJECTED",
+    "QUALITY_CHECK_FAILED",
   ].includes(status);
 };
 
@@ -138,16 +232,9 @@ const getPageNumbers = (
   return pages;
 };
 
-const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: "ALL", label: "All Returns" },
-  { value: "ACTIVE", label: "In Progress" },
-  { value: "COMPLETED", label: "Completed" },
-  { value: "CANCELLED", label: "Cancelled / Rejected" },
-];
-
 const MyReturnsPage = () => {
   const { currentUser } = useAuth();
-  const { toasts, showToast, dismissToast } = useCustomToast();
+  const { showToast } = useCustomToast();
 
   const [returns, setReturns] = useState<ReturnRequest[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -156,9 +243,36 @@ const MyReturnsPage = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [confirmCancelId, setConfirmCancelId] = useState<string>("");
+  const [isFilterOpen, setIsFilterOpen] = useState<boolean>(false);
 
   const isMounted = useRef<boolean>(true);
   const listTopRef = useRef<HTMLElement | null>(null);
+  const filterDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent): void => {
+      if (
+        filterDropdownRef.current &&
+        !filterDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsFilterOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setIsFilterOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   useEffect(() => {
     isMounted.current = true;
@@ -210,13 +324,12 @@ const MyReturnsPage = () => {
   }, [loadReturns]);
 
   const handleCancel = useCallback(
-    async (request: ReturnRequest, remarks?: string): Promise<void> => {
+    async (request: ReturnRequest): Promise<void> => {
       try {
         setUpdatingId(request.id);
 
         const updated = await returnRequestService.cancelReturn({
           request,
-          adminRemarks: remarks,
         });
 
         if (isMounted.current) {
@@ -225,6 +338,7 @@ const MyReturnsPage = () => {
               item.id === updated.id ? updated : item
             )
           );
+          setConfirmCancelId("");
 
           showToast(
             "Return cancelled",
@@ -298,16 +412,17 @@ const MyReturnsPage = () => {
         ["status", "returnStatus", "requestStatus"],
         ""
       ).toLowerCase();
+      const itemInfo = getPrimaryItemInfo(request);
 
       return (
         returnId.includes(query) ||
         orderId.includes(query) ||
-        rawStatus.includes(query)
+        rawStatus.includes(query) ||
+        itemInfo.title.toLowerCase().includes(query)
       );
     });
   }, [returns, searchQuery, statusFilter]);
 
-  // Reset to page 1 whenever search or status filter changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, statusFilter]);
@@ -353,44 +468,27 @@ const MyReturnsPage = () => {
     [safeCurrentPage, totalPages]
   );
 
-  const activeCount = useMemo(
-    () => returns.filter((r) => matchesStatusFilter(r, "ACTIVE")).length,
-    [returns]
-  );
-
   if (isLoading) {
     return (
-      <main className="myReturns-page">
+      <AccountLayout>
+      <div className="myReturns-page">
         <div className="myReturns-loaderWrap">
           <Loader message="Loading returns..." />
         </div>
-        <CustomToastContainer toasts={toasts} onDismiss={dismissToast} />
-      </main>
+      </div>
+      </AccountLayout>
     );
   }
 
   return (
-    <main className="myReturns-page">
+    <AccountLayout>
+    <div className="myReturns-page">
       <div className="myReturns-inner">
         <header className="myReturns-header">
-          <div className="myReturns-headerCopy">
-            <h1 className="myReturns-title">All returns</h1>
-            <p className="myReturns-subtitle">
-              Track return pickup, warehouse quality check, refund settlement,
-              and compensation status.
-            </p>
-          </div>
-
-          <div className="myReturns-stats">
-            <div className="myReturns-statBox">
-              <span className="myReturns-statLabel">Total returns</span>
-              <strong className="myReturns-statValue">{returns.length}</strong>
-            </div>
-            <div className="myReturns-statBox myReturns-statBox--accent">
-              <span className="myReturns-statLabel">In progress</span>
-              <strong className="myReturns-statValue">{activeCount}</strong>
-            </div>
-          </div>
+          <h1 className="myReturns-title">My Returns</h1>
+          <p className="myReturns-subtitle">
+            Track your return requests and refunds.
+          </p>
         </header>
 
         {returns.length > 0 && (
@@ -403,7 +501,7 @@ const MyReturnsPage = () => {
               <input
                 type="search"
                 className="myReturns-searchInput"
-                placeholder="Search by Return ID, Order ID, or status"
+                placeholder="Search by return ID, order ID, or status"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 aria-label="Search returns"
@@ -420,24 +518,64 @@ const MyReturnsPage = () => {
               )}
             </div>
 
-            <div className="myReturns-filterPills" role="tablist">
-              {FILTER_OPTIONS.map((option) => {
-                const isActive = statusFilter === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`myReturns-filterPill ${
-                      isActive ? "is-active" : ""
-                    }`}
-                    onClick={() => setStatusFilter(option.value)}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
+            <div className="myReturns-dropdown" ref={filterDropdownRef}>
+              <button
+                type="button"
+                className={`myReturns-dropdown__trigger ${
+                  isFilterOpen ? "is-open" : ""
+                }`}
+                onClick={() => setIsFilterOpen((prev) => !prev)}
+                aria-haspopup="listbox"
+                aria-expanded={isFilterOpen}
+                aria-label="Filter returns by status"
+              >
+                <span className="myReturns-dropdown__label">
+                  {STATUS_FILTER_OPTIONS.find((opt) => opt.value === statusFilter)
+                    ?.label ?? "All Returns"}
+                </span>
+                <i
+                  className={`bi bi-chevron-down myReturns-dropdown__chevron ${
+                    isFilterOpen ? "is-open" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {isFilterOpen && (
+                <ul
+                  className="myReturns-dropdown__menu"
+                  role="listbox"
+                  aria-label="Return status options"
+                >
+                  {STATUS_FILTER_OPTIONS.map((option) => {
+                    const isSelected = statusFilter === option.value;
+                    return (
+                      <li key={option.value} role="none">
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          className={`myReturns-dropdown__option ${
+                            isSelected ? "is-selected" : ""
+                          }`}
+                          onClick={() => {
+                            setStatusFilter(option.value);
+                            setIsFilterOpen(false);
+                          }}
+                        >
+                          <span>{option.label}</span>
+                          {isSelected && (
+                            <i
+                              className="bi bi-check2 myReturns-dropdown__check"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </section>
         )}
@@ -473,12 +611,6 @@ const MyReturnsPage = () => {
             </div>
           ) : (
             <>
-              <div className="myReturns-resultsMeta">
-                Showing <strong>{rangeStart}</strong>–<strong>{rangeEnd}</strong>{" "}
-                of <strong>{filteredReturns.length}</strong>{" "}
-                {filteredReturns.length === 1 ? "return" : "returns"}
-              </div>
-
               <div className="myReturns-list">
                 {paginatedReturns.map((request) => {
                   const isExpanded = expandedReturnId === request.id;
@@ -488,94 +620,68 @@ const MyReturnsPage = () => {
                     "Pending"
                   );
                   const displayStatus = formatStatusText(rawStatus);
-                  const tone = getStatusTone(request);
+                  const statusMod = getStatusModifier(request);
                   const orderId = getStringValue(request, [
                     "orderId",
                     "orderNumber",
                   ]);
+                  const itemInfo = getPrimaryItemInfo(request);
+                  const cancellable = canCancelRequest(request);
+                  const isConfirmingCancel = confirmCancelId === request.id;
 
                   return (
-                    <article className="myReturns-card" key={request.id}>
-                      <div className="myReturns-cardHeader">
-                        <div className="myReturns-statusGroup">
-                          <span
-                            className={`myReturns-statusDot myReturns-statusDot--${tone.modifier}`}
-                            aria-hidden="true"
-                          >
-                            <i className={`bi ${tone.icon}`} />
-                          </span>
-
-                          <div className="myReturns-statusCopy">
-                            <div className="myReturns-statusTop">
-                              <span
-                                className={`myReturns-statusLabel myReturns-statusLabel--${tone.modifier}`}
-                              >
-                                {displayStatus}
-                              </span>
-                              <span className="myReturns-returnId">
-                                Return #{request.id}
-                              </span>
-                            </div>
-
-                            <p className="myReturns-orderMeta">
-                              Order ID:{" "}
-                              <span className="myReturns-orderValue">
-                                {orderId}
-                              </span>
-                            </p>
-                          </div>
+                    <article className="mr-card" key={request.id}>
+                      <div className="mr-card__header">
+                        <div className="mr-card__thumb" aria-hidden={!itemInfo.image}>
+                          {itemInfo.image ? (
+                            <img src={itemInfo.image} alt={itemInfo.title} />
+                          ) : (
+                            <i className="bi bi-box-seam" aria-hidden="true" />
+                          )}
                         </div>
 
-                        <button
-                          type="button"
-                          className={`myReturns-toggleBtn ${
-                            isExpanded ? "is-expanded" : ""
-                          }`}
-                          onClick={() => handleToggleExpandedReturn(request.id)}
-                          aria-expanded={isExpanded}
-                        >
-                          <span>
-                            {isExpanded ? "Hide details" : "View full details"}
-                          </span>
-                          <i
-                            className={`bi ${
-                              isExpanded ? "bi-chevron-up" : "bi-chevron-down"
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
+                        <div className="mr-card__info">
+                          <h2 className="mr-card__product">{itemInfo.title}</h2>
+                          <p className="mr-card__metaLine">
+                            Return #{request.id}
+                          </p>
+                          <p className="mr-card__metaLine">Order #{orderId}</p>
+                        </div>
 
-                      <div className="myReturns-cardBody">
-                        <ReturnRequestCard
-                          request={request}
-                          mode="CUSTOMER"
-                          isUpdating={updatingId === request.id}
-                          onCancel={handleCancel}
-                        />
+                        <div className="mr-card__aside">
+                          <span className={`mr-pill mr-pill--${statusMod} mr-pill--lg`}>
+                            {displayStatus}
+                          </span>
+
+                          <button
+                            type="button"
+                            className="mr-card__toggle"
+                            onClick={() => handleToggleExpandedReturn(request.id)}
+                            aria-expanded={isExpanded}
+                          >
+                            <span>
+                              {isExpanded ? "Hide Details" : "View Full Details"}
+                            </span>
+                            <i
+                              className={`bi ${
+                                isExpanded ? "bi-chevron-up" : "bi-chevron-down"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
                       </div>
 
                       {isExpanded && (
-                        <div className="myReturns-expandedArea">
-                          <div className="myReturns-expandedFull">
+                        <div className="mr-card__expanded">
+                          <div className="mr-card__stepperWrap">
                             <CustomerReturnExperienceTimeline request={request} />
                           </div>
 
-                          <div className="myReturns-summaryGrid">
-                            <div className="myReturns-summaryCell">
-                              <CustomerReturnQcSummaryCard request={request} />
-                            </div>
-
-                            <div className="myReturns-summaryCell">
-                              <CustomerRefundStatusCard request={request} />
-                            </div>
-
-                            <div className="myReturns-summaryCell">
-                              <CustomerCompensationPanel request={request} />
-                            </div>
-                          </div>
-
-                          <div className="myReturns-expandedFull">
+                          <div className="mr-card__rows">
+                            <CustomerReturnQcSummaryCard request={request} />
+                            <CustomerRefundStatusCard request={request} />
+                            <CustomerCompensationPanel request={request} />
                             <CustomerReturnHelpPanel
                               request={request}
                               onContactSupport={() =>
@@ -584,6 +690,41 @@ const MyReturnsPage = () => {
                               onRaiseIssue={() => handleRaiseIssue(request)}
                             />
                           </div>
+
+                          {cancellable && (
+                            <div className="mr-card__cancelRow">
+                              {isConfirmingCancel ? (
+                                <div className="mr-card__cancelConfirm">
+                                  <span>Cancel this return request?</span>
+                                  <button
+                                    type="button"
+                                    className="mr-btn mr-btn--danger"
+                                    disabled={updatingId === request.id}
+                                    onClick={() => void handleCancel(request)}
+                                  >
+                                    {updatingId === request.id
+                                      ? "Cancelling..."
+                                      : "Confirm Cancel"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="mr-btn mr-btn--ghost"
+                                    onClick={() => setConfirmCancelId("")}
+                                  >
+                                    Keep Return
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="mr-card__cancelLink"
+                                  onClick={() => setConfirmCancelId(request.id)}
+                                >
+                                  Cancel Return Request
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       )}
                     </article>
@@ -591,69 +732,77 @@ const MyReturnsPage = () => {
                 })}
               </div>
 
-              {totalPages > 1 && (
-                <nav
-                  className="myReturns-pagination"
-                  aria-label="Returns pagination"
-                >
-                  <button
-                    type="button"
-                    className="myReturns-pageBtn myReturns-pageBtn--nav"
-                    onClick={() => handlePageChange(safeCurrentPage - 1)}
-                    disabled={safeCurrentPage === 1}
-                    aria-label="Previous page"
-                  >
-                    <i className="bi bi-chevron-left" aria-hidden="true" />
-                    <span>Prev</span>
-                  </button>
+              <div className="myReturns-footerBar">
+                <div className="myReturns-resultsMeta">
+                  Showing <strong>{rangeStart}</strong>–<strong>{rangeEnd}</strong>{" "}
+                  of <strong>{filteredReturns.length}</strong>{" "}
+                  {filteredReturns.length === 1 ? "return" : "returns"}
+                </div>
 
-                  <div className="myReturns-pageNumbers">
-                    {pageNumbers.map((page, index) =>
-                      page === "..." ? (
-                        <span
-                          key={`ellipsis-${index}`}
-                          className="myReturns-pageEllipsis"
-                          aria-hidden="true"
-                        >
-                          ...
-                        </span>
-                      ) : (
-                        <button
-                          key={page}
-                          type="button"
-                          className={`myReturns-pageBtn ${
-                            page === safeCurrentPage ? "is-active" : ""
-                          }`}
-                          onClick={() => handlePageChange(page)}
-                          aria-current={
-                            page === safeCurrentPage ? "page" : undefined
-                          }
-                        >
-                          {page}
-                        </button>
-                      )
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    className="myReturns-pageBtn myReturns-pageBtn--nav"
-                    onClick={() => handlePageChange(safeCurrentPage + 1)}
-                    disabled={safeCurrentPage === totalPages}
-                    aria-label="Next page"
+                {totalPages > 1 && (
+                  <nav
+                    className="myReturns-pagination"
+                    aria-label="Returns pagination"
                   >
-                    <span>Next</span>
-                    <i className="bi bi-chevron-right" aria-hidden="true" />
-                  </button>
-                </nav>
-              )}
+                    <button
+                      type="button"
+                      className="myReturns-pageBtn myReturns-pageBtn--nav"
+                      onClick={() => handlePageChange(safeCurrentPage - 1)}
+                      disabled={safeCurrentPage === 1}
+                      aria-label="Previous page"
+                    >
+                      <i className="bi bi-chevron-left" aria-hidden="true" />
+                      <span>Prev</span>
+                    </button>
+
+                    <div className="myReturns-pageNumbers">
+                      {pageNumbers.map((page, index) =>
+                        page === "..." ? (
+                          <span
+                            key={`ellipsis-${index}`}
+                            className="myReturns-pageEllipsis"
+                            aria-hidden="true"
+                          >
+                            ...
+                          </span>
+                        ) : (
+                          <button
+                            key={page}
+                            type="button"
+                            className={`myReturns-pageBtn ${
+                              page === safeCurrentPage ? "is-active" : ""
+                            }`}
+                            onClick={() => handlePageChange(page)}
+                            aria-current={
+                              page === safeCurrentPage ? "page" : undefined
+                            }
+                          >
+                            {page}
+                          </button>
+                        )
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="myReturns-pageBtn myReturns-pageBtn--nav"
+                      onClick={() => handlePageChange(safeCurrentPage + 1)}
+                      disabled={safeCurrentPage === totalPages}
+                      aria-label="Next page"
+                    >
+                      <span>Next</span>
+                      <i className="bi bi-chevron-right" aria-hidden="true" />
+                    </button>
+                  </nav>
+                )}
+              </div>
             </>
           )}
         </section>
       </div>
 
-      <CustomToastContainer toasts={toasts} onDismiss={dismissToast} />
-    </main>
+    </div>
+    </AccountLayout>
   );
 };
 

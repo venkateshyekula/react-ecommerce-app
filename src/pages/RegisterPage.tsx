@@ -1,7 +1,7 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import type { RegisterPayload } from "../types/auth";
 import {
   validateRegisterForm,
@@ -41,7 +41,7 @@ const getPasswordStrength = (password: string): PasswordStrengthLevel => {
 
 const RegisterPage = () => {
   const { register } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const navigate = useNavigate();
 
   const [values, setValues] =

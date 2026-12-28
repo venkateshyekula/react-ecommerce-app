@@ -13,35 +13,34 @@ type UnifiedOperationsAuditTableProps = {
 
 const pageSizeOptions = [5, 10, 20, 50];
 
-const getSeverityBadgeClass = (severity: UnifiedAuditSeverity): string => {
+const getSeverityPillClass = (severity: UnifiedAuditSeverity): string => {
   switch (severity) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info";
+      return "is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-const getComplianceBadgeClass = (
+const getCompliancePillClass = (
   status: UnifiedAuditComplianceStatus
 ): string => {
   switch (status) {
     case "NON_COMPLIANT":
-      return "text-bg-danger";
+      return "is-danger";
     case "REVIEW_REQUIRED":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "COMPLIANT":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-// Formats ENUM strings like "SELLER_PAYOUT" to "Seller Payout"
 const formatEnumLabel = (str?: string): string => {
   if (!str) return "";
   return str
@@ -58,7 +57,6 @@ const UnifiedOperationsAuditTable = ({
 
   const totalPages = Math.max(Math.ceil(records.length / pageSize), 1);
 
-  // Clamp current page to ensure it never exceeds totalPages on dataset changes
   const safePage = Math.min(currentPage, totalPages);
 
   const paginatedRecords = useMemo(() => {
@@ -70,135 +68,144 @@ const UnifiedOperationsAuditTable = ({
   const endItem = Math.min(safePage * pageSize, records.length);
 
   return (
-    <div className="card border-0 shadow-sm rounded-4">
-      <div className="card-body p-4">
-        <h5 className="fw-bold mb-1">Unified Operations Audit Log</h5>
-        <p className="small text-muted mb-3">
-          Centralized audit trail across return, logistics, SLA, agent, support,
-          seller payout, automation, and export operations.
-        </p>
-
-        {records.length === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No audit records match the selected filters.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th scope="col">Audit</th>
-                    <th scope="col">Source</th>
-                    <th scope="col">Entity</th>
-                    <th scope="col">Actor</th>
-                    <th scope="col">Summary</th>
-                    <th scope="col">Severity</th>
-                    <th scope="col">Compliance</th>
-                    <th scope="col">Created</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {paginatedRecords.map((record) => (
-                    <tr key={record.id}>
-                      <td>
-                        <div className="fw-semibold">{record.auditId}</div>
-                        <div className="small text-muted">{record.id}</div>
-                      </td>
-
-                      <td>
-                        <div>{formatEnumLabel(record.source)}</div>
-                        <div className="small text-muted">
-                          {formatEnumLabel(record.action)}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>{record.entityType}</div>
-                        <div className="small text-muted">{record.entityId}</div>
-
-                        {record.returnRequestId ? (
-                          <div className="small text-muted">
-                            Return: {record.returnRequestId}
-                          </div>
-                        ) : null}
-
-                        {record.orderId ? (
-                          <div className="small text-muted">
-                            Order: {record.orderId}
-                          </div>
-                        ) : null}
-                      </td>
-
-                      <td>
-                        <div>{record.actorName}</div>
-                        <div className="small text-muted">
-                          {record.actorRole}
-                        </div>
-                      </td>
-
-                      <td style={{ minWidth: 280 }}>
-                        <div>{record.summary}</div>
-                        {record.details ? (
-                          <div className="small text-muted mt-1">
-                            {record.details}
-                          </div>
-                        ) : null}
-                      </td>
-
-                      <td>
-                        <span
-                          className={`badge ${getSeverityBadgeClass(
-                            record.severity
-                          )}`}
-                        >
-                          {formatEnumLabel(record.severity)}
-                        </span>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`badge ${getComplianceBadgeClass(
-                            record.complianceStatus
-                          )}`}
-                        >
-                          {formatEnumLabel(record.complianceStatus)}
-                        </span>
-                      </td>
-
-                      <td className="small text-muted">
-                        {unifiedOperationsAuditService.formatDateTime(
-                          record.createdAt
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-3">
-              <Pagination
-                currentPage={safePage}
-                totalPages={totalPages}
-                totalItems={records.length}
-                pageSize={pageSize}
-                itemsPerPage={pageSize}
-                itemsPerPageOptions={pageSizeOptions}
-                startItem={startItem}
-                endItem={endItem}
-                onPageChange={setCurrentPage}
-                onItemsPerPageChange={(nextPageSize: number) => {
-                  setPageSize(nextPageSize);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-          </>
-        )}
+    <section className="myn-admin-panel">
+      <div className="myn-admin-panel-head">
+        <div>
+          <h2 className="myn-admin-panel-title">Unified Operations Audit Log</h2>
+          <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+            Centralized audit trail across return, logistics, SLA, agent,
+            support, seller payout, automation, and export operations.
+          </p>
+        </div>
+        <span className="myn-admin-pill is-muted">{records.length} records</span>
       </div>
-    </div>
+
+      {records.length === 0 ? (
+        <div className="myn-admin-empty-box">
+          No audit records match the selected filters.
+        </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Audit</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">Entity</th>
+                  <th scope="col">Actor</th>
+                  <th scope="col">Summary</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Compliance</th>
+                  <th scope="col">Created</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {paginatedRecords.map((record) => (
+                  <tr key={record.id}>
+                    <td>
+                      <div className="myn-admin-cell-main">{record.auditId}</div>
+                      <div className="myn-admin-cell-sub">{record.id}</div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        {formatEnumLabel(record.source)}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        {formatEnumLabel(record.action)}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        {record.entityType}
+                      </div>
+                      <div className="myn-admin-cell-sub">{record.entityId}</div>
+
+                      {record.returnRequestId ? (
+                        <div className="myn-admin-cell-sub">
+                          Return: {record.returnRequestId}
+                        </div>
+                      ) : null}
+
+                      {record.orderId ? (
+                        <div className="myn-admin-cell-sub">
+                          Order: {record.orderId}
+                        </div>
+                      ) : null}
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        {record.actorName}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        {record.actorRole}
+                      </div>
+                    </td>
+
+                    <td style={{ minWidth: 260 }}>
+                      <div className="myn-admin-cell-main">{record.summary}</div>
+                      {record.details ? (
+                        <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                          {record.details}
+                        </div>
+                      ) : null}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`myn-admin-pill ${getSeverityPillClass(
+                          record.severity
+                        )}`}
+                      >
+                        {formatEnumLabel(record.severity)}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`myn-admin-pill ${getCompliancePillClass(
+                          record.complianceStatus
+                        )}`}
+                      >
+                        {formatEnumLabel(record.complianceStatus)}
+                      </span>
+                    </td>
+
+                    <td className="myn-admin-cell-sub">
+                      {unifiedOperationsAuditService.formatDateTime(
+                        record.createdAt
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="myn-admin-pagination-wrap">
+            <Pagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={records.length}
+              pageSize={pageSize}
+              itemsPerPage={pageSize}
+              itemsPerPageOptions={pageSizeOptions}
+              startItem={startItem}
+              endItem={endItem}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={(nextPageSize: number) => {
+                setPageSize(nextPageSize);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+        </>
+      )}
+    </section>
   );
 };
 

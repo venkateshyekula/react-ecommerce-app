@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import Button from "../common/Button";
 import type { WalletTransaction } from "../../types/wallet";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import { calculateWalletRedemption } from "../../utils/walletRedemption";
@@ -17,7 +16,7 @@ const CheckoutWalletRedemption = ({
   orderAmount,
   appliedWalletAmount,
   onApplyWallet,
-  onRemoveWallet
+  onRemoveWallet,
 }: CheckoutWalletRedemptionProps) => {
   const [walletAmountInput, setWalletAmountInput] = useState<string>("");
 
@@ -69,102 +68,106 @@ const CheckoutWalletRedemption = ({
 
   if (walletBalance <= 0) {
     return (
-      <div className="checkout-wallet-card disabled">
-        <div className="checkout-wallet-icon">
-          <i className="bi bi-wallet2" />
-        </div>
-
-        <div>
-          <h6 className="fw-bold mb-1">Wallet Balance</h6>
-          <p className="text-muted small mb-0">
-            No wallet balance available for this order.
-          </p>
+      <div className="se-benefit-card is-disabled">
+        <div className="se-redeem-identity">
+          <div className="se-icon-circle" aria-hidden="true">
+            ₹
+          </div>
+          <div>
+            <h6 className="se-redeem-title">Wallet Balance</h6>
+            <p className="se-redeem-available">
+              No wallet balance available for this order.
+            </p>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="checkout-wallet-card">
-      <div className="d-flex align-items-start gap-3">
-        <div className="checkout-wallet-icon">
-          <i className="bi bi-wallet2" />
-        </div>
-
-        <div className="flex-grow-1">
-          <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+    <div>
+      <div className="se-benefit-card">
+        <div className="se-redeem-top">
+          <div className="se-redeem-identity">
+            <div className="se-icon-circle" aria-hidden="true">
+              ₹
+            </div>
             <div>
-              <h6 className="fw-bold mb-1">Use Wallet Balance</h6>
-              <p className="text-muted small mb-0">
+              <h6 className="se-redeem-title">Use Wallet Balance</h6>
+              <p className="se-redeem-available">
                 Available: <strong>{formatCurrency(walletBalance)}</strong>
               </p>
             </div>
-            <div>
-              <p className="checkout-wallet-max-pill">
-              Max usable: {formatCurrency(maxUsableWalletAmount)}
-            </p>
-            </div>
           </div>
 
-          {appliedWalletAmount > 0 ? (
-            <div className="checkout-wallet-applied">
-              <div>
-                <strong>{formatCurrency(appliedWalletAmount)} applied</strong>
+          <span className="se-max-pill">
+            Max usable: {formatCurrency(maxUsableWalletAmount)}
+          </span>
+        </div>
 
-                <p className="text-muted small mb-0">
-                  Remaining payable:{" "}
-                  {formatCurrency(Math.max(0, orderAmount - appliedWalletAmount))}
-                </p>
-              </div>
-
-              <Button
-                type="button"
-                variant="outline-danger"
-                className="btn-sm"
-                onClick={handleRemoveWallet}
-              >
-                Remove
-              </Button>
-            </div>
-          ) : (
+        {appliedWalletAmount > 0 ? (
+          <div className="se-redeem-applied">
             <div>
-              <div className="input-group">
-                <input
-                  type="number"
-                  min={0}
-                  max={maxUsableWalletAmount}
-                  className="form-control"
-                  placeholder={`Enter amount up to ${maxUsableWalletAmount}`}
-                  value={walletAmountInput}
-                  onChange={(event) => setWalletAmountInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      handleApplyWallet();
-                    }
-                  }}
-                />
+              <p className="se-redeem-applied-title">
+                {formatCurrency(appliedWalletAmount)} applied
+              </p>
+              <p className="se-redeem-applied-sub">
+                Remaining payable:{" "}
+                {formatCurrency(Math.max(0, orderAmount - appliedWalletAmount))}
+              </p>
+            </div>
 
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={handleApplyWallet}
-                >
-                  Apply
-                </Button>
-              </div>
+            <button
+              type="button"
+              className="se-redeem-remove-btn"
+              onClick={handleRemoveWallet}
+            >
+              Remove
+            </button>
+          </div>
+        ) : (
+          <div>
+            <div className="se-redeem-input-group">
+              <input
+                type="number"
+                min={0}
+                max={maxUsableWalletAmount}
+                className="se-redeem-input"
+                placeholder={`Enter amount up to ${maxUsableWalletAmount}`}
+                value={walletAmountInput}
+                onChange={(event) => setWalletAmountInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    handleApplyWallet();
+                  }
+                }}
+              />
 
               <button
                 type="button"
-                className="checkout-wallet-use-max-btn"
-                onClick={handleUseMaximumWallet}
+                className="se-redeem-apply-btn"
+                onClick={handleApplyWallet}
               >
-                Use maximum wallet balance
+                Apply
               </button>
             </div>
-          )}
-        </div>
+
+            <button
+              type="button"
+              className="se-use-max-btn"
+              onClick={handleUseMaximumWallet}
+            >
+              <i className="bi bi-lightning-fill" aria-hidden="true" />
+              Use maximum wallet balance
+            </button>
+          </div>
+        )}
       </div>
+
+      <p className="se-redeem-footnote">
+        Applied state displays a green confirmation panel and Remove button.
+      </p>
     </div>
   );
 };

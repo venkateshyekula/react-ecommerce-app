@@ -8,7 +8,7 @@ import {
   canMarkRefundProcessing,
   canStartRefund,
   formatRefundStatusLabel,
-  isRefundReadOnly
+  isRefundReadOnly,
 } from "../../utils/refundWorkflowUtils";
 import RefundRequestStatusBadge from "./RefundRequestStatusBadge";
 
@@ -19,7 +19,7 @@ interface RefundRequestCardProps {
     refund,
     status,
     gatewayRefundReferenceId,
-    resolutionNote
+    resolutionNote,
   }: {
     refund: RefundRequest;
     status: RefundStatus;
@@ -31,7 +31,7 @@ interface RefundRequestCardProps {
 const RefundRequestCard = ({
   refund,
   isUpdating = false,
-  onUpdateStatus
+  onUpdateStatus,
 }: RefundRequestCardProps) => {
   const [gatewayRefundReferenceId, setGatewayRefundReferenceId] =
     useState<string>(
@@ -70,134 +70,148 @@ const RefundRequestCard = ({
   }, [refund]);
 
   const formatRefundModeLabel = (value: string): string => {
-  return value
-    .replace(/_/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-};
+    return value
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (character) => character.toUpperCase());
+  };
 
   return (
-    <div className="refund-request-card bg-white border rounded-4 p-4 h-100">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-        <div>
-          <span className="badge text-bg-light border mb-2">
-            {refund.refundId}
+    <article className="myn-sup-card">
+      <div>
+        {/* Header */}
+        <div className="myn-sup-card-head">
+          <div>
+            <span className="myn-sup-pill">{refund.refundId}</span>
+            <h3 className="myn-sup-card-title">
+              {formatCurrency(refund.amount)} refund request
+            </h3>
+            <p className="myn-sup-card-sub">
+              Payment: <strong>{refund.paymentId}</strong>
+              {refund.orderId ? (
+                <>
+                  {" "}
+                  · Order: <strong>{refund.orderId}</strong>
+                </>
+              ) : (
+                " · Order: Not linked"
+              )}
+            </p>
+          </div>
+
+          <div className="myn-sup-card-badges">
+            <RefundRequestStatusBadge status={refund.status} />
+            <span className="myn-sup-pill">
+              {formatRefundModeLabel(refund.refundMode)}
+            </span>
+          </div>
+        </div>
+
+        {/* Metadata Matrix */}
+        <div className="myn-sup-meta-matrix">
+          <div className="myn-sup-meta-cell">
+            <span>Customer</span>
+            <strong>{refund.userName ?? refund.userId}</strong>
+          </div>
+
+          <div className="myn-sup-meta-cell">
+            <span>Assigned Team</span>
+            <strong>{refund.assignedTeam}</strong>
+          </div>
+
+          <div className="myn-sup-meta-cell">
+            <span>Created By</span>
+            <strong>{refund.createdBy}</strong>
+          </div>
+
+          <div className="myn-sup-meta-cell">
+            <span>Created</span>
+            <strong>{new Date(refund.createdAt).toLocaleString("en-IN")}</strong>
+          </div>
+        </div>
+
+        {/* Reason & Guidance */}
+        <div className="myn-sup-notice myn-sup-mb-3">
+          <span>
+            <strong>Reason:</strong> {refund.reason}
           </span>
-
-          <h5 className="fw-bold mb-1">
-            {formatCurrency(refund.amount)} refund request
-          </h5>
-
-          <p className="text-muted small mb-0">
-            Payment: <strong>{refund.paymentId}</strong>
-            {refund.orderId ? (
-              <>
-                {" "}
-                · Order: <strong>{refund.orderId}</strong>
-              </>
-            ) : (
-              " · Order: Not linked"
-            )}
-          </p>
         </div>
 
-        <div className="d-flex align-items-start gap-2">
-          <RefundRequestStatusBadge status={refund.status} />
-
-          <span className="badge text-bg-light border refund-request-mode-badge">
-            {formatRefundModeLabel(refund.refundMode)}
+        <div className="myn-sup-notice myn-sup-notice--info myn-sup-mb-3">
+          <i className="bi bi-info-circle" aria-hidden="true" />
+          <span>
+            <strong>Recommended action:</strong> {recommendedAction}
           </span>
         </div>
+
+        {/* Gateway Ref & Note Inputs */}
+        <div className="myn-sup-form-grid-2">
+          <div className="myn-sup-field">
+            <label
+              htmlFor={`gateway-ref-${refund.id}`}
+              className="myn-sup-label"
+            >
+              Gateway Refund Reference
+            </label>
+            <input
+              id={`gateway-ref-${refund.id}`}
+              className="myn-sup-input"
+              value={gatewayRefundReferenceId}
+              disabled={readOnly || isUpdating}
+              placeholder="Enter gateway refund reference"
+              onChange={(event) =>
+                setGatewayRefundReferenceId(event.target.value)
+              }
+            />
+          </div>
+
+          <div className="myn-sup-field">
+            <label
+              htmlFor={`resolution-note-${refund.id}`}
+              className="myn-sup-label"
+            >
+              Resolution Note{" "}
+              {canFailRefund(refund) ? (
+                <span className="myn-sup-required">*</span>
+              ) : null}
+            </label>
+            <textarea
+              id={`resolution-note-${refund.id}`}
+              className="myn-sup-textarea"
+              rows={3}
+              value={resolutionNote}
+              disabled={readOnly || isUpdating}
+              placeholder="Add refund processing note, settlement details, or failed reason."
+              onChange={(event) => setResolutionNote(event.target.value)}
+            />
+          </div>
+        </div>
+
+        {refund.gatewayRefundReferenceId ? (
+          <div className="myn-sup-notice myn-sup-notice--success myn-sup-mb-3">
+            <i className="bi bi-check-circle" aria-hidden="true" />
+            <span>
+              <strong>Gateway Reference:</strong>{" "}
+              {refund.gatewayRefundReferenceId}
+            </span>
+          </div>
+        ) : null}
+
+        {refund.resolutionNote ? (
+          <div className="myn-sup-notice myn-sup-mb-3">
+            <span>
+              <strong>Resolution:</strong> {refund.resolutionNote}
+            </span>
+          </div>
+        ) : null}
       </div>
 
-      <div className="refund-request-meta-grid mb-3">
-        <div>
-          <span>Customer</span>
-          <strong>{refund.userName ?? refund.userId}</strong>
-        </div>
-
-        <div>
-          <span>Assigned Team</span>
-          <strong>{refund.assignedTeam}</strong>
-        </div>
-
-        <div>
-          <span>Created By</span>
-          <strong>{refund.createdBy}</strong>
-        </div>
-
-        <div>
-          <span>Created</span>
-          <strong>{new Date(refund.createdAt).toLocaleString("en-IN")}</strong>
-        </div>
-      </div>
-
-      <div className="alert alert-light border small mb-3">
-        <strong>Reason:</strong> {refund.reason}
-      </div>
-
-      <div className="alert alert-info small mb-3">
-        <strong>Recommended action:</strong> {recommendedAction}
-      </div>
-
-      <div className="row g-3 mb-3">
-        <div className="col-md-6">
-          <label
-            htmlFor={`gateway-ref-${refund.id}`}
-            className="form-label fw-semibold"
-          >
-            Gateway Refund Reference
-          </label>
-
-          <input
-            id={`gateway-ref-${refund.id}`}
-            className="form-control"
-            value={gatewayRefundReferenceId}
-            disabled={readOnly || isUpdating}
-            placeholder="Enter gateway refund reference"
-            onChange={(event) =>
-              setGatewayRefundReferenceId(event.target.value)
-            }
-          />
-        </div>
-
-        <div className="col-md-6">
-          <label
-            htmlFor={`resolution-note-${refund.id}`}
-            className="form-label fw-semibold"
-          >
-            Resolution Note {canFailRefund(refund) && <span className="text-danger">*</span>}
-          </label>
-
-          <textarea
-            id={`resolution-note-${refund.id}`}
-            className="form-control"
-            rows={3}
-            value={resolutionNote}
-            disabled={readOnly || isUpdating}
-            placeholder="Add refund processing note, settlement details, or failed reason."
-            onChange={(event) => setResolutionNote(event.target.value)}
-          />
-        </div>
-      </div>
-
-      {refund.gatewayRefundReferenceId ? (
-        <div className="alert alert-success py-2 small">
-          <strong>Gateway Reference:</strong> {refund.gatewayRefundReferenceId}
-        </div>
-      ) : null}
-
-      {refund.resolutionNote ? (
-        <div className="alert alert-light border py-2 small">
-          <strong>Resolution:</strong> {refund.resolutionNote}
-        </div>
-      ) : null}
-
-      <div className="d-flex flex-wrap gap-2">
+      {/* Action Footer */}
+      <div className="myn-sup-card-foot">
         {canStartRefund(refund) ? (
           <button
             type="button"
-            className="btn btn-sm btn-primary"
+            className="myn-sup-btn myn-sup-btn--primary myn-sup-btn--sm"
             disabled={isUpdating}
             onClick={() =>
               void onUpdateStatus({
@@ -205,7 +219,7 @@ const RefundRequestCard = ({
                 status: "INITIATED",
                 gatewayRefundReferenceId,
                 resolutionNote:
-                  resolutionNote.trim() || "Refund initiated after review."
+                  resolutionNote.trim() || "Refund initiated after review.",
               })
             }
           >
@@ -216,7 +230,7 @@ const RefundRequestCard = ({
         {canMarkRefundProcessing(refund) ? (
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="myn-sup-btn myn-sup-btn--sm"
             disabled={isUpdating}
             onClick={() =>
               void onUpdateStatus({
@@ -225,7 +239,7 @@ const RefundRequestCard = ({
                 gatewayRefundReferenceId,
                 resolutionNote:
                   resolutionNote.trim() ||
-                  "Refund moved to processing with gateway."
+                  "Refund moved to processing with gateway.",
               })
             }
           >
@@ -236,7 +250,7 @@ const RefundRequestCard = ({
         {canCompleteRefund(refund) ? (
           <button
             type="button"
-            className="btn btn-sm btn-success"
+            className="myn-sup-btn myn-sup-btn--teal myn-sup-btn--sm"
             disabled={isUpdating || gatewayRefundReferenceId.trim().length === 0}
             onClick={() =>
               void onUpdateStatus({
@@ -245,7 +259,7 @@ const RefundRequestCard = ({
                 gatewayRefundReferenceId,
                 resolutionNote:
                   resolutionNote.trim() ||
-                  "Refund completed and confirmed with gateway."
+                  "Refund completed and confirmed with gateway.",
               })
             }
           >
@@ -256,15 +270,14 @@ const RefundRequestCard = ({
         {canFailRefund(refund) ? (
           <button
             type="button"
-            className="btn btn-sm btn-outline-danger"
+            className="myn-sup-btn myn-sup-btn--danger-outline myn-sup-btn--sm"
             disabled={isUpdating}
             onClick={() =>
               void onUpdateStatus({
                 refund,
                 status: "FAILED",
                 gatewayRefundReferenceId,
-                resolutionNote:
-                  resolutionNote.trim()
+                resolutionNote: resolutionNote.trim(),
               })
             }
           >
@@ -273,12 +286,12 @@ const RefundRequestCard = ({
         ) : null}
 
         {readOnly ? (
-          <span className="badge text-bg-light border align-self-center">
+          <span className="myn-sup-pill">
             {formatRefundStatusLabel(refund.status)}
           </span>
         ) : null}
       </div>
-    </div>
+    </article>
   );
 };
 

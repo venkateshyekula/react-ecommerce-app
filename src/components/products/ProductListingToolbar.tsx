@@ -27,6 +27,7 @@ interface ProductListingToolbarProps {
   selectedAttributes?: Record<string, string[]>;
   onToggleAttribute?: (facetKey: string, value: string) => void;
   onClearAttributeFacet?: (facetKey: string) => void;
+  isExpandedMode?: boolean;
 }
 
 interface SortOption {
@@ -75,6 +76,7 @@ const ProductListingToolbar = ({
   selectedAttributes = {},
   onToggleAttribute,
   onClearAttributeFacet,
+  isExpandedMode = true,
 }: ProductListingToolbarProps) => {
   const sortDropdownRef = useRef<HTMLDivElement | null>(null);
   const sortMenuRef = useRef<HTMLUListElement | null>(null);
@@ -99,6 +101,10 @@ const ProductListingToolbar = ({
 
   /* ---------------- Reset ATSA Tray When Facets Hide/Change ---------------- */
   useEffect(() => {
+    if (!isExpandedMode) {
+      setShowAllFacets(false);
+    }
+
     if (attributeFacets.length === 0) {
       setOpenFacetKey(null);
       setShowAllFacets(false);
@@ -111,7 +117,7 @@ const ProductListingToolbar = ({
     ) {
       setOpenFacetKey(null);
     }
-  }, [attributeFacets, openFacetKey]);
+  }, [attributeFacets, openFacetKey, isExpandedMode]);
 
   /* ---------------- Close Sort Dropdown ---------------- */
   useEffect(() => {
@@ -292,6 +298,7 @@ const ProductListingToolbar = ({
         {/* Dynamic Attribute Filter Chips (atsa-base) */}
         <div className="atsa-base">
           {attributeFacets.length > 0 ? (
+            <>
             <ul className="atsa-filters">
               {visibleFacets.map((facet) => {
                 const selectedCount = selectedAttributes[facet.key]?.length ?? 0;
@@ -338,29 +345,30 @@ const ProductListingToolbar = ({
                 );
               })}
 
-              {hiddenFacetCount > 0 ? (
-                <li>
-                  <button
-                    type="button"
-                    className="atsa-more"
-                    onClick={() => setShowAllFacets(true)}
-                  >
-                    + {hiddenFacetCount} more
-                  </button>
-                </li>
-              ) : showAllFacets &&
-                attributeFacets.length > DEFAULT_VISIBLE_FACETS ? (
-                <li>
-                  <button
-                    type="button"
-                    className="atsa-more"
-                    onClick={() => setShowAllFacets(false)}
-                  >
-                    Show less
-                  </button>
-                </li>
-              ) : null}
             </ul>
+            {hiddenFacetCount > 0 ? (
+              <div className="atsa-moreRow">
+                <button
+                  type="button"
+                  className="atsa-more"
+                  onClick={() => setShowAllFacets(true)}
+                >
+                  + {hiddenFacetCount} more
+                </button>
+              </div>
+            ) : showAllFacets &&
+              attributeFacets.length > DEFAULT_VISIBLE_FACETS ? (
+              <div className="atsa-moreRow">
+                <button
+                  type="button"
+                  className="atsa-more atsa-more--less"
+                  onClick={() => setShowAllFacets(false)}
+                >
+                  Show less
+                </button>
+              </div>
+            ) : null}
+            </>
           ) : null}
         </div>
 
@@ -396,6 +404,8 @@ const ProductListingToolbar = ({
             className={`horizontal-filters-sortContainer ${
               isSortMenuOpen ? "horizontal-filters-sortContainer--open" : ""
             }`.trim()}
+            onMouseEnter={() => openSortMenu(false)}
+            onMouseLeave={() => closeSortMenu()}
           >
             <button
               ref={sortToggleRef}

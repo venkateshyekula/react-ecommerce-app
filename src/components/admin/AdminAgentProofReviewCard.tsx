@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { agentProofVerificationService } from "../../services/agentProofVerificationService";
 import type {
   AgentProofReviewRow,
-  AgentProofVerificationStatus
+  AgentProofVerificationStatus,
 } from "../../types/agentProofVerification";
+import "../../styles/adminPortal.css";
 
 type AdminAgentProofReviewCardProps = {
   row: AgentProofReviewRow;
@@ -11,7 +12,7 @@ type AdminAgentProofReviewCardProps = {
   onReview: ({
     row,
     status,
-    remarks
+    remarks,
   }: {
     row: AgentProofReviewRow;
     status: AgentProofVerificationStatus;
@@ -30,18 +31,18 @@ const formatLabel = (value?: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
-const getVerificationBadgeClass = (
-  status: AgentProofVerificationStatus
+const getVerificationPillClass = (
+  status: AgentProofVerificationStatus,
 ): string => {
   if (status === "VERIFIED") {
-    return "text-bg-success";
+    return "is-success";
   }
 
   if (status === "REJECTED") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
-  return "text-bg-warning text-dark";
+  return "is-warning";
 };
 
 const isValidUrlOrDataUri = (url?: string): boolean => {
@@ -49,15 +50,16 @@ const isValidUrlOrDataUri = (url?: string): boolean => {
 
   const trimmedUrl = url.trim();
 
-  // Valid standard web URLs
-  if (trimmedUrl.startsWith("http://") || trimmedUrl.startsWith("https://") || trimmedUrl.startsWith("/")) {
+  if (
+    trimmedUrl.startsWith("http://") ||
+    trimmedUrl.startsWith("https://") ||
+    trimmedUrl.startsWith("/")
+  ) {
     return true;
   }
 
-  // Valid base64 Data URI check
   if (trimmedUrl.startsWith("data:image/")) {
     const parts = trimmedUrl.split(",");
-    // Ensure comma separator exists and base64 string is not empty
     return parts.length === 2 && parts[1].trim().length > 0;
   }
 
@@ -80,10 +82,10 @@ const isImageProof = (row: AgentProofReviewRow): boolean => {
 const AdminAgentProofReviewCard = ({
   row,
   isSaving,
-  onReview
+  onReview,
 }: AdminAgentProofReviewCardProps) => {
   const [reviewRemarks, setReviewRemarks] = useState<string>(
-    row.reviewRemarks ?? ""
+    row.reviewRemarks ?? "",
   );
   const [hasImageError, setHasImageError] = useState<boolean>(false);
 
@@ -96,214 +98,213 @@ const AdminAgentProofReviewCard = ({
   const isProofValid = isValidUrlOrDataUri(row.proofUrl);
 
   return (
-    <div className="card border-0 shadow-sm rounded-4 h-100">
-      <div className="card-body p-4 d-flex flex-column justify-content-between">
+    <article className="myn-admin-task-card">
+      <div className="myn-admin-task-head">
         <div>
-          {/* Header Section */}
-          <div className="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-3">
-            <div>
-              <div className="d-flex flex-wrap gap-2 mb-2">
-                <span className="badge text-bg-light border">
-                  {row.proofId}
-                </span>
-
-                <span className="badge text-bg-light border">
-                  {formatLabel(row.sourceType)}
-                </span>
-
-                <span className="badge text-bg-light border">
-                  {formatLabel(row.taskType)}
-                </span>
-              </div>
-
-              <h5 className="fw-bold mb-1">
-                {row.customerName ?? "Customer"}
-              </h5>
-
-              <p className="text-muted small mb-0">
-                Task: <strong>{row.taskId}</strong>
-                {row.orderId ? (
-                  <>
-                    {" "}
-                    · Order: <strong>{row.orderId}</strong>
-                  </>
-                ) : null}
-              </p>
-            </div>
-
-            <span
-              className={`badge align-self-start ${getVerificationBadgeClass(
-                row.verificationStatus
-              )}`}
-            >
-              {formatLabel(row.verificationStatus)}
+          <div className="myn-admin-chip-row">
+            <span className="myn-admin-chip">{row.proofId}</span>
+            <span className="myn-admin-chip">
+              {formatLabel(row.sourceType)}
             </span>
+            <span className="myn-admin-chip">{formatLabel(row.taskType)}</span>
           </div>
 
-          {/* Details Box */}
-          <div className="alert alert-light border small">
-            <div>
-              <strong>Agent:</strong> {row.agentName} ({row.agentId})
-            </div>
+          <h3 className="myn-admin-task-title">
+            {row.customerName ?? "Customer"}
+          </h3>
 
-            {row.assignmentStatus ? (
-              <div>
-                <strong>Assignment Status:</strong>{" "}
-                {formatLabel(row.assignmentStatus)}
-              </div>
+          <p className="myn-admin-task-meta">
+            Task: <strong>{row.taskId}</strong>
+            {row.orderId ? (
+              <>
+                {" "}
+                · Order: <strong>{row.orderId}</strong>
+              </>
             ) : null}
+          </p>
+        </div>
 
-            <div>
-              <strong>Proof Type:</strong> {formatLabel(row.proofType)}
-            </div>
+        <span
+          className={`myn-admin-pill ${getVerificationPillClass(
+            row.verificationStatus,
+          )}`}
+        >
+          {formatLabel(row.verificationStatus)}
+        </span>
+      </div>
 
-            <div>
-              <strong>Captured:</strong>{" "}
-              {agentProofVerificationService.formatDateTime(row.capturedAt)}
-            </div>
+      <div className="myn-admin-info-box">
+        <div>
+          <strong>Agent:</strong> {row.agentName} ({row.agentId})
+        </div>
 
-            {row.address ? (
-              <div>
-                <strong>Address:</strong> {row.address}
-              </div>
-            ) : null}
+        {row.assignmentStatus ? (
+          <div>
+            <strong>Assignment Status:</strong>{" "}
+            {formatLabel(row.assignmentStatus)}
+          </div>
+        ) : null}
+
+        <div>
+          <strong>Proof Type:</strong> {formatLabel(row.proofType)}
+        </div>
+
+        <div>
+          <strong>Captured:</strong>{" "}
+          {agentProofVerificationService.formatDateTime(row.capturedAt)}
+        </div>
+
+        {row.address ? (
+          <div>
+            <strong>Address:</strong> {row.address}
+          </div>
+        ) : null}
+      </div>
+
+      {row.proofUrl && isProofValid && !hasImageError ? (
+        <div className="myn-admin-proof-box">
+          <div className="myn-admin-proof-head">
+            <span className="myn-admin-sub-title" style={{ margin: 0 }}>
+              Proof Preview
+            </span>
+
+            <a
+              href={row.proofUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="myn-admin-action-btn is-charcoal"
+              style={{ textDecoration: "none" }}
+            >
+              View
+              <i
+                className="bi bi-box-arrow-up-right"
+                style={{ marginLeft: 5 }}
+                aria-hidden="true"
+              />
+            </a>
           </div>
 
-          {/* Proof Preview Box */}
-          {row.proofUrl && isProofValid && !hasImageError ? (
-            <div className="border rounded-4 p-3 mb-3 bg-light">
-              <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
-                <h6 className="fw-bold mb-0">Proof Preview</h6>
-
-                <a
-                  href={row.proofUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-sm btn-outline-primary"
-                >
-                  View
-                  <i className="bi bi-box-arrow-up-right ms-1" />
-                </a>
-              </div>
-
-              {isImageProof(row) ? (
-                <div className="text-center bg-white border rounded-3 p-2">
-                  <img
-                    src={row.proofUrl}
-                    alt={`Proof for task ${row.taskId}`}
-                    className="img-fluid rounded"
-                    style={{ maxHeight: "220px", objectFit: "contain" }}
-                    onError={() => setHasImageError(true)}
-                  />
-                </div>
-              ) : (
-                <div className="small text-muted">
-                  This proof is not an image preview. Use View to open it.
-                </div>
-              )}
+          {isImageProof(row) ? (
+            <div className="myn-admin-proof-img-wrap">
+              <img
+                src={row.proofUrl}
+                alt={`Proof for task ${row.taskId}`}
+                className="myn-admin-proof-img"
+                onError={() => setHasImageError(true)}
+              />
             </div>
           ) : (
-            <div className="alert alert-warning border small mb-3">
-              {row.proofUrl && (hasImageError || !isProofValid)
-                ? "Invalid or corrupted proof URL/image structure."
-                : "No proof image or proof URL attached."}
+            <div className="myn-admin-cell-sub">
+              This proof is not an image preview. Use View to open it.
             </div>
           )}
+        </div>
+      ) : (
+        <div className="myn-admin-capacity-box is-full">
+          {row.proofUrl && (hasImageError || !isProofValid)
+            ? "Invalid or corrupted proof URL/image structure."
+            : "No proof image or proof URL attached."}
+        </div>
+      )}
 
-          {/* Additional Info Alerts */}
-          {row.otpCode || typeof row.otpVerified === "boolean" ? (
-            <div className="alert alert-info small">
-              <strong>OTP Verified:</strong> {row.otpVerified ? "Yes" : "No"}
-              {row.otpCode ? (
-                <div>
-                  <strong>OTP Code:</strong> {row.otpCode}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {row.agentRemarks ? (
-            <div className="alert alert-secondary small">
-              <strong>Agent Remarks:</strong> {row.agentRemarks}
-            </div>
-          ) : null}
-
-          {row.customerRemarks ? (
-            <div className="alert alert-light border small">
-              <strong>Customer Remarks:</strong> {row.customerRemarks}
-            </div>
-          ) : null}
-
-          {row.reviewedAt ? (
-            <div className="alert alert-success small">
-              <strong>Reviewed By:</strong> {row.reviewedByName ?? "Admin"}
-              <br />
-              <strong>Reviewed At:</strong>{" "}
-              {agentProofVerificationService.formatDateTime(row.reviewedAt)}
-              {row.reviewRemarks ? (
-                <>
-                  <br />
-                  <strong>Review Remarks:</strong> {row.reviewRemarks}
-                </>
-              ) : null}
+      {row.otpCode || typeof row.otpVerified === "boolean" ? (
+        <div className="myn-admin-assigned-box">
+          <strong>OTP Verified:</strong> {row.otpVerified ? "Yes" : "No"}
+          {row.otpCode ? (
+            <div>
+              <strong>OTP Code:</strong> {row.otpCode}
             </div>
           ) : null}
         </div>
+      ) : null}
 
-        {/* Form Controls */}
-        <div className="mt-3">
-          <label className="form-label fw-semibold">Review Remarks</label>
-          <textarea
-            className="form-control"
-            rows={3}
-            value={reviewRemarks}
-            disabled={isSaving}
-            onChange={(event) => setReviewRemarks(event.target.value)}
-            placeholder="Add verification remarks (min 5 characters)..."
-          />
+      {row.agentRemarks ? (
+        <div className="myn-admin-info-box">
+          <strong>Agent Remarks:</strong> {row.agentRemarks}
+        </div>
+      ) : null}
 
-          {isRemarksInvalid && reviewRemarks.length > 0 && (
-            <div className="form-text text-danger">
-              Remarks must be at least 5 characters long.
-            </div>
-          )}
+      {row.customerRemarks ? (
+        <div className="myn-admin-info-box">
+          <strong>Customer Remarks:</strong> {row.customerRemarks}
+        </div>
+      ) : null}
 
-          <div className="d-flex flex-wrap justify-content-end gap-2 mt-3">
-            <button
-              type="button"
-              className="btn btn-outline-danger"
-              disabled={isSaving || isRemarksInvalid}
-              onClick={() =>
-                void onReview({
-                  row,
-                  status: "REJECTED",
-                  remarks: reviewRemarks.trim()
-                })
-              }
-            >
-              <i className="bi bi-x-circle me-2" />
-              Reject Proof
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-success"
-              disabled={isSaving || isRemarksInvalid}
-              onClick={() =>
-                void onReview({
-                  row,
-                  status: "VERIFIED",
-                  remarks: reviewRemarks.trim()
-                })
-              }
-            >
-              <i className="bi bi-check-circle me-2" />
-              Verify Proof
-            </button>
+      {row.reviewedAt ? (
+        <div className="myn-admin-capacity-box is-ok">
+          <div>
+            <strong>Reviewed By:</strong> {row.reviewedByName ?? "Admin"}
           </div>
+          <div>
+            <strong>Reviewed At:</strong>{" "}
+            {agentProofVerificationService.formatDateTime(row.reviewedAt)}
+          </div>
+          {row.reviewRemarks ? (
+            <div>
+              <strong>Review Remarks:</strong> {row.reviewRemarks}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div style={{ marginTop: "auto" }}>
+        <label
+          className="myn-admin-label"
+          htmlFor={`proof-remarks-${row.sourceType}-${row.id}`}
+        >
+          Review Remarks
+        </label>
+        <textarea
+          id={`proof-remarks-${row.sourceType}-${row.id}`}
+          className="myn-admin-textarea"
+          rows={3}
+          value={reviewRemarks}
+          disabled={isSaving}
+          onChange={(event) => setReviewRemarks(event.target.value)}
+          placeholder="Add verification remarks (min 5 characters)..."
+        />
+
+        {isRemarksInvalid && reviewRemarks.length > 0 ? (
+          <div className="myn-admin-field-error">
+            Remarks must be at least 5 characters long.
+          </div>
+        ) : null}
+
+        <div className="myn-admin-form-actions" style={{ marginTop: 12 }}>
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-danger-outline"
+            disabled={isSaving || isRemarksInvalid}
+            onClick={() =>
+              void onReview({
+                row,
+                status: "REJECTED",
+                remarks: reviewRemarks.trim(),
+              })
+            }
+          >
+            <i className="bi bi-x-circle" aria-hidden="true" />
+            Reject Proof
+          </button>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-teal"
+            disabled={isSaving || isRemarksInvalid}
+            onClick={() =>
+              void onReview({
+                row,
+                status: "VERIFIED",
+                remarks: reviewRemarks.trim(),
+              })
+            }
+          >
+            <i className="bi bi-check-circle" aria-hidden="true" />
+            Verify Proof
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

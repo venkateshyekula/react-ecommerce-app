@@ -5,8 +5,8 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { deliveryService } from "../../services/deliveryService";
 import { warehouseService } from "../../services/warehouseService";
 import type {
@@ -18,6 +18,7 @@ import type {
 import AdminTableActions from "../../components/admin/AdminTableActions";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
+import "../../styles/adminPortal.css";
 
 interface ZoneFormValues {
   zone: string;
@@ -115,6 +116,18 @@ const AdminDeliveryZonesPage = () => {
     }, {});
   }, [warehouses]);
 
+  const warehouseOptions = useMemo(() => {
+    return [
+      { value: "", label: "Select Warehouse" },
+      ...warehouses
+        .filter((warehouse) => warehouse.active)
+        .map((warehouse) => ({
+          value: String(warehouse.id),
+          label: warehouse.name,
+        })),
+    ];
+  }, [warehouses]);
+
   const filteredZones = useMemo(() => {
     const query = zoneSearch.trim().toLowerCase();
 
@@ -184,17 +197,22 @@ const AdminDeliveryZonesPage = () => {
     setEditingWarehouse(null);
   };
 
-  const handleZoneChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ): void => {
-    const { name, value, type } = event.target;
-
-    const nextValue =
-      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
+  const handleZoneChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { name, value, type, checked } = event.target;
 
     setZoneFormValues((previousValues) => ({
       ...previousValues,
-      [name]: nextValue,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setErrorMessage("");
+    setSuccessMessage("");
+  };
+
+  const handleWarehouseSelect = (warehouseId: string): void => {
+    setZoneFormValues((previousValues) => ({
+      ...previousValues,
+      warehouseId,
     }));
 
     setErrorMessage("");
@@ -204,14 +222,11 @@ const AdminDeliveryZonesPage = () => {
   const handleWarehouseChange = (
     event: ChangeEvent<HTMLInputElement>,
   ): void => {
-    const { name, value, type } = event.target;
-
-    const nextValue =
-      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
+    const { name, value, type, checked } = event.target;
 
     setWarehouseFormValues((previousValues) => ({
       ...previousValues,
-      [name]: nextValue,
+      [name]: type === "checkbox" ? checked : value,
     }));
 
     setErrorMessage("");
@@ -527,218 +542,215 @@ const AdminDeliveryZonesPage = () => {
   }
 
   return (
-    <div className="admin-delivery-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
         <div>
-          <h1 className="fw-bold mb-1">Delivery & Fulfillment</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-admin-page-title">Delivery &amp; Fulfillment</h1>
+          <p className="myn-admin-page-sub">
             Manage delivery zones, pincode prefixes, warehouses, COD and free
             delivery rules.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadData()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadData()}
+        >
+          <i className="bi bi-arrow-repeat" />
           Refresh
-        </Button>
+        </button>
       </div>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-admin-notice is-error" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-notice is-success" role="alert">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-delivery-tabs mb-4">
+      <div className="myn-admin-tab-bar" role="tablist">
         <button
           type="button"
-          className={activeTab === "ZONES" ? "active" : ""}
+          role="tab"
+          aria-selected={activeTab === "ZONES"}
+          className={`myn-admin-tab-btn${activeTab === "ZONES" ? " is-active" : ""}`}
           onClick={() => setActiveTab("ZONES")}
         >
-          <i className="bi bi-geo-alt me-2" />
+          <i className="bi bi-geo-alt" />
           Delivery Zones
         </button>
 
         <button
           type="button"
-          className={activeTab === "WAREHOUSES" ? "active" : ""}
+          role="tab"
+          aria-selected={activeTab === "WAREHOUSES"}
+          className={`myn-admin-tab-btn${activeTab === "WAREHOUSES" ? " is-active" : ""}`}
           onClick={() => setActiveTab("WAREHOUSES")}
         >
-          <i className="bi bi-building me-2" />
+          <i className="bi bi-building" />
           Warehouses
         </button>
       </div>
 
       {activeTab === "ZONES" ? (
         <>
-          <div className="admin-panel-card mb-4">
-            <h5 className="fw-bold mb-3">
+          <div className="myn-admin-panel">
+            <h2 className="myn-admin-panel-title">
               {editingZone ? "Edit Delivery Zone" : "Create Delivery Zone"}
-            </h5>
+            </h2>
 
             <form onSubmit={handleZoneSubmit}>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold">Zone Name</label>
+              <div className="myn-admin-form-grid">
+                <div className="myn-admin-col-4">
+                  <label className="myn-admin-label" htmlFor="zoneName">
+                    Zone Name
+                  </label>
                   <input
+                    id="zoneName"
                     name="zone"
-                    className="form-control"
+                    className="myn-admin-input"
                     value={zoneFormValues.zone}
                     onChange={handleZoneChange}
                     placeholder="Zone Name"
                   />
                 </div>
 
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold">
+                <div className="myn-admin-col-4">
+                  <label className="myn-admin-label" htmlFor="zonePrefixes">
                     Pincode Prefixes
                   </label>
                   <input
+                    id="zonePrefixes"
                     name="prefixes"
-                    className="form-control"
+                    className="myn-admin-input"
                     value={zoneFormValues.prefixes}
                     onChange={handleZoneChange}
-                    placeholder="Prefixes"
+                    placeholder="e.g. 50, 51, 52"
                   />
-                  <small className="text-muted">
+                  <span className="myn-admin-field-help">
                     Enter comma separated 2-digit prefixes.
-                  </small>
+                  </span>
                 </div>
 
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold">Warehouse</label>
-                  <select
-                    name="warehouseId"
-                    className="form-select"
+                <div className="myn-admin-col-4">
+                  <label className="myn-admin-label" htmlFor="zoneWarehouseId">
+                    Warehouse
+                  </label>
+                  <ResponsiveDropdown
+                    id="zoneWarehouseId"
                     value={zoneFormValues.warehouseId}
-                    onChange={handleZoneChange}
-                  >
-                    <option value="">Select Warehouse</option>
-                    {warehouses
-                      .filter((warehouse) => warehouse.active)
-                      .map((warehouse) => (
-                        <option value={warehouse.id} key={warehouse.id}>
-                          {warehouse.name}
-                        </option>
-                      ))}
-                  </select>
+                    options={warehouseOptions}
+                    onChange={handleWarehouseSelect}
+                    placeholder="Select Warehouse"
+                  />
                 </div>
 
-                <div className="col-md-3">
-                  <label className="form-label fw-semibold">
+                <div className="myn-admin-col-3">
+                  <label className="myn-admin-label" htmlFor="zoneDeliveryDays">
                     Delivery Days
                   </label>
                   <input
+                    id="zoneDeliveryDays"
                     name="deliveryDays"
                     type="number"
                     min={1}
-                    className="form-control"
+                    className="myn-admin-input"
                     value={zoneFormValues.deliveryDays}
                     onChange={handleZoneChange}
-                    placeholder="DeliveryDays"
+                    placeholder="2"
                   />
                 </div>
 
-                <div className="col-md-3 d-flex align-items-end">
-                  <div className="form-check">
+                <div className="myn-admin-col-3 myn-admin-check-row">
+                  <label
+                    htmlFor="zoneCashOnDelivery"
+                    className="myn-admin-check"
+                  >
                     <input
                       id="zoneCashOnDelivery"
                       name="cashOnDelivery"
                       type="checkbox"
-                      className="form-check-input"
                       checked={zoneFormValues.cashOnDelivery}
                       onChange={handleZoneChange}
                     />
-                    <label
-                      htmlFor="zoneCashOnDelivery"
-                      className="form-check-label fw-semibold"
-                    >
-                      COD Available
-                    </label>
-                  </div>
+                    COD Available
+                  </label>
                 </div>
 
-                <div className="col-md-3 d-flex align-items-end">
-                  <div className="form-check">
+                <div className="myn-admin-col-3 myn-admin-check-row">
+                  <label htmlFor="zoneFreeDelivery" className="myn-admin-check">
                     <input
                       id="zoneFreeDelivery"
                       name="freeDelivery"
                       type="checkbox"
-                      className="form-check-input"
                       checked={zoneFormValues.freeDelivery}
                       onChange={handleZoneChange}
                     />
-                    <label
-                      htmlFor="zoneFreeDelivery"
-                      className="form-check-label fw-semibold"
-                    >
-                      Free Delivery
-                    </label>
-                  </div>
+                    Free Delivery
+                  </label>
                 </div>
 
-                <div className="col-md-3 d-flex align-items-end">
-                  <div className="form-check">
+                <div className="myn-admin-col-3 myn-admin-check-row">
+                  <label htmlFor="zoneActive" className="myn-admin-check">
                     <input
                       id="zoneActive"
                       name="active"
                       type="checkbox"
-                      className="form-check-input"
                       checked={zoneFormValues.active}
                       onChange={handleZoneChange}
                     />
-                    <label
-                      htmlFor="zoneActive"
-                      className="form-check-label fw-semibold"
-                    >
-                      Active
-                    </label>
-                  </div>
+                    Active
+                  </label>
                 </div>
 
-                <div className="col-12 d-flex gap-2 justify-content-end">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    isLoading={isSavingZone}
-                  >
-                    {editingZone ? "Update Zone" : "Create Zone"}
-                  </Button>
-
+                <div className="myn-admin-col-12 myn-admin-form-actions">
                   {editingZone ? (
-                    <Button
+                    <button
                       type="button"
-                      variant="outline-secondary"
+                      className="myn-admin-btn myn-admin-btn-secondary"
                       onClick={resetZoneForm}
+                      disabled={isSavingZone}
                     >
                       Cancel
-                    </Button>
+                    </button>
                   ) : null}
+
+                  <button
+                    type="submit"
+                    className="myn-admin-btn myn-admin-btn-primary"
+                    disabled={isSavingZone}
+                  >
+                    {isSavingZone
+                      ? "Saving..."
+                      : editingZone
+                        ? "Update Zone"
+                        : "Create Zone"}
+                  </button>
                 </div>
               </div>
             </form>
           </div>
 
-          <div className="admin-panel-card">
-            <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-              <h5 className="fw-bold mb-0">Delivery Zones</h5>
+          <div className="myn-admin-panel">
+            <div className="myn-admin-panel-head">
+              <h2 className="myn-admin-panel-title">Delivery Zones</h2>
 
               <input
-                className="form-control admin-search-input"
+                className="myn-admin-input myn-admin-search"
                 value={zoneSearch}
                 onChange={(event) => setZoneSearch(event.target.value)}
                 placeholder="Search zones..."
               />
             </div>
 
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
+            <div className="myn-admin-table-wrap">
+              <table className="myn-admin-table">
                 <thead>
                   <tr>
                     <th>Zone</th>
@@ -770,10 +782,8 @@ const AdminDeliveryZonesPage = () => {
 
                         <td>
                           <span
-                            className={`badge ${
-                              zone.cashOnDelivery
-                                ? "bg-success"
-                                : "bg-secondary"
+                            className={`myn-admin-pill ${
+                              zone.cashOnDelivery ? "is-success" : "is-muted"
                             }`}
                           >
                             {zone.cashOnDelivery ? "Yes" : "No"}
@@ -782,8 +792,8 @@ const AdminDeliveryZonesPage = () => {
 
                         <td>
                           <span
-                            className={`badge ${
-                              zone.freeDelivery ? "bg-success" : "bg-secondary"
+                            className={`myn-admin-pill ${
+                              zone.freeDelivery ? "is-success" : "is-muted"
                             }`}
                           >
                             {zone.freeDelivery ? "Yes" : "No"}
@@ -792,8 +802,8 @@ const AdminDeliveryZonesPage = () => {
 
                         <td>
                           <span
-                            className={`badge ${
-                              zone.active ? "bg-success" : "bg-secondary"
+                            className={`myn-admin-pill ${
+                              zone.active ? "is-success" : "is-muted"
                             }`}
                           >
                             {zone.active ? "Active" : "Inactive"}
@@ -818,7 +828,7 @@ const AdminDeliveryZonesPage = () => {
 
                   {filteredZones.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center text-muted py-4">
+                      <td colSpan={8} className="myn-admin-empty-cell">
                         No delivery zones found.
                       </td>
                     </tr>
@@ -826,6 +836,7 @@ const AdminDeliveryZonesPage = () => {
                 </tbody>
               </table>
             </div>
+
             <AdminTablePagination
               totalItems={filteredZones.length}
               currentPage={zoneCurrentPage}
@@ -840,104 +851,110 @@ const AdminDeliveryZonesPage = () => {
 
       {activeTab === "WAREHOUSES" ? (
         <>
-          <div className="admin-panel-card mb-4">
-            <h5 className="fw-bold mb-3">
+          <div className="myn-admin-panel">
+            <h2 className="myn-admin-panel-title">
               {editingWarehouse ? "Edit Warehouse" : "Create Warehouse"}
-            </h5>
+            </h2>
 
             <form onSubmit={handleWarehouseSubmit}>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold">
+              <div className="myn-admin-form-grid">
+                <div className="myn-admin-col-4">
+                  <label className="myn-admin-label" htmlFor="warehouseName">
                     Warehouse Name
                   </label>
                   <input
+                    id="warehouseName"
                     name="name"
-                    className="form-control"
+                    className="myn-admin-input"
                     value={warehouseFormValues.name}
                     onChange={handleWarehouseChange}
                     placeholder="Warehouse Name"
                   />
                 </div>
 
-                <div className="col-md-3">
-                  <label className="form-label fw-semibold">City</label>
+                <div className="myn-admin-col-3">
+                  <label className="myn-admin-label" htmlFor="warehouseCity">
+                    City
+                  </label>
                   <input
+                    id="warehouseCity"
                     name="city"
-                    className="form-control"
+                    className="myn-admin-input"
                     value={warehouseFormValues.city}
                     onChange={handleWarehouseChange}
                     placeholder="Enter City Name"
                   />
                 </div>
 
-                <div className="col-md-3">
-                  <label className="form-label fw-semibold">State</label>
+                <div className="myn-admin-col-3">
+                  <label className="myn-admin-label" htmlFor="warehouseState">
+                    State
+                  </label>
                   <input
+                    id="warehouseState"
                     name="state"
-                    className="form-control"
+                    className="myn-admin-input"
                     value={warehouseFormValues.state}
                     onChange={handleWarehouseChange}
                     placeholder="Enter State"
                   />
                 </div>
 
-                <div className="col-md-2 d-flex align-items-end">
-                  <div className="form-check">
+                <div className="myn-admin-col-2 myn-admin-check-row">
+                  <label htmlFor="warehouseActive" className="myn-admin-check">
                     <input
                       id="warehouseActive"
                       name="active"
                       type="checkbox"
-                      className="form-check-input"
                       checked={warehouseFormValues.active}
                       onChange={handleWarehouseChange}
                     />
-                    <label
-                      htmlFor="warehouseActive"
-                      className="form-check-label fw-semibold"
-                    >
-                      Active
-                    </label>
-                  </div>
+                    Active
+                  </label>
                 </div>
 
-                <div className="col-12 d-flex gap-2 justify-content-end">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    isLoading={isSavingWarehouse}
-                  >
-                    {editingWarehouse ? "Update Warehouse" : "Create Warehouse"}
-                  </Button>
-
+                <div className="myn-admin-col-12 myn-admin-form-actions">
                   {editingWarehouse ? (
-                    <Button
+                    <button
                       type="button"
-                      variant="outline-secondary"
+                      className="myn-admin-btn myn-admin-btn-secondary"
                       onClick={resetWarehouseForm}
+                      disabled={isSavingWarehouse}
                     >
                       Cancel
-                    </Button>
+                    </button>
                   ) : null}
+
+                  <button
+                    type="submit"
+                    className="myn-admin-btn myn-admin-btn-primary"
+                    disabled={isSavingWarehouse}
+                  >
+                    {isSavingWarehouse
+                      ? "Saving..."
+                      : editingWarehouse
+                        ? "Update Warehouse"
+                        : "Create Warehouse"}
+                  </button>
                 </div>
               </div>
             </form>
           </div>
 
-          <div className="admin-panel-card">
-            <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-              <h5 className="fw-bold mb-0">Warehouses</h5>
+          <div className="myn-admin-panel">
+            <div className="myn-admin-panel-head">
+              <h2 className="myn-admin-panel-title">Warehouses</h2>
 
               <input
-                className="form-control admin-search-input"
+                className="myn-admin-input myn-admin-search"
                 value={warehouseSearch}
                 onChange={(event) => setWarehouseSearch(event.target.value)}
                 placeholder="Search warehouses..."
               />
             </div>
 
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
+            <div className="myn-admin-table-wrap">
+              <table className="myn-admin-table">
                 <thead>
                   <tr>
                     <th>Warehouse</th>
@@ -969,8 +986,8 @@ const AdminDeliveryZonesPage = () => {
 
                         <td>
                           <span
-                            className={`badge ${
-                              warehouse.active ? "bg-success" : "bg-secondary"
+                            className={`myn-admin-pill ${
+                              warehouse.active ? "is-success" : "is-muted"
                             }`}
                           >
                             {warehouse.active ? "Active" : "Inactive"}
@@ -997,7 +1014,7 @@ const AdminDeliveryZonesPage = () => {
 
                   {filteredWarehouses.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="text-center text-muted py-4">
+                      <td colSpan={6} className="myn-admin-empty-cell">
                         No warehouses found.
                       </td>
                     </tr>
@@ -1005,6 +1022,7 @@ const AdminDeliveryZonesPage = () => {
                 </tbody>
               </table>
             </div>
+
             <AdminTablePagination
               totalItems={filteredWarehouses.length}
               currentPage={warehouseCurrentPage}

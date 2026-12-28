@@ -8,32 +8,32 @@ type ReturnSlaMonitoringChartsProps = {
   summary: ReturnSlaMonitoringSummary;
 };
 
-const getRiskBadgeClass = (riskLevel: ReturnSlaRiskLevel): string => {
+const getRiskPillClass = (riskLevel: ReturnSlaRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info text-dark";
+      return "is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-const getStatusBadgeClass = (status: ReturnSlaStatus): string => {
+const getStatusPillClass = (status: ReturnSlaStatus): string => {
   switch (status) {
     case "BREACHED":
     case "ESCALATED":
-      return "text-bg-danger";
+      return "is-danger";
     case "WARNING":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "COMPLETED":
-      return "text-bg-secondary";
+      return "is-muted";
     case "WITHIN_SLA":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
@@ -62,89 +62,65 @@ const ReturnSlaMonitoringCharts = ({
   ];
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Risk Distribution Card */}
-      <div className="col-12 col-xl-5">
-        <div className="card border-0 shadow-sm rounded-4 h-100">
-          <div className="card-body p-4 d-flex flex-column justify-content-between">
-            <div>
-              <h5 className="fw-bold mb-1">SLA Risk Distribution</h5>
-              <p className="small text-muted mb-3">
-                Return SLA records grouped by risk level.
-              </p>
-
-              <div className="row row-cols-2 g-2">
-                {riskCards.map((risk) => (
-                  <div className="col" key={risk.label}>
-                    <div className="border rounded-4 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <span
-                          className={`badge ${getRiskBadgeClass(risk.label)}`}
-                        >
-                          {risk.label}
-                        </span>
-                      </div>
-                      <div>
-                        <strong className="d-block fs-4 mt-2">
-                          {risk.count.toLocaleString()}
-                        </strong>
-                        <span className="text-muted small">Records</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+    <section className="myn-admin-charts-split myn-return-sla-charts">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">SLA Risk Distribution</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+              Return SLA records grouped by risk level.
+            </p>
           </div>
         </div>
-      </div>
 
-      {/* Status Overview Card */}
-      <div className="col-12 col-xl-7">
-        <div className="card border-0 shadow-sm rounded-4 h-100">
-          <div className="card-body p-4 d-flex flex-column justify-content-between">
-            <div>
-              <h5 className="fw-bold mb-1">SLA Status Overview</h5>
-              <p className="small text-muted mb-3">
-                Current SLA state across return operations.
-              </p>
-
-              <div className="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2">
-                {statusCards.map((status) => (
-                  <div className="col" key={status.label}>
-                    <div className="border rounded-4 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <span
-                          className={`badge ${getStatusBadgeClass(status.label)} text-truncate mw-100`}
-                        >
-                          {status.label.replace(/_/g, " ")}
-                        </span>
-                      </div>
-                      <div>
-                        <strong className="d-block fs-4 mt-2">
-                          {status.count.toLocaleString()}
-                        </strong>
-                        <span className="text-muted small">Records</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-3 pt-3 border-top d-flex align-items-center gap-2 text-muted small">
-              <i className="bi bi-speedometer2 text-primary fs-6" />
-              <span>
-                Average elapsed hours across operational returns:{" "}
-                <strong className="text-dark">
-                  {summary.averageElapsedHours} hrs
-                </strong>
+        <div className="myn-admin-risk-grid">
+          {riskCards.map((risk) => (
+            <div className="myn-admin-risk-card" key={risk.label}>
+              <span className={`myn-admin-pill ${getRiskPillClass(risk.label)}`}>
+                {risk.label}
               </span>
+              <strong className="myn-admin-risk-value">
+                {risk.count.toLocaleString()}
+              </strong>
+              <span className="myn-admin-risk-sub">Records</span>
             </div>
-          </div>
+          ))}
         </div>
       </div>
-    </div>
+
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">SLA Status Overview</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+              Current SLA state across return operations.
+            </p>
+          </div>
+        </div>
+
+        <div className="myn-admin-status-3-grid">
+          {statusCards.map((status) => (
+            <div className="myn-admin-risk-card" key={status.label}>
+              <span className={`myn-admin-pill ${getStatusPillClass(status.label)}`}>
+                {status.label.replace(/_/g, " ")}
+              </span>
+              <strong className="myn-admin-risk-value">
+                {status.count.toLocaleString()}
+              </strong>
+              <span className="myn-admin-risk-sub">Records</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="myn-admin-panel-foot">
+          <span>
+            <i className="bi bi-speedometer2" aria-hidden="true" /> Average
+            elapsed hours across operational returns:{" "}
+            <strong>{summary.averageElapsedHours} hrs</strong>
+          </span>
+        </div>
+      </div>
+    </section>
   );
 };
 

@@ -1,0 +1,607 @@
+/* ==========================================================================
+   ShopEase / Myntra-Style Help Center Page (Standalone — Zero Bootstrap)
+   Uses src/styles/fonts.css tokens with #ff3f6c accent and #03a685 teal
+   ========================================================================== */
+
+@import "./fonts.css";
+
+.hcp-page {
+  --hcp-pink: #ff3f6c;
+  --hcp-pink-hover: #e62e5b;
+  --hcp-pink-soft: #fff5f8;
+  --hcp-pink-border: #ffd6e0;
+  --hcp-teal: #03a685;
+  --hcp-teal-soft: #ebf9f5;
+  --hcp-teal-border: #cceee4;
+  --hcp-ink: #111827;
+  --hcp-text: #282c3f;
+  --hcp-muted: #535766;
+  --hcp-subtle: #6b7280;
+  --hcp-line: #e5e7eb;
+  --hcp-line-soft: #eef0f3;
+  --hcp-line-strong: #d1d5db;
+  --hcp-bg: #f5f5f6;
+  --hcp-surface: #ffffff;
+
+  font-family: var(--font-body);
+  background: var(--hcp-bg);
+  color: var(--hcp-text);
+  min-height: 100vh;
+  padding: 28px 16px 56px;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.hcp-page *,
+.hcp-page *::before,
+.hcp-page *::after {
+  box-sizing: border-box;
+}
+
+.hcp-shell {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+/* ---------- Header ---------- */
+.hcp-header {
+  margin-bottom: 20px;
+}
+
+.hcp-title {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 2.8vw, 2.1rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--hcp-ink);
+}
+
+.hcp-subtitle {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.45;
+  color: var(--hcp-muted);
+}
+
+/* ---------- Cards ---------- */
+.hcp-card {
+  background: var(--hcp-surface);
+  border: 1px solid var(--hcp-line);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+}
+
+/* ---------- Hero Search Card ---------- */
+.hcp-hero {
+  padding: 26px 26px 22px;
+  margin-bottom: 20px;
+}
+
+.hcp-hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.hcp-hero__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hcp-hero__title {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  color: var(--hcp-ink);
+}
+
+.hcp-hero__desc {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.45;
+  color: var(--hcp-muted);
+  max-width: 440px;
+}
+
+.hcp-hero__art {
+  flex-shrink: 0;
+  width: 210px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hcp-hero__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Unified Search Box (zero icon overlap) */
+.hcp-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--hcp-line-strong);
+  background: var(--hcp-surface);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hcp-search:hover {
+  border-color: #9ca3af;
+}
+
+.hcp-search:focus-within {
+  border-color: var(--hcp-line-strong);
+}
+
+.hcp-search__icon {
+  font-size: 1.05rem;
+  color: var(--hcp-ink);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.hcp-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--hcp-ink);
+}
+
+.hcp-search__input::placeholder {
+  color: var(--hcp-subtle);
+  font-weight: var(--font-weight-regular);
+}
+
+.hcp-search__clear {
+  appearance: none;
+  border: 0;
+  background: #f3f4f6;
+  color: var(--hcp-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hcp-search__clear:hover {
+  background: #e5e7eb;
+  color: var(--hcp-ink);
+}
+
+/* ---------- 2-Column Main Grid ---------- */
+.hcp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.hcp-panel {
+  padding: 22px 22px 20px;
+}
+
+.hcp-panel__title {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--hcp-ink);
+}
+
+.hcp-panel__meta {
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--hcp-muted);
+  margin: -10px 0 14px;
+}
+
+/* ---------- Browse Topics List ---------- */
+.hcp-topics {
+  display: flex;
+  flex-direction: column;
+}
+
+.hcp-topic {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--hcp-line-soft);
+  background: transparent;
+  padding: 13px 10px;
+  margin: 0 -10px;
+  width: calc(100% + 20px);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hcp-topic:last-child {
+  border-bottom: 0;
+}
+
+.hcp-topic:hover {
+  background: #f8fafc;
+}
+
+.hcp-topic.is-active {
+  background: var(--hcp-teal-soft);
+  border-bottom-color: transparent;
+}
+
+.hcp-topic__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.hcp-topic__icon--orders {
+  background: #eaf8f4;
+  color: #03a685;
+}
+
+.hcp-topic__icon--returns {
+  background: #ebf3ff;
+  color: #2563eb;
+}
+
+.hcp-topic__icon--payments {
+  background: #f1ecff;
+  color: #6d28d9;
+}
+
+.hcp-topic__icon--wallet {
+  background: #e9f7ef;
+  color: #15803d;
+}
+
+.hcp-topic__icon--coupons {
+  background: #fff0f4;
+  color: #ff3f6c;
+}
+
+.hcp-topic__icon--account {
+  background: #eef4ff;
+  color: #1d4ed8;
+}
+
+.hcp-topic__icon--delivery {
+  background: #fff4e6;
+  color: #c2410c;
+}
+
+.hcp-topic__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hcp-topic__title {
+  font-size: 0.96rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--hcp-ink);
+  line-height: 1.3;
+}
+
+.hcp-topic__desc {
+  font-size: 0.81rem;
+  font-weight: var(--font-weight-regular);
+  color: var(--hcp-muted);
+  line-height: 1.38;
+}
+
+.hcp-topic__chevron {
+  font-size: 0.9rem;
+  color: var(--hcp-ink);
+  flex-shrink: 0;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.hcp-topic:hover .hcp-topic__chevron,
+.hcp-topic.is-active .hcp-topic__chevron {
+  color: var(--hcp-teal);
+  transform: translateX(2px);
+}
+
+/* ---------- FAQ Accordion ---------- */
+.hcp-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hcp-faq-item {
+  border: 1px solid var(--hcp-line);
+  overflow: hidden;
+  background: var(--hcp-surface);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hcp-faq-item.is-open {
+  border-color: var(--hcp-teal-border);
+  box-shadow: 0 2px 8px rgba(3, 166, 133, 0.06);
+}
+
+.hcp-faq-heading {
+  margin: 0;
+}
+
+.hcp-faq-trigger {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: var(--hcp-surface);
+  padding: 15px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.38;
+  color: var(--hcp-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.hcp-faq-trigger:hover {
+  background: #f9fafb;
+}
+
+.hcp-faq-item.is-open .hcp-faq-trigger {
+  background: var(--hcp-teal-soft);
+}
+
+.hcp-faq-qwrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hcp-faq-topic-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-bold);
+  background: #f3f4f6;
+  color: var(--hcp-muted);
+}
+
+.hcp-faq-chevron {
+  font-size: 0.88rem;
+  color: var(--hcp-ink);
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.hcp-faq-body {
+  padding: 14px 16px 16px;
+  font-size: 0.89rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.55;
+  color: var(--hcp-text);
+  background: var(--hcp-surface);
+  border-top: 1px solid var(--hcp-teal-border);
+}
+
+/* Empty search state */
+.hcp-empty {
+  text-align: center;
+  padding: 28px 16px;
+  border: 1px dashed var(--hcp-line-strong);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.hcp-empty__icon {
+  display: inline-block;
+  font-size: 1.85rem;
+  color: var(--hcp-subtle);
+  margin-bottom: 8px;
+}
+
+.hcp-empty__title {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--hcp-ink);
+}
+
+.hcp-empty__desc {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  font-weight: var(--font-weight-regular);
+  color: var(--hcp-muted);
+}
+
+.hcp-empty__btn {
+  appearance: none;
+  border: 1px solid var(--hcp-line-strong);
+  background: #ffffff;
+  color: var(--hcp-ink);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.hcp-empty__btn:hover {
+  border-color: var(--hcp-pink);
+  color: var(--hcp-pink);
+}
+
+/* ---------- Still Need Help Card ---------- */
+.hcp-help-card {
+  margin-top: 18px;
+  padding: 20px 18px;
+  background: var(--hcp-pink-soft);
+  border: 1px solid var(--hcp-pink-border);
+  text-align: center;
+}
+
+.hcp-help-card__head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.hcp-help-card__icon {
+  font-size: 1.55rem;
+  color: var(--hcp-ink);
+  position: relative;
+  line-height: 1;
+}
+
+.hcp-help-card__icon::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hcp-pink);
+}
+
+.hcp-help-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.015em;
+  color: var(--hcp-ink);
+}
+
+.hcp-help-card__desc {
+  margin: 0 auto 16px;
+  max-width: 290px;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.45;
+  color: var(--hcp-muted);
+}
+
+.hcp-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--hcp-pink);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.hcp-cta-btn:hover {
+  background: var(--hcp-pink-hover);
+  color: #ffffff;
+}
+
+.hcp-cta-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .hcp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hcp-hero__art {
+    width: 160px;
+    height: 92px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hcp-page {
+    padding: 20px 12px 44px;
+  }
+
+  .hcp-hero {
+    padding: 20px 16px 18px;
+  }
+
+  .hcp-hero__top {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .hcp-hero__art {
+    width: 140px;
+    height: 78px;
+  }
+
+  .hcp-panel {
+    padding: 18px 16px;
+  }
+
+  .hcp-search {
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .hcp-search__input {
+    font-size: 0.89rem;
+  }
+}

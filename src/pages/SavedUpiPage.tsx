@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import AccountLayout from "../components/layout/AccountLayout";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 
 interface SavedUpi {
   id: string;
@@ -22,7 +22,7 @@ const loadUpis = (userId: string): SavedUpi[] => {
 
 const SavedUpiPage = () => {
   const { currentUser } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const userId = currentUser?.id ?? "guest";
   const [upis, setUpis] = useState<SavedUpi[]>(() => loadUpis(userId));

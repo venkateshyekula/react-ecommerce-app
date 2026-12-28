@@ -25,88 +25,89 @@ const SupportTeamPerformancePanel = ({
   const summary = buildSupportTeamPerformanceSummary(metrics);
 
   return (
-    <div className="support-team-performance-panel bg-white border shadow-sm p-4 mb-4">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-2 mb-3">
+    <div className="myn-sup-panel">
+      <div className="myn-sup-panel-head">
         <div>
-          <h5 className="fw-bold mb-1">{title}</h5>
-          <p className="text-muted small mb-0">
+          <h2 className="myn-sup-panel-title">{title}</h2>
+          <p className="myn-sup-card-sub">
             Availability, workload, and escalation resolution performance.
           </p>
         </div>
       </div>
 
-      <div className="row g-3 mb-4">
-        <div className="col-md-3">
-          <div className="support-team-metric-card">
-            <span>Total Members</span>
-            <strong>{summary.totalMembers}</strong>
+      <div className="myn-sup-kpi-grid">
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Total Members</span>
+            <span className="myn-sup-kpi-value">{summary.totalMembers}</span>
           </div>
         </div>
 
-        <div className="col-md-3">
-          <div className="support-team-metric-card">
-            <span>Available</span>
-            <strong className="text-success">{summary.availableMembers}</strong>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Available</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--teal">
+              {summary.availableMembers}
+            </span>
           </div>
         </div>
 
-        <div className="col-md-3">
-          <div className="support-team-metric-card">
-            <span>Busy</span>
-            <strong className="text-warning">{summary.busyMembers}</strong>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Busy</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--amber">
+              {summary.busyMembers}
+            </span>
           </div>
         </div>
 
-        <div className="col-md-3">
-          <div className="support-team-metric-card">
-            <span>Active Escalations</span>
-            <strong>{summary.activeEscalations}</strong>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Active Escalations</span>
+            <span className="myn-sup-kpi-value">
+              {summary.activeEscalations}
+            </span>
           </div>
         </div>
       </div>
 
-      <div className="row g-3">
+      <div className="myn-sup-perf-grid">
         {metrics.map((metric) => (
-          <div className="col-lg-6 col-xl-4" key={metric.member.id}>
-            <div className="support-member-performance-card border rounded-4 p-3 h-100">
-              <div className="d-flex justify-content-between gap-3 mb-2">
-                <div className="min-w-0">
-                  <strong className="d-block text-truncate">
-                    {metric.member.name}
-                  </strong>
-
-                  <p className="text-muted small mb-0 support-member-role-text">
-                    {metric.member.role} · {metric.member.teamCode}
-                  </p>
-                </div>
-
-                <SupportTeamAvailabilityBadge
-                  status={metric.derivedAvailability}
-                />
+          <div className="myn-sup-member-card" key={metric.member.id}>
+            <div className="myn-sup-member-head">
+              <div style={{ minWidth: 0 }}>
+                <span className="myn-sup-member-name">
+                  {metric.member.name}
+                </span>
+                <p className="myn-sup-member-role">
+                  {metric.member.role} · {metric.member.teamCode}
+                </p>
               </div>
 
-              <div className="support-capacity-bar mb-2">
-                <div
-                  className="support-capacity-bar-fill"
-                  style={{
-                    width: `${metric.capacityUsagePercent}%`,
-                  }}
-                />
-              </div>
+              <SupportTeamAvailabilityBadge
+                status={metric.derivedAvailability}
+              />
+            </div>
 
-              <div className="small text-muted mb-2">
-                Capacity:{" "}
-                <strong>
-                  {metric.activeCount}/
-                  {metric.member.maxEscalationCapacity ?? 5}
-                </strong>
-              </div>
+            <div className="myn-sup-cap-bar">
+              <div
+                className="myn-sup-cap-fill"
+                style={{ width: `${metric.capacityUsagePercent}%` }}
+              />
+            </div>
 
-              <div className="support-member-stats-grid">
-                <span>Assigned: {metric.assignedCount}</span>
-                <span>Resolved: {metric.resolvedCount}</span>
-                <span>Avg: {metric.averageResolutionHours}h</span>
-              </div>
+            <div className="myn-sup-cap-label">
+              Capacity:{" "}
+              <strong>
+                {metric.activeCount}/
+                {metric.member.maxEscalationCapacity ?? 5}
+              </strong>
+            </div>
+
+            <div className="myn-sup-member-stats">
+              <span>Assigned: {metric.assignedCount}</span>
+              <span>Resolved: {metric.resolvedCount}</span>
+              <span>Avg: {metric.averageResolutionHours}h</span>
             </div>
           </div>
         ))}

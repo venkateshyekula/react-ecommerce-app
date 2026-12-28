@@ -1,11 +1,8 @@
 import type { ReturnRequest } from "../../types/returnRequest";
 import type { ReturnQcInspection } from "../../types/returnQc";
 import { formatCurrency } from "../../utils/currencyFormatter";
-import {
-  formatReturnQcLabel,
-  getConditionGradeBadgeClass,
-  getReturnQcStatusBadgeClass,
-} from "../../utils/returnQcUtils";
+import { formatReturnQcLabel } from "../../utils/returnQcUtils";
+import "../support/SupportLayout.css";
 
 type ReturnRequestItem = ReturnRequest["items"][number];
 
@@ -16,6 +13,39 @@ interface ReturnQcItemCardProps {
   onSelect: () => void;
 }
 
+// Flat Myntra pill mapping for item QC status.
+const getQcStatusPillClass = (status: string): string => {
+  switch (status.toUpperCase()) {
+    case "PASSED":
+      return "is-success";
+    case "FAILED":
+      return "is-danger";
+    case "DRAFT":
+    case "IN_PROGRESS":
+      return "is-warning";
+    default:
+      return "is-neutral";
+  }
+};
+
+// Flat Myntra pill mapping for item condition grade.
+const getConditionGradePillClass = (grade: string): string => {
+  switch (grade.toUpperCase()) {
+    case "SELLABLE":
+    case "LIKE_NEW":
+      return "is-success";
+    case "DAMAGED":
+    case "USED":
+    case "WRONG_ITEM":
+      return "is-danger";
+    case "MINOR_DAMAGE":
+    case "OPEN_BOX":
+      return "is-warning";
+    default:
+      return "is-neutral";
+  }
+};
+
 const ReturnQcItemCard = ({
   item,
   inspection = null,
@@ -24,9 +54,7 @@ const ReturnQcItemCard = ({
 }: ReturnQcItemCardProps) => {
   return (
     <div
-      className={`return-qc-item-card ${
-        isSelected ? "return-qc-item-card--selected" : ""
-      }`}
+      className={`myn-sup-qc-item ${isSelected ? "is-selected" : ""}`}
       role="button"
       tabIndex={0}
       aria-selected={isSelected}
@@ -39,37 +67,37 @@ const ReturnQcItemCard = ({
         }
       }}
     >
-      <div className="d-flex gap-3 align-items-start">
+      <div className="myn-sup-qc-item-row">
         {item.image ? (
           <img
             src={item.image}
             alt={item.name}
-            className="return-qc-item-image rounded"
+            className="myn-sup-qc-item-img"
           />
         ) : (
-          <div className="return-qc-item-image-placeholder">
+          <div className="myn-sup-qc-item-placeholder">
             <i className="bi bi-box" />
           </div>
         )}
 
-        <div className="flex-grow-1 min-w-0">
-          <h6 className="fw-bold mb-1 text-truncate">{item.name}</h6>
+        <div className="myn-sup-qc-item-body">
+          <h6 className="myn-sup-qc-item-name">{item.name}</h6>
 
-          <p className="small text-muted mb-1">
+          <p className="myn-sup-qc-item-meta">
             Qty {item.quantity}
             {item.selectedSize ? ` · Size ${item.selectedSize}` : ""}
             {item.category ? ` · ${item.category}` : ""}
           </p>
 
-          <p className="small mb-2">
-            <strong>{formatCurrency(item.price * item.quantity)}</strong>
+          <p className="myn-sup-qc-item-price">
+            {formatCurrency(item.price * item.quantity)}
           </p>
 
-          <div className="d-flex flex-wrap gap-2">
+          <div className="myn-sup-qc-item-pills">
             {inspection ? (
               <>
                 <span
-                  className={`badge ${getReturnQcStatusBadgeClass(
+                  className={`myn-sup-pill ${getQcStatusPillClass(
                     inspection.qcStatus,
                   )}`}
                 >
@@ -77,7 +105,7 @@ const ReturnQcItemCard = ({
                 </span>
 
                 <span
-                  className={`badge ${getConditionGradeBadgeClass(
+                  className={`myn-sup-pill ${getConditionGradePillClass(
                     inspection.conditionGrade,
                   )}`}
                 >
@@ -85,7 +113,7 @@ const ReturnQcItemCard = ({
                 </span>
               </>
             ) : (
-              <span className="badge text-bg-light border">QC Not Started</span>
+              <span className="myn-sup-pill is-neutral">QC Not Started</span>
             )}
           </div>
         </div>

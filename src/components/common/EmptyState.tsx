@@ -12,19 +12,19 @@ const EmptyState = ({
   title,
   message,
   iconClassName = "bi bi-inbox",
-  action
+  action,
 }: EmptyStateProps) => {
   return (
-    <div className="empty-state text-center bg-white p-5">
-      <div className="empty-state-icon mb-3">
-        <i className={`${iconClassName} display-4 text-primary`} />
+    <div className="se-empty-state">
+      <div className="se-empty-state__iconWrap">
+        <i className={iconClassName} />
       </div>
 
-      <h4 className="fw-bold mb-2">{title}</h4>
+      <h4 className="se-empty-state__title">{title}</h4>
 
-      {message ? <p className="text-muted mb-4">{message}</p> : null}
+      {message ? <p className="se-empty-state__message">{message}</p> : null}
 
-      {action ? <div>{action}</div> : null}
+      {action ? <div className="se-empty-state__action">{action}</div> : null}
     </div>
   );
 };

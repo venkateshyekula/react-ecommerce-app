@@ -210,6 +210,7 @@ JSON Server (port 4000):
 ## Application Routes
 
 ### Customer Storefront & Account
+
 ```text
 /                       Home page
 /login                  Login page (with grouped role demo accounts)
@@ -243,6 +244,7 @@ JSON Server (port 4000):
 ```
 
 ### Role-Based Operations Portals
+
 ```text
 /seller/*               Seller Portal (dashboard, products, orders, returns, return-disputes, questions)
 /admin/*                Admin Portal (catalog, orders, users, sellers, policies, rules, payouts, audits)

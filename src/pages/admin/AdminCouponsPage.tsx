@@ -5,8 +5,12 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
+import AdminTableActions from "../../components/admin/AdminTableActions";
+import AdminTablePagination from "../../components/admin/AdminTablePagination";
+import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
+import { useToast } from "../../context/useToast";
 import { couponService } from "../../services/couponService";
 import type {
   Coupon,
@@ -16,10 +20,8 @@ import type {
   UpdateCouponPayload,
 } from "../../types/coupon";
 import { formatCurrency } from "../../utils/currencyFormatter";
-import AdminTableActions from "../../components/admin/AdminTableActions";
-import AdminTablePagination from "../../components/admin/AdminTablePagination";
-import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
-import { useToast } from "../../context/useToast";
+import "../../styles/adminPortal.css";
+import ResponsiveCalendar from "../../components/common/ResponsiveCalendar";
 
 interface CouponFormValues {
   code: string;
@@ -50,6 +52,15 @@ const initialFormValues: CouponFormValues = {
   validFrom: "",
   validUntil: "",
 };
+
+const discountTypeOptions: Array<{
+  value: CouponDiscountType;
+  label: string;
+}> = [
+  { value: "PERCENTAGE", label: "Percentage" },
+  { value: "FLAT", label: "Flat" },
+  { value: "FREE_SHIPPING", label: "Free Shipping" },
+];
 
 const toDateInputValue = (dateValue: string): string => {
   if (!dateValue) {
@@ -131,9 +142,7 @@ const AdminCouponsPage = () => {
   }, [redemptions]);
 
   const handleChange = (
-    event: ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ): void => {
     const { name, value, type } = event.target;
 
@@ -257,7 +266,6 @@ const AdminCouponsPage = () => {
         setSuccessMessage("Coupon updated successfully.");
       } else {
         const createdCoupon = await couponService.createCoupon(payload);
-
         setCoupons((previousCoupons) => [createdCoupon, ...previousCoupons]);
         setSuccessMessage("Coupon created successfully.");
       }
@@ -287,6 +295,11 @@ const AdminCouponsPage = () => {
       isActive: coupon.isActive,
       validFrom: toDateInputValue(coupon.validFrom),
       validUntil: toDateInputValue(coupon.validUntil),
+    });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
   };
 
@@ -331,13 +344,14 @@ const AdminCouponsPage = () => {
           (existingCoupon) => existingCoupon.id !== coupon.id,
         ),
       );
+
       showToast(
-"Coupon deleted",
-"Coupon was deleted successfully.",
-"success"
-);
+        "Coupon deleted",
+        "Coupon was deleted successfully.",
+        "success",
+      );
     } catch {
-      showToast("Unable to delete coupon", "Please try again.", "danger")
+      showToast("Unable to delete coupon", "Please try again.", "danger");
     } finally {
       setUpdatingCouponId("");
     }
@@ -348,107 +362,116 @@ const AdminCouponsPage = () => {
   }
 
   return (
-    <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Coupon Management</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-seller-title">Coupon Management</h1>
+          <p className="myn-seller-subtitle">
             Create coupons, manage usage limits, and review redemption history.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadData()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadData()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="row g-4 mb-4">
-        <div className="col-md-4">
-          <div className="coupon-stat-card">
-            <p className="text-muted mb-1">Total Coupons</p>
-            <h3 className="fw-bold mb-0">{coupons.length}</h3>
-          </div>
+      <section className="myn-admin-kpi-grid">
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Coupons</span>
+          <strong className="myn-admin-kpi-tile-val">{coupons.length}</strong>
         </div>
 
-        <div className="col-md-4">
-          <div className="coupon-stat-card">
-            <p className="text-muted mb-1">Total Redemptions</p>
-            <h3 className="fw-bold mb-0">{redemptions.length}</h3>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Redemptions</span>
+          <strong className="myn-admin-kpi-tile-val">
+            {redemptions.length}
+          </strong>
         </div>
 
-        <div className="col-md-4">
-          <div className="coupon-stat-card">
-            <p className="text-muted mb-1">Total Discount Given</p>
-            <h3 className="fw-bold mb-0">
-              {formatCurrency(totalCouponDiscount)}
-            </h3>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Discount Given</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#03a685" }}
+          >
+            {formatCurrency(totalCouponDiscount)}
+          </strong>
         </div>
-      </div>
+      </section>
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">
-          {editingCoupon ? "Edit Coupon" : "Create Coupon"}
-        </h5>
+      <section className="myn-seller-panel" style={{ marginBottom: 18 }}>
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">
+            {editingCoupon ? "Edit Coupon" : "Create Coupon"}
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Code</label>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Code</label>
               <input
                 name="code"
-                className="form-control text-uppercase"
+                className="myn-admin-input"
+                style={{ textTransform: "uppercase" }}
                 value={formValues.code}
                 onChange={handleChange}
                 placeholder="WELCOME10"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Title</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Title</label>
               <input
                 name="title"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.title}
                 onChange={handleChange}
                 placeholder="Welcome Offer"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Discount Type</label>
-              <select
-                name="discountType"
-                className="form-select"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Discount Type</label>
+              <ResponsiveDropdown
                 value={formValues.discountType}
-                onChange={handleChange}
-              >
-                <option value="PERCENTAGE">Percentage</option>
-                <option value="FLAT">Flat</option>
-                <option value="FREE_SHIPPING">Free Shipping</option>
-              </select>
+                options={discountTypeOptions}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    discountType: nextValue as CouponDiscountType,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                ariaLabel="Coupon discount type"
+              />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Discount Value</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Discount Value</label>
               <input
                 name="discountValue"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.discountValue}
                 onChange={handleChange}
                 disabled={formValues.discountType === "FREE_SHIPPING"}
@@ -456,11 +479,11 @@ const AdminCouponsPage = () => {
               />
             </div>
 
-            <div className="col-md-12">
-              <label className="form-label fw-semibold">Description</label>
+            <div className="myn-admin-field myn-admin-col-4">
+              <label className="myn-admin-label">Description</label>
               <textarea
                 name="description"
-                className="form-control"
+                className="myn-admin-textarea"
                 rows={2}
                 value={formValues.description}
                 onChange={handleChange}
@@ -468,128 +491,148 @@ const AdminCouponsPage = () => {
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Min Cart Value</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Min Cart Value</label>
               <input
                 name="minCartValue"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.minCartValue}
                 onChange={handleChange}
                 placeholder="999"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Max Discount</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Max Discount</label>
               <input
                 name="maxDiscountAmount"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.maxDiscountAmount}
                 onChange={handleChange}
                 placeholder="500"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Usage Limit</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Usage Limit</label>
               <input
                 name="usageLimit"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.usageLimit}
                 onChange={handleChange}
                 placeholder="100"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Per User Limit</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Per User Limit</label>
               <input
                 name="perUserLimit"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.perUserLimit}
                 onChange={handleChange}
                 placeholder="1"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Valid From</label>
-              <input
-                name="validFrom"
-                type="date"
-                className="form-control"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Valid From</label>
+              <ResponsiveCalendar
                 value={formValues.validFrom}
-                onChange={handleChange}
+                maxDate={formValues.validUntil || undefined}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    validFrom: nextValue,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                placeholder="Pick start date"
+                ariaLabel="Valid from date"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Valid Until</label>
-              <input
-                name="validUntil"
-                type="date"
-                className="form-control"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Valid Until</label>
+              <ResponsiveCalendar
                 value={formValues.validUntil}
-                onChange={handleChange}
+                minDate={formValues.validFrom || undefined}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    validUntil: nextValue,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                placeholder="Pick end date"
+                ariaLabel="Valid until date"
               />
             </div>
 
-            <div className="col-md-3 d-flex align-items-end">
-              <div className="form-check">
+            <div
+              className="myn-admin-field"
+              style={{ justifyContent: "flex-end" }}
+            >
+              <label className="myn-admin-check" htmlFor="couponIsActive">
                 <input
                   id="couponIsActive"
                   name="isActive"
                   type="checkbox"
-                  className="form-check-input"
                   checked={formValues.isActive}
                   onChange={handleChange}
                 />
-                <label
-                  htmlFor="couponIsActive"
-                  className="form-check-label fw-semibold"
-                >
-                  Active Coupon
-                </label>
-              </div>
+                <span>Active Coupon</span>
+              </label>
             </div>
 
-            <div className="col-md-3 d-flex align-items-end gap-2">
-              <Button type="submit" variant="primary" isLoading={isSaving}>
-                {editingCoupon ? "Update" : "Create"}
-              </Button>
-
-              {editingCoupon ? (
-                <Button
-                  type="button"
-                  variant="outline-secondary"
-                  onClick={resetForm}
+            <div
+              className="myn-admin-field"
+              style={{ justifyContent: "flex-end" }}
+            >
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="submit"
+                  className="myn-seller-btn-primary"
+                  disabled={isSaving}
                 >
-                  Cancel
-                </Button>
-              ) : null}
+                  {isSaving ? "Saving..." : editingCoupon ? "Update" : "Create"}
+                </button>
+
+                {editingCoupon ? (
+                  <button
+                    type="button"
+                    className="myn-seller-btn-outline"
+                    onClick={resetForm}
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
             </div>
           </div>
         </form>
-      </div>
+      </section>
 
-      <div className="admin-panel-card mb-4">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Coupons</h5>
+      <section className="myn-seller-panel" style={{ marginBottom: 18 }}>
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Coupons</h2>
 
           <input
-            className="form-control admin-search-input"
+            className="myn-admin-input myn-admin-search"
             placeholder="Search coupons..."
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
           />
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Coupon</th>
@@ -606,16 +649,18 @@ const AdminCouponsPage = () => {
               {paginatedCoupons.map((coupon) => (
                 <tr key={coupon.id}>
                   <td>
-                    <h6 className="fw-bold mb-1">{coupon.code}</h6>
-                    <p className="small text-muted mb-0">{coupon.title}</p>
+                    <p className="myn-seller-cell-title">{coupon.code}</p>
+                    <p className="myn-seller-cell-meta">{coupon.title}</p>
                   </td>
 
                   <td>
-                    {coupon.discountType === "PERCENTAGE"
-                      ? `${coupon.discountValue}%`
-                      : coupon.discountType === "FLAT"
-                        ? formatCurrency(coupon.discountValue)
-                        : "Free Shipping"}
+                    <strong>
+                      {coupon.discountType === "PERCENTAGE"
+                        ? `${coupon.discountValue}%`
+                        : coupon.discountType === "FLAT"
+                          ? formatCurrency(coupon.discountValue)
+                          : "Free Shipping"}
+                    </strong>
                   </td>
 
                   <td>{formatCurrency(coupon.minCartValue)}</td>
@@ -626,10 +671,10 @@ const AdminCouponsPage = () => {
                   </td>
 
                   <td>
-                    <p className="small mb-0">
+                    <p className="myn-seller-cell-title">
                       {new Date(coupon.validFrom).toLocaleDateString("en-IN")}
                     </p>
-                    <p className="small text-muted mb-0">
+                    <p className="myn-seller-cell-meta">
                       to{" "}
                       {new Date(coupon.validUntil).toLocaleDateString("en-IN")}
                     </p>
@@ -637,8 +682,8 @@ const AdminCouponsPage = () => {
 
                   <td>
                     <span
-                      className={`badge ${
-                        coupon.isActive ? "bg-success" : "bg-secondary"
+                      className={`myn-seller-pill ${
+                        coupon.isActive ? "is-success" : "is-info"
                       }`}
                     >
                       {coupon.isActive ? "ACTIVE" : "INACTIVE"}
@@ -660,14 +705,15 @@ const AdminCouponsPage = () => {
 
               {filteredCoupons.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center text-muted py-4">
-                    No coupons found.
+                  <td colSpan={7}>
+                    <p className="myn-seller-empty">No coupons found.</p>
                   </td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
+
         <AdminTablePagination
           totalItems={filteredCoupons.length}
           currentPage={currentPage}
@@ -676,16 +722,18 @@ const AdminCouponsPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="coupons"
         />
-      </div>
+      </section>
 
-      <div className="admin-panel-card">
-        <h5 className="fw-bold mb-3">Recent Coupon Redemptions</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Recent Coupon Redemptions</h2>
+        </div>
 
         {redemptions.length === 0 ? (
-          <p className="text-muted mb-0">No coupon redemptions found.</p>
+          <p className="myn-seller-empty">No coupon redemptions found.</p>
         ) : (
-          <div className="table-responsive">
-            <table className="table align-middle">
+          <div className="myn-seller-table-wrap">
+            <table className="myn-seller-table">
               <thead>
                 <tr>
                   <th>Coupon</th>
@@ -699,11 +747,17 @@ const AdminCouponsPage = () => {
               <tbody>
                 {redemptions.slice(0, 10).map((redemption) => (
                   <tr key={redemption.id}>
-                    <td>{redemption.couponCode}</td>
+                    <td>
+                      <strong>{redemption.couponCode}</strong>
+                    </td>
                     <td>{redemption.userId}</td>
                     <td>{redemption.orderId}</td>
-                    <td>{formatCurrency(redemption.discountAmount)}</td>
                     <td>
+                      <strong style={{ color: "#03a685" }}>
+                        {formatCurrency(redemption.discountAmount)}
+                      </strong>
+                    </td>
+                    <td className="myn-seller-cell-meta">
                       {new Date(redemption.redeemedAt).toLocaleString("en-IN")}
                     </td>
                   </tr>
@@ -712,7 +766,7 @@ const AdminCouponsPage = () => {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

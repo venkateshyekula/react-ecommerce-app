@@ -5,8 +5,12 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
+import AdminTableActions from "../../components/admin/AdminTableActions";
+import AdminTablePagination from "../../components/admin/AdminTablePagination";
+import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
+import { useToast } from "../../context/useToast";
 import {
   adminProductService,
   type ProductPayload,
@@ -14,10 +18,7 @@ import {
 import { productService } from "../../services/productService";
 import type { Product, ProductCategory } from "../../types/product";
 import { formatCurrency } from "../../utils/currencyFormatter";
-import AdminTableActions from "../../components/admin/AdminTableActions";
-import AdminTablePagination from "../../components/admin/AdminTablePagination";
-import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
-import { useToast } from "../../context/useToast";
+import "../../styles/adminPortal.css";
 
 const categories: ProductCategory[] = [
   "Electronics",
@@ -26,6 +27,11 @@ const categories: ProductCategory[] = [
   "Footwear",
   "Accessories",
 ];
+
+const categoryOptions = categories.map((category) => ({
+  value: category,
+  label: category,
+}));
 
 interface ProductFormValues {
   name: string;
@@ -41,6 +47,8 @@ interface ProductFormValues {
   discount: string;
   specifications: string;
 }
+
+type ProductDetailsPayload = Omit<ProductPayload, "sellerId" | "sellerName">;
 
 const initialFormValues: ProductFormValues = {
   name: "",
@@ -78,7 +86,7 @@ const AdminProductsPage = () => {
       setProducts(productList);
     } catch {
       setErrorMessage(
-        "Unable to load products. Please make sure JSON Server is running.",
+        "Unable to load products. Please make sure JSON Server is running."
       );
     } finally {
       setIsLoading(false);
@@ -100,7 +108,7 @@ const AdminProductsPage = () => {
       (product) =>
         product.name.toLowerCase().includes(query) ||
         product.brand.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query),
+        product.category.toLowerCase().includes(query)
     );
   }, [products, searchText]);
 
@@ -117,9 +125,7 @@ const AdminProductsPage = () => {
   });
 
   const handleChange = (
-    event: ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ): void => {
     const { name, value } = event.target;
 
@@ -132,7 +138,7 @@ const AdminProductsPage = () => {
     setSuccessMessage("");
   };
 
-  const buildPayload = (): ProductPayload | null => {
+  const buildPayload = (): ProductDetailsPayload | null => {
     try {
       const specifications = JSON.parse(formValues.specifications) as Record<
         string,
@@ -144,8 +150,6 @@ const AdminProductsPage = () => {
         description: formValues.description.trim(),
         category: formValues.category,
         brand: formValues.brand.trim(),
-        sellerId: formValues.sellerId.trim(),
-        sellerName: formValues.sellerName.trim(),
         price: Number(formValues.price),
         rating: Number(formValues.rating),
         image: formValues.image.trim(),
@@ -159,18 +163,14 @@ const AdminProductsPage = () => {
     }
   };
 
-  const validatePayload = (payload: ProductPayload): boolean => {
+  const validatePayload = (payload: ProductDetailsPayload): boolean => {
     if (
       !payload.name ||
       !payload.description ||
       !payload.brand ||
-      !payload.image ||
-      !payload.sellerId ||
-      !payload.sellerName
+      !payload.image
     ) {
-      setErrorMessage(
-        "Name, description, brand, seller ID, seller name, and image are required.",
-      );
+      setErrorMessage("Name, description, brand, and image are required.");
       return false;
     }
 
@@ -198,11 +198,19 @@ const AdminProductsPage = () => {
       return false;
     }
 
+    if (
+      !editingProductId &&
+      (!formValues.sellerId.trim() || !formValues.sellerName.trim())
+    ) {
+      setErrorMessage("Seller ID and seller name are required.");
+      return false;
+    }
+
     return true;
   };
 
   const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>,
+    event: FormEvent<HTMLFormElement>
   ): Promise<void> => {
     event.preventDefault();
 
@@ -220,18 +228,22 @@ const AdminProductsPage = () => {
       if (editingProductId) {
         const updatedProduct = await adminProductService.updateProduct(
           editingProductId,
-          payload,
+          payload
         );
 
         setProducts((previousProducts) =>
           previousProducts.map((product) =>
-            product.id === updatedProduct.id ? updatedProduct : product,
-          ),
+            product.id === updatedProduct.id ? updatedProduct : product
+          )
         );
 
         setSuccessMessage("Product updated successfully.");
       } else {
-        const createdProduct = await adminProductService.createProduct(payload);
+        const createdProduct = await adminProductService.createProduct({
+          ...payload,
+          sellerId: formValues.sellerId.trim(),
+          sellerName: formValues.sellerName.trim(),
+        });
         setProducts((previousProducts) => [
           createdProduct,
           ...previousProducts,
@@ -274,7 +286,7 @@ const AdminProductsPage = () => {
 
   const handleDelete = async (productId: string): Promise<void> => {
     const shouldDelete = window.confirm(
-      "Are you sure you want to delete this product?",
+      "Are you sure you want to delete this product?"
     );
 
     if (!shouldDelete) {
@@ -285,16 +297,16 @@ const AdminProductsPage = () => {
       await adminProductService.deleteProduct(productId);
 
       setProducts((previousProducts) =>
-        previousProducts.filter((product) => product.id !== productId),
+        previousProducts.filter((product) => product.id !== productId)
       );
 
       showToast(
-"Product deleted",
-"Product was deleted successfully.",
-"success"
-);
+        "Product deleted",
+        "Product was deleted successfully.",
+        "success"
+      );
     } catch {
-      showToast("Unable to delete product", "Please try again.", "danger")
+      showToast("Unable to delete product", "Please try again.", "danger");
     }
   };
 
@@ -310,162 +322,195 @@ const AdminProductsPage = () => {
   }
 
   return (
-    <div>
-      <div className="mb-4">
-        <h1 className="fw-bold mb-1">Product Management</h1>
-        <p className="text-muted mb-0">
-          Add, update, delete, and manage product inventory.
-        </p>
-      </div>
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
+        <div>
+          <h1 className="myn-seller-title">Product Management</h1>
+          <p className="myn-seller-subtitle">
+            Add, update, delete, and manage product inventory.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadProducts()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">
-          {editingProductId ? "Edit Product" : "Add Product"}
-        </h5>
+      <section className="myn-seller-panel" style={{ marginBottom: 18 }}>
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">
+            {editingProductId ? "Edit Product" : "Add Product"}
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <label className="form-label fw-semibold">Product Name</label>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-field myn-admin-col-2">
+              <label className="myn-admin-label">Product Name</label>
               <input
                 name="name"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.name}
                 onChange={handleChange}
+                placeholder="Enter product name"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Category</label>
-              <select
-                name="category"
-                className="form-select"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Category</label>
+              <ResponsiveDropdown
                 value={formValues.category}
-                onChange={handleChange}
-              >
-                {categories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+                options={categoryOptions}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    category: nextValue as ProductCategory,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                ariaLabel="Product category"
+              />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Brand</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Brand</label>
               <input
                 name="brand"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.brand}
                 onChange={handleChange}
+                placeholder="Brand name"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Seller ID</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label" htmlFor="admin-product-seller-id">
+                Seller ID
+              </label>
               <input
+                id="admin-product-seller-id"
                 name="sellerId"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.sellerId}
                 onChange={handleChange}
+                readOnly={Boolean(editingProductId)}
+                placeholder="Enter seller ID"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Seller Name</label>
+            <div className="myn-admin-field">
+              <label
+                className="myn-admin-label"
+                htmlFor="admin-product-seller-name"
+              >
+                Seller Name
+              </label>
               <input
+                id="admin-product-seller-name"
                 name="sellerName"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.sellerName}
                 onChange={handleChange}
+                readOnly={Boolean(editingProductId)}
+                placeholder="Enter seller name"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Price</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Price</label>
               <input
                 name="price"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.price}
                 onChange={handleChange}
+                placeholder="0"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Rating</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Rating</label>
               <input
                 name="rating"
                 type="number"
                 step="0.1"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.rating}
                 onChange={handleChange}
+                placeholder="4.5"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Stock</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Stock</label>
               <input
                 name="stock"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.stock}
                 onChange={handleChange}
+                placeholder="0"
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Discount %</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Discount %</label>
               <input
                 name="discount"
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.discount}
                 onChange={handleChange}
+                placeholder="0"
               />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">Image URL</label>
+            <div className="myn-admin-field myn-admin-col-4">
+              <label className="myn-admin-label">Image URL</label>
               <input
                 name="image"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.image}
                 onChange={handleChange}
+                placeholder="https://..."
               />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">Description</label>
+            <div className="myn-admin-field myn-admin-col-4">
+              <label className="myn-admin-label">Description</label>
               <textarea
                 name="description"
-                className="form-control"
+                className="myn-admin-textarea"
                 rows={3}
                 value={formValues.description}
                 onChange={handleChange}
+                placeholder="Describe this product"
               />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">
-                Specifications JSON
-              </label>
+            <div className="myn-admin-field myn-admin-col-4">
+              <label className="myn-admin-label">Specifications JSON</label>
               <textarea
                 name="specifications"
-                className="form-control admin-code-textarea"
+                className="myn-admin-textarea myn-admin-code-area"
                 rows={5}
                 value={formValues.specifications}
                 onChange={handleChange}
@@ -473,38 +518,51 @@ const AdminProductsPage = () => {
             </div>
           </div>
 
-          <div className="d-flex gap-2 mt-4">
-            <Button type="submit" variant="primary" isLoading={isSaving}>
-              {editingProductId ? "Update Product" : "Add Product"}
-            </Button>
+          <div className="myn-admin-form-actions">
+            <button
+              type="submit"
+              className="myn-seller-btn-primary"
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <>
+                  <span className="spinner-border spinner-border-sm" />
+                  Saving...
+                </>
+              ) : editingProductId ? (
+                "Update Product"
+              ) : (
+                "Add Product"
+              )}
+            </button>
 
             {editingProductId ? (
-              <Button
+              <button
                 type="button"
-                variant="outline-secondary"
+                className="myn-seller-btn-outline"
                 onClick={handleCancelEdit}
               >
                 Cancel
-              </Button>
+              </button>
             ) : null}
           </div>
         </form>
-      </div>
+      </section>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Products</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Products</h2>
 
           <input
-            className="form-control admin-search-input"
+            className="myn-admin-input myn-admin-search"
             placeholder="Search products..."
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
           />
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Product</th>
@@ -520,15 +578,15 @@ const AdminProductsPage = () => {
               {paginatedProducts.map((product) => (
                 <tr key={product.id}>
                   <td>
-                    <div className="d-flex align-items-center gap-3">
+                    <div className="myn-admin-product-cell">
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="admin-product-thumb"
+                        className="myn-admin-thumb"
                       />
                       <div>
-                        <h6 className="fw-semibold mb-1">{product.name}</h6>
-                        <p className="small text-muted mb-0">
+                        <p className="myn-seller-cell-title">{product.name}</p>
+                        <p className="myn-seller-cell-meta">
                           Rating: {product.rating}
                         </p>
                       </div>
@@ -537,15 +595,17 @@ const AdminProductsPage = () => {
 
                   <td>{product.category}</td>
                   <td>{product.brand}</td>
-                  <td>{formatCurrency(product.price)}</td>
+                  <td>
+                    <strong>{formatCurrency(product.price)}</strong>
+                  </td>
                   <td>
                     <span
-                      className={`badge ${
+                      className={`myn-seller-pill ${
                         product.stock <= 0
-                          ? "bg-danger"
+                          ? "is-danger"
                           : product.stock < 10
-                            ? "bg-warning text-dark"
-                            : "bg-success"
+                            ? "is-warning"
+                            : "is-success"
                       }`}
                     >
                       {product.stock}
@@ -566,14 +626,15 @@ const AdminProductsPage = () => {
 
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No products found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">No products found.</p>
                   </td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
+
         <AdminTablePagination
           totalItems={filteredProducts.length}
           currentPage={currentPage}
@@ -582,7 +643,7 @@ const AdminProductsPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="products"
         />
-      </div>
+      </section>
     </div>
   );
 };

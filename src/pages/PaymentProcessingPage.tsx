@@ -7,7 +7,7 @@ import PaymentGatewayCallbackHistory from "../components/payment/PaymentGatewayC
 import PaymentStatusTimeline from "../components/payment/PaymentStatusTimeline";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { checkoutOrderCreationService } from "../services/checkoutOrderCreationService";
 import { checkoutPaymentSessionService } from "../services/checkoutPaymentSessionService";
 import { paymentGatewayCallbackService } from "../services/paymentGatewayCallbackService";
@@ -16,15 +16,17 @@ import { paymentTransactionService } from "../services/paymentTransactionService
 import type { CheckoutPaymentSession } from "../types/checkoutPayment";
 import type {
   PaymentGatewayStatus,
-  PaymentTransaction
+  PaymentTransaction,
 } from "../types/payment";
 import type { PaymentGatewayCallback } from "../types/paymentGateway";
+import "../styles/accountBenefits.css";
 
 const PaymentProcessingPage = () => {
   const { paymentId } = useParams<{ paymentId: string }>();
   const { currentUser } = useAuth();
   const { clearCart } = useCart();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
+  const showPersistentToast = showToast;
   const navigate = useNavigate();
 
   const [payment, setPayment] = useState<PaymentTransaction | null>(null);
@@ -57,7 +59,7 @@ const PaymentProcessingPage = () => {
         const [paymentData, sessionData, callbackData] = await Promise.all([
           paymentTransactionService.getTransactionByPaymentId(paymentId),
           checkoutPaymentSessionService.getSessionByPaymentId(paymentId),
-          paymentGatewayCallbackService.getCallbacksByPaymentId(paymentId)
+          paymentGatewayCallbackService.getCallbacksByPaymentId(paymentId),
         ]);
 
         if (isMounted) {
@@ -88,7 +90,7 @@ const PaymentProcessingPage = () => {
   const createOrderAfterPaymentSuccess = async ({
     updatedPayment,
     callbackDbId,
-    shouldForceOrderFailure
+    shouldForceOrderFailure,
   }: {
     updatedPayment: PaymentTransaction;
     callbackDbId: string;
@@ -105,7 +107,7 @@ const PaymentProcessingPage = () => {
     const creatingSession =
       await checkoutPaymentSessionService.updateSessionStatus({
         session,
-        status: "ORDER_CREATING"
+        status: "ORDER_CREATING",
       });
 
     setSession(creatingSession);
@@ -117,7 +119,7 @@ const PaymentProcessingPage = () => {
 
     const linkedPayment = await paymentGatewayService.markPaymentLinkedToOrder({
       payment: updatedPayment,
-      orderId: result.order.orderId
+      orderId: result.order.orderId,
     });
 
     setPayment(linkedPayment);
@@ -126,13 +128,13 @@ const PaymentProcessingPage = () => {
       await checkoutPaymentSessionService.updateSessionStatus({
         session: creatingSession,
         status: "ORDER_CREATED",
-        orderId: result.order.orderId
+        orderId: result.order.orderId,
       });
 
     setSession(completedSession);
 
     if (!result.invoiceCreated) {
-      showToast(
+      showPersistentToast(
         "Invoice warning",
         "Order placed, but invoice could not be generated right now.",
         "warning"
@@ -140,26 +142,25 @@ const PaymentProcessingPage = () => {
     }
 
     if (!result.couponRedemptionSaved) {
-      showToast(
+      showPersistentToast(
         "Warning",
         "Order placed, but coupon redemption history could not be saved right now.",
         "warning"
       );
     }
 
-    // Mark completed BEFORE unmounting/navigating away to prevent incomplete persistence runs
     await paymentGatewayCallbackService.markCallbackProcessed(callbackDbId);
 
     clearCart();
 
-    showToast(
+    showPersistentToast(
       "Order placed",
       "Payment successful and order created.",
       "success"
     );
 
     navigate(`/order-success/${result.order.orderId}`, {
-      replace: true
+      replace: true,
     });
   };
 
@@ -167,7 +168,7 @@ const PaymentProcessingPage = () => {
     gatewayStatus,
     gatewayMessage,
     failureReason,
-    forceOrderFailure
+    forceOrderFailure,
   }: {
     gatewayStatus: PaymentGatewayStatus;
     gatewayMessage: string;
@@ -181,22 +182,21 @@ const PaymentProcessingPage = () => {
     try {
       setIsProcessing(true);
 
-      const callback =
-        await paymentGatewayCallbackService.createCallback({
-          paymentId: payment.paymentId,
-          checkoutReferenceId: payment.checkoutReferenceId,
-          gatewayStatus,
-          gatewayReferenceId: payment.gatewayReferenceId,
-          gatewayMessage,
-          failureReason,
-          forceOrderFailure
-        });
+      const callback = await paymentGatewayCallbackService.createCallback({
+        paymentId: payment.paymentId,
+        checkoutReferenceId: payment.checkoutReferenceId,
+        gatewayStatus,
+        gatewayReferenceId: payment.gatewayReferenceId,
+        gatewayMessage,
+        failureReason,
+        forceOrderFailure,
+      });
 
       const updatedPayment = await paymentGatewayService.simulateGatewayCallback(
         {
           payment,
           gatewayStatus,
-          failureReason: failureReason ?? undefined
+          failureReason: failureReason ?? undefined,
         }
       );
 
@@ -207,10 +207,9 @@ const PaymentProcessingPage = () => {
           await createOrderAfterPaymentSuccess({
             updatedPayment,
             callbackDbId: callback.id,
-            shouldForceOrderFailure: forceOrderFailure
+            shouldForceOrderFailure: forceOrderFailure,
           });
-          // If successful, the redirection sequence handles finishing the chain.
-          return; 
+          return;
         } catch (orderCreationError) {
           const message =
             orderCreationError instanceof Error
@@ -221,7 +220,7 @@ const PaymentProcessingPage = () => {
             await paymentGatewayService.markPaymentAsRefundRequired({
               payment: updatedPayment,
               reason: "Payment captured but order creation failed.",
-              userName: currentUser?.name
+              userName: currentUser?.name,
             });
 
           setPayment(refundRequiredPayment);
@@ -231,7 +230,7 @@ const PaymentProcessingPage = () => {
               await checkoutPaymentSessionService.updateSessionStatus({
                 session,
                 status: "REFUND_REQUIRED",
-                errorMessage: message
+                errorMessage: message,
               });
 
             setSession(failedSession);
@@ -251,7 +250,7 @@ const PaymentProcessingPage = () => {
             await checkoutPaymentSessionService.updateSessionStatus({
               session,
               status: "PAYMENT_FAILED",
-              errorMessage: failureReason ?? "Payment failed."
+              errorMessage: failureReason ?? "Payment failed.",
             });
 
           setSession(failedSession);
@@ -269,7 +268,7 @@ const PaymentProcessingPage = () => {
           const pendingSession =
             await checkoutPaymentSessionService.updateSessionStatus({
               session,
-              status: "PAYMENT_PENDING"
+              status: "PAYMENT_PENDING",
             });
 
           setSession(pendingSession);
@@ -298,7 +297,6 @@ const PaymentProcessingPage = () => {
         );
       }
 
-      // Finalize fallback processing states
       await paymentGatewayCallbackService.markCallbackProcessed(callback.id);
 
       const latestCallbacks =
@@ -321,8 +319,8 @@ const PaymentProcessingPage = () => {
 
   if (isLoading) {
     return (
-      <main className="payment-processing-page bg-light">
-        <div className="container py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading payment..." />
         </div>
       </main>
@@ -331,73 +329,78 @@ const PaymentProcessingPage = () => {
 
   if (errorMessage) {
     return (
-      <main className="payment-processing-page bg-light">
-        <section className="container py-5">
-          <div className="alert alert-danger">{errorMessage}</div>
-
-          <Link to="/checkout" className="btn btn-primary">
+      <main className="myn-page">
+        <div className="myn-container">
+          <div className="myn-alert-error" role="alert">
+            {errorMessage}
+          </div>
+          <Link to="/checkout" className="myn-btn-primary">
             Back to Checkout
           </Link>
-        </section>
+        </div>
       </main>
     );
   }
 
   if (!payment) {
     return (
-      <main className="payment-processing-page bg-light">
-        <section className="container py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <EmptyState
             title="Payment Not Found"
             message="Unable to find the payment attempt."
           />
-
-          <Link to="/checkout" className="btn btn-primary mt-3">
-            Back to Checkout
-          </Link>
-        </section>
+          <div className="myn-mt-20">
+            <Link to="/checkout" className="myn-btn-primary">
+              Back to Checkout
+            </Link>
+          </div>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="payment-processing-page bg-light">
-      <section className="container py-5">
-        <div className="mb-4">
-          <h1 className="fw-bold mb-1">Payment Processing</h1>
+    <main className="myn-page">
+      <div className="myn-container">
+        <header className="myn-page-header">
+          <div>
+            <h1 className="myn-page-title">Payment Processing</h1>
+            <p className="myn-page-subtitle">
+              Submit a mock gateway callback to continue payment and order
+              lifecycle processing.
+            </p>
+          </div>
 
-          <p className="text-muted mb-0">
-            Submit a mock gateway callback to continue payment and order
-            lifecycle processing.
-          </p>
-        </div>
+          <Link to="/checkout" className="myn-btn-outline">
+            Back to Checkout
+          </Link>
+        </header>
 
         {session ? (
-          <div className="alert alert-light border mb-4">
+          <div className="myn-session-bar">
             <strong>Checkout Session:</strong> {session.checkoutReferenceId}
-
-            <div className="small text-muted">
-              Session Status: {session.status}
+            <div className="myn-session-meta">
+              Session Status: <strong>{session.status}</strong>
             </div>
           </div>
         ) : null}
 
-        <div className="row g-4">
-          <div className="col-lg-7">
+        <div className="myn-payment-grid">
+          <div className="myn-payment-col">
             <MockPaymentGatewayPanel
               payment={payment}
               isProcessing={isProcessing}
               onSubmitGatewayCallback={processGatewayCallback}
             />
-
             <PaymentGatewayCallbackHistory callbacks={callbacks} />
           </div>
 
-          <div className="col-lg-5">
+          <div className="myn-payment-col">
             <PaymentStatusTimeline payment={payment} />
           </div>
         </div>
-      </section>
+      </div>
     </main>
   );
 };

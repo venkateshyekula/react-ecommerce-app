@@ -15976,3 +15976,206 @@ body.more-filter-open {
 .seller-return-filter-card .form-label {
   font-size: 0.875rem;
 }
+
+
+/* =========================================================
+   RESPONSIVE PORTAL CALENDAR (Myntra Flat Style)
+   ========================================================= */
+.myn-cal-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #d4d5d9;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #282c3f;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.myn-cal-trigger:hover:not(:disabled),
+.myn-cal-trigger.is-open {
+  border-color: #ff3f6c;
+}
+
+.myn-cal-trigger.is-placeholder {
+  color: #7e818c;
+}
+
+.myn-cal-trigger:disabled {
+  background: #f5f5f6;
+  color: #7e818c;
+  cursor: not-allowed;
+}
+
+.myn-cal-trigger i {
+  font-size: 14px;
+  color: #535766;
+  flex-shrink: 0;
+}
+
+.myn-cal-popover {
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(40, 44, 63, 0.16);
+  z-index: 2100;
+  box-sizing: border-box;
+  font-family: "Figtree", system-ui, -apple-system, sans-serif;
+}
+
+.myn-cal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 22, 32, 0.5);
+  z-index: 2090;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.myn-cal-popover.is-mobile {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 16px 22px;
+}
+
+.myn-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.myn-cal-month {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #282c3f;
+}
+
+.myn-cal-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #eaeaec;
+  background: #ffffff;
+  color: #282c3f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.myn-cal-nav-btn:hover {
+  border-color: #ff3f6c;
+  color: #ff3f6c;
+}
+
+.myn-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+
+.myn-cal-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7e818c;
+  padding: 4px 0;
+}
+
+.myn-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.myn-cal-empty {
+  height: 34px;
+}
+
+.myn-cal-day {
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #282c3f;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.myn-cal-day:hover:not(:disabled) {
+  background: #fff0f3;
+  color: #ff3f6c;
+}
+
+.myn-cal-day.is-today:not(.is-selected) {
+  border-color: #ffc6d3;
+  color: #ff3f6c;
+  font-weight: 700;
+}
+
+.myn-cal-day.is-selected {
+  background: #ff3f6c;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.myn-cal-day:disabled {
+  color: #c7c9d1;
+  cursor: not-allowed;
+}
+
+.myn-cal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f1f4;
+}
+
+.myn-cal-foot-btn {
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: #535766;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.myn-cal-foot-btn:hover:not(:disabled) {
+  background: #f5f5f6;
+  color: #282c3f;
+}
+
+.myn-cal-foot-btn.is-primary {
+  color: #ff3f6c;
+}
+
+.myn-cal-foot-btn.is-primary:hover:not(:disabled) {
+  background: #fff0f3;
+}
+
+.myn-cal-foot-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+

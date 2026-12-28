@@ -6,50 +6,40 @@ interface SupportEscalationResolutionGuideProps {
 }
 
 const SupportEscalationResolutionGuide = ({
-  team
+  team,
 }: SupportEscalationResolutionGuideProps) => {
   const playbook = getSupportResolutionPlaybook(team);
 
   return (
-    <div className="support-resolution-guide border rounded-4 p-3 mb-3">
-      <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+    <div className="myn-sup-guide">
+      <div className="myn-sup-guide-head">
         <div>
-          <h6 className="fw-bold mb-1">{playbook.title}</h6>
-          <p className="text-muted small mb-0">{playbook.summary}</p>
+          <h4 className="myn-sup-guide-title">{playbook.title}</h4>
+          <p className="myn-sup-guide-sub">{playbook.summary}</p>
         </div>
 
-        <span className="badge text-bg-light border">Playbook</span>
+        <span className="myn-sup-pill">Playbook</span>
       </div>
 
-      <div className="row g-3">
-        <div className="col-lg-6">
-          <h6 className="small fw-bold text-uppercase text-muted">
-            Checklist
-          </h6>
-
-          <ol className="small mb-0 ps-3">
+      <div className="myn-sup-guide-grid">
+        <div>
+          <h5 className="myn-sup-guide-heading">Checklist</h5>
+          <ol className="myn-sup-guide-list">
             {playbook.checklist.map((item) => (
-              <li className="mb-1" key={item}>
-                {item}
-              </li>
+              <li key={item}>{item}</li>
             ))}
           </ol>
         </div>
 
-        <div className="col-lg-6">
-          <h6 className="small fw-bold text-uppercase text-muted">
-            Recommended Outcomes
-          </h6>
-
-          <ul className="small mb-3 ps-3">
+        <div>
+          <h5 className="myn-sup-guide-heading">Recommended Outcomes</h5>
+          <ul className="myn-sup-guide-list">
             {playbook.recommendedOutcomes.map((item) => (
-              <li className="mb-1" key={item}>
-                {item}
-              </li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
 
-          <div className="alert alert-light border small mb-0">
+          <div className="myn-sup-guide-hint">
             <strong>Resolution note hint:</strong>{" "}
             {playbook.resolutionNoteHint}
           </div>

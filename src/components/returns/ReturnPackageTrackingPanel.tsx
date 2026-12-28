@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+} from "react";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import { returnPackageTrackingService } from "../../services/returnPackageTrackingService";
 import type {
   ReturnPackageTrackingEvent,
@@ -17,6 +24,7 @@ import {
 } from "../../utils/returnPackageTrackingUtils";
 import ReturnPackageTrackingTimeline from "./ReturnPackageTrackingTimeline";
 import ReturnPickupProofVerificationPanel from "./ReturnPickupProofVerificationPanel";
+import "../support/SupportLayout.css";
 
 export interface TrackableReturnRequest {
   id: string;
@@ -49,17 +57,20 @@ const ReturnPackageTrackingPanel = ({
   const returnRequestId =
     request.returnRequestId ?? request.requestId ?? request.id;
 
+  // Tracking events & pickup proof records
   const [events, setEvents] = useState<ReturnPackageTrackingEvent[]>([]);
   const [proofs, setProofs] = useState<ReturnPickupProof[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
+  // Add tracking event form state
   const [trackingStatus, setTrackingStatus] =
     useState<ReturnPackageTrackingStatus>("PICKUP_COMPLETED");
   const [trackingLocation, setTrackingLocation] = useState<string>("");
   const [trackingDescription, setTrackingDescription] = useState<string>("");
 
+  // Upload pickup proof form state
   const [packageCondition, setPackageCondition] =
     useState<ReturnPickupPackageCondition>("SEALED");
   const [otpVerified, setOtpVerified] = useState<boolean>(true);
@@ -72,7 +83,28 @@ const ReturnPackageTrackingPanel = ({
     null,
   );
   const [fileInputKey, setFileInputKey] = useState<number>(0);
+  const [isDraggingProof, setIsDraggingProof] = useState<boolean>(false);
 
+  // Normalized options arrays for ResponsiveDropdown controls.
+  const trackingStatusDropdownOptions = useMemo(
+    () =>
+      returnPackageTrackingStatusOptions.map((option) => ({
+        value: option.value,
+        label: option.label,
+      })),
+    [],
+  );
+
+  const packageConditionDropdownOptions = useMemo(
+    () =>
+      returnPickupPackageConditionOptions.map((option) => ({
+        value: option.value,
+        label: option.label,
+      })),
+    [],
+  );
+
+  // Load tracking timeline events and uploaded pickup proofs in parallel.
   const loadTrackingDetails = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
@@ -114,11 +146,8 @@ const ReturnPackageTrackingPanel = ({
     setFileInputKey((previousKey) => previousKey + 1);
   };
 
-  const handleProofFileChange = async (
-    event: ChangeEvent<HTMLInputElement>,
-  ): Promise<void> => {
-    const file = event.target.files?.[0];
-
+  // Shared validator/reader used by both Browse input and drag-and-drop dropzone.
+  const processProofFile = async (file?: File): Promise<void> => {
     if (!file) {
       resetProofFileInput();
       return;
@@ -138,7 +167,6 @@ const ReturnPackageTrackingPanel = ({
 
     try {
       const dataUrl = await fileToDataUrl(file);
-
       setProofFileName(file.name);
       setProofImageDataUrl(dataUrl);
       setErrorMessage("");
@@ -146,6 +174,12 @@ const ReturnPackageTrackingPanel = ({
       resetProofFileInput();
       setErrorMessage("Unable to read selected pickup proof image.");
     }
+  };
+
+  const handleProofFileChange = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ): Promise<void> => {
+    await processProofFile(event.target.files?.[0]);
   };
 
   const handleAddTrackingEvent = async (): Promise<void> => {
@@ -279,7 +313,6 @@ const ReturnPackageTrackingPanel = ({
           currentProof.id === updatedProof.id ? updatedProof : currentProof,
         ),
       );
-
       setEvents((previousEvents) => [...previousEvents, trackingEvent]);
     } catch {
       setErrorMessage("Unable to verify pickup proof.");
@@ -327,7 +360,6 @@ const ReturnPackageTrackingPanel = ({
           currentProof.id === updatedProof.id ? updatedProof : currentProof,
         ),
       );
-
       setEvents((previousEvents) => [...previousEvents, trackingEvent]);
     } catch {
       setErrorMessage("Unable to reject pickup proof.");
@@ -338,98 +370,83 @@ const ReturnPackageTrackingPanel = ({
 
   if (isLoading) {
     return (
-      <div className="return-package-tracking-panel border rounded-4 p-3">
-        <div className="d-flex align-items-center gap-2">
-          <span className="spinner-border spinner-border-sm" />
-          <span className="text-muted small">
-            Loading return package tracking...
-          </span>
+      <div className="myn-sup-ret-panel">
+        <div className="myn-sup-loading-inline">
+          <span className="myn-sup-spinner" />
+          <span>Loading return package tracking...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="return-package-tracking-panel border shadow-sm p-3">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-2 mb-3">
+    <div className="myn-sup-ret-panel">
+      {/* Header with latest tracking status badge */}
+      <div className="myn-sup-ret-panel-head">
         <div>
-          <h6 className="fw-bold mb-1">Return Package Tracking</h6>
-
-          <p className="text-muted small mb-0">
+          <h6 className="myn-sup-ret-panel-title">Return Package Tracking</h6>
+          <p className="myn-sup-ret-panel-sub">
             Track pickup proof, package movement, and warehouse delivery.
           </p>
         </div>
 
         {latestEvent ? (
-          <span className="badge text-bg-light border align-self-start">
+          <span className="myn-sup-pill is-neutral">
             Latest: {formatReturnTrackingStatus(latestEvent.status)}
           </span>
         ) : null}
       </div>
 
       {errorMessage ? (
-        <div className="alert alert-danger small" role="alert">
+        <div
+          className="myn-sup-alert is-primary"
+          role="alert"
+          style={{ marginBottom: 12 }}
+        >
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="row g-3">
-        <div className="col-xl-12">
-          <div className="return-tracking-section">
-            <h6 className="fw-bold mb-3">Package Tracking Timeline</h6>
-
-            <ReturnPackageTrackingTimeline events={events} />
-          </div>
-        </div>
-
-        <div className="col-xl-12">
-          <div className="return-tracking-section">
-            <h6 className="fw-bold mb-3">Pickup Proof Verification</h6>
-
-            <ReturnPickupProofVerificationPanel
-              proofs={proofs}
-              canVerifyProof={canVerifyProof}
-              isUpdating={isUpdating}
-              onVerifyProof={handleVerifyProof}
-              onRejectProof={handleRejectProof}
-            />
-          </div>
-        </div>
+      {/* Package timeline */}
+      <div className="myn-sup-trk-section">
+        <h6 className="myn-sup-trk-section-title">Package Tracking Timeline</h6>
+        <ReturnPackageTrackingTimeline events={events} />
       </div>
 
+      {/* Pickup proof verification list */}
+      <div className="myn-sup-trk-section">
+        <h6 className="myn-sup-trk-section-title">Pickup Proof Verification</h6>
+        <ReturnPickupProofVerificationPanel
+          proofs={proofs}
+          canVerifyProof={canVerifyProof}
+          isUpdating={isUpdating}
+          onVerifyProof={handleVerifyProof}
+          onRejectProof={handleRejectProof}
+        />
+      </div>
+
+      {/* Add tracking event form */}
       {canUpdateTracking ? (
-        <div className="return-tracking-section mt-3">
-          <h6 className="fw-bold mb-3">Add Tracking Update</h6>
+        <div className="myn-sup-trk-section">
+          <h6 className="myn-sup-trk-section-title">Add Tracking Update</h6>
 
-          <div className="return-tracking-form-stack">
-            <div>
-              <label className="form-label small fw-semibold">
-                Tracking Status
-              </label>
-
-              <select
-                className="form-select"
+          <div className="myn-sup-trk-stack">
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Tracking Status</label>
+              <ResponsiveDropdown
+                options={trackingStatusDropdownOptions}
                 value={trackingStatus}
                 disabled={isUpdating}
-                onChange={(event) =>
-                  setTrackingStatus(
-                    event.target.value as ReturnPackageTrackingStatus,
-                  )
+                onChange={(val) =>
+                  setTrackingStatus(val as ReturnPackageTrackingStatus)
                 }
-              >
-                {returnPackageTrackingStatusOptions.map((option) => (
-                  <option value={option.value} key={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
-            <div>
-              <label className="form-label small fw-semibold">Location</label>
-
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Location</label>
               <input
-                className="form-control"
+                className="myn-sup-input is-sm"
                 value={trackingLocation}
                 disabled={isUpdating}
                 placeholder="Hub, warehouse, city"
@@ -437,13 +454,10 @@ const ReturnPackageTrackingPanel = ({
               />
             </div>
 
-            <div>
-              <label className="form-label small fw-semibold">
-                Description
-              </label>
-
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Description</label>
               <textarea
-                className="form-control"
+                className="myn-sup-textarea"
                 rows={3}
                 value={trackingDescription}
                 disabled={isUpdating}
@@ -452,56 +466,41 @@ const ReturnPackageTrackingPanel = ({
               />
             </div>
 
-            <div>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-primary w-100 return-tracking-action-btn"
-                disabled={isUpdating}
-                onClick={() => void handleAddTrackingEvent()}
-              >
-                <i className="bi bi-plus-circle me-1" />
-                Add Tracking Event
-              </button>
-            </div>
+            <button
+              type="button"
+              className="myn-sup-btn is-sm is-outline is-full"
+              disabled={isUpdating}
+              onClick={() => void handleAddTrackingEvent()}
+            >
+              <i className="bi bi-plus-circle" />
+              Add Tracking Event
+            </button>
           </div>
         </div>
       ) : null}
 
+      {/* Upload pickup proof form with drag-and-drop image dropzone */}
       {canUploadProof ? (
-        <div className="return-tracking-section mt-3">
-          <h6 className="fw-bold mb-3">Upload Pickup Proof</h6>
+        <div className="myn-sup-trk-section">
+          <h6 className="myn-sup-trk-section-title">Upload Pickup Proof</h6>
 
-          <div className="return-tracking-form-stack">
-            <div>
-              <label className="form-label small fw-semibold">
-                Package Condition
-              </label>
-
-              <select
-                className="form-select"
+          <div className="myn-sup-trk-stack">
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Package Condition</label>
+              <ResponsiveDropdown
+                options={packageConditionDropdownOptions}
                 value={packageCondition}
                 disabled={isUpdating}
-                onChange={(event) =>
-                  setPackageCondition(
-                    event.target.value as ReturnPickupPackageCondition,
-                  )
+                onChange={(val) =>
+                  setPackageCondition(val as ReturnPickupPackageCondition)
                 }
-              >
-                {returnPickupPackageConditionOptions.map((option) => (
-                  <option value={option.value} key={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
-            <div>
-              <label className="form-label small fw-semibold">
-                Pickup Location
-              </label>
-
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Pickup Location</label>
               <input
-                className="form-control"
+                className="myn-sup-input is-sm"
                 value={pickupLocation}
                 disabled={isUpdating}
                 placeholder="Customer address / pickup location"
@@ -509,50 +508,73 @@ const ReturnPackageTrackingPanel = ({
               />
             </div>
 
-            <div>
-              <label className="form-label small fw-semibold">
-                Package Photo
-              </label>
+            <div className="myn-sup-field">
+              <div className="myn-sup-attach-header">
+                <strong>Package Photo</strong>
+                <span>(Optional)</span>
+              </div>
 
-              <div className="file-upload">
+              <label
+                htmlFor={`pickupProofFile-${returnRequestId}`}
+                className={`myn-sup-dropzone ${
+                  isDraggingProof ? "is-dragging" : ""
+                }`}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  if (!isUpdating) {
+                    setIsDraggingProof(true);
+                  }
+                }}
+                onDragLeave={() => setIsDraggingProof(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setIsDraggingProof(false);
+                  if (!isUpdating) {
+                    void processProofFile(event.dataTransfer.files?.[0]);
+                  }
+                }}
+              >
                 <input
                   key={fileInputKey}
+                  id={`pickupProofFile-${returnRequestId}`}
                   type="file"
-                  className="form-control"
-                  multiple
-                  accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain,.doc,.docx"
+                  className="myn-sup-dropzone-input"
+                  accept="image/png,image/jpeg,image/jpg,image/webp"
                   disabled={isUpdating}
                   onChange={(event) => void handleProofFileChange(event)}
                 />
-                <div className="form-text">
-                  Upload files. Supported: images, PDF, DOC, DOCX, TXT.
-                </div>
-              </div>
+                <i className="bi bi-cloud-arrow-up myn-sup-dropzone-icon" />
+                <p className="myn-sup-dropzone-title">
+                  Drag &amp; drop image here or{" "}
+                  <span className="myn-sup-dropzone-browse">Browse</span>
+                </p>
+                <p className="myn-sup-dropzone-meta">
+                  1 image file • Max 3 MB (JPG, PNG, WEBP)
+                </p>
+              </label>
             </div>
 
-            <div className="return-proof-check-grid">
-              <div className="form-check border rounded-3 p-3">
+            <div className="myn-sup-trk-check-grid">
+              <label
+                className="myn-sup-trk-check"
+                htmlFor={`otpVerified-${returnRequestId}`}
+              >
                 <input
                   id={`otpVerified-${returnRequestId}`}
-                  className="form-check-input"
                   type="checkbox"
                   checked={otpVerified}
                   disabled={isUpdating}
                   onChange={(event) => setOtpVerified(event.target.checked)}
                 />
+                <span>OTP verified with customer</span>
+              </label>
 
-                <label
-                  className="form-check-label fw-semibold"
-                  htmlFor={`otpVerified-${returnRequestId}`}
-                >
-                  OTP verified with customer
-                </label>
-              </div>
-
-              <div className="form-check border rounded-3 p-3">
+              <label
+                className="myn-sup-trk-check"
+                htmlFor={`signatureCaptured-${returnRequestId}`}
+              >
                 <input
                   id={`signatureCaptured-${returnRequestId}`}
-                  className="form-check-input"
                   type="checkbox"
                   checked={signatureCaptured}
                   disabled={isUpdating}
@@ -560,23 +582,14 @@ const ReturnPackageTrackingPanel = ({
                     setSignatureCaptured(event.target.checked)
                   }
                 />
-
-                <label
-                  className="form-check-label fw-semibold"
-                  htmlFor={`signatureCaptured-${returnRequestId}`}
-                >
-                  Customer signature captured
-                </label>
-              </div>
+                <span>Customer signature captured</span>
+              </label>
             </div>
 
-            <div>
-              <label className="form-label small fw-semibold">
-                Customer Remarks
-              </label>
-
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Customer Remarks</label>
               <textarea
-                className="form-control form-control-sm"
+                className="myn-sup-textarea"
                 rows={3}
                 value={customerRemarks}
                 disabled={isUpdating}
@@ -585,13 +598,10 @@ const ReturnPackageTrackingPanel = ({
               />
             </div>
 
-            <div>
-              <label className="form-label small fw-semibold">
-                Agent Remarks
-              </label>
-
+            <div className="myn-sup-field">
+              <label className="myn-sup-field-label">Agent Remarks</label>
               <textarea
-                className="form-control form-control-sm"
+                className="myn-sup-textarea"
                 rows={3}
                 value={agentRemarks}
                 disabled={isUpdating}
@@ -601,27 +611,24 @@ const ReturnPackageTrackingPanel = ({
             </div>
 
             {proofImageDataUrl ? (
-              <div className="return-proof-preview">
+              <div className="myn-sup-trk-proof-preview">
                 <img
                   src={proofImageDataUrl}
                   alt="Selected pickup proof preview"
                 />
-
                 <span>{proofFileName}</span>
               </div>
             ) : null}
 
-            <div>
-              <button
-                type="button"
-                className="btn btn-sm btn-primary w-100 return-tracking-action-btn"
-                disabled={isUpdating}
-                onClick={() => void handleUploadPickupProof()}
-              >
-                <i className="bi bi-cloud-upload me-1" />
-                Upload Pickup Proof
-              </button>
-            </div>
+            <button
+              type="button"
+              className="myn-sup-btn is-sm is-primary is-full"
+              disabled={isUpdating}
+              onClick={() => void handleUploadPickupProof()}
+            >
+              <i className="bi bi-cloud-upload" />
+              Upload Pickup Proof
+            </button>
           </div>
         </div>
       ) : null}

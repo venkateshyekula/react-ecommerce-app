@@ -4,6 +4,7 @@ import ReturnSlaMonitoringTable from "../../components/admin/ReturnSlaMonitoring
 import ReturnSlaSummaryCards from "../../components/admin/ReturnSlaSummaryCards";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { returnSlaMonitoringService } from "../../services/returnSlaMonitoringService";
 import type {
@@ -45,6 +46,30 @@ const formatLabel = (value: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
+const stageDropdownOptions = [
+  { value: "ALL", label: "All Stages" },
+  ...stageOptions.map((stage) => ({
+    value: stage,
+    label: formatLabel(stage)
+  }))
+];
+
+const statusDropdownOptions = [
+  { value: "ALL", label: "All Statuses" },
+  ...statusOptions.map((status) => ({
+    value: status,
+    label: formatLabel(status)
+  }))
+];
+
+const riskDropdownOptions = [
+  { value: "ALL", label: "All Risk" },
+  ...riskOptions.map((risk) => ({
+    value: risk,
+    label: formatLabel(risk)
+  }))
+];
+
 const AdminReturnSlaMonitoringPage = () => {
   const { showToast } = useToast();
 
@@ -83,22 +108,18 @@ const AdminReturnSlaMonitoringPage = () => {
     const normalizedSearch = searchText.trim().toLowerCase();
 
     return rows.filter((row) => {
-      // 1. Filter by Stage
       if (stageFilter !== "ALL" && row.stage !== stageFilter) {
         return false;
       }
 
-      // 2. Filter by Status
       if (statusFilter !== "ALL" && row.status !== statusFilter) {
         return false;
       }
 
-      // 3. Filter by Risk
       if (riskFilter !== "ALL" && row.riskLevel !== riskFilter) {
         return false;
       }
 
-      // 4. Search Filter (Exit early if no search query provided)
       if (!normalizedSearch) {
         return true;
       }
@@ -166,8 +187,8 @@ const AdminReturnSlaMonitoringPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-return-sla-monitoring-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <Loader message="Loading return SLA monitoring dashboard..." />
         </div>
       </main>
@@ -176,150 +197,132 @@ const AdminReturnSlaMonitoringPage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-return-sla-monitoring-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <EmptyState
             title="Return SLA monitoring unavailable"
             message="Return SLA monitoring dashboard could not be loaded."
-            iconClassName="bi bi-clock-history text-primary"
+            iconClassName="bi bi-clock-history"
           />
-        </section>
+          <div style={{ marginTop: 16 }}>
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-primary"
+              onClick={() => void loadDashboard()}
+            >
+              <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+              Retry Loading
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-return-sla-monitoring-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Return SLA Monitoring + Escalation Workflow
+          </h1>
+          <p className="myn-admin-page-sub">
+            Track SLA status across return request review, pickup, QC, refund,
+            seller dispute review, and support escalation workflows.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isLoading || isSaving}
+          onClick={() => void loadDashboard()}
+        >
+          <i
+            className={`bi bi-arrow-clockwise ${isLoading ? "myn-admin-spin" : ""}`}
+            aria-hidden="true"
+          />
+          Refresh
+        </button>
+      </header>
+
+      <ReturnSlaSummaryCards summary={dashboardData.summary} />
+
+      <ReturnSlaMonitoringCharts summary={dashboardData.summary} />
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-filter-5-grid">
           <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12T
-            </span>
+            <label htmlFor="slaSearchInput" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="slaSearchInput"
+              type="text"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search return, customer, seller, SLA reason..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
 
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Return SLA Monitoring + Escalation Workflow
-              </h1>
+          <div>
+            <label className="myn-admin-label">Stage</label>
+            <ResponsiveDropdown
+              value={stageFilter}
+              options={stageDropdownOptions}
+              placeholder="All Stages"
+              ariaLabel="Filter by return stage"
+              onChange={(value) => setStageFilter(value as StageFilter)}
+            />
+          </div>
 
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1"
-                disabled={isLoading || isSaving}
-                onClick={() => void loadDashboard()}
-              >
-                <i className={`bi bi-arrow-clockwise me-2 ${isLoading ? "spin" : ""}`} />
-                Refresh
-              </button>
-            </div>
+          <div>
+            <label className="myn-admin-label">Status</label>
+            <ResponsiveDropdown
+              value={statusFilter}
+              options={statusDropdownOptions}
+              placeholder="All Statuses"
+              ariaLabel="Filter by SLA status"
+              onChange={(value) => setStatusFilter(value as StatusFilter)}
+            />
+          </div>
 
-            <p className="text-muted mb-0">
-              Track SLA status across return request review, pickup, QC, refund,
-              seller dispute review, and support escalation workflows.
-            </p>
+          <div>
+            <label className="myn-admin-label">Risk</label>
+            <ResponsiveDropdown
+              value={riskFilter}
+              options={riskDropdownOptions}
+              placeholder="All Risk"
+              ariaLabel="Filter by risk level"
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
+
+          <div style={{ display: "flex", alignItems: "flex-end" }}>
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-secondary"
+              style={{ width: "100%", justifyContent: "center" }}
+              disabled={!isFilterActive}
+              onClick={() => {
+                setSearchText("");
+                setStageFilter("ALL");
+                setStatusFilter("ALL");
+                setRiskFilter("ALL");
+              }}
+            >
+              <i className="bi bi-x-circle" aria-hidden="true" />
+              Clear
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        {/* Global Operational Cards */}
-        <ReturnSlaSummaryCards summary={dashboardData.summary} />
-
-        {/* Global Operational Charts */}
-        <ReturnSlaMonitoringCharts summary={dashboardData.summary} />
-
-        {/* Filter Toolbar */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-4">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search return, customer, seller, SLA reason..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Stage</label>
-              <select
-                className="form-select"
-                value={stageFilter}
-                onChange={(event) =>
-                  setStageFilter(event.target.value as StageFilter)
-                }
-              >
-                <option value="ALL">All Stages</option>
-                {stageOptions.map((stage) => (
-                  <option value={stage} key={stage}>
-                    {formatLabel(stage)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Status</label>
-              <select
-                className="form-select"
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as StatusFilter)
-                }
-              >
-                <option value="ALL">All Statuses</option>
-                {statusOptions.map((status) => (
-                  <option value={status} key={status}>
-                    {formatLabel(status)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Risk</label>
-              <select
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All Risk</option>
-                {riskOptions.map((risk) => (
-                  <option value={risk} key={risk}>
-                    {formatLabel(risk)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!isFilterActive}
-                onClick={() => {
-                  setSearchText("");
-                  setStageFilter("ALL");
-                  setStatusFilter("ALL");
-                  setRiskFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle me-2" />
-                Clear
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Paginated Data Table */}
-        <ReturnSlaMonitoringTable
-          rows={filteredRows}
-          onEscalate={(row, action) => void handleEscalation(row, action)}
-        />
-      </section>
+      <ReturnSlaMonitoringTable
+        rows={filteredRows}
+        onEscalate={(row, action) => void handleEscalation(row, action)}
+      />
     </main>
   );
 };

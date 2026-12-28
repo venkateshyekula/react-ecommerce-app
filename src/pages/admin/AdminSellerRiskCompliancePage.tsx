@@ -4,6 +4,7 @@ import SellerRiskComplianceSummaryCards from "../../components/admin/SellerRiskC
 import SellerRiskComplianceTable from "../../components/admin/SellerRiskComplianceTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { sellerRiskComplianceService } from "../../services/sellerRiskComplianceService";
 import type {
@@ -14,6 +15,22 @@ import type {
 
 type RiskFilter = "ALL" | SellerComplianceRiskLevel;
 type ComplianceFilter = "ALL" | SellerComplianceStatus;
+
+const RISK_FILTER_OPTIONS = [
+  { value: "ALL", label: "All Risk Levels" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" }
+];
+
+const COMPLIANCE_FILTER_OPTIONS = [
+  { value: "ALL", label: "All Statuses" },
+  { value: "COMPLIANT", label: "Compliant" },
+  { value: "WATCHLIST", label: "Watchlist" },
+  { value: "HIGH_RISK", label: "High Risk" },
+  { value: "RESTRICTED", label: "Restricted" }
+];
 
 const AdminSellerRiskCompliancePage = () => {
   const { showToast } = useToast();
@@ -99,8 +116,8 @@ const AdminSellerRiskCompliancePage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-seller-risk-compliance-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <Loader message="Loading seller risk compliance dashboard..." />
         </div>
       </main>
@@ -109,165 +126,118 @@ const AdminSellerRiskCompliancePage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-seller-risk-compliance-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <div className="card border-0 shadow-sm rounded-3 p-4 text-center">
-            <EmptyState
-              title="Seller risk dashboard unavailable"
-              message="Seller risk and compliance dashboard could not be loaded."
-              iconClassName="bi bi-shop-window text-primary"
-            />
-            <div className="mt-3">
-              <button
-                type="button"
-                className="btn btn-primary rounded-pill px-4"
-                onClick={() => void loadDashboard()}
-              >
-                <i className="bi bi-arrow-clockwise me-2" />
-                Retry Loading
-              </button>
-            </div>
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
+          <EmptyState
+            title="Seller risk dashboard unavailable"
+            message="Seller risk and compliance dashboard could not be loaded."
+            iconClassName="bi bi-shop-window"
+          />
+          <div style={{ marginTop: 16 }}>
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-primary"
+              onClick={() => void loadDashboard()}
+            >
+              <i className="bi bi-arrow-clockwise" />
+              Retry Loading
+            </button>
           </div>
-        </section>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-seller-risk-compliance-page bg-light min-vh-100">
-      {/* Header Section */}
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Seller Risk + Compliance Score
+          </h1>
+          <p className="myn-admin-page-sub">
+            Score sellers using return volume, QC failures, seller disputes,
+            refund liability, damaged inventory value, and compliance signals.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isRefreshing}
+          onClick={() => void loadDashboard(true)}
+        >
+          <i
+            className={`bi bi-arrow-clockwise ${isRefreshing ? "myn-admin-spin" : ""}`}
+          />
+          {isRefreshing ? "Refreshing..." : "Refresh"}
+        </button>
+      </header>
+
+      <SellerRiskComplianceSummaryCards summary={dashboardData.summary} />
+
+      <SellerRiskComplianceCharts
+        summary={dashboardData.summary}
+        reasonMetrics={dashboardData.reasonMetrics}
+      />
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-filter-grid myn-admin-filter-grid--single-row">
           <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12P.3
-            </span>
+            <label htmlFor="seller-search" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="seller-search"
+              type="text"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search seller, email, phone, reason, status..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
 
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Seller Risk + Compliance Score
-              </h1>
+          <div>
+            <label className="myn-admin-label">Risk Level</label>
+            <ResponsiveDropdown
+              value={riskFilter}
+              options={RISK_FILTER_OPTIONS}
+              placeholder="All Risk Levels"
+              ariaLabel="Filter by risk level"
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
 
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1"
-                disabled={isRefreshing}
-                onClick={() => void loadDashboard(true)}
-              >
-                <i
-                  className={`bi bi-arrow-clockwise me-2 ${
-                    isRefreshing ? "spin" : ""
-                  }`}
-                />
-                {isRefreshing ? "Refreshing..." : "Refresh"}
-              </button>
-            </div>
+          <div>
+            <label className="myn-admin-label">Compliance Status</label>
+            <ResponsiveDropdown
+              value={complianceFilter}
+              options={COMPLIANCE_FILTER_OPTIONS}
+              placeholder="All Statuses"
+              ariaLabel="Filter by compliance status"
+              onChange={(value) =>
+                setComplianceFilter(value as ComplianceFilter)
+              }
+            />
+          </div>
 
-            <p className="text-muted mb-0">
-              Score sellers using return volume, QC failures, seller disputes,
-              refund liability, damaged inventory value, and compliance signals.
-            </p>
+          <div className="myn-admin-filter-reset">
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-secondary"
+              disabled={!isFiltered}
+              onClick={handleResetFilters}
+              aria-label="Reset all search and filter options"
+              title="Reset filters"
+            >
+              <i className="bi bi-x-circle" />
+              Reset
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Main Content Section */}
-      <section className="container-fluid py-4">
-        {/* KPI Cards */}
-        <SellerRiskComplianceSummaryCards summary={dashboardData.summary} />
-
-        {/* Charts & Distributions */}
-        <SellerRiskComplianceCharts
-          summary={dashboardData.summary}
-          reasonMetrics={dashboardData.reasonMetrics}
-        />
-
-        {/* Filters Controls */}
-        <div className="bg-white border rounded-3 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-5">
-              <label htmlFor="seller-search" className="form-label fw-semibold">
-                Search
-              </label>
-              <div className="input-group">
-                <span className="input-group-text bg-white border-end-0">
-                  <i className="bi bi-search text-muted" />
-                </span>
-                <input
-                  id="seller-search"
-                  type="text"
-                  className="form-control border-start-0 ps-0"
-                  value={searchText}
-                  placeholder="Search seller, email, phone, reason, status..."
-                  onChange={(event) => setSearchText(event.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label htmlFor="risk-filter" className="form-label fw-semibold">
-                Risk Level
-              </label>
-              <select
-                id="risk-filter"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All Risk Levels</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label
-                htmlFor="compliance-filter"
-                className="form-label fw-semibold"
-              >
-                Compliance Status
-              </label>
-              <select
-                id="compliance-filter"
-                className="form-select"
-                value={complianceFilter}
-                onChange={(event) =>
-                  setComplianceFilter(
-                    event.target.value as ComplianceFilter
-                  )
-                }
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="COMPLIANT">Compliant</option>
-                <option value="WATCHLIST">Watchlist</option>
-                <option value="HIGH_RISK">High Risk</option>
-                <option value="RESTRICTED">Restricted</option>
-              </select>
-            </div>
-
-            <div className="col-lg-1 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!isFiltered}
-                onClick={handleResetFilters}
-                aria-label="Reset all search and filter options"
-                title="Reset filters"
-              >
-                <i className="bi bi-x-circle me-lg-0 me-1" />
-                <span className="d-lg-none"> Reset</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Data Table */}
-        <SellerRiskComplianceTable rows={filteredRows} />
-      </section>
+      <SellerRiskComplianceTable rows={filteredRows} />
     </main>
   );
 };

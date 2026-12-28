@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AgentReturnPickupCard from "../../components/agent/AgentReturnPickupCard";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import ReturnPackageTrackingPanel from "../../components/returns/ReturnPackageTrackingPanel";
 import { useAuth } from "../../context/useAuth";
 import { useToast } from "../../context/useToast";
@@ -12,6 +13,7 @@ import type {
   ReturnPickupAttempt,
   ReturnPickupPartner,
 } from "../../types/returnPickup";
+import "../../components/agent/AgentLayout.css";
 
 interface AgentUserShape {
   id?: string;
@@ -39,8 +41,18 @@ interface AgentPickupRecord {
   request: ReturnRequest;
 }
 
+const pickupFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "SCHEDULED", label: "Scheduled" },
+  { value: "OUT_FOR_PICKUP", label: "Out For Pickup" },
+  { value: "PICKED_UP", label: "Picked Up" },
+  { value: "FAILED_ATTEMPT", label: "Failed Attempt" },
+  { value: "RESCHEDULED", label: "Rescheduled" },
+  { value: "CANCELLED", label: "Cancelled" },
+];
+
 const getCurrentPickupPartnerId = (
-  currentUser: AgentUserShape | null,
+  currentUser: AgentUserShape | null
 ): string => {
   return currentUser?.pickupPartnerId ?? currentUser?.partnerId ?? "";
 };
@@ -101,7 +113,7 @@ const AgentReturnPickupsPage = () => {
           const matchingRequest = allReturns.find(
             (request) =>
               request.returnRequestId === attempt.returnRequestId ||
-              request.requestId === attempt.requestId,
+              request.requestId === attempt.requestId
           );
 
           if (!matchingRequest) {
@@ -121,7 +133,7 @@ const AgentReturnPickupsPage = () => {
         if (
           previousSelectedAttemptId &&
           mappedRecords.some(
-            (record) => record.attempt.id === previousSelectedAttemptId,
+            (record) => record.attempt.id === previousSelectedAttemptId
           )
         ) {
           return previousSelectedAttemptId;
@@ -133,7 +145,7 @@ const AgentReturnPickupsPage = () => {
       showToast(
         "Assigned pickups load failed",
         "Unable to load assigned return pickup tasks.",
-        "danger",
+        "danger"
       );
 
       setRecords([]);
@@ -161,16 +173,16 @@ const AgentReturnPickupsPage = () => {
     return {
       total: records.length,
       scheduled: records.filter(
-        (record) => record.attempt.status === "SCHEDULED",
+        (record) => record.attempt.status === "SCHEDULED"
       ).length,
       outForPickup: records.filter(
-        (record) => record.attempt.status === "OUT_FOR_PICKUP",
+        (record) => record.attempt.status === "OUT_FOR_PICKUP"
       ).length,
       pickedUp: records.filter(
-        (record) => record.attempt.status === "PICKED_UP",
+        (record) => record.attempt.status === "PICKED_UP"
       ).length,
       failed: records.filter(
-        (record) => record.attempt.status === "FAILED_ATTEMPT",
+        (record) => record.attempt.status === "FAILED_ATTEMPT"
       ).length,
     };
   }, [records]);
@@ -214,7 +226,7 @@ const AgentReturnPickupsPage = () => {
 
     return (
       filteredRecords.find(
-        (record) => record.attempt.id === selectedAttemptId,
+        (record) => record.attempt.id === selectedAttemptId
       ) ?? filteredRecords[0]
     );
   }, [filteredRecords, selectedAttemptId]);
@@ -226,7 +238,7 @@ const AgentReturnPickupsPage = () => {
     }
 
     const selectedStillExists = filteredRecords.some(
-      (record) => record.attempt.id === selectedAttemptId,
+      (record) => record.attempt.id === selectedAttemptId
     );
 
     if (!selectedAttemptId || !selectedStillExists) {
@@ -240,7 +252,7 @@ const AgentReturnPickupsPage = () => {
 
   const updateAttemptInState = (
     updatedAttempt: ReturnPickupAttempt,
-    updatedRequest: ReturnRequest,
+    updatedRequest: ReturnRequest
   ): void => {
     setRecords((previousRecords) =>
       previousRecords.map((record) =>
@@ -249,8 +261,8 @@ const AgentReturnPickupsPage = () => {
               attempt: updatedAttempt,
               request: updatedRequest,
             }
-          : record,
-      ),
+          : record
+      )
     );
 
     setSelectedAttemptId(updatedAttempt.id);
@@ -271,7 +283,7 @@ const AgentReturnPickupsPage = () => {
 
   const handleMarkOutForPickup = async (
     request: ReturnRequest,
-    attempt: ReturnPickupAttempt,
+    attempt: ReturnPickupAttempt
   ): Promise<void> => {
     try {
       setUpdatingAttemptId(attempt.id);
@@ -294,7 +306,7 @@ const AgentReturnPickupsPage = () => {
   const handleMarkPickedUp = async (
     request: ReturnRequest,
     attempt: ReturnPickupAttempt,
-    currentPartner?: ReturnPickupPartner | null,
+    currentPartner?: ReturnPickupPartner | null
   ): Promise<void> => {
     try {
       setUpdatingAttemptId(attempt.id);
@@ -310,7 +322,7 @@ const AgentReturnPickupsPage = () => {
       showToast(
         "Pickup completed",
         "Return package marked picked up.",
-        "success",
+        "success"
       );
     } catch {
       showToast("Update failed", "Unable to mark picked up.", "danger");
@@ -322,7 +334,7 @@ const AgentReturnPickupsPage = () => {
   const handleMarkFailedAttempt = async (
     request: ReturnRequest,
     attempt: ReturnPickupAttempt,
-    failureReason: string,
+    failureReason: string
   ): Promise<void> => {
     try {
       setUpdatingAttemptId(attempt.id);
@@ -337,7 +349,7 @@ const AgentReturnPickupsPage = () => {
       showToast(
         "Pickup failed",
         "Failed attempt has been recorded.",
-        "warning",
+        "warning"
       );
     } catch {
       showToast("Update failed", "Unable to record failed attempt.", "danger");
@@ -346,10 +358,9 @@ const AgentReturnPickupsPage = () => {
     }
   };
 
-  // ✅ Fixed computed object property assignment
   const handleFailureReasonChange = (
     attemptDbId: string,
-    value: string,
+    value: string
   ): void => {
     setFailureReasonByAttemptId((previousValues) => ({
       ...previousValues,
@@ -359,218 +370,186 @@ const AgentReturnPickupsPage = () => {
 
   if (isLoading) {
     return (
-      <main className="agent-return-pickups-page bg-light">
-        <div className="container-fluid py-5">
-          <Loader message="Loading assigned return pickups..." />
-        </div>
+      <main className="myn-agent-panel" style={{ padding: "48px 16px" }}>
+        <Loader message="Loading assigned return pickups..." />
       </main>
     );
   }
 
   if (!isLoading && isPartnerLookupCompleted && !resolvedPartnerId) {
     return (
-      <main className="agent-return-pickups-page bg-light">
-        <section className="container-fluid py-5">
-          <div className="alert alert-warning">
-            Your user account is not mapped to a pickup partner ID.
-          </div>
-        </section>
+      <main>
+        <div className="myn-agent-notice is-warning" role="alert">
+          Your user account is not mapped to a pickup partner ID.
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="agent-return-pickups-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Assigned Return Pickups</h1>
-
-              <p className="text-muted mb-0">
-                View and update return pickup tasks assigned to{" "}
-                <strong>
-                  {partner?.name ?? resolvedPartnerId ?? mappedPartnerId}
-                </strong>
-                .
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary support-agent-header-btn"
-              onClick={() => void loadAssignedPickups()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        <div className="row g-3 mb-4">
-          <div className="col-md">
-            <div className="agent-summary-card shadow-sm">
-              <span>Total</span>
-              <strong>{summary.total}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="agent-summary-card shadow-sm">
-              <span>Scheduled</span>
-              <strong>{summary.scheduled}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="agent-summary-card shadow-sm">
-              <span>Out For Pickup</span>
-              <strong>{summary.outForPickup}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="agent-summary-card shadow-sm">
-              <span>Picked Up</span>
-              <strong>{summary.pickedUp}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="agent-summary-card shadow-sm">
-              <span>Failed</span>
-              <strong>{summary.failed}</strong>
-            </div>
-          </div>
+    <main>
+      <div className="myn-agent-page-head">
+        <div>
+          <h1 className="myn-agent-page-title">Assigned Return Pickups</h1>
+          <p className="myn-agent-page-sub">
+            View and update return pickup tasks assigned to{" "}
+            <strong style={{ color: "#282c3f" }}>
+              {partner?.name ?? resolvedPartnerId ?? mappedPartnerId}
+            </strong>
+            .
+          </p>
         </div>
 
-        <div className="support-ticket-toolbar bg-white border rounded-3 shadow-sm p-3 mb-4">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-6">
-              <label className="form-label fw-semibold small">Search</label>
+        <button
+          type="button"
+          className="myn-agent-btn myn-agent-btn-outline"
+          onClick={() => void loadAssignedPickups()}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </div>
 
-              <input
-                className="form-control"
-                placeholder="Search return, order, customer, address..."
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-3">
-              <label className="form-label fw-semibold small">Status</label>
-
-              <select
-                className="form-select"
-                value={filter}
-                onChange={(event) =>
-                  setFilter(event.target.value as AgentPickupFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="SCHEDULED">Scheduled</option>
-                <option value="OUT_FOR_PICKUP">Out For Pickup</option>
-                <option value="PICKED_UP">Picked Up</option>
-                <option value="FAILED_ATTEMPT">Failed Attempt</option>
-                <option value="RESCHEDULED">Rescheduled</option>
-                <option value="CANCELLED">Cancelled</option>
-              </select>
-            </div>
-
-            <div className="col-lg-3">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!isFilterActive}
-                onClick={() => {
-                  setSearchText("");
-                  setFilter("ALL");
-                }}
-              >
-                Clear Filters
-              </button>
-            </div>
-          </div>
+      <div className="myn-agent-kpi-5-grid">
+        <div className="myn-agent-kpi">
+          <span className="myn-agent-kpi-label">Total</span>
+          <strong className="myn-agent-kpi-value">{summary.total}</strong>
         </div>
 
-        {filteredRecords.length === 0 ? (
+        <div className="myn-agent-kpi">
+          <span className="myn-agent-kpi-label">Scheduled</span>
+          <strong className="myn-agent-kpi-value">{summary.scheduled}</strong>
+        </div>
+
+        <div className="myn-agent-kpi">
+          <span className="myn-agent-kpi-label">Out For Pickup</span>
+          <strong className="myn-agent-kpi-value" style={{ color: "#b77900" }}>
+            {summary.outForPickup}
+          </strong>
+        </div>
+
+        <div className="myn-agent-kpi">
+          <span className="myn-agent-kpi-label">Picked Up</span>
+          <strong className="myn-agent-kpi-value" style={{ color: "#03a685" }}>
+            {summary.pickedUp}
+          </strong>
+        </div>
+
+        <div className="myn-agent-kpi">
+          <span className="myn-agent-kpi-label">Failed</span>
+          <strong className="myn-agent-kpi-value" style={{ color: "#ff3f6c" }}>
+            {summary.failed}
+          </strong>
+        </div>
+      </div>
+
+      <div className="myn-agent-toolbar">
+        <div>
+          <label className="myn-agent-label">Search</label>
+          <input
+            className="myn-agent-input"
+            placeholder="Search return, order, customer, address..."
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="myn-agent-label">Status</label>
+          <ResponsiveDropdown
+            value={filter}
+            options={pickupFilterOptions}
+            onChange={(value) => setFilter(value as AgentPickupFilter)}
+          />
+        </div>
+
+        <button
+          type="button"
+          className="myn-agent-btn myn-agent-btn-outline"
+          disabled={!isFilterActive}
+          onClick={() => {
+            setSearchText("");
+            setFilter("ALL");
+          }}
+        >
+          Clear Filters
+        </button>
+      </div>
+
+      {filteredRecords.length === 0 ? (
+        <div className="myn-agent-panel" style={{ padding: "32px 16px" }}>
           <EmptyState
             title="No assigned return pickups"
             message="No return pickup tasks match the selected filters."
-            iconClassName="bi bi-truck text-primary"
+            iconClassName="bi bi-truck"
           />
-        ) : (
-          <div className="row g-3 align-items-start">
-            <div className="col-xl-6">
-              <div className="d-flex flex-column gap-3">
-                {filteredRecords.map((record) => {
-                  const isSelected =
-                    selectedRecord?.attempt.id === record.attempt.id;
+        </div>
+      ) : (
+        <div className="myn-agent-split">
+          <div className="myn-agent-task-list">
+            {filteredRecords.map((record) => {
+              const isSelected =
+                selectedRecord?.attempt.id === record.attempt.id;
 
-                  return (
-                    <div key={record.attempt.id}>
-                      <AgentReturnPickupCard
-                        request={record.request}
-                        attempt={record.attempt}
-                        partner={partner}
-                        isSelected={isSelected}
-                        isUpdating={updatingAttemptId === record.attempt.id}
-                        failureReason={
-                          failureReasonByAttemptId[record.attempt.id] ?? ""
-                        }
-                        onFailureReasonChange={handleFailureReasonChange}
-                        onMarkOutForPickup={handleMarkOutForPickup}
-                        onMarkPickedUp={handleMarkPickedUp}
-                        onMarkFailedAttempt={handleMarkFailedAttempt}
-                        onSelectForProof={() => handleSelectRecord(record)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="col-xl-6">
-              <div className="agent-proof-side-panel">
-                {selectedRecord ? (
-                  <ReturnPackageTrackingPanel
-                    key={
-                      selectedRecord.request.id ??
-                      selectedRecord.request.returnRequestId
-                    }
-                    request={{
-                      id: selectedRecord.request.id,
-                      requestId: selectedRecord.request.requestId,
-                      returnRequestId: selectedRecord.request.returnRequestId,
-                      orderId: selectedRecord.request.orderId,
-                      pickupPartnerId: selectedRecord.request.pickupPartnerId,
-                      pickupPartnerName:
-                        selectedRecord.request.pickupPartnerName,
-                    }}
-                    currentUser={
-                      currentUser
-                        ? {
-                            id: currentUser.id,
-                            name: currentUser.name,
-                          }
-                        : null
-                    }
-                    canUpdateTracking={false}
-                    canUploadProof
-                    canVerifyProof={false}
-                  />
-                ) : (
-                  <div className="bg-white border rounded-4 p-4 text-muted">
-                    Select a pickup task to upload or view pickup proof.
-                  </div>
-                )}
-              </div>
-            </div>
+              return (
+                <AgentReturnPickupCard
+                  key={record.attempt.id}
+                  request={record.request}
+                  attempt={record.attempt}
+                  partner={partner}
+                  isSelected={isSelected}
+                  isUpdating={updatingAttemptId === record.attempt.id}
+                  failureReason={
+                    failureReasonByAttemptId[record.attempt.id] ?? ""
+                  }
+                  onFailureReasonChange={handleFailureReasonChange}
+                  onMarkOutForPickup={handleMarkOutForPickup}
+                  onMarkPickedUp={handleMarkPickedUp}
+                  onMarkFailedAttempt={handleMarkFailedAttempt}
+                  onSelectForProof={() => handleSelectRecord(record)}
+                />
+              );
+            })}
           </div>
-        )}
-      </section>
+
+          <div className="agent-proof-side-panel">
+            {selectedRecord ? (
+              <ReturnPackageTrackingPanel
+                key={
+                  selectedRecord.request.id ??
+                  selectedRecord.request.returnRequestId
+                }
+                request={{
+                  id: selectedRecord.request.id,
+                  requestId: selectedRecord.request.requestId,
+                  returnRequestId: selectedRecord.request.returnRequestId,
+                  orderId: selectedRecord.request.orderId,
+                  pickupPartnerId: selectedRecord.request.pickupPartnerId,
+                  pickupPartnerName: selectedRecord.request.pickupPartnerName,
+                }}
+                currentUser={
+                  currentUser
+                    ? {
+                        id: currentUser.id,
+                        name: currentUser.name,
+                      }
+                    : null
+                }
+                canUpdateTracking={false}
+                canUploadProof
+                canVerifyProof={false}
+              />
+            ) : (
+              <div
+                className="myn-agent-panel"
+                style={{ padding: 20, color: "#7e818c", fontSize: 13.5 }}
+              >
+                Select a pickup task to upload or view pickup proof.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 };

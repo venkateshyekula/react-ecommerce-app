@@ -13,39 +13,39 @@ type SellerRiskComplianceTableProps = {
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
-const getRiskBadgeClass = (riskLevel: SellerComplianceRiskLevel): string => {
+const getRiskPillClass = (riskLevel: SellerComplianceRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info";
+      return "is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-const getComplianceBadgeClass = (status: SellerComplianceStatus): string => {
+const getCompliancePillClass = (status: SellerComplianceStatus): string => {
   switch (status) {
     case "RESTRICTED":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH_RISK":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "WATCHLIST":
-      return "text-bg-info";
+      return "is-info";
     case "COMPLIANT":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-const getRiskProgressBarClass = (riskScore: number): string => {
-  if (riskScore >= 85) return "bg-danger";
-  if (riskScore >= 65) return "bg-warning";
-  if (riskScore >= 40) return "bg-info";
-  return "bg-success";
+const getRiskBarFillClass = (riskScore: number): string => {
+  if (riskScore >= 85) return "is-danger";
+  if (riskScore >= 65) return "is-amber";
+  if (riskScore >= 40) return "is-charcoal";
+  return "is-teal";
 };
 
 const SellerRiskComplianceTable = ({
@@ -56,7 +56,6 @@ const SellerRiskComplianceTable = ({
 
   const totalPages = Math.max(Math.ceil(rows.length / pageSize), 1);
 
-  // Reset or adjust page bounds when row count or page size changes
   useEffect(() => {
     setCurrentPage((prevPage) => Math.min(prevPage, totalPages));
   }, [rows.length, pageSize, totalPages]);
@@ -70,213 +69,224 @@ const SellerRiskComplianceTable = ({
   const endItem = Math.min(currentPage * pageSize, rows.length);
 
   return (
-    <div className="card border-0 shadow-sm rounded-3">
-      <div className="card-body p-4">
-        <h5 className="fw-bold mb-1">Seller Risk + Compliance Score</h5>
-        <p className="small text-muted mb-3">
-          Sellers ranked by return volume, QC failures, approved disputes,
-          refund liability, damaged inventory value, and repeated return issues.
-        </p>
-
-        {rows.length === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No seller risk records match the selected filters.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th scope="col">Seller</th>
-                    <th scope="col">Returns</th>
-                    <th scope="col">Refund / Liability</th>
-                    <th scope="col">QC</th>
-                    <th scope="col">Disputes</th>
-                    <th scope="col">Damage</th>
-                    <th scope="col">Risk Signals</th>
-                    <th scope="col">Scores</th>
-                    <th scope="col">Status</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {paginatedRows.map((row) => (
-                    <tr key={row.sellerId}>
-                      <td>
-                        <div className="fw-semibold">{row.sellerName}</div>
-                        <div className="small text-muted">{row.sellerId}</div>
-                        {row.sellerEmail && (
-                          <div className="small text-muted">
-                            {row.sellerEmail}
-                          </div>
-                        )}
-                        {row.sellerPhone && (
-                          <div className="small text-muted">
-                            {row.sellerPhone}
-                          </div>
-                        )}
-                      </td>
-
-                      <td>
-                        <div>Total: {row.totalReturns}</div>
-                        <div className="small text-muted">
-                          Active: {row.activeReturns} · Completed:{" "}
-                          {row.completedReturns}
-                        </div>
-                        <div className="small text-muted">
-                          Rejected: {row.rejectedReturns} · Cancelled:{" "}
-                          {row.cancelledReturns}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>
-                          Refund:{" "}
-                          {sellerRiskComplianceService.formatCurrency(
-                            row.totalRefundAmount
-                          )}
-                        </div>
-                        <div className="small text-muted">
-                          Liability:{" "}
-                          {sellerRiskComplianceService.formatCurrency(
-                            row.refundLiabilityAmount
-                          )}
-                        </div>
-                        <div className="small text-muted">
-                          Avg:{" "}
-                          {sellerRiskComplianceService.formatCurrency(
-                            row.averageRefundAmount
-                          )}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Failed: {row.qcFailedCount}</div>
-                        <div className="small text-muted">
-                          Passed: {row.qcPassedCount} · Pending:{" "}
-                          {row.qcPendingCount}
-                        </div>
-                        <div className="small text-muted">
-                          Failure rate: {row.qcFailureRate}%
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Raised: {row.disputesRaised}</div>
-                        <div className="small text-muted">
-                          Approved: {row.disputesApproved} · Rejected:{" "}
-                          {row.disputesRejected}
-                        </div>
-                        <div className="small text-muted">
-                          Approval rate: {row.disputeApprovalRate}%
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Items: {row.damagedInventoryCount}</div>
-                        <div className="small text-muted">
-                          {sellerRiskComplianceService.formatCurrency(
-                            row.damagedInventoryValue
-                          )}
-                        </div>
-                      </td>
-
-                      <td style={{ minWidth: 260 }}>
-                        <ul className="small mb-0 ps-3">
-                          {row.riskSignals.slice(0, 3).map((signal, index) => (
-                            <li key={`${signal}-${index}`}>{signal}</li>
-                          ))}
-                        </ul>
-
-                        {row.riskSignals.length > 3 && (
-                          <div className="small text-muted mt-1">
-                            +{row.riskSignals.length - 3} more signal(s)
-                          </div>
-                        )}
-
-                        {row.topReturnReason && (
-                          <div className="small text-muted mt-1">
-                            Top reason: {row.topReturnReason}
-                          </div>
-                        )}
-
-                        <div className="small text-muted mt-1">
-                          Last return:{" "}
-                          {sellerRiskComplianceService.formatDateTime(
-                            row.lastReturnAt
-                          )}
-                        </div>
-                      </td>
-
-                      <td style={{ minWidth: 130 }}>
-                        <div className="fw-semibold">
-                          Risk: {row.riskScore}/100
-                        </div>
-                        <div className="progress mt-1" style={{ height: 6 }}>
-                          <div
-                            className={`progress-bar ${getRiskProgressBarClass(
-                              row.riskScore
-                            )}`}
-                            role="progressbar"
-                            style={{ width: `${row.riskScore}%` }}
-                            aria-valuenow={row.riskScore}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-label={`Risk score ${row.riskScore} out of 100`}
-                          />
-                        </div>
-
-                        <div className="small text-muted mt-2">
-                          Compliance: {row.complianceScore}/100
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>
-                          <span
-                            className={`badge align-self-start ${getRiskBadgeClass(
-                              row.riskLevel
-                            )}`}
-                          >
-                            {row.riskLevel}
-                          </span>
-                        </div>
-
-                        <div className="mt-2">
-                          <span
-                            className={`badge align-self-start ${getComplianceBadgeClass(
-                              row.complianceStatus
-                            )}`}
-                          >
-                            {row.complianceStatus.replace(/_/g, " ")}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-3">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={rows.length}
-                pageSize={pageSize}
-                itemsPerPage={pageSize}
-                itemsPerPageOptions={PAGE_SIZE_OPTIONS}
-                startItem={startItem}
-                endItem={endItem}
-                onPageChange={setCurrentPage}
-                onItemsPerPageChange={setPageSize}
-              />
-            </div>
-          </>
-        )}
+    <section className="myn-admin-panel">
+      <div className="myn-admin-panel-head">
+        <div>
+          <h2 className="myn-admin-panel-title">
+            Seller Risk + Compliance Score
+          </h2>
+          <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+            Sellers ranked by return volume, QC failures, approved disputes,
+            refund liability, damaged inventory value, and repeated return issues.
+          </p>
+        </div>
+        <span className="myn-admin-pill is-muted">{rows.length} sellers</span>
       </div>
-    </div>
+
+      {rows.length === 0 ? (
+        <div className="myn-admin-empty-box">
+          No seller risk records match the selected filters.
+        </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Seller</th>
+                  <th scope="col">Returns</th>
+                  <th scope="col">Refund / Liability</th>
+                  <th scope="col">QC</th>
+                  <th scope="col">Disputes</th>
+                  <th scope="col">Damage</th>
+                  <th scope="col">Risk Signals</th>
+                  <th scope="col">Scores</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {paginatedRows.map((row) => (
+                  <tr key={row.sellerId}>
+                    <td>
+                      <div className="myn-admin-cell-main">{row.sellerName}</div>
+                      <div className="myn-admin-cell-sub">{row.sellerId}</div>
+                      {row.sellerEmail && (
+                        <div className="myn-admin-cell-sub">{row.sellerEmail}</div>
+                      )}
+                      {row.sellerPhone && (
+                        <div className="myn-admin-cell-sub">{row.sellerPhone}</div>
+                      )}
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Total: {row.totalReturns}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Active: {row.activeReturns} · Completed:{" "}
+                        {row.completedReturns}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Rejected: {row.rejectedReturns} · Cancelled:{" "}
+                        {row.cancelledReturns}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Refund:{" "}
+                        {sellerRiskComplianceService.formatCurrency(
+                          row.totalRefundAmount
+                        )}
+                      </div>
+                      <div className="myn-admin-cell-sub myn-admin-money-neg">
+                        Liability:{" "}
+                        {sellerRiskComplianceService.formatCurrency(
+                          row.refundLiabilityAmount
+                        )}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Avg:{" "}
+                        {sellerRiskComplianceService.formatCurrency(
+                          row.averageRefundAmount
+                        )}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Failed: {row.qcFailedCount}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Passed: {row.qcPassedCount} · Pending:{" "}
+                        {row.qcPendingCount}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Failure rate: {row.qcFailureRate}%
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Raised: {row.disputesRaised}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Approved: {row.disputesApproved} · Rejected:{" "}
+                        {row.disputesRejected}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Approval rate: {row.disputeApprovalRate}%
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Items: {row.damagedInventoryCount}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        {sellerRiskComplianceService.formatCurrency(
+                          row.damagedInventoryValue
+                        )}
+                      </div>
+                    </td>
+
+                    <td style={{ minWidth: 240 }}>
+                      <ul className="myn-admin-reason-list">
+                        {row.riskSignals.slice(0, 3).map((signal, index) => (
+                          <li key={`${signal}-${index}`}>{signal}</li>
+                        ))}
+                      </ul>
+
+                      {row.riskSignals.length > 3 && (
+                        <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                          +{row.riskSignals.length - 3} more signal(s)
+                        </div>
+                      )}
+
+                      {row.topReturnReason && (
+                        <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                          Top reason: {row.topReturnReason}
+                        </div>
+                      )}
+
+                      <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                        Last return:{" "}
+                        {sellerRiskComplianceService.formatDateTime(
+                          row.lastReturnAt
+                        )}
+                      </div>
+                    </td>
+
+                    <td style={{ minWidth: 140 }}>
+                      <div className="myn-admin-cell-main">
+                        Risk: {row.riskScore}/100
+                      </div>
+                      <div
+                        className="myn-admin-bar-track myn-admin-score-track"
+                        role="progressbar"
+                        aria-valuenow={row.riskScore}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Risk score ${row.riskScore} out of 100`}
+                      >
+                        <div
+                          className={`myn-admin-bar-fill ${getRiskBarFillClass(
+                            row.riskScore
+                          )}`}
+                          style={{ width: `${row.riskScore}%` }}
+                        />
+                      </div>
+
+                      <div className="myn-admin-cell-sub" style={{ marginTop: 8 }}>
+                        Compliance: {row.complianceScore}/100
+                      </div>
+                    </td>
+
+                    <td>
+                      <div>
+                        <span
+                          className={`myn-admin-pill ${getRiskPillClass(
+                            row.riskLevel
+                          )}`}
+                        >
+                          {row.riskLevel}
+                        </span>
+                      </div>
+
+                      <div style={{ marginTop: 6 }}>
+                        <span
+                          className={`myn-admin-pill ${getCompliancePillClass(
+                            row.complianceStatus
+                          )}`}
+                        >
+                          {row.complianceStatus.replace(/_/g, " ")}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="myn-admin-pagination-wrap">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={rows.length}
+              pageSize={pageSize}
+              itemsPerPage={pageSize}
+              itemsPerPageOptions={PAGE_SIZE_OPTIONS}
+              startItem={startItem}
+              endItem={endItem}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={setPageSize}
+            />
+          </div>
+        </>
+      )}
+    </section>
   );
 };
 

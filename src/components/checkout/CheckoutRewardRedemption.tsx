@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import Button from "../common/Button";
 import type { RewardRule, RewardTransaction } from "../../types/rewards";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import { getRewardBalance } from "../../utils/rewardUtils";
@@ -20,7 +19,7 @@ const CheckoutRewardRedemption = ({
   orderAmount,
   appliedPoints,
   onApplyRewards,
-  onRemoveRewards
+  onRemoveRewards,
 }: CheckoutRewardRedemptionProps) => {
   const [pointsInput, setPointsInput] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -34,7 +33,9 @@ const CheckoutRewardRedemption = ({
       return 0;
     }
 
-    const maxPointsByAmount = Math.floor(orderAmount / activeRule.redeemPointValue);
+    const maxPointsByAmount = Math.floor(
+      orderAmount / activeRule.redeemPointValue
+    );
 
     return Math.min(
       availablePoints,
@@ -134,111 +135,113 @@ const CheckoutRewardRedemption = ({
 
   if (!activeRule || availablePoints <= 0) {
     return (
-      <div className="checkout-reward-card disabled">
-        <div className="checkout-reward-icon">
-          <i className="bi bi-stars" />
-        </div>
-
-        <div>
-          <h6 className="fw-bold mb-1">Reward Points</h6>
-          <p className="text-muted small mb-0">
-            No reward points available for this order.
-          </p>
+      <div className="se-benefit-card is-disabled">
+        <div className="se-redeem-identity">
+          <div className="se-icon-circle" aria-hidden="true">
+            <i className="bi bi-stars" />
+          </div>
+          <div>
+            <h6 className="se-redeem-title">Reward Points</h6>
+            <p className="se-redeem-available">
+              No reward points available for this order.
+            </p>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="checkout-reward-card">
-      <div className="d-flex align-items-start gap-3">
-        <div className="checkout-reward-icon">
-          <i className="bi bi-stars" />
-        </div>
-
-        <div className="flex-grow-1">
-          <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+    <div>
+      <div className="se-benefit-card">
+        <div className="se-redeem-top">
+          <div className="se-redeem-identity">
+            <div className="se-icon-circle" aria-hidden="true">
+              <i className="bi bi-stars" />
+            </div>
             <div>
-              <h6 className="fw-bold mb-1">Use Reward Points</h6>
-              <p className="text-muted small mb-0">
+              <h6 className="se-redeem-title">Use Reward Points</h6>
+              <p className="se-redeem-available">
                 Available: <strong>{availablePoints} points</strong>
               </p>
             </div>
-            <div>
-              <p className="checkout-reward-max-pill">
-              Max usable: {maxRedeemablePoints} pts
-            </p>
-            </div>
           </div>
 
-          {appliedPoints > 0 ? (
-            <div className="checkout-reward-applied">
-              <div>
-                <strong>{appliedPoints} points applied</strong>
+          <span className="se-max-pill">
+            Max usable: {maxRedeemablePoints} pts
+          </span>
+        </div>
 
-                <p className="text-muted small mb-0">
-                  Discount:{" "}
-                  {formatCurrency(appliedPoints * activeRule.redeemPointValue)}
-                </p>
-              </div>
-
-              <Button
-                type="button"
-                variant="outline-danger"
-                className="btn-sm"
-                onClick={handleRemoveRewards}
-              >
-                Remove
-              </Button>
-            </div>
-          ) : (
+        {appliedPoints > 0 ? (
+          <div className="se-redeem-applied">
             <div>
-              <div className="input-group">
-                <input
-                  type="number"
-                  min={0}
-                  max={maxRedeemablePoints}
-                  className="form-control"
-                  placeholder={`Enter points, min ${activeRule.minRedeemPoints}`}
-                  value={pointsInput}
-                  onChange={(event) => {
-                    setPointsInput(event.target.value);
-                    setErrorMessage("");
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      handleApplyRewards();
-                    }
-                  }}
-                />
+              <p className="se-redeem-applied-title">
+                {appliedPoints} points applied
+              </p>
+              <p className="se-redeem-applied-sub">
+                Discount:{" "}
+                {formatCurrency(appliedPoints * activeRule.redeemPointValue)}
+              </p>
+            </div>
 
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={handleApplyRewards}
-                >
-                  Apply
-                </Button>
-              </div>
+            <button
+              type="button"
+              className="se-redeem-remove-btn"
+              onClick={handleRemoveRewards}
+            >
+              Remove
+            </button>
+          </div>
+        ) : (
+          <div>
+            <div className="se-redeem-input-group">
+              <input
+                type="number"
+                min={0}
+                max={maxRedeemablePoints}
+                className="se-redeem-input"
+                placeholder={`Enter points, min ${activeRule.minRedeemPoints}`}
+                value={pointsInput}
+                onChange={(event) => {
+                  setPointsInput(event.target.value);
+                  setErrorMessage("");
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    handleApplyRewards();
+                  }
+                }}
+              />
 
               <button
                 type="button"
-                className="checkout-reward-use-max-btn"
-                onClick={handleUseMaximumRewards}
+                className="se-redeem-apply-btn"
+                onClick={handleApplyRewards}
               >
-                Use maximum reward points
+                Apply
               </button>
-
-              {errorMessage ? (
-                <p className="small text-danger fw-semibold mt-2 mb-0">
-                  {errorMessage}
-                </p>
-              ) : null}
             </div>
-          )}
-        </div>
+
+            <button
+              type="button"
+              className="se-use-max-btn"
+              onClick={handleUseMaximumRewards}
+            >
+              <i className="bi bi-lightning-fill" aria-hidden="true" />
+              Use maximum reward points
+            </button>
+
+            {errorMessage ? (
+              <p className="se-redeem-error">{errorMessage}</p>
+            ) : null}
+          </div>
+        )}
       </div>
+
+      <p className="se-redeem-footnote">
+        Applied state shows points used, discount and Remove.
+      </p>
     </div>
   );
 };

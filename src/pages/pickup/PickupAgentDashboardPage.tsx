@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import PickupAttemptFailedModal from "../../components/pickup/PickupAttemptFailedModal";
 import PickupProofModal from "../../components/pickup/PickupProofModal";
 import PickupTaskCard from "../../components/pickup/PickupTaskCard";
@@ -9,6 +10,7 @@ import { useToast } from "../../context/useToast";
 import { pickupAgentService } from "../../services/pickupAgentService";
 import type { AgentAssignment } from "../../types/agentAssignment";
 import type { CreatePickupProofPayload } from "../../types/pickupAgent";
+import "../../components/agent/AgentLayout.css";
 
 type PickupTaskFilter =
   | "ALL"
@@ -33,10 +35,10 @@ const PickupAgentDashboardPage = () => {
   const [updatingTaskId, setUpdatingTaskId] = useState<string>("");
   const [filter, setFilter] = useState<PickupTaskFilter>("ALL");
   const [selectedTask, setSelectedTask] = useState<AgentAssignment | null>(
-    null,
+    null
   );
   const [attemptedTask, setAttemptedTask] = useState<AgentAssignment | null>(
-    null,
+    null
   );
 
   const loadTasks = useCallback(async (): Promise<void> => {
@@ -48,14 +50,13 @@ const PickupAgentDashboardPage = () => {
 
     try {
       setIsLoading(true);
-
       const data = await pickupAgentService.getPickupTasksByAgentId(agentId);
       setTasks(data || []);
     } catch {
       showToast(
         "Pickup tasks load failed",
         "Unable to load assigned pickup tasks.",
-        "danger",
+        "danger"
       );
     } finally {
       setIsLoading(false);
@@ -87,6 +88,26 @@ const PickupAgentDashboardPage = () => {
     };
   }, [tasks]);
 
+  const filterOptions = useMemo(
+    () => [
+      { value: "ALL", label: `All (${summary.total})` },
+      { value: "ASSIGNED", label: `Assigned (${summary.assigned})` },
+      {
+        value: "OUT_FOR_PICKUP",
+        label: `Out for Pickup (${summary.outForPickup})`,
+      },
+      {
+        value: "PICKUP_ATTEMPTED",
+        label: `Pickup Attempted (${summary.attempted})`,
+      },
+      {
+        value: "PICKUP_COMPLETED",
+        label: `Pickup Completed (${summary.completed})`,
+      },
+    ],
+    [summary]
+  );
+
   const updateTaskInState = (updatedTask: AgentAssignment): void => {
     setTasks((previousTasks) =>
       previousTasks.map((task) => {
@@ -97,12 +118,12 @@ const PickupAgentDashboardPage = () => {
             task.assignmentId === updatedTask.assignmentId);
 
         return isMatch ? updatedTask : task;
-      }),
+      })
     );
   };
 
   const handleStartPickup = async (
-    assignment: AgentAssignment,
+    assignment: AgentAssignment
   ): Promise<void> => {
     const targetId = assignment.id || assignment.assignmentId || "";
     try {
@@ -115,13 +136,13 @@ const PickupAgentDashboardPage = () => {
       showToast(
         "Pickup started",
         `Pickup started for ${assignment.taskId}.`,
-        "success",
+        "success"
       );
     } catch {
       showToast(
         "Pickup start failed",
         "Unable to start pickup task.",
-        "danger",
+        "danger"
       );
     } finally {
       setUpdatingTaskId("");
@@ -129,7 +150,7 @@ const PickupAgentDashboardPage = () => {
   };
 
   const handleMarkAttempted = async (
-    assignment: AgentAssignment,
+    assignment: AgentAssignment
   ): Promise<void> => {
     setAttemptedTask(assignment);
   };
@@ -154,7 +175,7 @@ const PickupAgentDashboardPage = () => {
       showToast(
         "Pickup attempt recorded",
         `Pickup attempt reason saved for ${attemptedTask.taskId}.`,
-        "warning",
+        "warning"
       );
 
       setAttemptedTask(null);
@@ -162,7 +183,7 @@ const PickupAgentDashboardPage = () => {
       showToast(
         "Attempt update failed",
         "Unable to mark pickup attempted.",
-        "danger",
+        "danger"
       );
     } finally {
       setUpdatingTaskId("");
@@ -190,7 +211,7 @@ const PickupAgentDashboardPage = () => {
   };
 
   const handleSubmitProof = async (
-    proofPayload: CreatePickupProofPayload,
+    proofPayload: CreatePickupProofPayload
   ): Promise<void> => {
     if (!selectedTask) {
       return;
@@ -211,7 +232,7 @@ const PickupAgentDashboardPage = () => {
       showToast(
         "Pickup completed",
         `Pickup completed for ${selectedTask.taskId}.`,
-        "success",
+        "success"
       );
 
       setSelectedTask(null);
@@ -219,7 +240,7 @@ const PickupAgentDashboardPage = () => {
       showToast(
         "Pickup completion failed",
         "Unable to complete pickup with proof.",
-        "danger",
+        "danger"
       );
     } finally {
       setUpdatingTaskId("");
@@ -228,139 +249,139 @@ const PickupAgentDashboardPage = () => {
 
   if (isLoading) {
     return (
-      <main className="pickup-agent-dashboard-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading pickup tasks..." />
-        </div>
+      <main className="myn-agent-panel" style={{ padding: "48px 16px" }}>
+        <Loader message="Loading pickup tasks..." />
       </main>
     );
   }
 
+  const kpiItems: Array<{
+    label: string;
+    count: number;
+    key: PickupTaskFilter;
+  }> = [
+    { label: "Total", count: summary.total, key: "ALL" },
+    { label: "Assigned", count: summary.assigned, key: "ASSIGNED" },
+    {
+      label: "Out for Pickup",
+      count: summary.outForPickup,
+      key: "OUT_FOR_PICKUP",
+    },
+    {
+      label: "Attempted",
+      count: summary.attempted,
+      key: "PICKUP_ATTEMPTED",
+    },
+    {
+      label: "Completed",
+      count: summary.completed,
+      key: "PICKUP_COMPLETED",
+    },
+  ];
+
   return (
-    <main className="pickup-agent-dashboard-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Pickup Agent Dashboard</h1>
-              <p className="text-muted mb-0">
-                View assigned return pickups, update pickup status, and capture
-                pickup proof.
-              </p>
-            </div>
+    <main>
+      <div className="myn-agent-page-head">
+        <div>
+          <h1 className="myn-agent-page-title">Pickup Agent Dashboard</h1>
+          <p className="myn-agent-page-sub">
+            View assigned return pickups, update pickup status, and capture
+            pickup proof.
+          </p>
+        </div>
 
+        <button
+          type="button"
+          className="myn-agent-btn myn-agent-btn-outline"
+          onClick={() => void loadTasks()}
+          disabled={isLoading}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </div>
+
+      <div className="myn-agent-kpi-5-grid">
+        {kpiItems.map((item) => {
+          const isActive = filter === item.key;
+
+          return (
             <button
+              key={item.key}
               type="button"
-              className="btn btn-outline-secondary btn-sm mb-1 support-agent-header-btn"
-              onClick={() => void loadTasks()}
-              disabled={isLoading}
+              className="myn-agent-kpi"
+              style={{
+                textAlign: "left",
+                cursor: "pointer",
+                background: isActive ? "#fff0f3" : "#ffffff",
+                borderColor: isActive ? "#ffc6d3" : "#eaeaec",
+                borderTopColor: isActive ? "#ff3f6c" : "#282c3f",
+                borderTopWidth: 2,
+              }}
+              onClick={() => setFilter(item.key)}
             >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
+              <span
+                className="myn-agent-kpi-label"
+                style={{ color: isActive ? "#e63562" : undefined }}
+              >
+                {item.label}
+              </span>
+              <strong
+                className="myn-agent-kpi-value"
+                style={{ color: isActive ? "#ff3f6c" : undefined }}
+              >
+                {item.count}
+              </strong>
             </button>
-          </div>
-        </div>
-      </section>
+          );
+        })}
+      </div>
 
-      <section className="container-fluid py-4">
-        {/* Metric Summary Cards (Interactive Quick Filters) */}
-        <div className="row g-3 mb-4">
-          {[
-            { label: "Total", count: summary.total, key: "ALL" },
-            { label: "Assigned", count: summary.assigned, key: "ASSIGNED" },
-            {
-              label: "Out for Pickup",
-              count: summary.outForPickup,
-              key: "OUT_FOR_PICKUP",
-            },
-            {
-              label: "Attempted",
-              count: summary.attempted,
-              key: "PICKUP_ATTEMPTED",
-            },
-            {
-              label: "Completed",
-              count: summary.completed,
-              key: "PICKUP_COMPLETED",
-            },
-          ].map((item) => (
-            <div className="col-6 col-md" key={item.key}>
-              <div
-                role="button"
-                tabIndex={0}
-                className={`bg-white border rounded-4 p-3 shadow-sm h-100 transition-all ${
-                  filter === item.key
-                    ? "border-primary border-2 bg-primary-subtle"
-                    : ""
-                }`}
-                onClick={() => setFilter(item.key as PickupTaskFilter)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    setFilter(item.key as PickupTaskFilter);
-                  }
-                }}
-              >
-                <span className="text-muted small d-block">{item.label}</span>
-                <strong className="d-block fs-5">{item.count}</strong>
-              </div>
-            </div>
-          ))}
+      <div
+        className="myn-agent-panel"
+        style={{ padding: 16, marginBottom: 16 }}
+      >
+        <div style={{ maxWidth: 320 }}>
+          <label className="myn-agent-label">Status Filter</label>
+          <ResponsiveDropdown
+            value={filter}
+            options={filterOptions}
+            onChange={(value) => setFilter(value as PickupTaskFilter)}
+          />
         </div>
+      </div>
 
-        {/* Filter Dropdown */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">Status Filter</label>
-              <select
-                className="form-select"
-                value={filter}
-                onChange={(event) =>
-                  setFilter(event.target.value as PickupTaskFilter)
-                }
-              >
-                <option value="ALL">All ({summary.total})</option>
-                <option value="ASSIGNED">Assigned ({summary.assigned})</option>
-                <option value="OUT_FOR_PICKUP">
-                  Out for Pickup ({summary.outForPickup})
-                </option>
-                <option value="PICKUP_ATTEMPTED">
-                  Pickup Attempted ({summary.attempted})
-                </option>
-                <option value="PICKUP_COMPLETED">
-                  Pickup Completed ({summary.completed})
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Task Cards Grid */}
-        {filteredTasks.length === 0 ? (
+      {filteredTasks.length === 0 ? (
+        <div className="myn-agent-panel" style={{ padding: "32px 16px" }}>
           <EmptyState
             title="No pickup tasks found"
             message={`No pickup tasks match the "${filter}" filter.`}
-            iconClassName="bi bi-arrow-return-left text-primary"
+            iconClassName="bi bi-arrow-return-left"
           />
-        ) : (
-          <div className="row g-3">
-            {filteredTasks.map((task) => {
-              const taskId = task.id || task.assignmentId;
-              return (
-                <div className="col-12 col-xl-6" key={taskId}>
-                  <PickupTaskCard
-                    assignment={task}
-                    isUpdating={updatingTaskId === taskId}
-                    onStartPickup={handleStartPickup}
-                    onMarkAttempted={handleMarkAttempted}
-                    onCompletePickup={handleCompletePickup}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(460px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {filteredTasks.map((task) => {
+            const taskId = task.id || task.assignmentId;
+            return (
+              <PickupTaskCard
+                key={taskId}
+                assignment={task}
+                isUpdating={updatingTaskId === taskId}
+                onStartPickup={handleStartPickup}
+                onMarkAttempted={handleMarkAttempted}
+                onCompletePickup={handleCompletePickup}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {selectedTask ? (
         <PickupProofModal

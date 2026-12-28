@@ -1,43 +1,44 @@
 import type {
   AgentPerformanceRiskLevel,
-  AgentPerformanceRow
+  AgentPerformanceRow,
 } from "../../types/agentPerformance";
+import "../../styles/adminPortal.css";
 
 type AgentPerformanceChartsProps = {
   rows: AgentPerformanceRow[];
 };
 
-const getRiskBadgeClass = (riskLevel: AgentPerformanceRiskLevel): string => {
+const getRiskPillClass = (riskLevel: AgentPerformanceRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "POOR":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "AVERAGE":
-      return "text-bg-info";
+      return "is-info";
     case "GOOD":
-      return "text-bg-primary";
+      return "is-info";
     case "EXCELLENT":
-      return "text-bg-success";
+      return "is-success";
     default:
-      return "text-bg-secondary";
+      return "is-muted";
   }
 };
 
-const getBarClass = (score: number): string => {
+const getBarTone = (score: number): string => {
   if (score < 40) {
-    return "bg-danger";
+    return "is-danger";
   }
 
   if (score < 60) {
-    return "bg-warning";
+    return "is-amber";
   }
 
   if (score < 75) {
-    return "bg-info";
+    return "is-charcoal";
   }
 
-  return "bg-success";
+  return "is-teal";
 };
 
 const AgentPerformanceCharts = ({ rows }: AgentPerformanceChartsProps) => {
@@ -57,89 +58,79 @@ const AgentPerformanceCharts = ({ rows }: AgentPerformanceChartsProps) => {
       GOOD: 0,
       AVERAGE: 0,
       POOR: 0,
-      CRITICAL: 0
-    }
+      CRITICAL: 0,
+    },
   );
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Top Agents Chart */}
-      <div className="col-12 col-xl-7">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Top Agent Performance Scores</h5>
-            <p className="text-muted small mb-3">
-              Top five agents ranked by performance score.
-            </p>
+    <div className="myn-admin-charts-split">
+      <div className="myn-admin-panel" style={{ marginBottom: 0 }}>
+        <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
+          Top Agent Performance Scores
+        </h2>
+        <p className="myn-admin-page-sub" style={{ marginBottom: 16 }}>
+          Top five agents ranked by performance score.
+        </p>
 
-            {topAgents.length === 0 ? (
-              <div className="alert alert-light border mb-0">
-                No performance data available for chart.
-              </div>
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {topAgents.map((agent) => (
-                  <div key={agent.agentId || agent.agentName}>
-                    <div className="d-flex justify-content-between gap-2 mb-1">
-                      <div className="small fw-semibold text-truncate">
-                        {agent.agentName}
-                      </div>
-                      <div className="small text-muted">
-                        {agent.performanceScore}/100
-                      </div>
-                    </div>
-
-                    <div className="progress" style={{ height: 10 }}>
-                      <div
-                        className={`progress-bar ${getBarClass(
-                          agent.performanceScore
-                        )}`}
-                        role="progressbar"
-                        style={{
-                          width: `${agent.performanceScore}%`
-                        }}
-                        aria-valuenow={agent.performanceScore}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+        {topAgents.length === 0 ? (
+          <div className="myn-admin-empty-box">
+            No performance data available for chart.
           </div>
-        </div>
+        ) : (
+          <div className="myn-admin-bar-list">
+            {topAgents.map((agent) => (
+              <div key={agent.agentId || agent.agentName}>
+                <div className="myn-admin-bar-head">
+                  <span className="myn-admin-bar-label">{agent.agentName}</span>
+                  <span className="myn-admin-bar-meta">
+                    {agent.performanceScore}/100
+                  </span>
+                </div>
+
+                <div
+                  className="myn-admin-bar-track"
+                  role="progressbar"
+                  aria-valuenow={agent.performanceScore}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <span
+                    className={`myn-admin-bar-fill ${getBarTone(
+                      agent.performanceScore,
+                    )}`}
+                    style={{
+                      width: `${Math.min(Math.max(agent.performanceScore, 0), 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Risk Distribution Card */}
-      <div className="col-12 col-xl-5">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Risk Distribution</h5>
-            <p className="text-muted small mb-3">
-              Count of agents by calculated risk level.
-            </p>
+      <div className="myn-admin-panel" style={{ marginBottom: 0 }}>
+        <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
+          Risk Distribution
+        </h2>
+        <p className="myn-admin-page-sub" style={{ marginBottom: 16 }}>
+          Count of agents by calculated risk level.
+        </p>
 
-            <div className="row g-2">
-              {(Object.keys(riskCounts) as AgentPerformanceRiskLevel[]).map(
-                (riskLevel) => (
-                  <div className="col-6 col-sm-4 col-xl-6" key={riskLevel}>
-                    <div className="border rounded-4 p-3 bg-light h-100">
-                      <span
-                        className={`badge align-self-start ${getRiskBadgeClass(riskLevel)} mb-2`}
-                      >
-                        {riskLevel}
-                      </span>
-                      <strong className="d-block fs-4">
-                        {riskCounts[riskLevel]}
-                      </strong>
-                      <span className="text-muted small">Agents</span>
-                    </div>
-                  </div>
-                )
-              )}
-            </div>
-          </div>
+        <div className="myn-admin-risk-grid">
+          {(Object.keys(riskCounts) as AgentPerformanceRiskLevel[]).map(
+            (riskLevel) => (
+              <div className="myn-admin-risk-card" key={riskLevel}>
+                <span className={`myn-admin-pill ${getRiskPillClass(riskLevel)}`}>
+                  {riskLevel}
+                </span>
+                <span className="myn-admin-risk-value">
+                  {riskCounts[riskLevel]}
+                </span>
+                <span className="myn-admin-risk-sub">Agents</span>
+              </div>
+            ),
+          )}
         </div>
       </div>
     </div>

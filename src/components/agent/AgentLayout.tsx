@@ -68,74 +68,49 @@ const AgentLayout = () => {
   });
 
   return (
-    <main className="admin-layout dashboard-layout agent-layout bg-light min-vh-100">
-      <div className="container-fluid">
-        <div className="row">
-          {/* Sidebar Navigation */}
-          <aside className="col-lg-2 dashboard-sidebar admin-sidebar agent-sidebar">
-            <div className="dashboard-sidebar-inner admin-sidebar-inner agent-sidebar-inner p-3">
-              <div className="dashboard-sidebar-header mb-3 pb-2 border-bottom">
-                <h5 className="fw-bold mb-1 text-dark d-flex align-items-center gap-2">
-                  <i className="bi bi-truck text-primary" />
-                  Field Ops
-                </h5>
-
-                <p className="extra-small text-muted mb-0">
-                  Manage assigned tasks
-                </p>
-              </div>
-
-              <div className="nav-section-label extra-small fw-bold text-muted text-uppercase tracking-wider mb-2 px-2">
-                Navigation
-              </div>
-
-              <nav
-                className="nav nav-underline flex-column dashboard-vertical-tabs admin-vertical-tabs agent-vertical-tabs"
-                aria-label="Agent navigation"
-              >
-                {visibleNavItems.map((item) => (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    className={({ isActive }) =>
-                      `nav-link dashboard-vertical-tab admin-vertical-tab agent-vertical-tab ${
-                        isActive ? "active" : ""
-                      }`
-                    }
-                  >
-                    <span className="dashboard-tab-icon">
-                      <i className={item.icon} />
-                    </span>
-
-                    <span className="dashboard-tab-label fw-medium">
-                      {item.label}
-                    </span>
-                  </NavLink>
-                ))}
-              </nav>
-
-              {/* Live Status Indicator Box */}
-              <div className="agent-status-box mt-auto p-3 rounded-4 bg-white border shadow-sm text-center">
-                <div className="d-flex align-items-center justify-content-center gap-2 mb-1">
-                  <span className="status-indicator bg-success" />
-                  <span className="fw-semibold extra-small text-dark">
-                    Active Shift
-                  </span>
-                </div>
-
-                <p className="extra-small text-muted mb-0">
-                  Ready to process assigned tasks.
-                </p>
-              </div>
-            </div>
-          </aside>
-
-          {/* Main Content Viewport */}
-          <section className="col-lg-10 dashboard-content admin-content agent-content p-3 p-md-4">
-            <Outlet />
-          </section>
+    <main className="myn-agent-shell">
+      <aside className="myn-agent-sidebar">
+        <div className="myn-agent-brand">
+          <span className="myn-agent-brand-icon" aria-hidden="true">
+            <i className="bi bi-truck" />
+          </span>
+          <div>
+            <h2 className="myn-agent-brand-title">Field Ops</h2>
+            <p className="myn-agent-brand-sub">Manage assigned tasks</p>
+          </div>
         </div>
-      </div>
+
+        <div className="myn-agent-nav-label">Navigation</div>
+
+        <nav className="myn-agent-nav" aria-label="Agent navigation">
+          {visibleNavItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) =>
+                `myn-agent-nav-link${isActive ? " active" : ""}`
+              }
+            >
+              <i className={item.icon} aria-hidden="true" />
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="myn-agent-status-box">
+          <div className="myn-agent-status-row">
+            <span className="myn-agent-status-dot" aria-hidden="true" />
+            <span>Active Shift</span>
+          </div>
+          <p className="myn-agent-status-sub">
+            Ready to process assigned tasks.
+          </p>
+        </div>
+      </aside>
+
+      <section className="myn-agent-content">
+        <Outlet />
+      </section>
     </main>
   );
 };

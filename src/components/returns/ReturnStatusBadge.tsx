@@ -4,9 +4,10 @@ import type {
   ReturnRequestStatus,
 } from "../../types/returnRequest";
 import {
-  getPickupStatusBadgeClass,
-  getQualityCheckBadgeClass,
-  getReturnStatusBadgeClass,
+  formatReturnLabel,
+  getPickupStatusCustomBadgeClass,
+  getQualityCheckCustomBadgeClass,
+  getReturnStatusCustomBadgeClass,
 } from "../../utils/returnWorkflowUtils";
 
 export type ReturnRefundStatus =
@@ -43,48 +44,37 @@ export type ReturnStatusBadgeProps =
       status?: ReturnRefundStatus | null;
     };
 
-const formatStatusLabel = (status?: string | null): string => {
-  if (!status) {
-    return "-";
-  }
-
-  return status
-    .replace(/_/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-};
-
-const getRefundStatusBadgeClass = (
+const getRefundStatusCustomBadgeClass = (
   status?: ReturnRefundStatus | null,
 ): string => {
   switch (status) {
     case "COMPLETED":
     case "SETTLED":
     case "REFUNDED":
-      return "text-bg-success";
+      return "mr-badge--success";
 
     case "PROCESSING":
     case "INITIATED":
-      return "text-bg-info";
+      return "mr-badge--info";
 
     case "PENDING":
     case "PENDING_REVIEW":
     case "QUEUED":
-      return "text-bg-primary";
+      return "mr-badge--primary";
 
     case "FAILED":
     case "REJECTED":
-      return "text-bg-danger";
+      return "mr-badge--danger";
 
     case "MANUAL_REVIEW":
-      return "text-bg-warning";
+      return "mr-badge--warning";
 
     case "CANCELLED":
-      return "text-bg-secondary";
+      return "mr-badge--secondary";
 
     case "NOT_STARTED":
     default:
-      return "text-bg-light border";
+      return "mr-badge--neutral";
   }
 };
 
@@ -92,22 +82,22 @@ const ReturnStatusBadge = (props: ReturnStatusBadgeProps) => {
   const getBadgeClass = (): string => {
     switch (props.type) {
       case "RETURN":
-        return getReturnStatusBadgeClass(props.status);
+        return getReturnStatusCustomBadgeClass(props.status);
 
       case "PICKUP":
-        return getPickupStatusBadgeClass(props.status);
+        return getPickupStatusCustomBadgeClass(props.status);
 
       case "QC":
-        return getQualityCheckBadgeClass(props.status);
+        return getQualityCheckCustomBadgeClass(props.status);
 
       case "REFUND":
-        return getRefundStatusBadgeClass(props.status);
+        return getRefundStatusCustomBadgeClass(props.status);
     }
   };
 
   return (
-    <span className={`badge ${getBadgeClass()}`}>
-      {formatStatusLabel(props.status)}
+    <span className={`mr-badge ${getBadgeClass()}`}>
+      {formatReturnLabel(props.status)}
     </span>
   );
 };

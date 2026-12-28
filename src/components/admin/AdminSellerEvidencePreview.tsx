@@ -1,7 +1,8 @@
 import type {
   SellerReturnDispute,
-  SellerReturnDisputeEvidence
+  SellerReturnDisputeEvidence,
 } from "../../types/sellerReturnDispute";
+import "../../styles/adminPortal.css";
 
 type AdminSellerEvidencePreviewProps = {
   dispute: SellerReturnDispute;
@@ -23,27 +24,30 @@ const isImageEvidence = (evidence: SellerReturnDisputeEvidence): boolean => {
 };
 
 const AdminSellerEvidencePreview = ({
-  dispute
+  dispute,
 }: AdminSellerEvidencePreviewProps) => {
   const evidenceList = dispute.sellerEvidence ?? [];
 
   if (evidenceList.length === 0 && !dispute.sellerAdditionalRemarks) {
     return (
-      <div className="alert alert-light border small mb-0">
+      <div className="myn-admin-note">
         No seller evidence has been submitted yet.
       </div>
     );
   }
 
   return (
-    <div className="border rounded-4 p-3 bg-light">
-      <h6 className="fw-bold mb-2">Seller Re-review Evidence</h6>
+    <div className="myn-subpanel">
+      <h3 className="myn-subpanel-title">Seller Re-review Evidence</h3>
 
       {dispute.sellerAdditionalRemarks ? (
-        <div className="alert alert-success small mb-3">
+        <div
+          className="myn-admin-note is-success"
+          style={{ marginBottom: evidenceList.length > 0 ? 12 : 0 }}
+        >
           <strong>Seller Response:</strong> {dispute.sellerAdditionalRemarks}
           {dispute.sellerRespondedAt ? (
-            <div className="text-muted mt-1">
+            <div className="myn-seller-cell-meta" style={{ marginTop: 4 }}>
               Submitted:{" "}
               {new Date(dispute.sellerRespondedAt).toLocaleString("en-IN")}
             </div>
@@ -52,18 +56,24 @@ const AdminSellerEvidencePreview = ({
       ) : null}
 
       {evidenceList.length > 0 ? (
-        <div className="d-flex flex-column gap-3">
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {evidenceList.map((evidence) => (
-            <div className="border rounded-3 bg-white p-2" key={evidence.id}>
-              <div className="d-flex flex-column flex-md-row justify-content-between gap-2 small">
-                <div className="min-w-0">
-                  <div className="fw-semibold text-truncate">
-                    {evidence.fileName}
-                  </div>
-                  <div className="text-muted">
-                    {evidence.fileType ?? "Evidence"} ·{" "}
+            <div className="myn-evidence-item" key={evidence.id}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  flexWrap: "wrap",
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <p className="myn-seller-cell-title">{evidence.fileName}</p>
+                  <p className="myn-seller-cell-meta">
+                    {evidence.fileType ?? "Evidence"} &middot;{" "}
                     {new Date(evidence.uploadedAt).toLocaleString("en-IN")}
-                  </div>
+                  </p>
                 </div>
 
                 {evidence.fileUrl ? (
@@ -71,27 +81,29 @@ const AdminSellerEvidencePreview = ({
                     href={evidence.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-sm btn-outline-primary align-self-start"
+                    className="myn-seller-btn-outline"
+                    title="View evidence in a new tab"
+                    style={{
+                      padding: "5px 10px",
+                      fontSize: 11,
+                      textDecoration: "none",
+                    }}
                   >
                     View
-                    <i className="bi bi-box-arrow-up-right ms-1" />
+                    <i
+                      className="bi bi-box-arrow-up-right"
+                      aria-hidden="true"
+                    />
                   </a>
                 ) : null}
               </div>
 
               {evidence.fileUrl && isImageEvidence(evidence) ? (
-                <div className="mt-2">
-                  <img
-                    src={evidence.fileUrl}
-                    alt={evidence.fileName || "Evidence thumbnail"}
-                    className="img-thumbnail"
-                    style={{
-                      maxWidth: 220,
-                      maxHeight: 160,
-                      objectFit: "cover"
-                    }}
-                  />
-                </div>
+                <img
+                  src={evidence.fileUrl}
+                  alt={evidence.fileName || "Evidence thumbnail"}
+                  className="myn-evidence-thumb"
+                />
               ) : null}
             </div>
           ))}

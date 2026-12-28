@@ -4,12 +4,10 @@ interface LoaderProps {
 
 const Loader = ({ message = "Loading..." }: LoaderProps) => {
   return (
-    <div className="loader-wrapper text-center py-5">
-      <div className="spinner-border text-primary mb-3" role="status">
-        <span className="visually-hidden">{message}</span>
-      </div>
-
-      <p className="text-muted mb-0">{message}</p>
+    <div className="se-loader" role="status" aria-live="polite">
+      <div className="se-loader__spinner" />
+      <span className="se-loader__srOnly">{message}</span>
+      <p className="se-loader__message">{message}</p>
     </div>
   );
 };

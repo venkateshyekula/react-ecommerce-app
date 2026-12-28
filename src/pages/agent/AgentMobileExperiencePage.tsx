@@ -16,6 +16,7 @@ import type {
   AgentMobileFilters,
   AgentMobileTaskUpdatePayload,
 } from "../../types/agentMobileExperience";
+import "../../components/agent/AgentLayout.css";
 
 const defaultFilters: AgentMobileFilters = {
   searchText: "",
@@ -253,156 +254,139 @@ const AgentMobileExperiencePage = () => {
 
   if (isLoading) {
     return (
-      <main className="agent-mobile-experience-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading mobile agent tasks..." />
-        </div>
-      </main>
+      <div className="myn-agent-panel">
+        <Loader message="Loading mobile agent tasks..." />
+      </div>
     );
   }
 
   if (!dashboardData) {
     return (
-      <main className="agent-mobile-experience-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <EmptyState
-            title="Agent mobile dashboard unavailable"
-            message="Assigned agent tasks could not be loaded."
-            iconClassName="bi bi-phone text-primary"
-          />
-        </section>
-      </main>
+      <div className="myn-agent-panel">
+        <EmptyState
+          title="Agent mobile dashboard unavailable"
+          message="Assigned agent tasks could not be loaded."
+          iconClassName="bi bi-phone"
+        />
+      </div>
     );
   }
 
   return (
-    <main className="agent-mobile-experience-page bg-light min-vh-100">
-      <section className="bg-white border-bottom sticky-top z-1">
-        <div className="container-fluid py-3">
-          <span className="badge rounded-pill text-bg-primary mb-2">
-            Phase 12X.1
-          </span>
+    <section>
+      <header className="myn-agent-mobile-head">
+        <div>
+          <h1 className="myn-agent-page-title">Agent Mobile Experience</h1>
+          <p className="myn-agent-page-sub">
+            Mobile-first task workflow with coordinates, proof uploads, OTP,
+            failure reporting, and notifications.
+          </p>
+        </div>
 
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h1 className="h4 fw-bold mb-1">Agent Mobile Experience</h1>
-              <p className="text-muted small mb-0">
-                Mobile-first task workflow with coordinates, proof uploads, OTP,
-                failure reporting, and notifications.
-              </p>
-            </div>
-
-            <div className="d-flex flex-wrap gap-2">
-              {notificationPermission !== "unsupported" &&
-                notificationPermission !== "granted" && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-primary btn-sm"
-                    disabled={Boolean(savingTaskId)}
-                    onClick={() => void handleEnableNotifications()}
-                  >
-                    <i className="bi bi-bell me-2" aria-hidden="true" />
-                    Enable Notifications
-                  </button>
-                )}
-
+        <div className="myn-agent-actions-row">
+          {notificationPermission !== "unsupported" &&
+            notificationPermission !== "granted" && (
               <button
                 type="button"
-                className="btn btn-outline-secondary btn-sm"
+                className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-outline"
                 disabled={Boolean(savingTaskId)}
-                onClick={() => void loadDashboard()}
+                onClick={() => void handleEnableNotifications()}
               >
-                <i className="bi bi-arrow-clockwise me-2" aria-hidden="true" />
-                Refresh
+                <i className="bi bi-bell" aria-hidden="true" />
+                Enable Notifications
               </button>
+            )}
+
+          <button
+            type="button"
+            className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-outline"
+            disabled={Boolean(savingTaskId)}
+            onClick={() => void loadDashboard()}
+          >
+            <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      {isFieldAgent ? (
+        <div className="myn-agent-panel" style={{ marginBottom: 16 }}>
+          <div className="myn-agent-kpi-head" style={{ alignItems: "center" }}>
+            <div>
+              <span className="myn-agent-kpi-label">Logged-in agent</span>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#282c3f" }}>
+                {authenticatedUser?.name || "Field Agent"}
+              </div>
             </div>
+
+            <span className="myn-agent-pill is-muted myn-agent-mono">
+              {authenticatedAgentId || "Agent ID unavailable"}
+            </span>
           </div>
         </div>
-      </section>
+      ) : (
+        <div className="myn-agent-panel" style={{ marginBottom: 16 }}>
+          <label htmlFor="agentIdFilterInput" className="myn-agent-label">
+            Agent ID Filter
+          </label>
 
-      <section className="container-fluid py-3">
-        {isFieldAgent ? (
-          <div className="bg-white border rounded-4 p-3 mb-3 shadow-sm">
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <div>
-                <div className="small text-muted">Logged-in agent</div>
-                <div className="fw-semibold">
-                  {authenticatedUser?.name || "Field Agent"}
-                </div>
-              </div>
+          <div className="myn-agent-inline-filter">
+            <input
+              id="agentIdFilterInput"
+              className="myn-agent-input"
+              value={agentIdInput}
+              placeholder="Example: RPP-001 or DLA-001"
+              disabled={Boolean(savingTaskId)}
+              onChange={(event) => setAgentIdInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  void handleAgentFilterApply();
+                }
+              }}
+            />
 
-              <span className="badge text-bg-light border font-monospace">
-                {authenticatedAgentId || "Agent ID unavailable"}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="bg-white border rounded-4 p-3 mb-3 shadow-sm">
-            <label
-              htmlFor="agentIdFilterInput"
-              className="form-label fw-semibold"
+            <button
+              type="button"
+              className="myn-agent-btn myn-agent-btn-primary"
+              disabled={Boolean(savingTaskId)}
+              onClick={() => void handleAgentFilterApply()}
             >
-              Agent ID Filter
-            </label>
-
-            <div className="input-group">
-              <input
-                id="agentIdFilterInput"
-                className="form-control"
-                value={agentIdInput}
-                placeholder="Example: RPP-001 or DLA-001"
-                disabled={Boolean(savingTaskId)}
-                onChange={(event) => setAgentIdInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    void handleAgentFilterApply();
-                  }
-                }}
-              />
-
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={Boolean(savingTaskId)}
-                onClick={() => void handleAgentFilterApply()}
-              >
-                Apply
-              </button>
-            </div>
-
-            <div className="form-text">
-              Leave blank to show all tasks. Manual filtering is available only
-              for non-field-agent roles.
-            </div>
+              Apply
+            </button>
           </div>
-        )}
 
-        <AgentMobileSummaryCards summary={dashboardData.summary} />
+          <div className="myn-agent-helper-text">
+            Leave blank to show all tasks. Manual filtering is available only
+            for non-field-agent roles.
+          </div>
+        </div>
+      )}
 
-        <AgentMobileTaskFilters filters={filters} onChange={setFilters} />
+      <AgentMobileSummaryCards summary={dashboardData.summary} />
 
-        {filteredTasks.length === 0 ? (
+      <AgentMobileTaskFilters filters={filters} onChange={setFilters} />
+
+      {filteredTasks.length === 0 ? (
+        <div className="myn-agent-panel">
           <EmptyState
             title="No mobile tasks found"
             message="No assigned tasks match the selected filters."
-            iconClassName="bi bi-phone text-primary"
+            iconClassName="bi bi-phone"
           />
-        ) : (
-          <div className="row">
-            <div className="col-12 col-xl-8 mx-auto">
-              {filteredTasks.map((task) => (
-                <AgentMobileTaskCard
-                  key={task.id || task.taskId}
-                  task={task}
-                  disabled={Boolean(savingTaskId) && savingTaskId !== task.id}
-                  onUpdateStatus={handleTaskUpdate}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-    </main>
+        </div>
+      ) : (
+        <div className="myn-agent-mobile-tasks">
+          {filteredTasks.map((task) => (
+            <AgentMobileTaskCard
+              key={task.id || task.taskId}
+              task={task}
+              disabled={Boolean(savingTaskId) && savingTaskId !== task.id}
+              onUpdateStatus={handleTaskUpdate}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
 };
 

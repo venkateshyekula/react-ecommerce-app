@@ -3,13 +3,28 @@ import AgentRouteClusterCard from "../../components/admin/AgentRouteClusterCard"
 import AgentRoutePlanningSummaryCards from "../../components/admin/AgentRoutePlanningSummaryCards";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { agentRoutePlanningService } from "../../services/agentRoutePlanningService";
 import type { AgentRoutePlanningDashboardData } from "../../types/agentRoutePlanning";
 import type { AgentTaskType } from "../../types/agentAssignment";
+import "../../styles/adminPortal.css";
 
 type TaskTypeFilter = "ALL" | AgentTaskType | "MIXED";
 type AssignmentFilter = "ALL" | "UNASSIGNED" | "ASSIGNED";
+
+const routeTaskTypeOptions = [
+  { value: "ALL", label: "All Types" },
+  { value: "RETURN_PICKUP", label: "Return Pickup" },
+  { value: "ORDER_DELIVERY", label: "Order Delivery" },
+  { value: "MIXED", label: "Mixed" },
+];
+
+const routeAssignmentOptions = [
+  { value: "ALL", label: "All Tasks" },
+  { value: "UNASSIGNED", label: "Has Unassigned Tasks" },
+  { value: "ASSIGNED", label: "Has Assigned Tasks" },
+];
 
 const AdminAgentRoutePlanningPage = () => {
   const { showToast } = useToast();
@@ -83,25 +98,21 @@ const AdminAgentRoutePlanningPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-agent-route-planning-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading route planning dashboard..." />
-        </div>
-      </main>
+      <div className="myn-admin-page">
+        <Loader message="Loading route planning dashboard..." />
+      </div>
     );
   }
 
   if (!dashboardData) {
     return (
-      <main className="admin-agent-route-planning-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <EmptyState
-            title="Route planning unavailable"
-            message="Agent route planning data could not be loaded."
-            iconClassName="bi bi-diagram-3 text-primary"
-          />
-        </section>
-      </main>
+      <div className="myn-admin-page">
+        <EmptyState
+          title="Route planning unavailable"
+          message="Agent route planning data could not be loaded."
+          iconClassName="bi bi-diagram-3"
+        />
+      </div>
     );
   }
 
@@ -111,118 +122,103 @@ const AdminAgentRoutePlanningPage = () => {
     assignmentFilter !== "ALL";
 
   return (
-    <main className="admin-agent-route-planning-page bg-light min-vh-100">
-      {/* Header Section */}
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-            <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-                <div>
-            <h1 className="fw-bold mb-1">
-              Agent Route Planning + Pincode Clustering
-            </h1>
-            <p className="text-muted mb-0">
-              Group pickup and delivery tasks by pincode, identify nearby tasks,
-              and suggest best-fit agents based on capacity and service area.
-            </p>
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Agent Route Planning + Pincode Clustering
+          </h1>
+          <p className="myn-admin-page-sub">
+            Group pickup and delivery tasks by pincode, identify nearby tasks,
+            and suggest best-fit agents based on capacity and service area.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
+
+      <AgentRoutePlanningSummaryCards summary={dashboardData.summary} />
+
+      <div className="myn-admin-panel">
+        <div className="myn-admin-filter-grid">
+          <div>
+            <label className="myn-admin-label" htmlFor="routeSearch">
+              Search
+            </label>
+            <input
+              id="routeSearch"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search pincode, city, task, customer, agent..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="routeTaskType">
+              Task Type
+            </label>
+            <ResponsiveDropdown
+              id="routeTaskType"
+              value={taskTypeFilter}
+              options={routeTaskTypeOptions}
+              onChange={(value) => setTaskTypeFilter(value as TaskTypeFilter)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="routeAssignment">
+              Assignment
+            </label>
+            <ResponsiveDropdown
+              id="routeAssignment"
+              value={assignmentFilter}
+              options={routeAssignmentOptions}
+              onChange={(value) =>
+                setAssignmentFilter(value as AssignmentFilter)
+              }
+            />
+          </div>
+
           <button
             type="button"
-            className="btn btn-outline-secondary btn-sm mb-1 support-agent-header-btn align-self-lg-start"
-            onClick={() => void loadDashboard()}
+            className="myn-admin-btn myn-admin-btn-secondary"
+            disabled={!isFilterActive}
+            title="Reset Filters"
+            aria-label="Reset Filters"
+            onClick={() => {
+              setSearchText("");
+              setTaskTypeFilter("ALL");
+              setAssignmentFilter("ALL");
+            }}
           >
-            <i className="bi bi-arrow-clockwise me-2" />
-            Refresh
+            <i className="bi bi-x-circle" aria-hidden="true" />
+            Clear
           </button>
-                
-            </div>
         </div>
-      </section>
+      </div>
 
-      {/* Main Content */}
-      <section className="container-fluid py-4">
-        <AgentRoutePlanningSummaryCards summary={dashboardData.summary} />
-
-        {/* Filters Bar */}
-        <div className="bg-white border rounded-3 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-12 col-lg-5">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search pincode, city, task, customer, agent..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-12 col-md-5 col-lg-3">
-              <label className="form-label fw-semibold">Task Type</label>
-              <select
-                className="form-select"
-                value={taskTypeFilter}
-                onChange={(event) =>
-                  setTaskTypeFilter(event.target.value as TaskTypeFilter)
-                }
-              >
-                <option value="ALL">All Types</option>
-                <option value="RETURN_PICKUP">Return Pickup</option>
-                <option value="ORDER_DELIVERY">Order Delivery</option>
-                <option value="MIXED">Mixed</option>
-              </select>
-            </div>
-
-            <div className="col-12 col-md-5 col-lg-3">
-              <label className="form-label fw-semibold">Assignment</label>
-              <select
-                className="form-select"
-                value={assignmentFilter}
-                onChange={(event) =>
-                  setAssignmentFilter(event.target.value as AssignmentFilter)
-                }
-              >
-                <option value="ALL">All Tasks</option>
-                <option value="UNASSIGNED">Has Unassigned Tasks</option>
-                <option value="ASSIGNED">Has Assigned Tasks</option>
-              </select>
-            </div>
-
-            <div className="col-12 col-md-2 col-lg-1 d-flex justify-content-md-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!isFilterActive}
-                title="Reset Filters"
-                aria-label="Reset Filters"
-                onClick={() => {
-                  setSearchText("");
-                  setTaskTypeFilter("ALL");
-                  setAssignmentFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+      {filteredClusters.length === 0 ? (
+        <EmptyState
+          title="No route clusters found"
+          message="No pickup or delivery clusters match the selected filters."
+          iconClassName="bi bi-diagram-3"
+        />
+      ) : (
+        <div className="myn-admin-card-grid">
+          {filteredClusters.map((cluster) => (
+            <AgentRouteClusterCard key={cluster.clusterId} cluster={cluster} />
+          ))}
         </div>
-
-        {/* Clusters List */}
-        {filteredClusters.length === 0 ? (
-          <EmptyState
-            title="No route clusters found"
-            message="No pickup or delivery clusters match the selected filters."
-            iconClassName="bi bi-diagram-3 text-primary"
-          />
-        ) : (
-          <div className="row g-3">
-            {filteredClusters.map((cluster) => (
-              <div className="col-12 col-xl-6" key={cluster.clusterId}>
-                <AgentRouteClusterCard cluster={cluster} />
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
+      )}
+    </div>
   );
 };
 

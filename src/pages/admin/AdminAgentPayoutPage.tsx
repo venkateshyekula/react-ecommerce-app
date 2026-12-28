@@ -3,6 +3,7 @@ import AgentPayoutSummaryCards from "../../components/admin/AgentPayoutSummaryCa
 import AgentPayoutTable from "../../components/admin/AgentPayoutTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { agentPayoutService } from "../../services/agentPayoutService";
 import type {
@@ -11,9 +12,26 @@ import type {
   AgentPayoutRow,
 } from "../../types/agentPayout";
 import type { AgentType } from "../../types/agentAssignment";
+import "../../styles/adminPortal.css";
 
 type AgentTypeFilter = "ALL" | AgentType | "UNKNOWN";
 type RiskFilter = "ALL" | AgentPayoutRiskLevel;
+
+const agentTypeOptions = [
+  { value: "ALL", label: "All" },
+  { value: "PICKUP_AGENT", label: "Pickup Agent" },
+  { value: "DELIVERY_AGENT", label: "Delivery Agent" },
+  { value: "LOGISTICS_AGENT", label: "Logistics Agent" },
+  { value: "BOTH", label: "Both" },
+  { value: "UNKNOWN", label: "Unknown" },
+];
+
+const riskLevelOptions = [
+  { value: "ALL", label: "All" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+];
 
 const AdminAgentPayoutPage = () => {
   const { showToast } = useToast();
@@ -90,7 +108,7 @@ const AdminAgentPayoutPage = () => {
         row,
         periodStart: periodStart.toISOString(),
         periodEnd: periodEnd.toISOString(),
-        remarks: "Generated from Phase 12O.9 agent payout dashboard.",
+        remarks: "Generated from agent payout dashboard.",
       });
 
       showToast(
@@ -116,171 +134,138 @@ const AdminAgentPayoutPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-agent-payout-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading agent payout dashboard..." />
-        </div>
-      </main>
+      <div className="myn-admin-page">
+        <Loader message="Loading agent payout dashboard..." />
+      </div>
     );
   }
 
   if (!dashboardData) {
     return (
-      <main className="admin-agent-payout-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <EmptyState
-            title="Payout dashboard unavailable"
-            message="Agent payout dashboard data could not be loaded."
-            iconClassName="bi bi-wallet2 text-primary"
-          />
-        </section>
-      </main>
+      <div className="myn-admin-page">
+        <EmptyState
+          title="Payout dashboard unavailable"
+          message="Agent payout dashboard data could not be loaded."
+          iconClassName="bi bi-wallet2"
+        />
+      </div>
     );
   }
 
   return (
-    <main className="admin-agent-payout-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1 fs-3">
-                Agent Payout + Incentive Calculation
-              </h1>
-              <p className="text-muted mb-0">
-                Calculate payout for pickup, delivery, and logistics agents
-                based on completed tasks, SLA bonus, proof verification, and
-                penalties.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline-secondary btn-sm mb-1 align-self-lg-start"
-              onClick={() => void loadDashboard()}
-            >
-              <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
-              Refresh
-            </button>
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Agent Payout + Incentive Calculation
+          </h1>
+          <p className="myn-admin-page-sub">
+            Calculate payout for pickup, delivery, and logistics agents based on
+            completed tasks, SLA bonus, proof verification, and penalties.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
+
+      <div
+        className="myn-admin-assigned-box"
+        style={{ marginBottom: 20, lineHeight: 1.6 }}
+      >
+        <strong>Active Incentive Rule:</strong> {dashboardData.activeRule.name}{" "}
+        · Pickup{" "}
+        {agentPayoutService.formatCurrency(
+          dashboardData.activeRule.pickupCompletionAmount,
+        )}{" "}
+        · Delivery{" "}
+        {agentPayoutService.formatCurrency(
+          dashboardData.activeRule.deliveryCompletionAmount,
+        )}{" "}
+        · SLA Bonus{" "}
+        {agentPayoutService.formatCurrency(
+          dashboardData.activeRule.slaBonusAmount,
+        )}{" "}
+        · Proof Bonus{" "}
+        {agentPayoutService.formatCurrency(
+          dashboardData.activeRule.proofVerifiedBonusAmount,
+        )}{" "}
+        · Rejection Penalty{" "}
+        {agentPayoutService.formatCurrency(
+          dashboardData.activeRule.proofRejectedPenaltyAmount,
+        )}
+      </div>
+
+      <AgentPayoutSummaryCards summary={dashboardData.summary} />
+
+      <div className="myn-admin-panel">
+        <div className="myn-admin-filter-grid">
+          <div>
+            <label htmlFor="payout-search-input" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="payout-search-input"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search agent name, ID, phone, email..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
-        </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <div className="alert alert-light border small shadow-sm mb-4">
-          <strong>Active Incentive Rule:</strong>{" "}
-          {dashboardData.activeRule.name} · Pickup{" "}
-          {agentPayoutService.formatCurrency(
-            dashboardData.activeRule.pickupCompletionAmount,
-          )}{" "}
-          · Delivery{" "}
-          {agentPayoutService.formatCurrency(
-            dashboardData.activeRule.deliveryCompletionAmount,
-          )}{" "}
-          · SLA Bonus{" "}
-          {agentPayoutService.formatCurrency(
-            dashboardData.activeRule.slaBonusAmount,
-          )}{" "}
-          · Proof Bonus{" "}
-          {agentPayoutService.formatCurrency(
-            dashboardData.activeRule.proofVerifiedBonusAmount,
-          )}{" "}
-          · Rejection Penalty{" "}
-          {agentPayoutService.formatCurrency(
-            dashboardData.activeRule.proofRejectedPenaltyAmount,
-          )}
-        </div>
-
-        <AgentPayoutSummaryCards summary={dashboardData.summary} />
-
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-5">
-              <label
-                htmlFor="payout-search-input"
-                className="form-label fw-semibold"
-              >
-                Search
-              </label>
-              <input
-                id="payout-search-input"
-                className="form-control"
-                value={searchText}
-                placeholder="Search agent name, ID, phone, email..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label
-                htmlFor="agent-type-filter"
-                className="form-label fw-semibold"
-              >
-                Agent Type
-              </label>
-              <select
-                id="agent-type-filter"
-                className="form-select"
-                value={agentTypeFilter}
-                onChange={(event) =>
-                  setAgentTypeFilter(event.target.value as AgentTypeFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="PICKUP_AGENT">Pickup Agent</option>
-                <option value="DELIVERY_AGENT">Delivery Agent</option>
-                <option value="LOGISTICS_AGENT">Logistics Agent</option>
-                <option value="BOTH">Both</option>
-                <option value="UNKNOWN">Unknown</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label
-                htmlFor="risk-level-filter"
-                className="form-label fw-semibold"
-              >
-                Risk Level
-              </label>
-              <select
-                id="risk-level-filter"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-              </select>
-            </div>
-
-            <div className="col-lg-1 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100 w-lg-auto"
-                aria-label="Reset filters"
-                disabled={!hasActiveFilters}
-                onClick={() => {
-                  setSearchText("");
-                  setAgentTypeFilter("ALL");
-                  setRiskFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle" aria-hidden="true" />
-              </button>
-            </div>
+          <div>
+            <label htmlFor="agent-type-filter" className="myn-admin-label">
+              Agent Type
+            </label>
+            <ResponsiveDropdown
+              id="agent-type-filter"
+              value={agentTypeFilter}
+              options={agentTypeOptions}
+              onChange={(value) => setAgentTypeFilter(value as AgentTypeFilter)}
+            />
           </div>
-        </div>
 
-        <AgentPayoutTable
-          rows={filteredRows}
-          isSavingAgentId={savingAgentId}
-          onGeneratePayout={handleGeneratePayout}
-        />
-      </section>
-    </main>
+          <div>
+            <label htmlFor="risk-level-filter" className="myn-admin-label">
+              Risk Level
+            </label>
+            <ResponsiveDropdown
+              id="risk-level-filter"
+              value={riskFilter}
+              options={riskLevelOptions}
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-secondary"
+            aria-label="Reset filters"
+            disabled={!hasActiveFilters}
+            onClick={() => {
+              setSearchText("");
+              setAgentTypeFilter("ALL");
+              setRiskFilter("ALL");
+            }}
+          >
+            <i className="bi bi-x-circle" aria-hidden="true" />
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <AgentPayoutTable
+        rows={filteredRows}
+        isSavingAgentId={savingAgentId}
+        onGeneratePayout={handleGeneratePayout}
+      />
+    </div>
   );
 };
 

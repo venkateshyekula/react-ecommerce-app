@@ -9,7 +9,7 @@ import {
 import AccountLayout from "../components/layout/AccountLayout";
 import TwoStepOtpModal, { type OtpTargetField } from "../components/profile/TwoStepOtpModal";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import type { UpdateProfilePayload, UserGender } from "../types/auth";
 
 const NOT_ADDED = "- not added -";
@@ -66,7 +66,7 @@ const toIsoDate = (year: number, monthIndex: number, day: number): string => {
 
 const ProfilePage = () => {
   const { currentUser, updateProfile } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);

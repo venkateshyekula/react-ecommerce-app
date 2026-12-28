@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { supportService } from "../../services/supportService";
 import type { Order, OrderStatus } from "../../types/order";
 import { formatCurrency } from "../../utils/currencyFormatter";
-import {
-  canReturnOrder,
-  getOrderStatusBadgeClass
-} from "../../utils/orderUtils";
+import { canReturnOrder } from "../../utils/orderUtils";
 
 const supportEditableStatuses: OrderStatus[] = [
   "Order Placed",
@@ -15,8 +12,45 @@ const supportEditableStatuses: OrderStatus[] = [
   "Shipped",
   "Out for Delivery",
   "Delivered",
-  "Returned"
+  "Returned",
 ];
+
+const getOrderPillClass = (status: string): string => {
+  const normalized = status.toUpperCase();
+  if (normalized.includes("DELIVERED") || normalized.includes("COMPLETED")) {
+    return "myn-sup-pill myn-sup-pill--teal";
+  }
+  if (
+    normalized.includes("CANCEL") ||
+    normalized.includes("FAILED") ||
+    normalized.includes("REJECT")
+  ) {
+    return "myn-sup-pill myn-sup-pill--pink";
+  }
+  if (
+    normalized.includes("RETURN") ||
+    normalized.includes("PENDING") ||
+    normalized.includes("PROCESS")
+  ) {
+    return "myn-sup-pill myn-sup-pill--amber";
+  }
+  return "myn-sup-pill";
+};
+
+const statusFilterOptions = [
+  { value: "", label: "All Statuses" },
+  ...supportEditableStatuses.map((status) => ({
+    value: status,
+    label: status,
+  })),
+  { value: "Cancelled", label: "Cancelled" },
+  { value: "Return Requested", label: "Return Requested" },
+];
+
+const editableStatusOptions = supportEditableStatuses.map((status) => ({
+  value: status,
+  label: status,
+}));
 
 const SupportOrdersPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -111,61 +145,69 @@ const SupportOrdersPage = () => {
 
   return (
     <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div className="myn-sup-page-header">
         <div>
-          <h1 className="fw-bold mb-1">Orders Help</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-sup-page-title">Orders Help</h1>
+          <p className="myn-sup-page-subtitle">
             Assist customers with order tracking, returns, and cancellations.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadOrders()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-sup-btn"
+          onClick={() => void loadOrders()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
+        </button>
       </div>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
-          {errorMessage}
+        <div
+          className="myn-sup-notice myn-sup-notice--danger myn-sup-mb-3"
+          role="alert"
+        >
+          <i className="bi bi-exclamation-circle" aria-hidden="true" />
+          <span>{errorMessage}</span>
         </div>
       ) : null}
 
-      <div className="support-panel-card mb-4">
-        <div className="row g-3">
-          <div className="col-md-8">
+      <div className="myn-sup-toolbar">
+        <div className="myn-sup-filter-grid">
+          <div className="myn-sup-field">
+            <label htmlFor="sup-orders-search" className="myn-sup-label">
+              Search Orders
+            </label>
             <input
-              className="form-control"
+              id="sup-orders-search"
+              className="myn-sup-input"
               placeholder="Search by order ID, customer name, or mobile..."
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
             />
           </div>
 
-          <div className="col-md-4">
-            <select
-              className="form-select"
+          <div className="myn-sup-field">
+            <label className="myn-sup-label">Status</label>
+            <ResponsiveDropdown
+              options={statusFilterOptions}
               value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as OrderStatus | "")
-              }
-            >
-              <option value="">All Statuses</option>
-              {supportEditableStatuses.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-              <option value="Cancelled">Cancelled</option>
-              <option value="Return Requested">Return Requested</option>
-            </select>
+              onChange={(val) => setStatusFilter(val as OrderStatus | "")}
+              placeholder="All Statuses"
+            />
           </div>
         </div>
       </div>
 
-      <div className="support-panel-card">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+      <div className="myn-sup-panel">
+        <div className="myn-sup-panel-head">
+          <h2 className="myn-sup-panel-title">Orders</h2>
+          <span className="myn-sup-pill">{filteredOrders.length} total</span>
+        </div>
+
+        <div className="myn-sup-table-wrap">
+          <table className="myn-sup-table">
             <thead>
               <tr>
                 <th>Order</th>
@@ -178,87 +220,89 @@ const SupportOrdersPage = () => {
             </thead>
 
             <tbody>
-              {filteredOrders.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    <h6 className="fw-semibold mb-1">{order.orderId}</h6>
-                    <p className="small text-muted mb-0">
-                      {new Intl.DateTimeFormat("en-IN", {
-                        dateStyle: "medium"
-                      }).format(new Date(order.orderDate))}
-                    </p>
-                  </td>
+              {filteredOrders.map((order) => {
+                const isStatusLocked =
+                  updatingOrderId === order.orderId ||
+                  order.orderStatus === "Cancelled" ||
+                  order.orderStatus === "Returned";
 
-                  <td>
-                    <h6 className="fw-semibold mb-1">
-                      {order.deliveryAddress.fullName}
-                    </h6>
-                    <p className="small text-muted mb-0">
-                      {order.deliveryAddress.mobile}
-                    </p>
-                  </td>
+                return (
+                  <tr key={order.id}>
+                    <td>
+                      <p className="myn-sup-meta-primary">{order.orderId}</p>
+                      <p className="myn-sup-meta-secondary">
+                        {new Intl.DateTimeFormat("en-IN", {
+                          dateStyle: "medium",
+                        }).format(new Date(order.orderDate))}
+                      </p>
+                    </td>
 
-                  <td>
-                    <span
-                      className={`badge ${getOrderStatusBadgeClass(
-                        order.orderStatus
-                      )}`}
-                    >
-                      {order.orderStatus}
-                    </span>
-                  </td>
+                    <td>
+                      <p className="myn-sup-meta-primary">
+                        {order.deliveryAddress.fullName}
+                      </p>
+                      <p className="myn-sup-meta-secondary">
+                        {order.deliveryAddress.mobile}
+                      </p>
+                    </td>
 
-                  <td>{formatCurrency(order.totalAmount)}</td>
-                  <td>{order.paymentMethod}</td>
+                    <td>
+                      <span className={getOrderPillClass(order.orderStatus)}>
+                        {order.orderStatus}
+                      </span>
+                    </td>
 
-                  <td>
-                    <div className="d-flex flex-column gap-2">
-                      <select
-                        className="form-select support-order-status-select"
-                        value={order.orderStatus}
-                        disabled={
-                          updatingOrderId === order.orderId ||
-                          order.orderStatus === "Cancelled" ||
-                          order.orderStatus === "Returned"
-                        }
-                        onChange={(event) =>
-                          void handleStatusChange(
-                            order,
-                            event.target.value as OrderStatus
-                          )
-                        }
-                      >
+                    <td className="myn-sup-table-strong">
+                      {formatCurrency(order.totalAmount)}
+                    </td>
 
-                        {supportEditableStatuses.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
+                    <td>{order.paymentMethod}</td>
 
-                      {order.orderStatus === "Return Requested" ||
-                      canReturnOrder(order.orderStatus) ? (
-                        <Button
-                          variant="warning"
-                          className="btn-sm"
-                          disabled={updatingOrderId === order.orderId}
-                          onClick={() => void handleApproveReturn(order)}
-                        >
-                          Approve Return
-                        </Button>
-                      ) : null}
+                    <td>
+                      <div className="myn-sup-action-stack">
+                        {!isStatusLocked ? (
+                          <ResponsiveDropdown
+                            options={editableStatusOptions}
+                            value={order.orderStatus}
+                            onChange={(val) =>
+                              void handleStatusChange(order, val as OrderStatus)
+                            }
+                            placeholder={order.orderStatus}
+                          />
+                        ) : (
+                          <span className="myn-sup-meta-secondary">
+                            Status locked ({order.orderStatus})
+                          </span>
+                        )}
 
-                      {updatingOrderId === order.orderId ? (
-                        <span className="spinner-border spinner-border-sm text-primary" />
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {order.orderStatus === "Return Requested" ||
+                        canReturnOrder(order.orderStatus) ? (
+                          <button
+                            type="button"
+                            className="myn-sup-btn myn-sup-btn--amber myn-sup-btn--sm"
+                            disabled={updatingOrderId === order.orderId}
+                            onClick={() => void handleApproveReturn(order)}
+                          >
+                            Approve Return
+                          </button>
+                        ) : null}
+
+                        {updatingOrderId === order.orderId ? (
+                          <span
+                            className="myn-sup-spinner"
+                            role="status"
+                            aria-label="Updating order status"
+                          />
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
 
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
+                  <td colSpan={6} className="myn-sup-table-empty">
                     No orders found.
                   </td>
                 </tr>

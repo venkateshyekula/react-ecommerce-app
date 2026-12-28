@@ -8,9 +8,11 @@ import { useCart } from "../context/useCart";
 import { personalizationService } from "../services/personalizationService";
 import type {
   CustomerPreferenceProfile,
-  ProductRecommendationScore
+  ProductRecommendationScore,
 } from "../types/personalization";
 import type { Product } from "../types/product";
+import "../styles/accountBenefits.css";
+import "../styles/products.css";
 
 const RecommendedForYouPage = () => {
   const { currentUser } = useAuth();
@@ -64,15 +66,15 @@ const RecommendedForYouPage = () => {
     return scoredProducts.reduce<Record<string, string[]>>((map, item) => {
       return {
         ...map,
-        [item.product.id]: item.reasons
+        [item.product.id]: item.reasons,
       };
     }, {});
   }, [scoredProducts]);
 
   if (isLoading) {
     return (
-      <main className="recommended-page bg-light shopease-brand-page">
-        <div className="container-fluid py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading recommendations..." />
         </div>
       </main>
@@ -84,72 +86,56 @@ const RecommendedForYouPage = () => {
   }
 
   return (
-    <main className="recommended-page bg-light shopease-brand-page">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Recommended for You</h1>
-              <p className="text-muted mb-0">
-                Personalized products based on your activity, categories and
-                brand preferences.
-              </p>
-            </div>
-
-            <Link to="/products" className="btn btn-outline-primary">
-              Browse All Products
-            </Link>
+    <main className="myn-page">
+      <div className="myn-container">
+        <header className="myn-page-header">
+          <div>
+            <h1 className="myn-page-title">Recommended for You</h1>
+            <p className="myn-page-subtitle">
+              Personalized products based on your activity, categories and brand
+              preferences.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <section className="container-fluid py-4">
+          <Link to="/products" className="myn-btn-outline">
+            Browse All Products
+          </Link>
+        </header>
+
         {errorMessage ? (
-          <div className="alert alert-danger" role="alert">
+          <div className="myn-alert-error" role="alert">
             {errorMessage}
           </div>
         ) : null}
 
         {profile ? (
-          <div className="card border shadow-sm rounded-4 mb-4">
-            <div className="card-body">
-              <h5 className="fw-bold mb-3">Your Shopping Preferences</h5>
-
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <div className="bg-light rounded-4 p-3">
-                    <p className="text-muted small mb-1">Top Categories</p>
-                    <h6 className="fw-bold mb-0">
-                      {profile.preferredCategories.length > 0
-                        ? profile.preferredCategories.join(", ")
-                        : "Not enough data"}
-                    </h6>
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <div className="bg-light rounded-4 p-3">
-                    <p className="text-muted small mb-1">Top Brands</p>
-                    <h6 className="fw-bold mb-0">
-                      {profile.preferredBrands.length > 0
-                        ? profile.preferredBrands.join(", ")
-                        : "Not enough data"}
-                    </h6>
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <div className="bg-light rounded-4 p-3">
-                    <p className="text-muted small mb-1">Price Range</p>
-                    <h6 className="fw-bold mb-0">
-                      ₹{profile.averagePriceRange.min} - ₹
-                      {profile.averagePriceRange.max}
-                    </h6>
-                  </div>
-                </div>
-              </div>
+          <section className="myn-pref-grid" aria-label="Shopping preferences">
+            <div className="myn-pref-tile">
+              <p className="myn-pref-label">Top Categories</p>
+              <p className="myn-pref-value">
+                {profile.preferredCategories.length > 0
+                  ? profile.preferredCategories.join(", ")
+                  : "Not enough data"}
+              </p>
             </div>
-          </div>
+
+            <div className="myn-pref-tile">
+              <p className="myn-pref-label">Top Brands</p>
+              <p className="myn-pref-value">
+                {profile.preferredBrands.length > 0
+                  ? profile.preferredBrands.join(", ")
+                  : "Not enough data"}
+              </p>
+            </div>
+
+            <div className="myn-pref-tile">
+              <p className="myn-pref-label">Price Range</p>
+              <p className="myn-pref-value">
+                ₹{profile.averagePriceRange.min} – ₹
+                {profile.averagePriceRange.max}
+              </p>
+            </div>
+          </section>
         ) : null}
 
         {products.length === 0 ? (
@@ -158,24 +144,21 @@ const RecommendedForYouPage = () => {
             message="Start exploring products, adding favorites, or placing orders to see personalized suggestions here."
             iconClassName="bi bi-stars"
             action={
-              <Link to="/products" className="btn btn-primary">
+              <Link to="/products" className="myn-btn-primary">
                 Browse Products
               </Link>
             }
           />
         ) : (
-          <div className="row g-4">
+          <div className="myn-rec-grid">
             {products.map((product) => (
-              <div className="col-sm-6 col-lg-3" key={product.id}>
+              <div key={product.id}>
                 <ProductCard product={product} />
 
                 {reasonMap[product.id]?.length ? (
-                  <div className="recommendation-reason-card bg-white border rounded-4 p-3 mt-2">
-                    <p className="small fw-bold mb-2">
-                      Why recommended?
-                    </p>
-
-                    <ul className="small text-muted mb-0 ps-3">
+                  <div className="myn-rec-reason">
+                    <p className="myn-rec-reason-title">Why recommended?</p>
+                    <ul className="myn-rec-reason-list">
                       {reasonMap[product.id].slice(0, 2).map((reason) => (
                         <li key={reason}>{reason}</li>
                       ))}
@@ -186,7 +169,7 @@ const RecommendedForYouPage = () => {
             ))}
           </div>
         )}
-      </section>
+      </div>
     </main>
   );
 };

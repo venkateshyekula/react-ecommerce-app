@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AccountLayout from "../components/layout/AccountLayout";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 
 type KnowMoreTopic = "BENEFITS" | "ORDERS";
 
@@ -29,7 +29,7 @@ const KNOW_MORE_CONTENT: Record<KnowMoreTopic, KnowMoreContent> = {
 
 const DeleteAccountPage = () => {
   const { currentUser, deleteAccount } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const navigate = useNavigate();
 
   const [agreed, setAgreed] = useState<boolean>(false);

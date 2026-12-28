@@ -185,7 +185,8 @@ const Navbar = () => {
           <nav className="desktop-navbar" aria-label="Main categories">
             <div className="desktop-navLinks">
               {HEADER_NAV_ITEMS.map((item) => {
-                const isActive = currentFullPath === item.path;
+                const isActive =
+                  currentFullPath === item.path && openDesktopMenuId === null;
                 const isOpen = openDesktopMenuId === item.id;
                 const accentStyle = {
                   "--nav-accent": item.color,

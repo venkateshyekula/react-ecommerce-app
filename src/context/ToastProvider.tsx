@@ -1,12 +1,14 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode
 } from "react";
 import type {
+  CustomToastItem,
   ToastContextValue,
-  ToastMessage,
   ToastVariant
 } from "../types/toast";
 import { ToastContext } from "./ToastContextObject";
@@ -15,55 +17,65 @@ interface ToastProviderProps {
   children: ReactNode;
 }
 
-const TOAST_DURATION = 3500;
-const TOAST_EXIT_DURATION = 300;
+const TOAST_DURATION = 3800;
 
 export const ToastProvider = ({ children }: ToastProviderProps) => {
-  const [toasts, setToasts] = useState<Array<ToastMessage & { isLeaving?: boolean }>>([]);
+  const [toasts, setToasts] = useState<CustomToastItem[]>([]);
+  const timersRef = useRef<Map<string, number>>(new Map());
 
   const removeToast = useCallback((toastId: string): void => {
-    setToasts((previousToasts) =>
-      previousToasts.map((toast) =>
-        toast.id === toastId ? { ...toast, isLeaving: true } : toast
-      )
-    );
+    const timer = timersRef.current.get(toastId);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timersRef.current.delete(toastId);
+    }
 
-    window.setTimeout(() => {
-      setToasts((previousToasts) =>
-        previousToasts.filter((toast) => toast.id !== toastId)
-      );
-    }, TOAST_EXIT_DURATION);
+    setToasts((previousToasts) =>
+      previousToasts.filter((toast) => toast.id !== toastId)
+    );
   }, []);
 
   const showToast = useCallback(
     (
       title: string,
-      message?: string,
-      variant: ToastVariant = "info"
+      message: string = "",
+      variant: ToastVariant = "info",
+      duration: number = TOAST_DURATION
     ): void => {
-      const toastId = `toast-${Date.now()}`;
+      const toastId = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-      const toast: ToastMessage = {
+      const toast: CustomToastItem = {
         id: toastId,
         title,
         message,
-        variant
+        variant,
+        duration
       };
 
       setToasts((previousToasts) => [toast, ...previousToasts]);
 
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
         removeToast(toastId);
-      }, TOAST_DURATION);
+      }, duration);
+      timersRef.current.set(toastId, timer);
     },
     [removeToast]
   );
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const value = useMemo<ToastContextValue>(
     () => ({
       toasts,
       showToast,
-      removeToast
+      removeToast,
+      dismissToast: removeToast
     }),
     [toasts, showToast, removeToast]
   );

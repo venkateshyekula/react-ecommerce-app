@@ -5,8 +5,10 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Button from "../../components/common/Button";
+import AdminTableActions from "../../components/admin/AdminTableActions";
+import AdminTablePagination from "../../components/admin/AdminTablePagination";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { apiClient } from "../../services/apiClient";
 import { sellerFulfillmentService } from "../../services/sellerFulfillmentService";
 import { warehouseService } from "../../services/warehouseService";
@@ -15,6 +17,7 @@ import type {
   SellerFulfillmentMapping,
   Warehouse,
 } from "../../types/delivery";
+import "../../styles/adminPortal.css";
 
 interface SellerUser {
   id: string;
@@ -73,7 +76,7 @@ const AdminSellerFulfillmentPage = () => {
       setSellers(userList.filter((user) => user.role === "SELLER"));
     } catch {
       setErrorMessage(
-        "Unable to load seller fulfillment settings. Please make sure JSON Server is running.",
+        "Unable to load seller fulfillment settings. Please make sure JSON Server is running."
       );
     } finally {
       setIsLoading(false);
@@ -99,6 +102,32 @@ const AdminSellerFulfillmentPage = () => {
     }, {});
   }, [warehouses]);
 
+  const sellerOptions = useMemo(
+    () => [
+      { value: "", label: "Select Seller" },
+      ...sellers.map((seller) => ({
+        value: seller.id,
+        label: seller.name,
+      })),
+    ],
+    [sellers]
+  );
+
+  const preferredWarehouseOptions = useMemo(
+    () => [
+      { value: "", label: "Select Preferred Warehouse" },
+      ...activeWarehouses
+        .filter((warehouse) =>
+          formValues.warehouseIds.includes(String(warehouse.id))
+        )
+        .map((warehouse) => ({
+          value: String(warehouse.id),
+          label: warehouse.name,
+        })),
+    ],
+    [activeWarehouses, formValues.warehouseIds]
+  );
+
   const filteredMappings = useMemo(() => {
     const query = searchText.trim().toLowerCase();
 
@@ -116,45 +145,31 @@ const AdminSellerFulfillmentPage = () => {
     });
   }, [mappings, searchText, warehouseMap]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredMappings.length / itemsPerPage),
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedMappings = filteredMappings.slice(
+    startIndex,
+    startIndex + itemsPerPage
   );
 
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-
-  const paginatedMappings = filteredMappings.slice(startIndex, endIndex);
-
-  const startItem = filteredMappings.length === 0 ? 0 : startIndex + 1;
-
-  const endItem = Math.min(endIndex, filteredMappings.length);
-
-  const handleChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ): void => {
-    const { name, value, type } = event.target;
-
-    const nextValue =
-      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
-
-    if (name === "sellerId") {
-      const selectedSeller = sellers.find((seller) => seller.id === value);
-
-      setFormValues((previousValues) => ({
-        ...previousValues,
-        sellerId: value,
-        sellerName: selectedSeller?.name ?? "",
-      }));
-
-      setErrorMessage("");
-      setSuccessMessage("");
-      return;
-    }
+  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { name, value, type, checked } = event.target;
 
     setFormValues((previousValues) => ({
       ...previousValues,
-      nextValue,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setErrorMessage("");
+    setSuccessMessage("");
+  };
+
+  const handleSellerChange = (sellerId: string): void => {
+    const selectedSeller = sellers.find((seller) => seller.id === sellerId);
+
+    setFormValues((previousValues) => ({
+      ...previousValues,
+      sellerId,
+      sellerName: selectedSeller?.name ?? "",
     }));
 
     setErrorMessage("");
@@ -164,7 +179,6 @@ const AdminSellerFulfillmentPage = () => {
   const handleWarehouseSelection = (warehouseId: number): void => {
     setFormValues((previousValues) => {
       const warehouseIdText = String(warehouseId);
-
       const exists = previousValues.warehouseIds.includes(warehouseIdText);
 
       const nextWarehouseIds = exists
@@ -172,7 +186,7 @@ const AdminSellerFulfillmentPage = () => {
         : [...previousValues.warehouseIds, warehouseIdText];
 
       const nextPreferredWarehouseId = nextWarehouseIds.includes(
-        previousValues.preferredWarehouseId,
+        previousValues.preferredWarehouseId
       )
         ? previousValues.preferredWarehouseId
         : (nextWarehouseIds[0] ?? "");
@@ -211,7 +225,7 @@ const AdminSellerFulfillmentPage = () => {
 
     if (!formValues.warehouseIds.includes(formValues.preferredWarehouseId)) {
       setErrorMessage(
-        "Preferred warehouse must be selected in assigned warehouses.",
+        "Preferred warehouse must be selected in assigned warehouses."
       );
       return false;
     }
@@ -219,7 +233,7 @@ const AdminSellerFulfillmentPage = () => {
     const duplicateMapping = mappings.find(
       (mapping) =>
         mapping.sellerId === formValues.sellerId &&
-        mapping.id !== editingMapping?.id,
+        mapping.id !== editingMapping?.id
     );
 
     if (duplicateMapping) {
@@ -241,7 +255,7 @@ const AdminSellerFulfillmentPage = () => {
   };
 
   const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>,
+    event: FormEvent<HTMLFormElement>
   ): Promise<void> => {
     event.preventDefault();
 
@@ -259,13 +273,13 @@ const AdminSellerFulfillmentPage = () => {
       if (editingMapping) {
         const updatedMapping = await sellerFulfillmentService.updateMapping(
           editingMapping.id,
-          payload,
+          payload
         );
 
         setMappings((previousMappings) =>
           previousMappings.map((mapping) =>
-            mapping.id === updatedMapping.id ? updatedMapping : mapping,
-          ),
+            mapping.id === updatedMapping.id ? updatedMapping : mapping
+          )
         );
 
         setSuccessMessage("Seller fulfillment mapping updated successfully.");
@@ -307,7 +321,7 @@ const AdminSellerFulfillmentPage = () => {
   };
 
   const handleToggleStatus = async (
-    mapping: SellerFulfillmentMapping,
+    mapping: SellerFulfillmentMapping
   ): Promise<void> => {
     try {
       setUpdatingId(mapping.id);
@@ -316,15 +330,15 @@ const AdminSellerFulfillmentPage = () => {
         mapping.id,
         {
           active: !mapping.active,
-        },
+        }
       );
 
       setMappings((previousMappings) =>
         previousMappings.map((existingMapping) =>
           existingMapping.id === updatedMapping.id
             ? updatedMapping
-            : existingMapping,
-        ),
+            : existingMapping
+        )
       );
     } catch {
       setErrorMessage("Unable to update fulfillment mapping status.");
@@ -334,10 +348,10 @@ const AdminSellerFulfillmentPage = () => {
   };
 
   const handleDelete = async (
-    mapping: SellerFulfillmentMapping,
+    mapping: SellerFulfillmentMapping
   ): Promise<void> => {
     const shouldDelete = window.confirm(
-      `Delete fulfillment mapping for ${mapping.sellerName}?`,
+      `Delete fulfillment mapping for ${mapping.sellerName}?`
     );
 
     if (!shouldDelete) {
@@ -346,13 +360,12 @@ const AdminSellerFulfillmentPage = () => {
 
     try {
       setUpdatingId(mapping.id);
-
       await sellerFulfillmentService.deleteMapping(mapping.id);
 
       setMappings((previousMappings) =>
         previousMappings.filter(
-          (existingMapping) => existingMapping.id !== mapping.id,
-        ),
+          (existingMapping) => existingMapping.id !== mapping.id
+        )
       );
 
       if (editingMapping?.id === mapping.id) {
@@ -370,112 +383,101 @@ const AdminSellerFulfillmentPage = () => {
   }
 
   return (
-    <div className="admin-seller-fulfillment-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Seller Fulfillment Mapping</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-seller-title">Seller Fulfillment Mapping</h1>
+          <p className="myn-seller-subtitle">
             Assign sellers to warehouses and configure preferred fulfillment
             centers.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadData()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadData()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">
-          {editingMapping
-            ? "Edit Seller Fulfillment"
-            : "Create Seller Fulfillment"}
-        </h5>
+      <section className="myn-seller-panel" style={{ marginBottom: 18 }}>
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">
+            {editingMapping
+              ? "Edit Seller Fulfillment"
+              : "Create Seller Fulfillment"}
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">Seller</label>
-              <select
-                name="sellerId"
-                className="form-select"
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Seller</label>
+              <ResponsiveDropdown
                 value={formValues.sellerId}
-                onChange={handleChange}
                 disabled={Boolean(editingMapping)}
-              >
-                <option value="">Select Seller</option>
-                {sellers.map((seller) => (
-                  <option value={seller.id} key={seller.id}>
-                    {seller.name}
-                  </option>
-                ))}
-              </select>
+                options={sellerOptions}
+                onChange={handleSellerChange}
+                ariaLabel="Select seller"
+              />
             </div>
 
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">Seller Name</label>
+            <div className="myn-admin-field myn-admin-col-2">
+              <label className="myn-admin-label">Seller Name</label>
               <input
                 name="sellerName"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.sellerName}
                 onChange={handleChange}
                 placeholder="Seller name"
               />
             </div>
 
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">
-                Preferred Warehouse
-              </label>
-              <select
-                name="preferredWarehouseId"
-                className="form-select"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Preferred Warehouse</label>
+              <ResponsiveDropdown
                 value={formValues.preferredWarehouseId}
-                onChange={handleChange}
-              >
-                <option value="">Select Preferred Warehouse</option>
-                {activeWarehouses
-                  .filter((warehouse) =>
-                    formValues.warehouseIds.includes(String(warehouse.id)),
-                  )
-                  .map((warehouse) => (
-                    <option value={warehouse.id} key={warehouse.id}>
-                      {warehouse.name}
-                    </option>
-                  ))}
-              </select>
+                options={preferredWarehouseOptions}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    preferredWarehouseId: nextValue,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                ariaLabel="Select preferred warehouse"
+              />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">
-                Assigned Warehouses
-              </label>
+            <div className="myn-admin-field myn-admin-col-4">
+              <label className="myn-admin-label">Assigned Warehouses</label>
 
-              <div className="seller-warehouse-checkbox-grid">
+              <div className="myn-warehouse-grid">
                 {activeWarehouses.map((warehouse) => {
                   const checked = formValues.warehouseIds.includes(
-                    String(warehouse.id),
+                    String(warehouse.id)
                   );
 
                   return (
                     <label
-                      className={`seller-warehouse-checkbox ${
-                        checked ? "active" : ""
-                      }`}
                       key={warehouse.id}
+                      className={`myn-warehouse-card ${checked ? "is-active" : ""}`}
                     >
                       <input
                         type="checkbox"
@@ -494,59 +496,66 @@ const AdminSellerFulfillmentPage = () => {
                 })}
               </div>
             </div>
+          </div>
 
-            <div className="col-md-3 d-flex align-items-end">
-              <div className="form-check">
-                <input
-                  id="fulfillmentActive"
-                  name="active"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={formValues.active}
-                  onChange={handleChange}
-                />
-                <label
-                  htmlFor="fulfillmentActive"
-                  className="form-check-label fw-semibold"
-                >
-                  Active Mapping
-                </label>
-              </div>
-            </div>
+          <div
+            className="myn-admin-form-actions"
+            style={{ justifyContent: "space-between", flexWrap: "wrap" }}
+          >
+            <label className="myn-admin-check" htmlFor="fulfillmentActive">
+              <input
+                id="fulfillmentActive"
+                name="active"
+                type="checkbox"
+                checked={formValues.active}
+                onChange={handleChange}
+              />
+              <span>Active Mapping</span>
+            </label>
 
-            <div className="col-12 d-flex justify-content-end gap-2">
-              <Button type="submit" variant="primary" isLoading={isSaving}>
-                {editingMapping ? "Update Mapping" : "Create Mapping"}
-              </Button>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="submit"
+                className="myn-seller-btn-primary"
+                disabled={isSaving}
+              >
+                {isSaving
+                  ? "Saving..."
+                  : editingMapping
+                    ? "Update Mapping"
+                    : "Create Mapping"}
+              </button>
 
               {editingMapping ? (
-                <Button
+                <button
                   type="button"
-                  variant="outline-secondary"
+                  className="myn-seller-btn-outline"
                   onClick={resetForm}
                 >
                   Cancel
-                </Button>
+                </button>
               ) : null}
             </div>
           </div>
         </form>
-      </div>
+      </section>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Seller Fulfillment Mappings</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">
+            Seller Fulfillment Mappings
+          </h2>
 
           <input
-            className="form-control admin-search-input"
+            className="myn-admin-input myn-admin-search"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
             placeholder="Search seller or warehouse..."
           />
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Seller</th>
@@ -565,20 +574,20 @@ const AdminSellerFulfillmentPage = () => {
                 return (
                   <tr key={mapping.id}>
                     <td>
-                      <strong>{mapping.sellerName}</strong>
-                      <p className="small text-muted mb-0">
-                        {mapping.sellerId}
+                      <p className="myn-seller-cell-title">
+                        {mapping.sellerName}
                       </p>
+                      <p className="myn-seller-cell-meta">{mapping.sellerId}</p>
                     </td>
 
                     <td>
-                      <div className="d-flex flex-wrap gap-1">
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                         {mapping.warehouseIds.map((warehouseId) => {
                           const warehouse = warehouseMap[warehouseId];
 
                           return (
                             <span
-                              className="badge bg-light text-dark border"
+                              className="myn-seller-pill is-info"
                               key={warehouseId}
                             >
                               {warehouse?.name ?? `#${warehouseId}`}
@@ -592,8 +601,8 @@ const AdminSellerFulfillmentPage = () => {
 
                     <td>
                       <span
-                        className={`badge ${
-                          mapping.active ? "bg-success" : "bg-secondary"
+                        className={`myn-seller-pill ${
+                          mapping.active ? "is-success" : "is-info"
                         }`}
                       >
                         {mapping.active ? "Active" : "Inactive"}
@@ -601,109 +610,41 @@ const AdminSellerFulfillmentPage = () => {
                     </td>
 
                     <td>
-                      <div className="admin-table-action-icons">
-                        <button
-                          type="button"
-                          className="admin-icon-action-btn edit"
-                          onClick={() => handleEdit(mapping)}
-                          aria-label={`Edit fulfillment mapping for ${mapping.sellerName}`}
-                          title="Edit"
-                        >
-                          <i className="bi bi-pencil-square" />
-                        </button>
-
-                        <button
-                          type="button"
-                          className={`admin-icon-action-btn ${
-                            mapping.active ? "disable" : "enable"
-                          }`}
-                          disabled={updatingId === mapping.id}
-                          onClick={() => void handleToggleStatus(mapping)}
-                          aria-label={
-                            mapping.active
-                              ? `Disable fulfillment mapping for ${mapping.sellerName}`
-                              : `Enable fulfillment mapping for ${mapping.sellerName}`
-                          }
-                          title={mapping.active ? "Disable" : "Enable"}
-                        >
-                          <i
-                            className={
-                              mapping.active
-                                ? "bi bi-slash-circle"
-                                : "bi bi-check-circle"
-                            }
-                          />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="admin-icon-action-btn delete"
-                          disabled={updatingId === mapping.id}
-                          onClick={() => void handleDelete(mapping)}
-                          aria-label={`Delete fulfillment mapping for ${mapping.sellerName}`}
-                          title="Delete"
-                        >
-                          <i className="bi bi-trash3" />
-                        </button>
-                      </div>
+                      <AdminTableActions
+                        itemName={`fulfillment mapping for ${mapping.sellerName}`}
+                        isActive={mapping.active}
+                        isLoading={updatingId === mapping.id}
+                        onEdit={() => handleEdit(mapping)}
+                        onToggleStatus={() => void handleToggleStatus(mapping)}
+                        onDelete={() => void handleDelete(mapping)}
+                      />
                     </td>
                   </tr>
                 );
               })}
+
+              {filteredMappings.length === 0 ? (
+                <tr>
+                  <td colSpan={5}>
+                    <p className="myn-seller-empty">
+                      No seller fulfillment mappings found.
+                    </p>
+                  </td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </div>
-        {filteredMappings.length > 0 ? (
-          <div className="admin-table-pagination">
-            <div className="admin-table-pagination-info">
-              Showing <strong>{startItem}</strong> to <strong>{endItem}</strong>{" "}
-              of <strong>{filteredMappings.length}</strong> mappings
-            </div>
 
-            <div className="admin-table-pagination-actions">
-              <select
-                className="form-select admin-table-page-size"
-                value={itemsPerPage}
-                onChange={(event) => {
-                  setItemsPerPage(Number(event.target.value));
-                  setCurrentPage(1);
-                }}
-              >
-                <option value={5}>5 / page</option>
-                <option value={10}>10 / page</option>
-                <option value={20}>20 / page</option>
-              </select>
-
-              <button
-                type="button"
-                className="admin-pagination-icon-btn"
-                disabled={currentPage === 1}
-                onClick={() =>
-                  setCurrentPage((previousPage) => previousPage - 1)
-                }
-              >
-                <i className="bi bi-chevron-left me-1" />
-              </button>
-
-              <span className="admin-table-page-indicator">
-                Page <strong>{currentPage}</strong> of{" "}
-                <strong>{totalPages}</strong>
-              </span>
-
-              <button
-                type="button"
-                className="admin-pagination-icon-btn"
-                disabled={currentPage === totalPages}
-                onClick={() =>
-                  setCurrentPage((previousPage) => previousPage + 1)
-                }
-              >
-                <i className="bi bi-chevron-right ms-1" />
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </div>
+        <AdminTablePagination
+          totalItems={filteredMappings.length}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={setItemsPerPage}
+          itemLabel="mappings"
+        />
+      </section>
     </div>
   );
 };

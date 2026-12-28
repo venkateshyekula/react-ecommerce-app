@@ -1,9 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import type { AgentAssignment } from "../../types/agentAssignment";
 import type {
   CreateDeliveryProofPayload,
-  DeliveryProofType
+  DeliveryProofType,
 } from "../../types/deliveryAgent";
+import "../agent/AgentLayout.css";
 
 type DeliveryProofModalProps = {
   assignment: AgentAssignment;
@@ -18,7 +20,13 @@ const allowedProofFileTypes = [
   "image/png",
   "image/jpeg",
   "image/jpg",
-  "image/webp"
+  "image/webp",
+];
+
+const proofTypeOptions = [
+  { value: "PHOTO", label: "Photo Proof" },
+  { value: "OTP", label: "OTP Proof" },
+  { value: "MANUAL", label: "Manual Confirmation" },
 ];
 
 const convertFileToDataUrl = (file: File): Promise<string> => {
@@ -51,7 +59,7 @@ const DeliveryProofModal = ({
   assignment,
   isSaving,
   onClose,
-  onSubmit
+  onSubmit,
 }: DeliveryProofModalProps) => {
   const [proofType, setProofType] = useState<DeliveryProofType>("PHOTO");
   const [proofUrl, setProofUrl] = useState<string>("");
@@ -65,8 +73,8 @@ const DeliveryProofModal = ({
     proofType === "PHOTO"
       ? proofUrl.trim().length > 0 || agentRemarks.trim().length >= 5
       : proofType === "OTP"
-        ? otpCode.trim().length >= 4
-        : agentRemarks.trim().length >= 5;
+      ? otpCode.trim().length >= 4
+      : agentRemarks.trim().length >= 5;
 
   const handleProofTypeChange = (newType: DeliveryProofType) => {
     setProofType(newType);
@@ -125,9 +133,10 @@ const DeliveryProofModal = ({
       proofType,
       proofUrl: proofType === "PHOTO" ? proofUrl || undefined : undefined,
       otpCode: proofType === "OTP" ? otpCode.trim() || undefined : undefined,
-      otpVerified: proofType === "OTP" ? otpCode.trim().length >= 4 : otpVerified,
+      otpVerified:
+        proofType === "OTP" ? otpCode.trim().length >= 4 : otpVerified,
       customerRemarks: customerRemarks.trim() || undefined,
-      agentRemarks: agentRemarks.trim() || undefined
+      agentRemarks: agentRemarks.trim() || undefined,
     };
 
     try {
@@ -143,234 +152,249 @@ const DeliveryProofModal = ({
   };
 
   return (
-    <>
+    <div
+      className="myn-agent-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={isSaving ? undefined : onClose}
+    >
       <div
-        className="modal d-block"
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
+        className="myn-agent-modal"
+        style={{ maxWidth: 640 }}
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-dialog modal-lg modal-dialog-centered">
-          <div className="modal-content border-0 shadow-lg rounded-4">
-            <form onSubmit={(e) => void handleSubmit(e)}>
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title fw-bold">
-                    Complete Delivery With Proof
-                  </h5>
-                  <p className="text-muted small mb-0">
-                    Order: {assignment.orderId ?? assignment.taskId} ·{" "}
-                    {assignment.customerName}
-                  </p>
-                </div>
+        <form onSubmit={(e) => void handleSubmit(e)}>
+          <div className="myn-agent-modal-head">
+            <div>
+              <h3 className="myn-agent-modal-title">
+                Complete Delivery With Proof
+              </h3>
+              <p className="myn-agent-task-meta" style={{ marginTop: 2 }}>
+                Order: {assignment.orderId ?? assignment.taskId} ·{" "}
+                {assignment.customerName}
+              </p>
+            </div>
 
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={onClose}
+            <button
+              type="button"
+              className="myn-agent-modal-close"
+              onClick={onClose}
+              disabled={isSaving}
+              aria-label="Close"
+            >
+              <i className="bi bi-x-lg" />
+            </button>
+          </div>
+
+          <div className="myn-agent-modal-body">
+            {errorMessage ? (
+              <div className="myn-agent-notice is-danger" role="alert">
+                {errorMessage}
+              </div>
+            ) : null}
+
+            <div className="myn-agent-notice">
+              <div>
+                <strong>Order:</strong>{" "}
+                {assignment.orderId ?? assignment.taskId}
+              </div>
+              {assignment.scheduledSlot ? (
+                <div>
+                  <strong>Slot:</strong> {assignment.scheduledSlot}
+                </div>
+              ) : null}
+              <div>
+                <strong>Address:</strong> {assignment.address}
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 14 }}>
+              <label className="myn-agent-label">Proof Type</label>
+              <ResponsiveDropdown
+                value={proofType}
+                options={proofTypeOptions}
+                onChange={(value) =>
+                  handleProofTypeChange(value as DeliveryProofType)
+                }
+              />
+            </div>
+
+            {proofType === "PHOTO" ? (
+              <div style={{ marginBottom: 14 }}>
+                <label className="myn-agent-label">
+                  Upload Delivery Proof Image
+                </label>
+                <input
+                  type="file"
+                  className="myn-agent-input"
+                  accept="image/png,image/jpeg,image/jpg,image/webp"
                   disabled={isSaving}
-                  aria-label="Close"
+                  onChange={(event) => void handleProofFileChange(event)}
+                />
+                <div
+                  style={{ fontSize: 11.5, color: "#7e818c", marginTop: 4 }}
+                >
+                  Supported formats: PNG, JPG, JPEG, WEBP. Max 3 MB.
+                </div>
+              </div>
+            ) : null}
+
+            {proofType === "OTP" ? (
+              <div style={{ marginBottom: 14 }}>
+                <label className="myn-agent-label">OTP Code</label>
+                <input
+                  className="myn-agent-input"
+                  value={otpCode}
+                  disabled={isSaving}
+                  onChange={(event) => {
+                    setOtpCode(event.target.value);
+                    setErrorMessage("");
+                  }}
+                  placeholder="Enter customer OTP (min 4 characters)"
                 />
               </div>
+            ) : null}
 
-              <div className="modal-body">
-                {errorMessage ? (
-                  <div className="alert alert-danger small" role="alert">
-                    {errorMessage}
-                  </div>
-                ) : null}
-
-                <div className="alert alert-light border small mb-3">
-                  <div>
-                    <strong>Order:</strong>{" "}
-                    {assignment.orderId ?? assignment.taskId}
-                  </div>
-
-                  {assignment.scheduledSlot ? (
-                    <div>
-                      <strong>Slot:</strong> {assignment.scheduledSlot}
-                    </div>
-                  ) : null}
-
-                  <div>
-                    <strong>Address:</strong> {assignment.address}
-                  </div>
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Proof Type</label>
-
-                  <select
-                    className="form-select"
-                    value={proofType}
-                    disabled={isSaving}
-                    onChange={(event) =>
-                      handleProofTypeChange(event.target.value as DeliveryProofType)
-                    }
+            {proofType === "PHOTO" && proofUrl ? (
+              <div
+                style={{
+                  border: "1px solid #eaeaec",
+                  background: "#fafafa",
+                  padding: 12,
+                  borderRadius: 2,
+                  marginBottom: 14,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 8,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: "#282c3f",
+                      textTransform: "uppercase",
+                    }}
                   >
-                    <option value="PHOTO">Photo Proof</option>
-                    <option value="OTP">OTP Proof</option>
-                    <option value="MANUAL">Manual Confirmation</option>
-                  </select>
-                </div>
+                    Proof Preview
+                  </span>
 
-                {proofType === "PHOTO" ? (
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Upload Delivery Proof Image
-                    </label>
-
-                    <input
-                      type="file"
-                      className="form-control"
-                      accept="image/png,image/jpeg,image/jpg,image/webp"
-                      disabled={isSaving}
-                      onChange={(event) => void handleProofFileChange(event)}
-                    />
-
-                    <div className="form-text">
-                      Supported formats: PNG, JPG, JPEG, WEBP. Max 3 MB.
-                    </div>
-                  </div>
-                ) : null}
-
-                {proofType === "OTP" ? (
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">OTP Code</label>
-                    <input
-                      className="form-control"
-                      value={otpCode}
-                      disabled={isSaving}
-                      onChange={(event) => {
-                        setOtpCode(event.target.value);
-                        setErrorMessage("");
-                      }}
-                      placeholder="Enter customer OTP (min 4 characters)"
-                    />
-                  </div>
-                ) : null}
-
-                {proofType === "PHOTO" && proofUrl ? (
-                  <div className="border rounded-4 p-3 mb-3 bg-light">
-                    <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
-                      <h6 className="fw-bold mb-0">Proof Preview</h6>
-
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        disabled={isSaving}
-                        onClick={() => setProofUrl("")}
-                      >
-                        <i className="bi bi-trash me-1" />
-                        Remove
-                      </button>
-                    </div>
-
-                    <div className="text-center bg-white p-2 border rounded-3">
-                      <img
-                        src={proofUrl}
-                        alt="Delivery Proof Preview"
-                        className="img-fluid rounded"
-                        style={{ maxHeight: "220px", objectFit: "contain" }}
-                      />
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="form-check form-switch mb-3">
-                  <input
-                    id="deliveryOtpVerified"
-                    type="checkbox"
-                    className="form-check-input"
-                    checked={otpVerified}
-                    disabled={isSaving || proofType === "OTP"}
-                    onChange={(event) => setOtpVerified(event.target.checked)}
-                  />
-                  <label
-                    htmlFor="deliveryOtpVerified"
-                    className="form-check-label fw-medium"
+                  <button
+                    type="button"
+                    className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-danger-outline"
+                    disabled={isSaving}
+                    onClick={() => setProofUrl("")}
                   >
-                    Customer handover verified
-                  </label>
+                    <i className="bi bi-trash" />
+                    Remove
+                  </button>
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    Customer Remarks
-                  </label>
-
-                  <textarea
-                    className="form-control"
-                    rows={3}
-                    value={customerRemarks}
-                    disabled={isSaving}
-                    onChange={(event) => setCustomerRemarks(event.target.value)}
-                    placeholder="Example: Customer received package."
+                <div
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #eaeaec",
+                    padding: 8,
+                    textAlign: "center",
+                  }}
+                >
+                  <img
+                    src={proofUrl}
+                    alt="Delivery Proof Preview"
+                    style={{
+                      maxHeight: 220,
+                      maxWidth: "100%",
+                      objectFit: "contain",
+                    }}
                   />
-                </div>
-
-                <div className="mb-0">
-                  <label className="form-label fw-semibold">
-                    Agent Remarks
-                  </label>
-
-                  <textarea
-                    className="form-control"
-                    rows={3}
-                    value={agentRemarks}
-                    disabled={isSaving}
-                    onChange={(event) => setAgentRemarks(event.target.value)}
-                    placeholder="Example: Delivered at customer address."
-                  />
-
-                  <div className="form-text">
-                    {proofType === "MANUAL"
-                      ? "Required for manual confirmation (min 5 characters)."
-                      : proofType === "PHOTO" && !proofUrl
-                        ? "Required if proof image is not uploaded (min 5 characters)."
-                        : "Optional additional agent notes."}
-                  </div>
                 </div>
               </div>
+            ) : null}
 
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  disabled={isSaving}
-                  onClick={onClose}
-                >
-                  Cancel
-                </button>
+            <label
+              htmlFor="deliveryOtpVerified"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#282c3f",
+                marginBottom: 14,
+                cursor: "pointer",
+              }}
+            >
+              <input
+                id="deliveryOtpVerified"
+                type="checkbox"
+                checked={otpVerified}
+                disabled={isSaving || proofType === "OTP"}
+                onChange={(event) => setOtpVerified(event.target.checked)}
+              />
+              Customer handover verified
+            </label>
 
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={isSaving || !isValid}
-                >
-                  {isSaving ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" />
-                      Completing...
-                    </>
-                  ) : (
-                    <>
-                      <i className="bi bi-check-circle me-2" />
-                      Complete Delivery
-                    </>
-                  )}
-                </button>
+            <div style={{ marginBottom: 14 }}>
+              <label className="myn-agent-label">Customer Remarks</label>
+              <textarea
+                className="myn-agent-textarea"
+                rows={3}
+                value={customerRemarks}
+                disabled={isSaving}
+                onChange={(event) => setCustomerRemarks(event.target.value)}
+                placeholder="Example: Customer received package."
+              />
+            </div>
+
+            <div>
+              <label className="myn-agent-label">Agent Remarks</label>
+              <textarea
+                className="myn-agent-textarea"
+                rows={3}
+                value={agentRemarks}
+                disabled={isSaving}
+                onChange={(event) => setAgentRemarks(event.target.value)}
+                placeholder="Example: Delivered at customer address."
+              />
+              <div
+                style={{ fontSize: 11.5, color: "#7e818c", marginTop: 4 }}
+              >
+                {proofType === "MANUAL"
+                  ? "Required for manual confirmation (min 5 characters)."
+                  : proofType === "PHOTO" && !proofUrl
+                  ? "Required if proof image is not uploaded (min 5 characters)."
+                  : "Optional additional agent notes."}
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div
-        className="modal-backdrop show"
-        onClick={isSaving ? undefined : onClose}
-      />
-    </>
+          <div className="myn-agent-modal-foot">
+            <button
+              type="button"
+              className="myn-agent-btn myn-agent-btn-outline"
+              disabled={isSaving}
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="myn-agent-btn myn-agent-btn-primary"
+              disabled={isSaving || !isValid}
+            >
+              <i className="bi bi-check-circle" />
+              {isSaving ? "Completing..." : "Complete Delivery"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 };
 

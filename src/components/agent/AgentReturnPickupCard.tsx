@@ -9,8 +9,8 @@ import {
   canMarkOutForPickup,
   canMarkPickedUp,
   formatPickupLabel,
-  getPickupAttemptStatusBadgeClass,
 } from "../../utils/returnPickupUtils";
+import "./AgentLayout.css";
 
 interface AgentReturnPickupCardProps {
   request: ReturnRequest;
@@ -22,20 +22,37 @@ interface AgentReturnPickupCardProps {
   onFailureReasonChange: (attemptId: string, value: string) => void;
   onMarkOutForPickup: (
     request: ReturnRequest,
-    attempt: ReturnPickupAttempt,
+    attempt: ReturnPickupAttempt
   ) => Promise<void>;
   onMarkPickedUp: (
     request: ReturnRequest,
     attempt: ReturnPickupAttempt,
-    partner?: ReturnPickupPartner | null,
+    partner?: ReturnPickupPartner | null
   ) => Promise<void>;
   onMarkFailedAttempt: (
     request: ReturnRequest,
     attempt: ReturnPickupAttempt,
-    failureReason: string,
+    failureReason: string
   ) => Promise<void>;
   onSelectForProof: (request: ReturnRequest) => void;
 }
+
+const getStatusPillClass = (status: string): string => {
+  switch (status) {
+    case "PICKED_UP":
+      return "myn-agent-pill is-success";
+    case "OUT_FOR_PICKUP":
+    case "RESCHEDULED":
+      return "myn-agent-pill is-warning";
+    case "FAILED_ATTEMPT":
+    case "CANCELLED":
+      return "myn-agent-pill is-danger";
+    case "SCHEDULED":
+      return "myn-agent-pill is-info";
+    default:
+      return "myn-agent-pill is-muted";
+  }
+};
 
 const AgentReturnPickupCard = ({
   request,
@@ -54,18 +71,14 @@ const AgentReturnPickupCard = ({
     request.refundAmount ??
     request.items.reduce(
       (total, item) => total + item.price * item.quantity,
-      0,
+      0
     );
 
   return (
     <div
       role="button"
       tabIndex={0}
-      className={`agent-return-pickup-card bg-white rounded-3 p-4 transition-all ${
-        isSelected
-          ? "border border-2 border-danger shadow-sm"
-          : "border shadow-sm"
-      }`}
+      className={`myn-agent-task-card${isSelected ? " is-selected" : ""}`}
       style={{ cursor: "pointer" }}
       onClick={() => onSelectForProof(request)}
       onKeyDown={(event) => {
@@ -74,35 +87,29 @@ const AgentReturnPickupCard = ({
         }
       }}
     >
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-        <div className="min-w-0">
-          <span className="badge text-bg-light border mb-2">
-            {attempt.attemptId}
-          </span>
+      <div className="myn-agent-task-head">
+        <div style={{ minWidth: 0 }}>
+          <span className="myn-agent-pill is-muted">{attempt.attemptId}</span>
 
-          <h5 className="fw-bold mb-1">
+          <h3 className="myn-agent-task-title">
             Return Pickup · {request.returnRequestId ?? request.requestId}
-          </h5>
+          </h3>
 
-          <p className="text-muted small mb-0">
+          <p className="myn-agent-task-meta">
             Order: <strong>{request.orderId}</strong>
           </p>
 
-          <p className="text-muted small mb-0">
+          <p className="myn-agent-task-meta">
             Customer: <strong>{request.userName ?? request.userId}</strong>
           </p>
         </div>
 
-        <span
-          className={`badge align-self-start ${getPickupAttemptStatusBadgeClass(
-            attempt.status,
-          )}`}
-        >
+        <span className={getStatusPillClass(attempt.status)}>
           {formatPickupLabel(attempt.status)}
         </span>
       </div>
 
-      <div className="agent-pickup-meta-grid mb-3">
+      <div className="myn-agent-meta-grid">
         <div>
           <span>Pickup Date</span>
           <strong>
@@ -126,59 +133,76 @@ const AgentReturnPickupCard = ({
         </div>
       </div>
 
-      <div className="alert alert-light border small mb-3">
-        <strong>Pickup Address:</strong> {request.pickupAddress ?? "-"}
-        <br />
-        <strong>Reason:</strong> {request.returnReason ?? request.reason}
+      <div className="myn-agent-notice">
+        <div>
+          <strong>Pickup Address:</strong> {request.pickupAddress ?? "-"}
+        </div>
+        <div>
+          <strong>Reason:</strong> {request.returnReason ?? request.reason}
+        </div>
       </div>
 
-      <div className="agent-pickup-items mb-3">
+      <div className="myn-agent-item-list">
         {request.items.map((item, index) => (
           <div
-            className="agent-pickup-item"
+            className="myn-agent-item-row"
             key={`${item.productId}-${item.selectedSize ?? "no-size"}-${index}`}
           >
             {item.image ? (
               <img
                 src={item.image}
                 alt={item.name}
-                className="agent-pickup-item-img"
+                className="myn-agent-item-img"
               />
             ) : (
-              <div className="agent-pickup-item-placeholder">
+              <div className="myn-agent-item-placeholder">
                 <i className="bi bi-box" />
               </div>
             )}
 
-            <div className="flex-grow-1 min-w-0">
-              <strong className="d-block text-truncate">{item.name}</strong>
-
-              <p className="small text-muted mb-0">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  color: "#282c3f",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {item.name}
+              </div>
+              <div style={{ fontSize: 12, color: "#7e818c" }}>
                 Qty {item.quantity}
                 {item.selectedSize ? ` · Size ${item.selectedSize}` : ""}
-              </p>
+              </div>
             </div>
           </div>
         ))}
       </div>
 
       {attempt.failureReason ? (
-        <div className="alert alert-warning small">
-          <strong>Failure Reason:</strong> {attempt.failureReason}
+        <div className="myn-agent-notice is-warning">
+          <span>
+            <strong>Failure Reason:</strong> {attempt.failureReason}
+          </span>
         </div>
       ) : null}
 
       {attempt.pickupProofCode ? (
-        <div className="alert alert-success small">
-          <strong>Pickup Proof Code:</strong> {attempt.pickupProofCode}
+        <div className="myn-agent-notice is-success">
+          <span>
+            <strong>Pickup Proof Code:</strong> {attempt.pickupProofCode}
+          </span>
         </div>
       ) : null}
 
-      <div className="d-flex flex-wrap gap-2 mb-3">
+      <div className="myn-agent-actions-row">
         {canMarkOutForPickup(attempt) ? (
           <button
             type="button"
-            className="btn btn-sm btn-primary"
+            className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-charcoal"
             disabled={isUpdating}
             onClick={(event) => {
               event.stopPropagation();
@@ -192,7 +216,7 @@ const AgentReturnPickupCard = ({
         {canMarkPickedUp(attempt) ? (
           <button
             type="button"
-            className="btn btn-sm btn-success"
+            className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-teal"
             disabled={isUpdating}
             onClick={(event) => {
               event.stopPropagation();
@@ -205,8 +229,8 @@ const AgentReturnPickupCard = ({
 
         <button
           type="button"
-          className={`btn btn-sm ${
-            isSelected ? "btn-primary" : "btn-outline-secondary"
+          className={`myn-agent-btn myn-agent-btn-sm ${
+            isSelected ? "myn-agent-btn-primary" : "myn-agent-btn-outline"
           }`}
           disabled={isUpdating}
           onClick={(event) => {
@@ -220,11 +244,11 @@ const AgentReturnPickupCard = ({
 
       {canMarkFailedAttempt(attempt) ? (
         <div
-          className="agent-failed-reason-control d-flex gap-2"
+          className="myn-agent-fail-row"
           onClick={(event) => event.stopPropagation()}
         >
           <input
-            className="form-control"
+            className="myn-agent-input"
             placeholder="Reason for failed pickup attempt"
             value={failureReason}
             disabled={isUpdating}
@@ -235,14 +259,14 @@ const AgentReturnPickupCard = ({
 
           <button
             type="button"
-            className="btn btn-outline-danger text-nowrap"
+            className="myn-agent-btn myn-agent-btn-danger-outline"
             disabled={isUpdating || failureReason.trim().length === 0}
             onClick={(event) => {
               event.stopPropagation();
               void onMarkFailedAttempt(
                 request,
                 attempt,
-                failureReason.trim(),
+                failureReason.trim()
               );
             }}
           >

@@ -16,7 +16,7 @@ import EmptyState from "../components/common/EmptyState";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
 import { useWishlist } from "../context/useWishlist";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { addressService } from "../services/addressService";
 import { checkoutOrderCreationService } from "../services/checkoutOrderCreationService";
 import { checkoutPaymentSessionService } from "../services/checkoutPaymentSessionService";
@@ -139,7 +139,8 @@ export const CheckoutPage = () => {
     clearCart,
   } = useCart();
   const { addToWishlist } = useWishlist();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
+  const showPersistentToast = showToast;
 
   const offersScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -846,7 +847,7 @@ export const CheckoutPage = () => {
             snapshot
           );
         clearCart();
-        showToast(
+        showPersistentToast(
           "Order placed",
           `Order ${result.order.orderId} confirmed!`,
           "success"

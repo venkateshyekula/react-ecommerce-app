@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import ResponsiveCalendar from "../common/ResponsiveCalendar";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import type { ReturnRequest } from "../../types/returnRequest";
 import type {
   ReturnPickupAttempt,
@@ -12,10 +14,10 @@ import {
   canReschedulePickup,
   formatPickupLabel,
   getLatestPickupAttempt,
-  getPickupPartnerStatusBadgeClass,
 } from "../../utils/returnPickupUtils";
 import { pickupSlotOptions } from "../../utils/returnWorkflowUtils";
 import PickupAttemptHistory from "./PickupAttemptHistory";
+import "../support/SupportLayout.css";
 
 interface ReturnPickupAssignmentPanelProps {
   request: ReturnRequest;
@@ -81,6 +83,23 @@ interface ReturnPickupAssignmentPanelProps {
   }) => Promise<void>;
 }
 
+// Flat Myntra pill mapping for partner availability/status strings.
+const getPartnerStatusPillClass = (status?: string): string => {
+  switch ((status ?? "").toUpperCase()) {
+    case "AVAILABLE":
+    case "ACTIVE":
+      return "is-success";
+    case "BUSY":
+    case "CAPACITY_FULL":
+      return "is-warning";
+    case "INACTIVE":
+    case "OFFLINE":
+      return "is-danger";
+    default:
+      return "is-neutral";
+  }
+};
+
 const ReturnPickupAssignmentPanel = ({
   request,
   partners,
@@ -127,6 +146,32 @@ const ReturnPickupAssignmentPanel = ({
     );
   }, [partners, request.pickupPartnerId, selectedPartner]);
 
+  const partnerDropdownOptions = useMemo(
+    () => [
+      { value: "", label: "Select partner" },
+      ...partners.map((partner) => ({
+        value: partner.partnerId,
+        label: [
+          partner.name,
+          partner.city,
+          `${partner.activePickupCount}/${partner.maxDailyCapacity}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      })),
+    ],
+    [partners],
+  );
+
+  const slotDropdownOptions = useMemo(
+    () =>
+      pickupSlotOptions.map((slot) => ({
+        value: slot,
+        label: slot,
+      })),
+    [],
+  );
+
   const canAssign =
     selectedPartner !== null &&
     canAssignPickupPartner({ partner: selectedPartner }) &&
@@ -136,23 +181,24 @@ const ReturnPickupAssignmentPanel = ({
       request.pickupStatus === "FAILED_ATTEMPT");
 
   return (
-    <div className="return-pickup-assignment-panel border rounded-4 p-3 mt-3">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+    <div className="myn-sup-ret-panel">
+      {/* Header with pickup status pill */}
+      <div className="myn-sup-ret-panel-head">
         <div>
-          <h6 className="fw-bold mb-1">Pickup Partner Simulation</h6>
-          <p className="text-muted small mb-0">
+          <h6 className="myn-sup-ret-panel-title">Pickup Partner Simulation</h6>
+          <p className="myn-sup-ret-panel-sub">
             Assign partner, mark out for pickup, record pickup success, failed
             attempt, or reschedule.
           </p>
         </div>
 
-        <span className="badge text-bg-light border align-self-start">
+        <span className="myn-sup-pill is-neutral">
           {formatPickupLabel(request.pickupStatus ?? "NOT_SCHEDULED")}
         </span>
       </div>
 
       {request.pickupPartnerName && request.pickupStatus !== "NOT_SCHEDULED" ? (
-        <div className="alert alert-light border small mb-3">
+        <div className="myn-sup-alert is-info" style={{ marginBottom: 12 }}>
           Assigned Partner: <strong>{request.pickupPartnerName}</strong>
           {request.pickupPartnerPhone ? (
             <>
@@ -163,62 +209,42 @@ const ReturnPickupAssignmentPanel = ({
         </div>
       ) : null}
 
-      <div className="row g-3 mb-3">
-        <div className="col-lg-4">
-          <label className="form-label fw-semibold small">Pickup Partner</label>
-
-          <select
-            className="form-select"
+      {/* Partner, date, slot, and remarks controls */}
+      <div className="myn-sup-pickup-grid">
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Pickup Partner</label>
+          <ResponsiveDropdown
+            options={partnerDropdownOptions}
             value={selectedPartnerId}
             disabled={isUpdating}
-            onChange={(event) => setSelectedPartnerId(event.target.value)}
-          >
-            <option value="">Select partner</option>
-
-            {partners.map((partner) => (
-              <option value={partner.partnerId} key={partner.id}>
-                {partner.name} · {partner.city} · {partner.activePickupCount}/
-                {partner.maxDailyCapacity}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="col-lg-4">
-          <label className="form-label fw-semibold small">Pickup Date</label>
-
-          <input
-            type="date"
-            className="form-control"
-            min={minSelectableDate}
-            value={pickupDate}
-            disabled={isUpdating}
-            onChange={(event) => setPickupDate(event.target.value)}
+            onChange={setSelectedPartnerId}
           />
         </div>
 
-        <div className="col-lg-4">
-          <label className="form-label fw-semibold small">Pickup Slot</label>
-
-          <select
-            className="form-select"
-            value={pickupSlot}
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Pickup Date</label>
+          <ResponsiveCalendar
+            value={pickupDate}
+            minDate={minSelectableDate}
             disabled={isUpdating}
-            onChange={(event) => setPickupSlot(event.target.value)}
-          >
-            {pickupSlotOptions.map((slot) => (
-              <option value={slot} key={slot}>
-                {slot}
-              </option>
-            ))}
-          </select>
+            onChange={setPickupDate}
+          />
         </div>
 
-        <div className="col-12">
-          <label className="form-label fw-semibold small">Remarks</label>
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Pickup Slot</label>
+          <ResponsiveDropdown
+            options={slotDropdownOptions}
+            value={pickupSlot}
+            disabled={isUpdating}
+            onChange={setPickupSlot}
+          />
+        </div>
 
+        <div className="myn-sup-field myn-sup-pickup-full">
+          <label className="myn-sup-field-label">Remarks</label>
           <input
-            className="form-control"
+            className="myn-sup-input is-sm"
             placeholder="Pickup assignment or reschedule note"
             value={remarks}
             disabled={isUpdating}
@@ -227,29 +253,35 @@ const ReturnPickupAssignmentPanel = ({
         </div>
       </div>
 
+      {/* Selected partner preview card */}
       {selectedPartner ? (
-        <div className="return-pickup-partner-preview mb-3">
+        <div className="myn-sup-pickup-preview">
           <div>
             <strong>{selectedPartner.name}</strong>
-            <p className="small text-muted mb-0">
-              {selectedPartner.phone} · {selectedPartner.city}
+            <p>
+              {[selectedPartner.phone, selectedPartner.city]
+                .filter(Boolean)
+                .join(" · ") || "No contact info"}
             </p>
           </div>
 
           <span
-            className={`badge ${getPickupPartnerStatusBadgeClass(
+            className={`myn-sup-pill ${getPartnerStatusPillClass(
               selectedPartner.status,
             )}`}
           >
-            {formatPickupLabel(selectedPartner.status)}
+            {selectedPartner.status
+              ? formatPickupLabel(selectedPartner.status)
+              : "Active"}
           </span>
         </div>
       ) : null}
 
-      <div className="d-flex flex-wrap gap-2 mb-3">
+      {/* Lifecycle action buttons */}
+      <div className="myn-sup-pickup-actions">
         <button
           type="button"
-          className="btn btn-sm btn-outline-primary"
+          className="myn-sup-btn is-sm is-outline"
           disabled={isUpdating || !canAssign || !selectedPartner}
           onClick={() => {
             if (!selectedPartner) {
@@ -270,7 +302,7 @@ const ReturnPickupAssignmentPanel = ({
 
         <button
           type="button"
-          className="btn btn-sm btn-primary"
+          className="myn-sup-btn is-sm is-primary"
           disabled={
             isUpdating || !latestAttempt || !canMarkOutForPickup(latestAttempt)
           }
@@ -291,7 +323,7 @@ const ReturnPickupAssignmentPanel = ({
 
         <button
           type="button"
-          className="btn btn-sm btn-success"
+          className="myn-sup-btn is-sm is-success"
           disabled={
             isUpdating || !latestAttempt || !canMarkPickedUp(latestAttempt)
           }
@@ -313,7 +345,7 @@ const ReturnPickupAssignmentPanel = ({
 
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="myn-sup-btn is-sm is-outline"
           disabled={
             isUpdating ||
             !latestAttempt ||
@@ -340,14 +372,12 @@ const ReturnPickupAssignmentPanel = ({
         </button>
       </div>
 
-      <div className="border-top pt-3 mb-3">
-        <label className="form-label fw-semibold small">
-          Failed Attempt Reason
-        </label>
-
-        <div className="return-failed-attempt-control">
+      {/* Failed attempt section */}
+      <div className="myn-sup-pickup-fail">
+        <label className="myn-sup-field-label">Failed Attempt Reason</label>
+        <div className="myn-sup-pickup-fail-row">
           <input
-            className="form-control return-failed-attempt-input"
+            className="myn-sup-input is-sm"
             placeholder="Customer unavailable, address issue, package not ready..."
             value={failureReason}
             disabled={isUpdating}
@@ -356,7 +386,7 @@ const ReturnPickupAssignmentPanel = ({
 
           <button
             type="button"
-            className="btn btn-outline-danger return-failed-attempt-btn"
+            className="myn-sup-btn is-sm is-danger-outline"
             disabled={
               isUpdating ||
               !latestAttempt ||

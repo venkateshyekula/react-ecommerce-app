@@ -15,6 +15,7 @@ import type { RewardTransaction } from "../types/rewards";
 import type { WalletTransaction } from "../types/wallet";
 import { formatCurrency } from "../utils/currencyFormatter";
 import { calculateCustomerSavingsSummary } from "../utils/savingsUtils";
+import "../styles/accountBenefits.css";
 
 interface SavingsActivity {
   id: string;
@@ -30,37 +31,29 @@ const getActivityIcon = (type: SavingsActivity["type"]): string => {
   switch (type) {
     case "coupon":
       return "bi bi-ticket-perforated";
-
     case "wallet":
       return "bi bi-wallet2";
-
     case "reward":
       return "bi bi-stars";
-
     case "refund":
       return "bi bi-cash-coin";
-
     default:
       return "bi bi-piggy-bank";
   }
 };
 
-const getActivityBadgeClass = (type: SavingsActivity["type"]): string => {
+const getActivityPillClass = (type: SavingsActivity["type"]): string => {
   switch (type) {
     case "coupon":
-      return "primary";
-
+      return "is-pink";
     case "wallet":
-      return "success";
-
+      return "is-success";
     case "reward":
-      return "warning";
-
+      return "is-warning";
     case "refund":
-      return "info";
-
+      return "is-info";
     default:
-      return "secondary";
+      return "is-muted";
   }
 };
 
@@ -95,7 +88,7 @@ const SavingsDashboardPage = () => {
             orderService.getOrdersByUserId(currentUser.id),
             walletService.getTransactionsByUserId(currentUser.id),
             rewardService.getTransactionsByUserId(currentUser.id),
-            refundService.getRefundsByUserId(currentUser.id)
+            refundService.getRefundsByUserId(currentUser.id),
           ]);
 
         setOrders(orderList);
@@ -119,7 +112,7 @@ const SavingsDashboardPage = () => {
       orders,
       walletTransactions,
       rewardTransactions,
-      refunds
+      refunds,
     });
   }, [orders, walletTransactions, rewardTransactions, refunds]);
 
@@ -134,7 +127,7 @@ const SavingsDashboardPage = () => {
         }`,
         amount: order.discountAmount,
         createdAt: order.orderDate,
-        type: "coupon"
+        type: "coupon",
       }));
 
     const walletActivities: SavingsActivity[] = walletTransactions
@@ -145,7 +138,7 @@ const SavingsDashboardPage = () => {
         description: transaction.description,
         amount: transaction.amount,
         createdAt: transaction.createdAt,
-        type: "wallet"
+        type: "wallet",
       }));
 
     const rewardActivities: SavingsActivity[] = rewardTransactions
@@ -156,7 +149,7 @@ const SavingsDashboardPage = () => {
         description: transaction.description,
         points: transaction.points,
         createdAt: transaction.createdAt,
-        type: "reward"
+        type: "reward",
       }));
 
     const refundActivities: SavingsActivity[] = refunds
@@ -167,14 +160,14 @@ const SavingsDashboardPage = () => {
         description: `Refund ${refund.refundId} completed`,
         amount: refund.amount,
         createdAt: refund.completedAt ?? refund.initiatedAt,
-        type: "refund"
+        type: "refund",
       }));
 
     return [
       ...couponActivities,
       ...walletActivities,
       ...rewardActivities,
-      ...refundActivities
+      ...refundActivities,
     ]
       .sort(
         (first, second) =>
@@ -186,8 +179,8 @@ const SavingsDashboardPage = () => {
 
   if (isLoading) {
     return (
-      <main className="savings-dashboard-page bg-light shopease-brand-page">
-        <div className="container-fluid py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading savings dashboard..." />
         </div>
       </main>
@@ -199,88 +192,72 @@ const SavingsDashboardPage = () => {
   }
 
   return (
-    <main className="savings-dashboard-page bg-light shopease-brand-page">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">My Savings</h1>
-              <p className="text-muted mb-0">
-                Track your total benefits from coupons, wallet, rewards and
-                refunds.
-              </p>
-            </div>
-
-            <div className="d-flex flex-wrap gap-2">
-              <Link to="/wallet" className="btn btn-outline-primary">
-                <i className="bi bi-wallet2 me-2" />
-                Wallet
-              </Link>
-
-              <Link to="/rewards" className="btn btn-outline-primary">
-                <i className="bi bi-stars me-2" />
-                Rewards
-              </Link>
-            </div>
+    <main className="myn-page">
+      <div className="myn-container">
+        <header className="myn-page-header">
+          <div>
+            <h1 className="myn-page-title">Savings Summary</h1>
+            <p className="myn-page-subtitle">
+              Track your total benefits from coupons, wallet, rewards and
+              refunds.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <section className="container-fluid py-4">
+          <div className="myn-header-actions">
+            <Link to="/wallet" className="myn-btn-outline">
+              <i className="bi bi-wallet2" aria-hidden="true" />
+              Wallet
+            </Link>
+            <Link to="/rewards" className="myn-btn-outline">
+              <i className="bi bi-stars" aria-hidden="true" />
+              Rewards
+            </Link>
+          </div>
+        </header>
+
         {errorMessage ? (
-          <div className="alert alert-danger" role="alert">
+          <div className="myn-alert-error" role="alert">
             {errorMessage}
           </div>
         ) : null}
 
         <SavingsSummaryCard summary={summary} />
 
-        <div className="row g-4 mt-1">
-          <div className="col-md-6 col-xl-3">
-            <SavingsInsightCard
-              title="Coupon Savings"
-              value={summary.couponSavings}
-              iconClassName="bi bi-ticket-perforated"
-              variant="primary"
-              description="Total discounts received through coupons."
-            />
-          </div>
-
-          <div className="col-md-6 col-xl-3">
-            <SavingsInsightCard
-              title="Wallet Credits"
-              value={summary.walletCreditsReceived}
-              iconClassName="bi bi-wallet2"
-              variant="success"
-              description="Total wallet credits received."
-            />
-          </div>
-
-          <div className="col-md-6 col-xl-3">
-            <SavingsInsightCard
-              title="Reward Savings"
-              value={summary.rewardSavings}
-              iconClassName="bi bi-stars"
-              variant="warning"
-              description={`${summary.rewardPointsRedeemed} reward points redeemed.`}
-            />
-          </div>
-
-          <div className="col-md-6 col-xl-3">
-            <SavingsInsightCard
-              title="Completed Refunds"
-              value={summary.refundAmount}
-              iconClassName="bi bi-cash-coin"
-              variant="info"
-              description="Total completed refund benefits."
-            />
-          </div>
+        <div className="myn-insight-grid">
+          <SavingsInsightCard
+            title="Coupon Savings"
+            value={summary.couponSavings}
+            iconClassName="bi bi-ticket-perforated"
+            variant="primary"
+            description="Total discounts received through coupons."
+          />
+          <SavingsInsightCard
+            title="Wallet Credits"
+            value={summary.walletCreditsReceived}
+            iconClassName="bi bi-wallet2"
+            variant="success"
+            description="Total wallet credits received."
+          />
+          <SavingsInsightCard
+            title="Reward Savings"
+            value={summary.rewardSavings}
+            iconClassName="bi bi-stars"
+            variant="warning"
+            description={`${summary.rewardPointsRedeemed} reward points redeemed.`}
+          />
+          <SavingsInsightCard
+            title="Completed Refunds"
+            value={summary.refundAmount}
+            iconClassName="bi bi-cash-coin"
+            variant="info"
+            description="Total completed refund benefits."
+          />
         </div>
 
-        <div className="card border shadow-sm rounded-4 mt-4">
-          <div className="card-header bg-white">
-            <h5 className="fw-bold mb-1">Recent Benefit Activity</h5>
-            <p className="text-muted small mb-0">
+        <section className="myn-panel">
+          <div className="myn-panel-header">
+            <h2 className="myn-panel-title">Recent Benefit Activity</h2>
+            <p className="myn-panel-subtitle">
               Latest savings and benefits from your ShopEase account.
             </p>
           </div>
@@ -292,55 +269,44 @@ const SavingsDashboardPage = () => {
               iconClassName="bi bi-piggy-bank"
             />
           ) : (
-            <div className="list-group list-group-flush">
+            <div className="myn-ledger-list">
               {activities.map((activity) => (
-                <div
-                  className="list-group-item d-flex flex-column flex-md-row justify-content-between gap-3"
-                  key={activity.id}
-                >
-                  <div className="d-flex align-items-start gap-3">
-                    <span
-                      className={`savings-activity-icon bg-${getActivityBadgeClass(
-                        activity.type
-                      )}-subtle text-${getActivityBadgeClass(activity.type)}`}
-                    >
+                <div className="myn-ledger-row" key={activity.id}>
+                  <div className="myn-ledger-left">
+                    <span className={`myn-ledger-icon is-${activity.type}`}>
                       <i className={getActivityIcon(activity.type)} />
                     </span>
 
                     <div>
-                      <strong>{activity.title}</strong>
-
-                      <p className="text-muted small mb-0">
-                        {activity.description}
-                      </p>
-
-                      <p className="text-muted small mb-0">
+                      <p className="myn-ledger-title">{activity.title}</p>
+                      <p className="myn-ledger-meta">{activity.description}</p>
+                      <p className="myn-ledger-meta">
                         {new Date(activity.createdAt).toLocaleString("en-IN")}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-md-end">
+                  <div className="myn-ledger-right">
                     <span
-                      className={`badge bg-${getActivityBadgeClass(
+                      className={`myn-pill ${getActivityPillClass(
                         activity.type
                       )}`}
                     >
-                      {activity.type.toUpperCase()}
+                      {activity.type}
                     </span>
 
-                    <h6 className="fw-bold mt-2 mb-0">
+                    <p className="myn-ledger-amount is-positive">
                       {activity.amount !== undefined
                         ? formatCurrency(activity.amount)
                         : `${activity.points ?? 0} pts`}
-                    </h6>
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 };

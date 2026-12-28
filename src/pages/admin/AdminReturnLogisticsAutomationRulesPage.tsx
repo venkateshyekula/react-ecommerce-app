@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReturnLogisticsAutomationCharts from "../../components/admin/ReturnLogisticsAutomationCharts";
 import ReturnLogisticsAutomationRulesTable from "../../components/admin/ReturnLogisticsAutomationRulesTable";
 import ReturnLogisticsAutomationSummaryCards from "../../components/admin/ReturnLogisticsAutomationSummaryCards";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { returnLogisticsAutomationRuleService } from "../../services/returnLogisticsAutomationRuleService";
 import type {
@@ -90,6 +91,50 @@ const formatLabel = (value: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
+const triggerDropdownOptions = triggerOptions.map((trigger) => ({
+  value: trigger,
+  label: formatLabel(trigger)
+}));
+
+const actionDropdownOptions = actionOptions.map((action) => ({
+  value: action,
+  label: formatLabel(action)
+}));
+
+const priorityDropdownOptions = priorityOptions.map((priority) => ({
+  value: priority,
+  label: formatLabel(priority)
+}));
+
+const targetTeamDropdownOptions = targetTeamOptions.map((team) => ({
+  value: team,
+  label: formatLabel(team)
+}));
+
+const statusDraftOptions = [
+  { value: "ACTIVE", label: "Active" },
+  { value: "INACTIVE", label: "Inactive" }
+];
+
+const importTypeOptions = [
+  { value: "CSV", label: "CSV" },
+  { value: "JSON", label: "JSON" }
+];
+
+const statusFilterOptions = [
+  { value: "ALL", label: "All Statuses" },
+  { value: "ACTIVE", label: "Active" },
+  { value: "INACTIVE", label: "Inactive" }
+];
+
+const priorityFilterOptions = [
+  { value: "ALL", label: "All Priorities" },
+  ...priorityOptions.map((priority) => ({
+    value: priority,
+    label: formatLabel(priority)
+  }))
+];
+
 const parseConditionText = (
   conditionText: string
 ): ReturnLogisticsAutomationCondition[] => {
@@ -143,6 +188,10 @@ const AdminReturnLogisticsAutomationRulesPage = () => {
 
   const [importType, setImportType] = useState<"CSV" | "JSON">("CSV");
   const [importContent, setImportContent] = useState<string>("");
+  const [importFileName, setImportFileName] = useState<string>("");
+  const [isDraggingImportFile, setIsDraggingImportFile] =
+    useState<boolean>(false);
+  const importFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadDashboard = useCallback(async (): Promise<void> => {
     try {
@@ -305,6 +354,7 @@ const AdminReturnLogisticsAutomationRulesPage = () => {
 
     const content = await file.text();
     setImportContent(content);
+    setImportFileName(file.name);
 
     if (file.name.toLowerCase().endsWith(".json")) {
       setImportType("JSON");
@@ -317,521 +367,532 @@ const AdminReturnLogisticsAutomationRulesPage = () => {
 
   if (isLoading || !dashboardData) {
     return (
-      <main className="admin-return-logistics-automation-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <Loader message="Loading return logistics automation rules..." />
         </div>
       </main>
     );
   }
 
+  const hasActiveFilters =
+    Boolean(searchText) || statusFilter !== "ALL" || priorityFilter !== "ALL";
+
   return (
-    <main className="admin-return-logistics-automation-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <span className="badge rounded-pill text-bg-primary mb-2">
-            Phase 12U
-          </span>
-
-          <div className="d-flex flex-wrap align-items-center gap-2">
-            <h1 className="fw-bold mb-1">
-              Return + Logistics Automation Rules Engine
-            </h1>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary btn-sm mb-1"
-              disabled={isSaving}
-              onClick={() => void loadDashboard()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
-
-          <p className="text-muted mb-0">
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Return + Logistics Automation Rules Engine
+          </h1>
+          <p className="myn-admin-page-sub">
             Configure logistics automation for return pickup, QC, refund,
             escalation, agent reassignment, and priority queue workflows.
           </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <ReturnLogisticsAutomationSummaryCards
-          summary={dashboardData.summary}
-        />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isSaving}
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
 
-        <ReturnLogisticsAutomationCharts summary={dashboardData.summary} />
+      <ReturnLogisticsAutomationSummaryCards summary={dashboardData.summary} />
 
-        <div className="row g-4 mb-4">
-          <div className="col-12 col-xl-5">
-            <div className="card border-0 shadow-sm rounded-4 h-100">
-              <div className="card-body p-4">
-                <h5 className="fw-bold mb-3">Create Rule</h5>
+      <ReturnLogisticsAutomationCharts summary={dashboardData.summary} />
 
-                <div className="row g-3">
-                  <div className="col-12">
-                    <label className="form-label fw-semibold">Rule Name</label>
-                    <input
-                      className="form-control"
-                      value={draft.ruleName}
-                      placeholder="e.g., Escalated QC Reassignment"
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          ruleName: event.target.value
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="col-12">
-                    <label className="form-label fw-semibold">
-                      Description
-                    </label>
-                    <textarea
-                      className="form-control"
-                      rows={2}
-                      value={draft.description}
-                      placeholder="Brief overview of rule triggering logic..."
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          description: event.target.value
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label fw-semibold">Trigger</label>
-                    <select
-                      className="form-select"
-                      value={draft.trigger}
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          trigger:
-                            event.target
-                              .value as ReturnLogisticsAutomationTrigger
-                        }))
-                      }
-                    >
-                      {triggerOptions.map((trigger) => (
-                        <option value={trigger} key={trigger}>
-                          {formatLabel(trigger)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label fw-semibold">Action</label>
-                    <select
-                      className="form-select"
-                      value={draft.action}
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          action:
-                            event.target
-                              .value as ReturnLogisticsAutomationAction
-                        }))
-                      }
-                    >
-                      {actionOptions.map((action) => (
-                        <option value={action} key={action}>
-                          {formatLabel(action)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label fw-semibold">Priority</label>
-                    <select
-                      className="form-select"
-                      value={draft.priority}
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          priority:
-                            event.target
-                              .value as ReturnLogisticsAutomationRulePriority
-                        }))
-                      }
-                    >
-                      {priorityOptions.map((priority) => (
-                        <option value={priority} key={priority}>
-                          {formatLabel(priority)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                    <label className="form-label fw-semibold">Status</label>
-                    <select
-                      className="form-select"
-                      value={draft.status}
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          status:
-                            event.target
-                              .value as ReturnLogisticsAutomationRuleStatus
-                        }))
-                      }
-                    >
-                      <option value="ACTIVE">Active</option>
-                      <option value="INACTIVE">Inactive</option>
-                    </select>
-                  </div>
-
-                  <div className="col-12">
-                    <label className="form-label fw-semibold">
-                      Target Team
-                    </label>
-                    <select
-                      className="form-select"
-                      value={draft.targetTeam}
-                      onChange={(event) =>
-                        setDraft((previous) => ({
-                          ...previous,
-                          targetTeam: event.target.value as TargetTeam
-                        }))
-                      }
-                    >
-                      {targetTeamOptions.map((team) => (
-                        <option value={team} key={team}>
-                          {formatLabel(team)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-12">
-                    <label className="form-label fw-semibold">
-                      Conditions
-                    </label>
-                    <textarea
-                      className="form-control"
-                      rows={2}
-                      value={conditionText}
-                      placeholder="Example: breachedHours:GREATER_THAN:8;stage:EQUALS:PICKUP"
-                      onChange={(event) => setConditionText(event.target.value)}
-                    />
-                    <div className="form-text">
-                      Format: field:operator:value; anotherField:operator:value
-                    </div>
-                  </div>
-
-                  <div className="col-md-6">
-                    <div className="form-check">
-                      <input
-                        id="stopFurtherRules"
-                        className="form-check-input"
-                        type="checkbox"
-                        checked={draft.stopFurtherRules}
-                        onChange={(event) =>
-                          setDraft((previous) => ({
-                            ...previous,
-                            stopFurtherRules: event.target.checked
-                          }))
-                        }
-                      />
-                      <label
-                        htmlFor="stopFurtherRules"
-                        className="form-check-label"
-                      >
-                        Stop further rules
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="col-md-6">
-                    <div className="form-check">
-                      <input
-                        id="requiresAudit"
-                        className="form-check-input"
-                        type="checkbox"
-                        checked={draft.requiresAudit}
-                        onChange={(event) =>
-                          setDraft((previous) => ({
-                            ...previous,
-                            requiresAudit: event.target.checked
-                          }))
-                        }
-                      />
-                      <label
-                        htmlFor="requiresAudit"
-                        className="form-check-label"
-                      >
-                        Requires audit
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="col-12">
-                    <button
-                      type="button"
-                      className="btn btn-primary w-100"
-                      disabled={isSaving}
-                      onClick={() => void handleCreateRule()}
-                    >
-                      {isSaving ? (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
-                          />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <i className="bi bi-plus-circle me-2" />
-                          Create Rule
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <section className="myn-admin-two-col">
+        <div className="myn-admin-panel">
+          <div className="myn-admin-panel-head">
+            <h2 className="myn-admin-panel-title">Create Rule</h2>
           </div>
 
-          <div className="col-12 col-xl-7">
-            <div className="card border-0 shadow-sm rounded-4 h-100">
-              <div className="card-body p-4">
-                <h5 className="fw-bold mb-3">Bulk Rule Import</h5>
-
-                <div className="row g-3">
-                  <div className="col-md-4">
-                    <label className="form-label fw-semibold">Import Type</label>
-                    <select
-                      className="form-select"
-                      value={importType}
-                      onChange={(event) =>
-                        setImportType(event.target.value as "CSV" | "JSON")
-                      }
-                    >
-                      <option value="CSV">CSV</option>
-                      <option value="JSON">JSON</option>
-                    </select>
-                  </div>
-
-                  <div className="col-md-8">
-                    <label className="form-label fw-semibold">
-                      Upload File
-                    </label>
-                    <input
-                      type="file"
-                      className="form-control"
-                      accept=".csv,.json"
-                      onChange={(event) =>
-                        void handleImportFile(event.target.files?.[0])
-                      }
-                    />
-                  </div>
-
-                  <div className="col-12">
-                    <label className="form-label fw-semibold">
-                      Paste Import Content
-                    </label>
-                    <textarea
-                      className="form-control font-monospace"
-                      rows={8}
-                      value={importContent}
-                      onChange={(event) => setImportContent(event.target.value)}
-                      placeholder={
-                        importType === "CSV"
-                          ? "ruleName,description,trigger,action,priority,status,conditions,targetTeam,stopFurtherRules,requiresAudit"
-                          : '[{"ruleName":"Escalate delayed pickups","description":"Escalate pickup SLA breaches","trigger":"PICKUP_DELAYED","action":"ESCALATE_TO_PICKUP_MANAGER","priority":"HIGH","status":"ACTIVE","conditions":[],"targetTeam":"PICKUP_TEAM","stopFurtherRules":true,"requiresAudit":true}]'
-                      }
-                    />
-                  </div>
-
-                  <div className="col-12 d-flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      disabled={isSaving}
-                      onClick={() => void handleBulkImport()}
-                    >
-                      {isSaving ? (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
-                          />
-                          Importing...
-                        </>
-                      ) : (
-                        <>
-                          <i className="bi bi-upload me-2" />
-                          Import Rules
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-outline-secondary"
-                      onClick={() => setImportContent("")}
-                    >
-                      Clear Import Content
-                    </button>
-                  </div>
-                </div>
-
-                <div className="alert alert-light border mt-3 mb-0">
-                  <strong>CSV condition example:</strong>
-                  <div className="small font-monospace mt-1">
-                    breachedHours:GREATER_THAN:8;stage:EQUALS:PICKUP
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-5">
-              <label className="form-label fw-semibold">Search</label>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-12">
+              <label htmlFor="logisticsRuleName" className="myn-admin-label">
+                Rule Name
+              </label>
               <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search rule, trigger, action, team..."
-                onChange={(event) => setSearchText(event.target.value)}
+                id="logisticsRuleName"
+                type="text"
+                className="myn-admin-input"
+                value={draft.ruleName}
+                placeholder="e.g., Escalated QC Reassignment"
+                onChange={(event) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    ruleName: event.target.value
+                  }))
+                }
               />
             </div>
 
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Status</label>
-              <select
-                className="form-select"
-                value={statusFilter}
+            <div className="myn-admin-col-12">
+              <label htmlFor="logisticsRuleDesc" className="myn-admin-label">
+                Description
+              </label>
+              <textarea
+                id="logisticsRuleDesc"
+                className="myn-admin-textarea"
+                rows={2}
+                value={draft.description}
+                placeholder="Brief overview of rule triggering logic..."
                 onChange={(event) =>
-                  setStatusFilter(event.target.value as StatusFilter)
+                  setDraft((previous) => ({
+                    ...previous,
+                    description: event.target.value
+                  }))
                 }
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-              </select>
+              />
             </div>
 
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Priority</label>
-              <select
-                className="form-select"
-                value={priorityFilter}
-                onChange={(event) =>
-                  setPriorityFilter(event.target.value as PriorityFilter)
+            <div className="myn-admin-col-6">
+              <label className="myn-admin-label">Trigger</label>
+              <ResponsiveDropdown
+                value={draft.trigger}
+                options={triggerDropdownOptions}
+                placeholder="Select Trigger"
+                ariaLabel="Select logistics trigger"
+                onChange={(value) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    trigger: value as ReturnLogisticsAutomationTrigger
+                  }))
                 }
-              >
-                <option value="ALL">All Priorities</option>
-                {priorityOptions.map((priority) => (
-                  <option value={priority} key={priority}>
-                    {formatLabel(priority)}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
-            <div className="col-lg-1 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                disabled={
-                  !searchText &&
-                  statusFilter === "ALL" &&
-                  priorityFilter === "ALL"
+            <div className="myn-admin-col-6">
+              <label className="myn-admin-label">Action</label>
+              <ResponsiveDropdown
+                value={draft.action}
+                options={actionDropdownOptions}
+                placeholder="Select Action"
+                ariaLabel="Select logistics action"
+                onChange={(value) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    action: value as ReturnLogisticsAutomationAction
+                  }))
                 }
-                onClick={() => {
-                  setSearchText("");
-                  setStatusFilter("ALL");
-                  setPriorityFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle" />
-              </button>
+              />
             </div>
+
+            <div className="myn-admin-col-6">
+              <label className="myn-admin-label">Priority</label>
+              <ResponsiveDropdown
+                value={draft.priority}
+                options={priorityDropdownOptions}
+                placeholder="Select Priority"
+                ariaLabel="Select logistics priority"
+                onChange={(value) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    priority: value as ReturnLogisticsAutomationRulePriority
+                  }))
+                }
+              />
+            </div>
+
+            <div className="myn-admin-col-6">
+              <label className="myn-admin-label">Status</label>
+              <ResponsiveDropdown
+                value={draft.status}
+                options={statusDraftOptions}
+                placeholder="Select Status"
+                ariaLabel="Select logistics rule status"
+                onChange={(value) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    status: value as ReturnLogisticsAutomationRuleStatus
+                  }))
+                }
+              />
+            </div>
+
+            <div className="myn-admin-col-12">
+              <label className="myn-admin-label">Target Team</label>
+              <ResponsiveDropdown
+                value={draft.targetTeam}
+                options={targetTeamDropdownOptions}
+                placeholder="Select Target Team"
+                ariaLabel="Select target team"
+                onChange={(value) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    targetTeam: value as TargetTeam
+                  }))
+                }
+              />
+            </div>
+
+            <div className="myn-admin-col-12">
+              <label
+                htmlFor="logisticsRuleConditions"
+                className="myn-admin-label"
+              >
+                Conditions
+              </label>
+              <textarea
+                id="logisticsRuleConditions"
+                className="myn-admin-textarea"
+                rows={2}
+                value={conditionText}
+                placeholder="Example: breachedHours:GREATER_THAN:8;stage:EQUALS:PICKUP"
+                onChange={(event) => setConditionText(event.target.value)}
+              />
+              <div className="myn-admin-field-help">
+                Format: field:operator:value; anotherField:operator:value
+              </div>
+            </div>
+
+            <div className="myn-admin-col-12">
+              <div className="myn-admin-check-row">
+                <label className="myn-admin-check" htmlFor="stopFurtherRules">
+                  <input
+                    id="stopFurtherRules"
+                    type="checkbox"
+                    checked={draft.stopFurtherRules}
+                    onChange={(event) =>
+                      setDraft((previous) => ({
+                        ...previous,
+                        stopFurtherRules: event.target.checked
+                      }))
+                    }
+                  />
+                  <span>Stop further rules</span>
+                </label>
+
+                <label className="myn-admin-check" htmlFor="requiresAudit">
+                  <input
+                    id="requiresAudit"
+                    type="checkbox"
+                    checked={draft.requiresAudit}
+                    onChange={(event) =>
+                      setDraft((previous) => ({
+                        ...previous,
+                        requiresAudit: event.target.checked
+                      }))
+                    }
+                  />
+                  <span>Requires audit</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="myn-admin-form-actions">
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-primary"
+              style={{ width: "100%", justifyContent: "center" }}
+              disabled={isSaving}
+              onClick={() => void handleCreateRule()}
+            >
+              <i
+                className={`bi ${
+                  isSaving
+                    ? "bi-arrow-repeat myn-admin-spin"
+                    : "bi-plus-circle"
+                }`}
+                aria-hidden="true"
+              />
+              {isSaving ? "Saving..." : "Create Rule"}
+            </button>
           </div>
         </div>
 
-        <ReturnLogisticsAutomationRulesTable
-          rules={filteredRules}
-          onToggleStatus={(rule) => void handleToggleStatus(rule)}
-          onCloneRule={(rule) => void handleCloneRule(rule)}
-          onDeleteRule={(rule) => void handleDeleteRule(rule)}
-        />
+        <div className="myn-admin-panel">
+          <div className="myn-admin-panel-head">
+            <h2 className="myn-admin-panel-title">Bulk Rule Import</h2>
+          </div>
 
-        <div className="card border-0 shadow-sm rounded-4">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Rule Change Audit Trail</h5>
-            <p className="small text-muted mb-3">
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-12">
+              <label className="myn-admin-label">Import Type</label>
+              <ResponsiveDropdown
+                value={importType}
+                options={importTypeOptions}
+                placeholder="CSV"
+                ariaLabel="Select import type"
+                onChange={(value) => setImportType(value as "CSV" | "JSON")}
+              />
+            </div>
+
+            <div className="myn-admin-col-12">
+              <label htmlFor="logisticsImportFile" className="myn-admin-label">
+                Upload File
+              </label>
+              <div
+                className={`myn-admin-dropzone${
+                  isDraggingImportFile ? " is-dragging" : ""
+                }`}
+                role="button"
+                tabIndex={0}
+                aria-label="Upload a CSV or JSON file"
+                onClick={(event) => {
+                  if (event.target !== importFileInputRef.current) {
+                    importFileInputRef.current?.click();
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    importFileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setIsDraggingImportFile(true);
+                }}
+                onDragLeave={(event) => {
+                  if (
+                    !event.currentTarget.contains(
+                      event.relatedTarget as Node | null,
+                    )
+                  ) {
+                    setIsDraggingImportFile(false);
+                  }
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setIsDraggingImportFile(false);
+                  void handleImportFile(event.dataTransfer.files[0]);
+                }}
+              >
+                <input
+                  ref={importFileInputRef}
+                  id="logisticsImportFile"
+                  type="file"
+                  className="myn-admin-dropzone__input"
+                  accept=".csv,.json"
+                  tabIndex={-1}
+                  onClick={(event) => event.stopPropagation()}
+                  onChange={(event) => {
+                    void handleImportFile(event.currentTarget.files?.[0]);
+                    event.currentTarget.value = "";
+                  }}
+                />
+                <i
+                  className="bi bi-cloud-arrow-up myn-admin-dropzone__icon"
+                  aria-hidden="true"
+                />
+                <p className="myn-admin-dropzone__text">
+                  Drag &amp; drop a file here or{" "}
+                  <span className="myn-admin-dropzone__browse">Browse</span>
+                </p>
+                <p className="myn-admin-dropzone__hint">
+                  {importFileName || "CSV or JSON files"}
+                </p>
+              </div>
+            </div>
+
+            <div className="myn-admin-col-12">
+              <label
+                htmlFor="logisticsImportContent"
+                className="myn-admin-label"
+              >
+                Paste Import Content
+              </label>
+              <textarea
+                id="logisticsImportContent"
+                className="myn-admin-textarea"
+                style={{
+                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
+                }}
+                rows={8}
+                value={importContent}
+                onChange={(event) => setImportContent(event.target.value)}
+                placeholder={
+                  importType === "CSV"
+                    ? "ruleName,description,trigger,action,priority,status,conditions,targetTeam,stopFurtherRules,requiresAudit"
+                    : '[{"ruleName":"Escalate delayed pickups","description":"Escalate pickup SLA breaches","trigger":"PICKUP_DELAYED","action":"ESCALATE_TO_PICKUP_MANAGER","priority":"HIGH","status":"ACTIVE","conditions":[],"targetTeam":"PICKUP_TEAM","stopFurtherRules":true,"requiresAudit":true}]'
+                }
+              />
+            </div>
+          </div>
+
+          <div
+            className="myn-admin-form-actions"
+            style={{ justifyContent: "flex-start" }}
+          >
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-teal"
+              disabled={isSaving}
+              onClick={() => void handleBulkImport()}
+            >
+              <i
+                className={`bi ${
+                  isSaving ? "bi-arrow-repeat myn-admin-spin" : "bi-upload"
+                }`}
+                aria-hidden="true"
+              />
+              {isSaving ? "Importing..." : "Import Rules"}
+            </button>
+
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-secondary"
+              onClick={() => setImportContent("")}
+            >
+              Clear Import Content
+            </button>
+          </div>
+
+          <div className="myn-admin-info-box" style={{ marginTop: 14 }}>
+            <strong className="myn-admin-cell-main">
+              CSV condition example:
+            </strong>
+            <div
+              className="myn-admin-cell-sub"
+              style={{
+                marginTop: 4,
+                fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
+              }}
+            >
+              breachedHours:GREATER_THAN:8;stage:EQUALS:PICKUP
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-filter-grid myn-admin-filter-grid--single-row">
+          <div>
+            <label htmlFor="logisticsSearchInput" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="logisticsSearchInput"
+              type="text"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search rule, trigger, action, team..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label">Status</label>
+            <ResponsiveDropdown
+              value={statusFilter}
+              options={statusFilterOptions}
+              placeholder="All Statuses"
+              ariaLabel="Filter rules by status"
+              onChange={(value) => setStatusFilter(value as StatusFilter)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label">Priority</label>
+            <ResponsiveDropdown
+              value={priorityFilter}
+              options={priorityFilterOptions}
+              placeholder="All Priorities"
+              ariaLabel="Filter rules by priority"
+              onChange={(value) => setPriorityFilter(value as PriorityFilter)}
+            />
+          </div>
+
+          <div className="myn-admin-filter-reset">
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-secondary"
+              disabled={!hasActiveFilters}
+              onClick={() => {
+                setSearchText("");
+                setStatusFilter("ALL");
+                setPriorityFilter("ALL");
+              }}
+              aria-label="Reset filters"
+              title="Reset filters"
+            >
+              <i className="bi bi-x-circle" aria-hidden="true" />
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <ReturnLogisticsAutomationRulesTable
+        rules={filteredRules}
+        onToggleStatus={(rule) => void handleToggleStatus(rule)}
+        onCloneRule={(rule) => void handleCloneRule(rule)}
+        onDeleteRule={(rule) => void handleDeleteRule(rule)}
+      />
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Rule Change Audit Trail</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Tracks create, update, status change, clone, delete, and bulk
               import actions.
             </p>
-
-            {dashboardData.auditLogs.length === 0 ? (
-              <div className="alert alert-light border mb-0">
-                No audit log records available.
-              </div>
-            ) : (
-              <div className="table-responsive">
-                <table className="table align-middle">
-                  <thead className="table-light">
-                    <tr>
-                      <th>Audit</th>
-                      <th>Rule</th>
-                      <th>Action</th>
-                      <th>Details</th>
-                      <th>Changed By</th>
-                      <th>Changed At</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {dashboardData.auditLogs.slice(0, 30).map(
-                      (log: ReturnLogisticsAutomationAuditLog) => (
-                        <tr key={log.id}>
-                          <td>
-                            <div className="fw-semibold text-dark">{log.auditId}</div>
-                            <div className="small text-muted font-monospace">{log.id}</div>
-                          </td>
-
-                          <td>
-                            <div className="fw-medium">{log.ruleName}</div>
-                            <div className="small text-muted font-monospace">{log.ruleId}</div>
-                          </td>
-
-                          <td>
-                            <span className="badge text-bg-light border text-dark">
-                              {formatLabel(log.action)}
-                            </span>
-                          </td>
-
-                          <td>{log.details}</td>
-
-                          <td>{log.changedBy}</td>
-
-                          <td className="small text-muted">
-                            {new Date(log.changedAt).toLocaleString("en-IN")}
-                          </td>
-                        </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </div>
+          <span className="myn-admin-pill is-muted">
+            {dashboardData.auditLogs.length} entries
+          </span>
         </div>
+
+        {dashboardData.auditLogs.length === 0 ? (
+          <div className="myn-admin-empty-box">
+            No audit log records available.
+          </div>
+        ) : (
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th>Audit</th>
+                  <th>Rule</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Changed By</th>
+                  <th>Changed At</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {dashboardData.auditLogs
+                  .slice(0, 30)
+                  .map((log: ReturnLogisticsAutomationAuditLog) => (
+                    <tr key={log.id}>
+                      <td>
+                        <div className="myn-admin-cell-main">{log.auditId}</div>
+                        <div className="myn-admin-cell-sub">{log.id}</div>
+                      </td>
+
+                      <td>
+                        <div className="myn-admin-cell-main">{log.ruleName}</div>
+                        <div className="myn-admin-cell-sub">{log.ruleId}</div>
+                      </td>
+
+                      <td>
+                        <span className="myn-admin-pill is-muted">
+                          {formatLabel(log.action)}
+                        </span>
+                      </td>
+
+                      <td>{log.details}</td>
+
+                      <td>{log.changedBy}</td>
+
+                      <td className="myn-admin-cell-sub">
+                        {new Date(log.changedAt).toLocaleString("en-IN")}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </main>
   );

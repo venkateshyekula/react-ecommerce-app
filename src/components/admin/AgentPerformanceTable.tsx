@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
 import type {
   AgentPerformanceRiskLevel,
-  AgentPerformanceRow
+  AgentPerformanceRow,
 } from "../../types/agentPerformance";
+import "../../styles/adminPortal.css";
 
 type AgentPerformanceTableProps = {
   rows: AgentPerformanceRow[];
@@ -23,42 +24,42 @@ const formatLabel = (value?: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
-const getRiskBadgeClass = (riskLevel: AgentPerformanceRiskLevel): string => {
+const getRiskPillClass = (riskLevel: AgentPerformanceRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "POOR":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "AVERAGE":
-      return "text-bg-info";
+      return "is-info";
     case "GOOD":
-      return "text-bg-primary";
+      return "is-info";
     case "EXCELLENT":
-      return "text-bg-success";
+      return "is-success";
     default:
-      return "text-bg-secondary";
+      return "is-muted";
   }
 };
 
-const getScoreProgressClass = (score: number): string => {
+const getScoreBarTone = (score: number): string => {
   if (score < 40) {
-    return "bg-danger";
+    return "is-danger";
   }
 
   if (score < 60) {
-    return "bg-warning";
+    return "is-amber";
   }
 
   if (score < 75) {
-    return "bg-info";
+    return "is-charcoal";
   }
 
-  return "bg-success";
+  return "is-teal";
 };
 
 const AgentPerformanceTable = ({
   rows,
-  onExportCsv
+  onExportCsv,
 }: AgentPerformanceTableProps) => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
@@ -78,173 +79,188 @@ const AgentPerformanceTable = ({
   const endRecord = Math.min(currentPage * pageSize, rows.length);
 
   return (
-    <div className="card border-0 shadow-sm rounded-4">
-      <div className="card-body p-4">
-        <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-          <div>
-            <h5 className="fw-bold mb-1">Agent Performance Details</h5>
-            <p className="text-muted small mb-0">
-              Agent-wise task completion, attempts, proof verification,
-              turn-around times, and performance scores.
-            </p>
-          </div>
-
-          <div className="d-flex flex-wrap align-items-center gap-2">
-            {onExportCsv ? (
-              <button
-                type="button"
-                className="btn btn-outline-success btn-sm"
-                onClick={onExportCsv}
-                disabled={rows.length === 0}
-              >
-                <i
-                  className="bi bi-file-earmark-spreadsheet me-2"
-                  aria-hidden="true"
-                />
-                Export CSV
-              </button>
-            ) : null}
-          </div>
+    <div className="myn-admin-panel">
+      <div className="myn-admin-panel-head">
+        <div>
+          <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
+            Agent Performance Details
+          </h2>
+          <p className="myn-admin-page-sub">
+            Agent-wise task completion, attempts, proof verification,
+            turn-around times, and performance scores.
+          </p>
         </div>
 
-        {rows.length === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No agent performance records match the selected filters.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Agent</th>
-                    <th>Tasks</th>
-                    <th>Completed</th>
-                    <th>Attempts / Failed</th>
-                    <th>Avg Speed</th>
-                    <th>Proofs</th>
-                    <th>Rates</th>
-                    <th>Score</th>
-                    <th>Risk</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {paginatedRows.map((row) => (
-                    <tr key={row.agentId}>
-                      <td>
-                        <div className="fw-semibold">{row.agentName}</div>
-                        <div className="small text-muted">{row.agentId}</div>
-                        <div className="small text-muted">
-                          {formatLabel(row.agentType)}
-                          {row.agentPhone ? ` · ${row.agentPhone}` : ""}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Total: {row.totalTasks}</div>
-                        <div className="small text-muted">
-                          Pickup: {row.pickupTasks} · Delivery:{" "}
-                          {row.deliveryTasks}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>{row.completedTasks}</div>
-                        <div className="small text-muted">
-                          Pickups: {row.pickupCompleted} · Deliveries:{" "}
-                          {row.deliveriesCompleted}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Attempted: {row.attemptedTasks}</div>
-                        <div className="small text-muted">
-                          Failed: {row.failedTasks} · Cancelled:{" "}
-                          {row.cancelledTasks}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>
-                          {row.averageCompletionHours > 0
-                            ? `${row.averageCompletionHours} hrs`
-                            : "N/A"}
-                        </div>
-                        <div className="small text-muted">
-                          In Progress: {row.inProgressTasks}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Total: {row.totalProofs}</div>
-                        <div className="small text-muted">
-                          Verified: {row.verifiedProofs} · Pending:{" "}
-                          {row.pendingProofs} · Rejected: {row.rejectedProofs}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Completion: {row.completionRate}%</div>
-                        <div className="small text-muted">
-                          Proof Verified: {row.proofVerificationRate}% ·
-                          Failure: {row.failureRate}%
-                        </div>
-                      </td>
-
-                      <td style={{ minWidth: 120 }}>
-                        <div className="fw-semibold">
-                          {row.performanceScore}/100
-                        </div>
-                        <div className="progress mt-1" style={{ height: 6 }}>
-                          <div
-                            className={`progress-bar ${getScoreProgressClass(
-                              row.performanceScore
-                            )}`}
-                            role="progressbar"
-                            style={{ width: `${row.performanceScore}%` }}
-                            aria-valuenow={row.performanceScore}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                          />
-                        </div>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`badge align-self-start ${getRiskBadgeClass(
-                            row.riskLevel
-                          )}`}
-                        >
-                          {row.riskLevel}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-3">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={rows.length}
-                pageSize={pageSize}
-                itemsPerPage={pageSize}
-                itemsPerPageOptions={pageSizeOptions}
-                startItem={startRecord}
-                endItem={endRecord}
-                onPageChange={setCurrentPage}
-                onItemsPerPageChange={(nextPageSize: number) => {
-                  setPageSize(nextPageSize);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-          </>
-        )}
+        {onExportCsv ? (
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-teal"
+            onClick={onExportCsv}
+            disabled={rows.length === 0}
+          >
+            <i
+              className="bi bi-file-earmark-spreadsheet"
+              aria-hidden="true"
+            />
+            Export CSV
+          </button>
+        ) : null}
       </div>
+
+      {rows.length === 0 ? (
+        <div className="myn-admin-empty-box">
+          No agent performance records match the selected filters.
+        </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th>Agent</th>
+                  <th>Tasks</th>
+                  <th>Completed</th>
+                  <th>Attempts / Failed</th>
+                  <th>Avg Speed</th>
+                  <th>Proofs</th>
+                  <th>Rates</th>
+                  <th>Score</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {paginatedRows.map((row) => (
+                  <tr key={row.agentId}>
+                    <td>
+                      <div className="myn-admin-cell-main">{row.agentName}</div>
+                      <div className="myn-admin-cell-sub">{row.agentId}</div>
+                      <div className="myn-admin-cell-sub">
+                        {formatLabel(row.agentType)}
+                        {row.agentPhone ? ` · ${row.agentPhone}` : ""}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Total: {row.totalTasks}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Pickup: {row.pickupTasks} · Delivery:{" "}
+                        {row.deliveryTasks}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        {row.completedTasks}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Pickups: {row.pickupCompleted} · Deliveries:{" "}
+                        {row.deliveriesCompleted}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Attempted: {row.attemptedTasks}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Failed: {row.failedTasks} · Cancelled:{" "}
+                        {row.cancelledTasks}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        {row.averageCompletionHours > 0
+                          ? `${row.averageCompletionHours} hrs`
+                          : "N/A"}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        In Progress: {row.inProgressTasks}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Total: {row.totalProofs}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Verified: {row.verifiedProofs} · Pending:{" "}
+                        {row.pendingProofs} · Rejected: {row.rejectedProofs}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Completion: {row.completionRate}%
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Proof Verified: {row.proofVerificationRate}% · Failure:{" "}
+                        {row.failureRate}%
+                      </div>
+                    </td>
+
+                    <td style={{ minWidth: 120 }}>
+                      <div
+                        className="myn-admin-cell-main"
+                        style={{ fontSize: 12, marginBottom: 5 }}
+                      >
+                        {row.performanceScore}/100
+                      </div>
+                      <div
+                        className="myn-admin-bar-track"
+                        role="progressbar"
+                        aria-valuenow={row.performanceScore}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <span
+                          className={`myn-admin-bar-fill ${getScoreBarTone(
+                            row.performanceScore,
+                          )}`}
+                          style={{
+                            width: `${Math.min(Math.max(row.performanceScore, 0), 100)}%`,
+                          }}
+                        />
+                      </div>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`myn-admin-pill ${getRiskPillClass(
+                          row.riskLevel,
+                        )}`}
+                      >
+                        {row.riskLevel}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="myn-admin-pagination-wrap">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={rows.length}
+              pageSize={pageSize}
+              itemsPerPage={pageSize}
+              itemsPerPageOptions={pageSizeOptions}
+              startItem={startRecord}
+              endItem={endRecord}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={(nextPageSize: number) => {
+                setPageSize(nextPageSize);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

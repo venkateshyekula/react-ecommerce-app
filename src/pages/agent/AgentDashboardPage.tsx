@@ -1,10 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import "../../components/agent/AgentLayout.css";
 
 interface AgentUserShape {
   name?: string;
   role?: string;
   partnerId?: string;
+  pickupPartnerId?: string;
+  deliveryPartnerId?: string;
+  partnerName?: string;
 }
 
 const AgentDashboardPage = () => {
@@ -12,77 +16,96 @@ const AgentDashboardPage = () => {
   const navigate = useNavigate();
 
   const agentUser = currentUser as AgentUserShape | null;
+  const mappedPartnerId =
+    agentUser?.pickupPartnerId ??
+    agentUser?.deliveryPartnerId ??
+    agentUser?.partnerId ??
+    "Not mapped";
 
   return (
-    <main className="agent-dashboard-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <h1 className="fw-bold mb-1">Agent Dashboard</h1>
-          <p className="text-muted mb-0">
+    <main>
+      <div className="myn-agent-page-head">
+        <div>
+          <h1 className="myn-agent-page-title">Agent Dashboard</h1>
+          <p className="myn-agent-page-sub">
             Welcome {agentUser?.name ?? "Agent"}. View assigned pickup and
             delivery tasks.
           </p>
         </div>
-      </section>
+      </div>
 
-      <section className="container-fluid py-4">
-        <div className="row g-3">
-          <div className="col-lg-4">
-            <div className="agent-dashboard-card bg-white border shadow-sm p-4 h-100">
-              <div className="agent-dashboard-icon bg-primary-subtle text-primary">
-                <i className="bi bi-arrow-return-left" />
-              </div>
-
-              <h5 className="fw-bold mt-3">My Return Pickups</h5>
-              <p className="text-muted small">
-                View and update return pickups assigned to your partner ID.
-              </p>
-
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => navigate("/agent/returns")}
-              >
-                Open Return Pickups
-              </button>
-            </div>
+      <div className="myn-agent-card-3-grid" style={{ marginBottom: 16 }}>
+        <div className="myn-agent-feature-card">
+          <div
+            className="myn-agent-feature-icon"
+            style={{ background: "#fff0f3", color: "#ff3f6c" }}
+          >
+            <i className="bi bi-arrow-return-left" aria-hidden="true" />
           </div>
 
-          <div className="col-lg-4">
-            <div className="agent-dashboard-card bg-white border shadow-sm p-4 h-100">
-              <div className="agent-dashboard-icon bg-success-subtle text-success">
-                <i className="bi bi-truck" />
-              </div>
+          <h2 className="myn-agent-feature-title">My Return Pickups</h2>
+          <p className="myn-agent-feature-sub">
+            View and update return pickups assigned to your partner ID.
+          </p>
 
-              <h5 className="fw-bold mt-3">My Deliveries</h5>
-              <p className="text-muted small">
-                Delivery agent workflow will be added in Phase 12O.
-              </p>
-
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                disabled
-              >
-                Coming Soon
-              </button>
-            </div>
-          </div>
-
-          <div className="col-lg-4">
-            <div className="agent-dashboard-card bg-white border shadow-sm p-4 h-100">
-              <div className="agent-dashboard-icon bg-warning-subtle text-warning">
-                <i className="bi bi-person-badge" />
-              </div>
-
-              <h5 className="fw-bold mt-3">Partner ID</h5>
-              <p className="text-muted small mb-1">Mapped pickup partner</p>
-              <strong>{agentUser?.partnerId ?? "Not mapped"}</strong>
-            </div>
-          </div>
+          <button
+            type="button"
+            className="myn-agent-btn myn-agent-btn-primary"
+            style={{ marginTop: "auto" }}
+            onClick={() => navigate("/agent/returns")}
+          >
+            Open Return Pickups
+          </button>
         </div>
-      </section>
-      <pre className="bg-light border rounded-3 p-3 small">
+
+        <div className="myn-agent-feature-card">
+          <div
+            className="myn-agent-feature-icon"
+            style={{ background: "#e6f7f4", color: "#03a685" }}
+          >
+            <i className="bi bi-truck" aria-hidden="true" />
+          </div>
+
+          <h2 className="myn-agent-feature-title">My Deliveries</h2>
+          <p className="myn-agent-feature-sub">
+            Manage outbound customer deliveries, proof uploads, and failed
+            attempt records.
+          </p>
+
+          <button
+            type="button"
+            className="myn-agent-btn myn-agent-btn-teal"
+            style={{ marginTop: "auto" }}
+            onClick={() => navigate("/agent/deliveries")}
+          >
+            Open Deliveries
+          </button>
+        </div>
+
+        <div className="myn-agent-feature-card">
+          <div
+            className="myn-agent-feature-icon"
+            style={{ background: "#fff9eb", color: "#b77900" }}
+          >
+            <i className="bi bi-person-badge" aria-hidden="true" />
+          </div>
+
+          <h2 className="myn-agent-feature-title">Partner ID</h2>
+          <p className="myn-agent-feature-sub">
+            {agentUser?.partnerName ?? "Mapped field partner"}
+          </p>
+          <strong style={{ fontSize: 15, color: "#282c3f" }}>
+            {mappedPartnerId}
+          </strong>
+          {agentUser?.role ? (
+            <span className="myn-agent-pill is-muted" style={{ marginTop: 4 }}>
+              {agentUser.role.replace(/_/g, " ")}
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <pre className="myn-agent-json-block">
         {JSON.stringify(currentUser, null, 2)}
       </pre>
     </main>

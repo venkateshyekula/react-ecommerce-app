@@ -4,6 +4,7 @@ import ReturnOperationsAuditSummaryCards from "../../components/admin/ReturnOper
 import ReturnOperationsAuditTable from "../../components/admin/ReturnOperationsAuditTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { returnOperationsAuditService } from "../../services/returnOperationsAuditService";
 import type {
@@ -50,6 +51,30 @@ const formatLabel = (value: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
+const sourceDropdownOptions = [
+  { value: "ALL", label: "All Sources" },
+  ...sourceOptions.map((source) => ({
+    value: source,
+    label: formatLabel(source)
+  }))
+];
+
+const severityDropdownOptions = [
+  { value: "ALL", label: "All Severity" },
+  ...severityOptions.map((severity) => ({
+    value: severity,
+    label: formatLabel(severity)
+  }))
+];
+
+const complianceDropdownOptions = [
+  { value: "ALL", label: "All Compliance" },
+  ...complianceOptions.map((status) => ({
+    value: status,
+    label: formatLabel(status)
+  }))
+];
+
 const AdminReturnOperationsAuditPage = () => {
   const { showToast } = useToast();
 
@@ -89,6 +114,17 @@ const AdminReturnOperationsAuditPage = () => {
     const records = dashboardData?.records ?? [];
     return Array.from(new Set(records.map((record) => record.action))).sort();
   }, [dashboardData]);
+
+  const actionDropdownOptions = useMemo(
+    () => [
+      { value: "ALL", label: "All Actions" },
+      ...actionOptions.map((action) => ({
+        value: action,
+        label: formatLabel(action)
+      }))
+    ],
+    [actionOptions]
+  );
 
   const filteredRecords = useMemo(() => {
     const records = dashboardData?.records ?? [];
@@ -195,8 +231,8 @@ const AdminReturnOperationsAuditPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-return-operations-audit-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <Loader message="Loading return operations audit log..." />
         </div>
       </main>
@@ -205,202 +241,182 @@ const AdminReturnOperationsAuditPage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-return-operations-audit-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <EmptyState
             title="Audit dashboard unavailable"
             message="Return operations audit log could not be loaded."
-            iconClassName="bi bi-journal-text text-primary"
+            iconClassName="bi bi-journal-text"
           />
-        </section>
+          <div style={{ marginTop: 16 }}>
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-primary"
+              onClick={() => void loadDashboard()}
+            >
+              <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+              Retry Loading
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-return-operations-audit-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Return Operations Audit Log + Compliance Export
+          </h1>
+          <p className="myn-admin-page-sub">
+            Review return operation events, compliance status, audit severity,
+            automation rule changes, and export filtered records for audit
+            review.
+          </p>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-outline"
+            onClick={() => void loadDashboard()}
+            disabled={isExporting}
+          >
+            <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-teal"
+            disabled={isExporting || filteredRecords.length === 0}
+            onClick={() => void handleExportCsv()}
+          >
+            <i
+              className={`bi ${
+                isExporting
+                  ? "bi-arrow-repeat myn-admin-spin"
+                  : "bi-filetype-csv"
+              }`}
+              aria-hidden="true"
+            />
+            Export CSV
+          </button>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-primary"
+            disabled={isExporting || filteredRecords.length === 0}
+            onClick={() => void handleExportJson()}
+          >
+            <i
+              className={`bi ${
+                isExporting
+                  ? "bi-arrow-repeat myn-admin-spin"
+                  : "bi-filetype-json"
+              }`}
+              aria-hidden="true"
+            />
+            Export JSON
+          </button>
+        </div>
+      </header>
+
+      <ReturnOperationsAuditSummaryCards summary={dashboardData.summary} />
+
+      <ReturnOperationsAuditCharts summary={dashboardData.summary} />
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-filter-5-grid">
           <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12S
-            </span>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Return Operations Audit Log + Compliance Export
-              </h1>
-
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1 ms-auto ms-md-2"
-                onClick={() => void loadDashboard()}
-              >
-                <i className="bi bi-arrow-clockwise me-2" />
-                Refresh
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm mb-1"
-                disabled={isExporting || filteredRecords.length === 0}
-                onClick={() => void handleExportCsv()}
-              >
-                {isExporting ? (
-                  <span className="spinner-border spinner-border-sm me-2" role="status" />
-                ) : (
-                  <i className="bi bi-filetype-csv me-2" />
-                )}
-                Export CSV
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline-success btn-sm mb-1"
-                disabled={isExporting || filteredRecords.length === 0}
-                onClick={() => void handleExportJson()}
-              >
-                {isExporting ? (
-                  <span className="spinner-border spinner-border-sm me-2" role="status" />
-                ) : (
-                  <i className="bi bi-filetype-json me-2" />
-                )}
-                Export JSON
-              </button>
-            </div>
-
-            <p className="text-muted mb-0">
-              Review return operation events, compliance status, audit severity,
-              automation rule changes, and export filtered records for audit
-              review.
-            </p>
+            <label htmlFor="returnAuditSearchInput" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="returnAuditSearchInput"
+              type="text"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search audit ID, customer, seller, rule, actor..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
-        </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <ReturnOperationsAuditSummaryCards summary={dashboardData.summary} />
+          <div>
+            <label className="myn-admin-label">Source</label>
+            <ResponsiveDropdown
+              value={sourceFilter}
+              options={sourceDropdownOptions}
+              placeholder="All Sources"
+              ariaLabel="Filter by audit source"
+              onChange={(value) => setSourceFilter(value as SourceFilter)}
+            />
+          </div>
 
-        <ReturnOperationsAuditCharts summary={dashboardData.summary} />
+          <div>
+            <label className="myn-admin-label">Action</label>
+            <ResponsiveDropdown
+              value={actionFilter}
+              options={actionDropdownOptions}
+              placeholder="All Actions"
+              ariaLabel="Filter by audit action"
+              onChange={(value) => setActionFilter(value as ActionFilter)}
+            />
+          </div>
 
-        {/* Filter Control Bar */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-4">
-              <label className="form-label fw-semibold">Search</label>
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0">
-                  <i className="bi bi-search text-muted" />
-                </span>
-                <input
-                  className="form-control border-start-0 ps-0"
-                  value={searchText}
-                  placeholder="Search audit ID, customer, seller, rule, actor, detail..."
-                  onChange={(event) => setSearchText(event.target.value)}
-                />
-              </div>
-            </div>
+          <div>
+            <label className="myn-admin-label">Severity</label>
+            <ResponsiveDropdown
+              value={severityFilter}
+              options={severityDropdownOptions}
+              placeholder="All Severity"
+              ariaLabel="Filter by severity"
+              onChange={(value) => setSeverityFilter(value as SeverityFilter)}
+            />
+          </div>
 
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Source</label>
-              <select
-                className="form-select"
-                value={sourceFilter}
-                onChange={(event) =>
-                  setSourceFilter(event.target.value as SourceFilter)
-                }
-              >
-                <option value="ALL">All Sources</option>
-                {sourceOptions.map((source) => (
-                  <option value={source} key={source}>
-                    {formatLabel(source)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Action</label>
-              <select
-                className="form-select"
-                value={actionFilter}
-                onChange={(event) =>
-                  setActionFilter(event.target.value as ActionFilter)
-                }
-              >
-                <option value="ALL">All Actions</option>
-                {actionOptions.map((action) => (
-                  <option value={action} key={action}>
-                    {formatLabel(action)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Severity</label>
-              <select
-                className="form-select"
-                value={severityFilter}
-                onChange={(event) =>
-                  setSeverityFilter(event.target.value as SeverityFilter)
-                }
-              >
-                <option value="ALL">All Severity</option>
-                {severityOptions.map((severity) => (
-                  <option value={severity} key={severity}>
-                    {formatLabel(severity)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label className="form-label fw-semibold">Compliance</label>
-              <select
-                className="form-select"
-                value={complianceFilter}
-                onChange={(event) =>
-                  setComplianceFilter(event.target.value as ComplianceFilter)
-                }
-              >
-                <option value="ALL">All Compliance</option>
-                {complianceOptions.map((status) => (
-                  <option value={status} key={status}>
-                    {formatLabel(status)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Filter Action Status Row */}
-            <div className="col-12 d-flex align-items-center justify-content-between pt-2 border-top mt-3">
-              <span className="small text-muted">
-                Showing <strong>{filteredRecords.length.toLocaleString()}</strong> of{" "}
-                <strong>{totalRecordCount.toLocaleString()}</strong> total audit records
-              </span>
-
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm"
-                disabled={!isFilterActive}
-                onClick={() => {
-                  setSearchText("");
-                  setSourceFilter("ALL");
-                  setActionFilter("ALL");
-                  setSeverityFilter("ALL");
-                  setComplianceFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle me-1" />
-                Clear Filters
-              </button>
-            </div>
+          <div>
+            <label className="myn-admin-label">Compliance</label>
+            <ResponsiveDropdown
+              value={complianceFilter}
+              options={complianceDropdownOptions}
+              placeholder="All Compliance"
+              ariaLabel="Filter by compliance status"
+              onChange={(value) =>
+                setComplianceFilter(value as ComplianceFilter)
+              }
+            />
           </div>
         </div>
 
-        <ReturnOperationsAuditTable records={filteredRecords} />
+        <div className="myn-admin-panel-foot">
+          <span>
+            Showing <strong>{filteredRecords.length.toLocaleString()}</strong>{" "}
+            of <strong>{totalRecordCount.toLocaleString()}</strong> total audit
+            records
+          </span>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-secondary"
+            disabled={!isFilterActive}
+            onClick={() => {
+              setSearchText("");
+              setSourceFilter("ALL");
+              setActionFilter("ALL");
+              setSeverityFilter("ALL");
+              setComplianceFilter("ALL");
+            }}
+          >
+            <i className="bi bi-x-circle" aria-hidden="true" />
+            Clear Filters
+          </button>
+        </div>
       </section>
+
+      <ReturnOperationsAuditTable records={filteredRecords} />
     </main>
   );
 };

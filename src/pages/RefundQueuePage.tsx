@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "../components/common/EmptyState";
 import Loader from "../components/common/Loader";
+import ResponsiveDropdown from "../components/common/ResponsiveDropdown";
 import RefundRequestCard from "../components/support/RefundRequestCard";
+import "../components/support/SupportLayout.css";
 import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/useToast";
 import { paymentTransactionService } from "../services/paymentTransactionService";
@@ -19,24 +21,44 @@ type RefundStatusFilter = "ALL" | RefundStatus;
 type RefundTeamFilter = "ALL" | SupportEscalationTeam;
 type RefundCreatedByFilter = "ALL" | "SYSTEM" | "SUPPORT" | "ADMIN";
 
+const teamFilterOptions: Array<{ value: RefundTeamFilter; label: string }> = [
+  { value: "ALL", label: "All" },
+  { value: "REFUND_TEAM", label: "Refund Team" },
+  { value: "PAYMENT_FINANCE", label: "Payment Finance" },
+];
+
+const createdByFilterOptions: Array<{
+  value: RefundCreatedByFilter;
+  label: string;
+}> = [
+  { value: "ALL", label: "All" },
+  { value: "SYSTEM", label: "System" },
+  { value: "SUPPORT", label: "Support" },
+  { value: "ADMIN", label: "Admin" },
+];
+
 const RefundQueuePage = () => {
   const { currentUser } = useAuth();
   const { showToast } = useToast();
 
+  // Queue data & team-scoping state
   const [refundRequests, setRefundRequests] = useState<RefundRequest[]>([]);
   const [currentTeamMember, setCurrentTeamMember] =
     useState<SupportTeamMember | null>(null);
 
+  // Request lifecycle flags
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [updatingRefundId, setUpdatingRefundId] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
+  // Filter toolbar state
   const [searchText, setSearchText] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<RefundStatusFilter>("ALL");
   const [teamFilter, setTeamFilter] = useState<RefundTeamFilter>("ALL");
   const [createdByFilter, setCreatedByFilter] =
     useState<RefundCreatedByFilter>("ALL");
 
+  // Fetch all refund requests for the queue.
   const loadRefundQueue = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
@@ -57,6 +79,7 @@ const RefundQueuePage = () => {
     void loadRefundQueue();
   }, [loadRefundQueue]);
 
+  // Resolve whether the signed-in support user belongs to a restricted internal team.
   useEffect(() => {
     let isMounted = true;
 
@@ -92,6 +115,7 @@ const RefundQueuePage = () => {
   const canViewAllRefunds =
     isAdmin || (isSupport && currentTeamMember === null);
 
+  // Apply role/team access scope before user-selected filters.
   const scopedRefundRequests = useMemo(() => {
     if (canViewAllRefunds) {
       return refundRequests;
@@ -104,7 +128,6 @@ const RefundQueuePage = () => {
     }
 
     if (isPaymentFinanceMember) {
-      // FIXED: Properly handles the access scope targeting PAYMENT_FINANCE data
       return refundRequests.filter(
         (refund) => refund.assignedTeam === "PAYMENT_FINANCE",
       );
@@ -118,16 +141,15 @@ const RefundQueuePage = () => {
     isPaymentFinanceMember,
   ]);
 
+  // Filter scoped requests by status, team, creator, and search query.
   const filteredRefundRequests = useMemo(() => {
     const normalizedSearch = searchText.trim().toLowerCase();
 
     return scopedRefundRequests.filter((refund) => {
       const matchesStatus =
         statusFilter === "ALL" || refund.status === statusFilter;
-
       const matchesTeam =
         teamFilter === "ALL" || refund.assignedTeam === teamFilter;
-
       const matchesCreatedBy =
         createdByFilter === "ALL" || refund.createdBy === createdByFilter;
 
@@ -163,6 +185,7 @@ const RefundQueuePage = () => {
     createdByFilter,
   ]);
 
+  // Aggregate status KPIs and total monetary exposure.
   const summary = useMemo(() => {
     return {
       total: scopedRefundRequests.length,
@@ -189,6 +212,19 @@ const RefundQueuePage = () => {
     };
   }, [scopedRefundRequests]);
 
+  // Normalized options array for the Status ResponsiveDropdown.
+  const statusDropdownOptions = useMemo(
+    () => [
+      { value: "ALL", label: "All" },
+      ...refundStatusOptions.map((option: { value: string; label: string }) => ({
+        value: option.value,
+        label: option.label,
+      })),
+    ],
+    [],
+  );
+
+  // Transition refund status and synchronize linked payment transaction state.
   const handleUpdateRefundStatus = async ({
     refund,
     status,
@@ -313,208 +349,159 @@ const RefundQueuePage = () => {
 
   if (isLoading) {
     return (
-      <main className="refund-queue-page bg-light">
-        <div className="container-fluid py-5">
-          <Loader message="Loading refund queue..." />
-        </div>
+      <main className="myn-sup-rfq-page">
+        <Loader message="Loading refund queue..." />
       </main>
     );
   }
 
   return (
-    <main className="refund-queue-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Refund Queue</h1>
-              <p className="text-muted mb-0">
-                Review, initiate, process, complete, or fail refund requests
-                created by payment and order workflows.
-              </p>
-            </div>
+    <main className="myn-sup-rfq-page">
+      {/* Page header & refresh trigger */}
+      <header className="myn-sup-rfq-header">
+        <div>
+          <h1 className="myn-sup-rfq-title">Refund Queue</h1>
+          <p className="myn-sup-rfq-subtitle">
+            Review, initiate, process, complete, or fail refund requests created
+            by payment and order workflows.
+          </p>
+        </div>
 
-            <button
-              type="button"
-              className="btn btn-outline-secondary support-agent-header-btn"
-              onClick={() => void loadRefundQueue()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
+        <button
+          type="button"
+          className="myn-sup-btn is-outline"
+          onClick={() => void loadRefundQueue()}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </header>
+
+      {errorMessage ? (
+        <div className="myn-sup-tkt-banner is-danger" role="alert">
+          <i className="bi bi-exclamation-circle" />
+          <span>{errorMessage}</span>
+        </div>
+      ) : null}
+
+      {currentTeamMember ? (
+        <div className="myn-sup-tkt-banner is-info" role="alert">
+          <i className="bi bi-shield-check" />
+          <div>
+            <strong>Team scoped refund access enabled.</strong> You are viewing
+            refund requests available for{" "}
+            <strong>{currentTeamMember.teamCode}</strong>.
           </div>
+        </div>
+      ) : null}
+
+      {/* 6-column refund status KPI row */}
+      <section className="myn-sup-rfq-kpi-grid" aria-label="Refund summary">
+        <div className="myn-sup-rfq-kpi">
+          <span>Total</span>
+          <strong>{summary.total}</strong>
+        </div>
+        <div className="myn-sup-rfq-kpi is-warning">
+          <span>Pending</span>
+          <strong>{summary.pendingReview}</strong>
+        </div>
+        <div className="myn-sup-rfq-kpi is-info">
+          <span>Initiated</span>
+          <strong>{summary.initiated}</strong>
+        </div>
+        <div className="myn-sup-rfq-kpi is-primary">
+          <span>Processing</span>
+          <strong>{summary.processing}</strong>
+        </div>
+        <div className="myn-sup-rfq-kpi is-success">
+          <span>Completed</span>
+          <strong>{summary.completed}</strong>
+        </div>
+        <div className="myn-sup-rfq-kpi is-danger">
+          <span>Failed</span>
+          <strong>{summary.failed}</strong>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        {errorMessage ? (
-          <div className="alert alert-danger" role="alert">
-            {errorMessage}
-          </div>
-        ) : null}
+      {/* Total Refund Amount summary bar */}
+      <div className="myn-sup-rfq-total-bar">
+        <span>Total Refund Amount</span>
+        <strong>₹{summary.totalAmount.toLocaleString("en-IN")}</strong>
+      </div>
 
-        {currentTeamMember ? (
-          <div className="alert alert-info d-flex align-items-start gap-2">
-            <i className="bi bi-shield-check mt-1" />
-            <div>
-              <strong>Team scoped refund access enabled.</strong>
-              <div className="small">
-                You are viewing refund requests available for{" "}
-                <strong>{currentTeamMember.teamCode}</strong>.
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        <div className="row g-3 mb-4">
-          <div className="col-md-4 col-xl-2">
-            <div className="refund-summary-card">
-              <span>Total</span>
-              <strong>{summary.total}</strong>
-            </div>
-          </div>
-
-          <div className="col-md-4 col-xl-2">
-            <div className="refund-summary-card">
-              <span>Pending</span>
-              <strong className="text-warning">{summary.pendingReview}</strong>
-            </div>
-          </div>
-
-          <div className="col-md-4 col-xl-2">
-            <div className="refund-summary-card">
-              <span>Initiated</span>
-              <strong className="text-info">{summary.initiated}</strong>
-            </div>
-          </div>
-
-          <div className="col-md-4 col-xl-2">
-            <div className="refund-summary-card">
-              <span>Processing</span>
-              <strong className="text-primary">{summary.processing}</strong>
-            </div>
-          </div>
-
-          <div className="col-md-4 col-xl-2">
-            <div className="refund-summary-card">
-              <span>Completed</span>
-              <strong className="text-success">{summary.completed}</strong>
-            </div>
-          </div>
-
-          <div className="col-md-4 col-xl-2">
-            <div className="refund-summary-card">
-              <span>Failed</span>
-              <strong className="text-danger">{summary.failed}</strong>
-            </div>
+      {/* Filter toolbar (Search + 3 ResponsiveDropdown filters + Clear) */}
+      <section className="myn-sup-rfq-toolbar" aria-label="Refund filters">
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Search</label>
+          <div className="myn-sup-tkt-search-wrap">
+            <i className="bi bi-search" />
+            <input
+              className="myn-sup-input is-sm"
+              placeholder="Refund, payment, order, customer, reference"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
         </div>
 
-        <div className="refund-total-amount-card bg-white border rounded-4 p-3 mb-4">
-          <span className="text-muted fw-semibold">Total Refund Amount</span>
-          <strong className="fs-4 ms-2">
-            ₹{summary.totalAmount.toLocaleString("en-IN")}
-          </strong>
-        </div>
-
-        <div className="support-ticket-toolbar bg-white border rounded-4 p-3 mb-4">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-4">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                placeholder="Refund, payment, order, customer, reference"
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">Status</label>
-              <select
-                className="form-select"
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as RefundStatusFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                {refundStatusOptions.map(
-                  (option: { value: string; label: string }) => (
-                    <option value={option.value} key={option.value}>
-                      {option.label}
-                    </option>
-                  ),
-                )}
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">Team</label>
-              <select
-                className="form-select"
-                value={teamFilter}
-                onChange={(event) =>
-                  setTeamFilter(event.target.value as RefundTeamFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="REFUND_TEAM">Refund Team</option>
-                <option value="PAYMENT_FINANCE">Payment Finance</option>
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">Created By</label>
-              <select
-                className="form-select"
-                value={createdByFilter}
-                onChange={(event) =>
-                  setCreatedByFilter(
-                    event.target.value as RefundCreatedByFilter,
-                  )
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="SYSTEM">System</option>
-                <option value="SUPPORT">Support</option>
-                <option value="ADMIN">Admin</option>
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!hasActiveFilters}
-                onClick={handleClearFilters}
-              >
-                Clear
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {filteredRefundRequests.length === 0 ? (
-          <EmptyState
-            title="No refund requests found"
-            message="No refund requests match the selected filters."
-            iconClassName="bi bi-arrow-counterclockwise text-primary"
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Status</label>
+          <ResponsiveDropdown
+            options={statusDropdownOptions}
+            value={statusFilter}
+            onChange={(val) => setStatusFilter(val as RefundStatusFilter)}
           />
-        ) : (
-          <div className="row g-3">
-            {filteredRefundRequests.map((refund) => (
-              <div className="col-xl-6" key={refund.id}>
-                <RefundRequestCard
-                  refund={refund}
-                  isUpdating={updatingRefundId === refund.id}
-                  onUpdateStatus={handleUpdateRefundStatus}
-                />
-              </div>
-            ))}
-          </div>
-        )}
+        </div>
+
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Team</label>
+          <ResponsiveDropdown
+            options={teamFilterOptions}
+            value={teamFilter}
+            onChange={(val) => setTeamFilter(val as RefundTeamFilter)}
+          />
+        </div>
+
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Created By</label>
+          <ResponsiveDropdown
+            options={createdByFilterOptions}
+            value={createdByFilter}
+            onChange={(val) =>
+              setCreatedByFilter(val as RefundCreatedByFilter)
+            }
+          />
+        </div>
+
+        <button
+          type="button"
+          className="myn-sup-btn is-sm is-outline"
+          disabled={!hasActiveFilters}
+          onClick={handleClearFilters}
+        >
+          Clear
+        </button>
       </section>
+
+      {/* Refund request cards grid */}
+      {filteredRefundRequests.length === 0 ? (
+        <EmptyState
+          title="No refund requests found"
+          message="No refund requests match the selected filters."
+          iconClassName="bi bi-arrow-counterclockwise"
+        />
+      ) : (
+        <div className="myn-sup-rfq-grid">
+          {filteredRefundRequests.map((refund) => (
+            <RefundRequestCard
+              key={refund.id}
+              refund={refund}
+              isUpdating={updatingRefundId === refund.id}
+              onUpdateStatus={handleUpdateRefundStatus}
+            />
+          ))}
+        </div>
+      )}
     </main>
   );
 };

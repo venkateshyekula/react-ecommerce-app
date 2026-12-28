@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import "./SupportLayout.css";
 
 type SupportEscalationTeam =
   | "GENERAL_SUPPORT"
@@ -240,61 +241,71 @@ const SupportLayout = () => {
   }
 
   return (
-    <main className="support-layout dashboard-layout bg-light">
-      <div className="container-fluid">
-        <div className="row">
-          <aside className="col-lg-2 dashboard-sidebar support-sidebar">
-            <div className="dashboard-sidebar-inner support-sidebar-inner">
-              <div className="dashboard-sidebar-header mb-4">
-                <h4 className="fw-bold mb-1">
-                  <i
-                    className={`${
-                      isWarehouseAgent ? "bi bi-box-seam" : "bi bi-headset"
-                    } me-2 text-primary`}
-                  />
-                  {isWarehouseAgent ? "Warehouse" : "Support"}
-                </h4>
+    <main className="myn-sup-shell">
+      <aside className="myn-sup-sidebar">
+        <div className="myn-sup-sidebar-top">
+          <div className="myn-sup-brand">
+            <span className="myn-sup-brand-icon" aria-hidden="true">
+              <i
+                className={
+                  isWarehouseAgent ? "bi bi-box-seam" : "bi bi-headset"
+                }
+              />
+            </span>
 
-                <p className="small text-muted mb-0">
-                  {isWarehouseAgent
-                    ? "Manage return QC"
-                    : isSupportTeamMember
-                      ? "Assigned escalations"
-                      : "Operations dashboard"}
-                </p>
-              </div>
-
-              <nav
-                className="nav nav-underline flex-column dashboard-vertical-tabs support-vertical-tabs"
-                aria-label="Support navigation"
-              >
-                {visibleNavItems.map((item) => (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    end={item.exact}
-                    className={({ isActive }) =>
-                      `nav-link dashboard-vertical-tab support-vertical-tab ${
-                        isActive ? "active" : ""
-                      }`
-                    }
-                  >
-                    <span className="dashboard-tab-icon">
-                      <i className={item.icon} />
-                    </span>
-
-                    <span className="dashboard-tab-label">{item.label}</span>
-                  </NavLink>
-                ))}
-              </nav>
+            <div className="myn-sup-brand-meta">
+              <h4 className="myn-sup-brand-title">
+                {isWarehouseAgent ? "Warehouse" : "Support"}
+              </h4>
+              <p className="myn-sup-brand-subtitle">
+                {isWarehouseAgent
+                  ? "Manage return QC"
+                  : isSupportTeamMember
+                    ? "Assigned escalations"
+                    : "Operations dashboard"}
+              </p>
             </div>
-          </aside>
+          </div>
 
-          <section className="col-lg-10 dashboard-content support-content">
-            <Outlet />
-          </section>
+          <div className="myn-sup-nav-label">Navigation</div>
+
+          <nav className="myn-sup-nav" aria-label="Support navigation">
+            {visibleNavItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.exact}
+                className={({ isActive }) =>
+                  `myn-sup-nav-link ${isActive ? "active" : ""}`
+                }
+              >
+                <span className="myn-sup-nav-icon" aria-hidden="true">
+                  <i className={item.icon} />
+                </span>
+                <span className="myn-sup-nav-text">{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
         </div>
-      </div>
+
+        <div className="myn-sup-sidebar-footer">
+          <div className="myn-sup-status-row">
+            <span className="myn-sup-status-dot" aria-hidden="true" />
+            <span>{isWarehouseAgent ? "QC Desk Active" : "Desk Active"}</span>
+          </div>
+          <p className="myn-sup-status-note">
+            {resolvedSupportTeamCode
+              ? resolvedSupportTeamCode.replace(/_/g, " ")
+              : isWarehouseAgent
+                ? "Ready for return inspections."
+                : "Monitoring tickets and escalations."}
+          </p>
+        </div>
+      </aside>
+
+      <section className="myn-sup-content">
+        <Outlet />
+      </section>
     </main>
   );
 };

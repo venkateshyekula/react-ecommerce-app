@@ -3,7 +3,7 @@ export type CustomToastVariant = "success" | "warning" | "danger" | "info";
 export interface CustomToastItem {
   id: string;
   title: string;
-  message: string;
+  message?: string;
   variant: CustomToastVariant;
   duration?: number;
 }

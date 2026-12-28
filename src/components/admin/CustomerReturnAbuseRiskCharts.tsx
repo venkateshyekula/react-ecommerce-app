@@ -2,7 +2,7 @@ import { customerReturnAbuseService } from "../../services/customerReturnAbuseSe
 import type {
   CustomerAbuseRiskLevel,
   CustomerReturnAbuseReasonMetric,
-  CustomerReturnAbuseSummary
+  CustomerReturnAbuseSummary,
 } from "../../types/customerReturnAbuse";
 
 type CustomerReturnAbuseRiskChartsProps = {
@@ -10,145 +10,130 @@ type CustomerReturnAbuseRiskChartsProps = {
   reasonMetrics: CustomerReturnAbuseReasonMetric[];
 };
 
-const getRiskBadgeClass = (riskLevel: CustomerAbuseRiskLevel): string => {
+const getRiskPillClass = (riskLevel: CustomerAbuseRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "myn-admin-pill is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "myn-admin-pill is-warning";
     case "MEDIUM":
-      return "text-bg-info";
+      return "myn-admin-pill is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "myn-admin-pill is-success";
   }
 };
 
 const CustomerReturnAbuseRiskCharts = ({
   summary,
-  reasonMetrics
+  reasonMetrics,
 }: CustomerReturnAbuseRiskChartsProps) => {
   const riskCards: Array<{
     label: CustomerAbuseRiskLevel;
     count: number;
   }> = [
-    {
-      label: "LOW",
-      count: summary.lowRiskCustomers
-    },
-    {
-      label: "MEDIUM",
-      count: summary.mediumRiskCustomers
-    },
-    {
-      label: "HIGH",
-      count: summary.highRiskCustomers
-    },
-    {
-      label: "CRITICAL",
-      count: summary.criticalRiskCustomers
-    }
+    { label: "LOW", count: summary.lowRiskCustomers },
+    { label: "MEDIUM", count: summary.mediumRiskCustomers },
+    { label: "HIGH", count: summary.highRiskCustomers },
+    { label: "CRITICAL", count: summary.criticalRiskCustomers },
   ];
 
   const topReasons = reasonMetrics.slice(0, 6);
   const maxCount = Math.max(...topReasons.map((reason) => reason.count), 1);
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Customer Risk Distribution Card */}
-      <div className="col-12 col-xl-5">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Customer Risk Distribution</h5>
-            <p className="small text-muted mb-3">
+    <div className="myn-admin-charts-split" style={{ marginBottom: 16 }}>
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h3 className="myn-admin-panel-title">Customer Risk Distribution</h3>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Customer return abuse risk grouped by calculated risk score.
             </p>
+          </div>
+        </div>
 
-            <div className="row g-2">
-              {riskCards.map((risk) => (
-                <div className="col-6" key={risk.label}>
-                  <div className="border rounded-4 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <span
-                        className={`badge align-self-start ${getRiskBadgeClass(
-                          risk.label
-                        )} rounded-pill`}
-                      >
-                        {risk.label}
-                      </span>
-                    </div>
-                    <div>
-                      <strong className="d-block fs-3 fw-bold mt-2 text-dark">
-                        {risk.count}
-                      </strong>
-                      <span className="text-muted small">Customers</span>
-                    </div>
-                  </div>
+        <div style={{ padding: 16 }}>
+          <div className="myn-admin-risk-grid">
+            {riskCards.map((risk) => (
+              <div className="myn-admin-risk-card" key={risk.label}>
+                <span className={getRiskPillClass(risk.label)}>
+                  {risk.label}
+                </span>
+                <div className="myn-admin-risk-value" style={{ marginTop: 10 }}>
+                  {risk.count}
                 </div>
-              ))}
-            </div>
+                <div className="myn-admin-risk-sub">Customers</div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Repeated Return Reasons Chart Card */}
-      <div className="col-12 col-xl-7">
-        <div className="card border-0 shadow-sm rounded-4 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Repeated Return Reasons</h5>
-            <p className="small text-muted mb-3">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h3 className="myn-admin-panel-title">Repeated Return Reasons</h3>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Most common return reasons across monitored customers.
             </p>
-
-            {topReasons.length === 0 ? (
-              <div className="alert alert-light border mb-0 text-muted small">
-                No return reason metrics available.
-              </div>
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {topReasons.map((reason) => {
-                  const percentage = Math.round(
-                    (reason.count / maxCount) * 100
-                  );
-                  const barWidth = Math.max(percentage, 8);
-
-                  return (
-                    <div key={reason.reason}>
-                      <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
-                        <span
-                          className="small fw-semibold text-truncate"
-                          title={reason.reason}
-                        >
-                          {reason.reason}
-                        </span>
-                        <span className="small text-muted text-nowrap">
-                          {reason.count} {reason.count === 1 ? "return" : "returns"} ·{" "}
-                          {customerReturnAbuseService.formatCurrency(
-                            reason.refundAmount
-                          )}
-                        </span>
-                      </div>
-
-                      <div
-                        className="progress"
-                        style={{ height: "10px" }}
-                        role="progressbar"
-                        aria-label={`Return reason: ${reason.reason}`}
-                        aria-valuenow={reason.count}
-                        aria-valuemin={0}
-                        aria-valuemax={maxCount}
-                      >
-                        <div
-                          className="progress-bar bg-primary rounded-pill"
-                          style={{ width: `${barWidth}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
+        </div>
+
+        <div style={{ padding: 16 }}>
+          {topReasons.length === 0 ? (
+            <div className="myn-admin-empty-box">
+              No return reason metrics available.
+            </div>
+          ) : (
+            <div className="myn-admin-bar-list">
+              {topReasons.map((reason) => {
+                const percentage = Math.round(
+                  (reason.count / maxCount) * 100
+                );
+                const barWidth = Math.max(percentage, 8);
+
+                return (
+                  <div key={reason.reason}>
+                    <div className="myn-admin-bar-head">
+                      <span
+                        className="myn-admin-bar-label"
+                        title={reason.reason}
+                        style={{
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {reason.reason}
+                      </span>
+                      <span className="myn-admin-bar-meta">
+                        {reason.count}{" "}
+                        {reason.count === 1 ? "return" : "returns"} ·{" "}
+                        {customerReturnAbuseService.formatCurrency(
+                          reason.refundAmount
+                        )}
+                      </span>
+                    </div>
+
+                    <div
+                      className="myn-admin-bar-track"
+                      role="progressbar"
+                      aria-label={`Return reason: ${reason.reason}`}
+                      aria-valuenow={reason.count}
+                      aria-valuemin={0}
+                      aria-valuemax={maxCount}
+                    >
+                      <div
+                        className="myn-admin-bar-fill"
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>

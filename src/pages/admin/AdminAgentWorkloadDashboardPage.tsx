@@ -4,6 +4,7 @@ import AgentSlaSummaryCards from "../../components/admin/AgentSlaSummaryCards";
 import AgentWorkloadByAgentTable from "../../components/admin/AgentWorkloadByAgentTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { agentSlaDashboardService } from "../../services/agentSlaDashboardService";
 import type {
@@ -11,9 +12,24 @@ import type {
   AgentSlaStatus,
 } from "../../types/agentSla";
 import type { AgentTaskType } from "../../types/agentAssignment";
+import "../../styles/adminPortal.css";
 
 type TaskFilter = "ALL" | AgentTaskType;
 type SlaFilter = "ALL" | AgentSlaStatus;
+
+const taskFilterOptions = [
+  { value: "ALL", label: "All Tasks" },
+  { value: "RETURN_PICKUP", label: "Return Pickup" },
+  { value: "ORDER_DELIVERY", label: "Order Delivery" },
+];
+
+const slaFilterOptions = [
+  { value: "ALL", label: "All Statuses" },
+  { value: "ON_TRACK", label: "On Track" },
+  { value: "AT_RISK", label: "At Risk" },
+  { value: "BREACHED", label: "Breached" },
+  { value: "COMPLETED", label: "Completed" },
+];
 
 const AdminAgentWorkloadDashboardPage = () => {
   const { showToast } = useToast();
@@ -96,123 +112,105 @@ const AdminAgentWorkloadDashboardPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-agent-workload-dashboard-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading agent workload SLA dashboard..." />
-        </div>
-      </main>
+      <div className="myn-admin-page">
+        <Loader message="Loading agent workload SLA dashboard..." />
+      </div>
     );
   }
 
   if (!dashboardData) {
     return (
-      <main className="admin-agent-workload-dashboard-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <EmptyState
-            title="Dashboard unavailable"
-            message="Agent workload dashboard could not be loaded."
-            iconClassName="bi bi-speedometer2 text-primary"
-          />
-        </section>
-      </main>
+      <div className="myn-admin-page">
+        <EmptyState
+          title="Dashboard unavailable"
+          message="Agent workload dashboard could not be loaded."
+          iconClassName="bi bi-speedometer2"
+        />
+      </div>
     );
   }
 
   return (
-    <main className="admin-agent-workload-dashboard-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Agent Workload + SLA Dashboard</h1>
-              <p className="text-muted mb-0">
-                Monitor agent workload, capacity, delayed tasks, SLA risk, and
-                breached pickup or delivery tasks.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline-secondary btn-sm mb-1 align-self-lg-start"
-              onClick={() => void loadDashboard()}
-              title="Refresh Dashboard Data"
-            >
-              <i className="bi bi-arrow-clockwise me-1" />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        {/* Metric Summary Cards */}
-        <AgentSlaSummaryCards summary={dashboardData.summary} />
-
-        {/* Agent Capacity & Workload Table */}
-        <AgentWorkloadByAgentTable agents={dashboardData.agentRows} />
-
-        {/* Task Search & Filtering Controls */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-4">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search task, order, return, customer, agent, pincode..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Task Type</label>
-              <select
-                className="form-select"
-                value={taskFilter}
-                onChange={(event) =>
-                  setTaskFilter(event.target.value as TaskFilter)
-                }
-              >
-                <option value="ALL">All Tasks</option>
-                <option value="RETURN_PICKUP">Return Pickup</option>
-                <option value="ORDER_DELIVERY">Order Delivery</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">SLA Status</label>
-              <select
-                className="form-select"
-                value={slaFilter}
-                onChange={(event) =>
-                  setSlaFilter(event.target.value as SlaFilter)
-                }
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="ON_TRACK">On Track</option>
-                <option value="AT_RISK">At Risk</option>
-                <option value="BREACHED">Breached</option>
-                <option value="COMPLETED">Completed</option>
-              </select>
-            </div>
-
-            <div className="col-lg-2 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!isFilterActive}
-                onClick={handleResetFilters}
-              >
-                <i className="bi bi-x-circle me-1" />
-                Reset Filters
-              </button>
-            </div>
-          </div>
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Agent Workload + SLA Dashboard
+          </h1>
+          <p className="myn-admin-page-sub">
+            Monitor agent workload, capacity, delayed tasks, SLA risk, and
+            breached pickup or delivery tasks.
+          </p>
         </div>
 
-        {/* SLA Breach & Task Queue Table */}
-        <AgentSlaBreachTable tasks={visibleRiskTasks} />
-      </section>
-    </main>
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadDashboard()}
+          title="Refresh Dashboard Data"
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </div>
+
+      <AgentSlaSummaryCards summary={dashboardData.summary} />
+
+      <AgentWorkloadByAgentTable agents={dashboardData.agentRows} />
+
+      <div className="myn-admin-panel">
+        <div className="myn-admin-filter-grid">
+          <div>
+            <label className="myn-admin-label" htmlFor="workloadSearch">
+              Search
+            </label>
+            <input
+              id="workloadSearch"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search task, order, return, customer, agent, pincode..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="workloadTaskType">
+              Task Type
+            </label>
+            <ResponsiveDropdown
+              id="workloadTaskType"
+              value={taskFilter}
+              options={taskFilterOptions}
+              onChange={(value) => setTaskFilter(value as TaskFilter)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="workloadSlaStatus">
+              SLA Status
+            </label>
+            <ResponsiveDropdown
+              id="workloadSlaStatus"
+              value={slaFilter}
+              options={slaFilterOptions}
+              onChange={(value) => setSlaFilter(value as SlaFilter)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-secondary"
+            disabled={!isFilterActive}
+            onClick={handleResetFilters}
+          >
+            <i className="bi bi-x-circle" />
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <AgentSlaBreachTable tasks={visibleRiskTasks} />
+    </div>
   );
 };
 

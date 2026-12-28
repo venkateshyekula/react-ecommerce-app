@@ -1,5 +1,6 @@
 import { agentPayoutService } from "../../services/agentPayoutService";
 import type { AgentPayoutRow } from "../../types/agentPayout";
+import "../../styles/adminPortal.css";
 
 type AgentPayoutTableProps = {
   rows: AgentPayoutRow[];
@@ -18,197 +19,208 @@ const formatLabel = (value?: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
-const getRiskBadgeClass = (riskLevel: string): string => {
+const getRiskPillClass = (riskLevel: string): string => {
   if (riskLevel === "HIGH") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (riskLevel === "MEDIUM") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
-  return "text-bg-success";
+  return "is-success";
 };
 
-const getStatusBadgeClass = (status: string): string => {
+const getStatusPillClass = (status: string): string => {
   if (status === "READY_FOR_APPROVAL") {
-    return "text-bg-info";
+    return "is-info";
   }
 
   if (status === "ON_HOLD") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
   if (status === "APPROVED" || status === "PAID") {
-    return "text-bg-success";
+    return "is-success";
   }
 
-  return "text-bg-secondary";
+  return "is-muted";
 };
 
 const AgentPayoutTable = ({
   rows,
   isSavingAgentId,
-  onGeneratePayout
+  onGeneratePayout,
 }: AgentPayoutTableProps) => {
   return (
-    <div className="card border-0 shadow-sm rounded-4">
-      <div className="card-body p-4">
-        <h5 className="fw-bold mb-1">Agent Payout Details</h5>
-        <p className="text-muted small mb-3">
+    <div className="myn-admin-panel">
+      <div style={{ marginBottom: 14 }}>
+        <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
+          Agent Payout Details
+        </h2>
+        <p className="myn-admin-page-sub">
           Agent-wise payout calculation from completed tasks, attempts, SLA
           bonus, proof bonus, and proof rejection penalty.
         </p>
-
-        {rows.length === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No payout rows match the selected filters.
-          </div>
-        ) : (
-          <div className="table-responsive">
-            <table className="table align-middle">
-              <thead>
-                <tr>
-                  <th>Agent</th>
-                  <th>Tasks</th>
-                  <th>Proofs</th>
-                  <th>Earnings</th>
-                  <th>Bonus / Allowance</th>
-                  <th>Deductions</th>
-                  <th>Net Payable</th>
-                  <th>Status</th>
-                  <th className="text-end">Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {rows.map((row) => {
-                  const isSaving = isSavingAgentId === row.agentId;
-
-                  return (
-                    <tr key={row.agentId}>
-                      <td>
-                        <div className="fw-semibold">{row.agentName}</div>
-                        <div className="small text-muted">{row.agentId}</div>
-                        <div className="small text-muted">
-                          {formatLabel(row.agentType)}
-                          {row.agentPhone ? ` · ${row.agentPhone}` : ""}
-                        </div>
-                        <span
-                          className={`badge mt-1 ${getRiskBadgeClass(
-                            row.riskLevel
-                          )}`}
-                        >
-                          {row.riskLevel}
-                        </span>
-                      </td>
-
-                      <td>
-                        <div>Pickups: {row.completedPickups}</div>
-                        <div>Deliveries: {row.completedDeliveries}</div>
-                        <div className="small text-muted">
-                          Failed attempts: {row.failedAttempts}
-                        </div>
-                      </td>
-
-                      <td>
-                        <div>Verified: {row.verifiedProofs}</div>
-                        <div>Rejected: {row.rejectedProofs}</div>
-                      </td>
-
-                      <td className="text-nowrap">
-                        <div>
-                          Pickup:{" "}
-                          {agentPayoutService.formatCurrency(row.pickupEarnings)}
-                        </div>
-                        <div>
-                          Delivery:{" "}
-                          {agentPayoutService.formatCurrency(
-                            row.deliveryEarnings
-                          )}
-                        </div>
-                      </td>
-
-                      <td className="text-nowrap">
-                        <div>
-                          Attempts:{" "}
-                          {agentPayoutService.formatCurrency(
-                            row.failedAttemptAllowance
-                          )}
-                        </div>
-                        <div>
-                          SLA:{" "}
-                          {agentPayoutService.formatCurrency(row.slaBonus)}
-                        </div>
-                        <div>
-                          Proof:{" "}
-                          {agentPayoutService.formatCurrency(
-                            row.proofVerifiedBonus
-                          )}
-                        </div>
-                      </td>
-
-                      <td className="text-nowrap text-danger">
-                        {agentPayoutService.formatCurrency(row.deductions)}
-                      </td>
-
-                      <td className="text-nowrap">
-                        <strong className="text-success fs-6">
-                          {agentPayoutService.formatCurrency(
-                            row.netPayableAmount
-                          )}
-                        </strong>
-                        <div className="small text-muted">
-                          Gross:{" "}
-                          {agentPayoutService.formatCurrency(row.grossAmount)}
-                        </div>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`badge ${getStatusBadgeClass(
-                            row.payoutStatus
-                          )}`}
-                        >
-                          {formatLabel(row.payoutStatus)}
-                        </span>
-                      </td>
-
-                      <td className="text-end">
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-primary text-nowrap"
-                          disabled={isSaving || row.netPayableAmount <= 0}
-                          onClick={() => void onGeneratePayout(row)}
-                        >
-                          {isSaving ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Saving...
-                            </>
-                          ) : (
-                            <>
-                              <i
-                                className="bi bi-file-earmark-plus me-2"
-                                aria-hidden="true"
-                              />
-                              Generate
-                            </>
-                          )}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
+
+      {rows.length === 0 ? (
+        <div className="myn-admin-empty-box">
+          No payout rows match the selected filters.
+        </div>
+      ) : (
+        <div className="myn-admin-table-wrap">
+          <table className="myn-admin-table">
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Tasks</th>
+                <th>Proofs</th>
+                <th>Earnings</th>
+                <th>Bonus / Allowance</th>
+                <th>Deductions</th>
+                <th>Net Payable</th>
+                <th>Status</th>
+                <th style={{ textAlign: "right" }}>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {rows.map((row) => {
+                const isSaving = isSavingAgentId === row.agentId;
+
+                return (
+                  <tr key={row.agentId}>
+                    <td>
+                      <div className="myn-admin-cell-main">{row.agentName}</div>
+                      <div className="myn-admin-cell-sub">{row.agentId}</div>
+                      <div
+                        className="myn-admin-cell-sub"
+                        style={{ marginBottom: 5 }}
+                      >
+                        {formatLabel(row.agentType)}
+                        {row.agentPhone ? ` · ${row.agentPhone}` : ""}
+                      </div>
+                      <span
+                        className={`myn-admin-pill ${getRiskPillClass(
+                          row.riskLevel,
+                        )}`}
+                      >
+                        {row.riskLevel}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Pickups: {row.completedPickups}
+                      </div>
+                      <div className="myn-admin-cell-main">
+                        Deliveries: {row.completedDeliveries}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Failed attempts: {row.failedAttempts}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        Verified: {row.verifiedProofs}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Rejected: {row.rejectedProofs}
+                      </div>
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <div className="myn-admin-cell-main">
+                        Pickup:{" "}
+                        {agentPayoutService.formatCurrency(row.pickupEarnings)}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Delivery:{" "}
+                        {agentPayoutService.formatCurrency(
+                          row.deliveryEarnings,
+                        )}
+                      </div>
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <div className="myn-admin-cell-sub">
+                        Attempts:{" "}
+                        {agentPayoutService.formatCurrency(
+                          row.failedAttemptAllowance,
+                        )}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        SLA: {agentPayoutService.formatCurrency(row.slaBonus)}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Proof:{" "}
+                        {agentPayoutService.formatCurrency(
+                          row.proofVerifiedBonus,
+                        )}
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className="myn-admin-money-neg">
+                        {agentPayoutService.formatCurrency(row.deductions)}
+                      </span>
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <div className="myn-admin-money-pos">
+                        {agentPayoutService.formatCurrency(
+                          row.netPayableAmount,
+                        )}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Gross:{" "}
+                        {agentPayoutService.formatCurrency(row.grossAmount)}
+                      </div>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`myn-admin-pill ${getStatusPillClass(
+                          row.payoutStatus,
+                        )}`}
+                      >
+                        {formatLabel(row.payoutStatus)}
+                      </span>
+                    </td>
+
+                    <td style={{ textAlign: "right" }}>
+                      <button
+                        type="button"
+                        className="myn-admin-btn myn-admin-btn-primary"
+                        style={{ height: 32, padding: "0 12px", fontSize: 12 }}
+                        disabled={isSaving || row.netPayableAmount <= 0}
+                        onClick={() => void onGeneratePayout(row)}
+                      >
+                        {isSaving ? (
+                          <>
+                            <span className="myn-admin-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <i
+                              className="bi bi-file-earmark-plus"
+                              aria-hidden="true"
+                            />
+                            Generate
+                          </>
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

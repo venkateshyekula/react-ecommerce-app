@@ -2,23 +2,25 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminInventoryRestockDecisionCard from "../../components/admin/AdminInventoryRestockDecisionCard";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { inventoryRestockService } from "../../services/inventoryRestockService";
 import { sellerReturnDisputeService } from "../../services/sellerReturnDisputeService";
 import type { ReturnRequest } from "../../types/returnRequest";
 import type {
   InventoryRestockLog,
-  ReturnItemConditionGrade
+  ReturnItemConditionGrade,
 } from "../../types/inventoryRestock";
 import type { SellerReturnDispute } from "../../types/sellerReturnDispute";
 import type {
   InventoryRestockDecisionType,
-  ReturnRestockItem
+  ReturnRestockItem,
 } from "../../utils/inventoryRestockWorkflowUtils";
 import {
   getReturnItemsForRestock,
-  normalizeRestockStatus
+  normalizeRestockStatus,
 } from "../../utils/inventoryRestockWorkflowUtils";
+import "../../styles/adminPortal.css";
 
 type RestockStatusFilter =
   | "ALL"
@@ -26,6 +28,14 @@ type RestockStatusFilter =
   | "DISPUTE_PENDING"
   | "LOGGED"
   | "QC_FAILED";
+
+const statusFilterOptions: Array<{ value: RestockStatusFilter; label: string }> = [
+  { value: "ALL", label: "All" },
+  { value: "READY", label: "Ready" },
+  { value: "DISPUTE_PENDING", label: "Dispute Pending" },
+  { value: "QC_FAILED", label: "QC Failed" },
+  { value: "LOGGED", label: "Logged" },
+];
 
 const AdminInventoryRestockPage = () => {
   const { showToast } = useToast();
@@ -45,7 +55,7 @@ const AdminInventoryRestockPage = () => {
       const [returnData, disputeData, logData] = await Promise.all([
         inventoryRestockService.getReturnRequests(),
         sellerReturnDisputeService.getDisputes(),
-        inventoryRestockService.getRestockLogs()
+        inventoryRestockService.getRestockLogs(),
       ]);
 
       setReturns(returnData);
@@ -101,7 +111,7 @@ const AdminInventoryRestockPage = () => {
           item.productId,
           item.name,
           item.sellerId ?? "",
-          item.sellerName ?? ""
+          item.sellerName ?? "",
         ]
           .join(" ")
           .toLowerCase();
@@ -128,7 +138,7 @@ const AdminInventoryRestockPage = () => {
           existingLog,
           hasPendingDispute,
           matchesSearch,
-          matchesFilter
+          matchesFilter,
         };
       });
     });
@@ -147,12 +157,8 @@ const AdminInventoryRestockPage = () => {
     let qcFailed = 0;
 
     for (const candidate of restockCandidates) {
-      if (candidate.existingLog) {
-        logged++;
-      }
-      if (candidate.hasPendingDispute) {
-        disputePending++;
-      }
+      if (candidate.existingLog) logged++;
+      if (candidate.hasPendingDispute) disputePending++;
 
       const qcStatus = normalizeRestockStatus(
         candidate.request.qualityCheckStatus
@@ -180,7 +186,7 @@ const AdminInventoryRestockPage = () => {
       logged,
       disputePending,
       ready,
-      qcFailed
+      qcFailed,
     };
   }, [restockCandidates]);
 
@@ -190,7 +196,7 @@ const AdminInventoryRestockPage = () => {
       item,
       decisionType,
       conditionGrade,
-      remarks
+      remarks,
     }: {
       request: ReturnRequest;
       item: ReturnRestockItem;
@@ -203,19 +209,18 @@ const AdminInventoryRestockPage = () => {
       try {
         setSavingKey(saveKey);
 
-        const createdLog =
-          await inventoryRestockService.createRestockDecision({
-            request,
-            productId: item.productId,
-            productName: item.name,
-            sellerId: item.sellerId ?? "unknown-seller",
-            sellerName: item.sellerName ?? "Unknown Seller",
-            quantity: item.quantity,
-            price: item.price,
-            decisionType,
-            conditionGrade,
-            remarks: remarks || undefined
-          });
+        const createdLog = await inventoryRestockService.createRestockDecision({
+          request,
+          productId: item.productId,
+          productName: item.name,
+          sellerId: item.sellerId ?? "unknown-seller",
+          sellerName: item.sellerName ?? "Unknown Seller",
+          quantity: item.quantity,
+          price: item.price,
+          decisionType,
+          conditionGrade,
+          remarks: remarks || undefined,
+        });
 
         setRestockLogs((previousLogs) => [createdLog, ...previousLogs]);
 
@@ -238,157 +243,121 @@ const AdminInventoryRestockPage = () => {
   );
 
   if (isLoading) {
-    return (
-      <main className="admin-inventory-restock-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading inventory restock workflow..." />
-        </div>
-      </main>
-    );
+    return <Loader message="Loading inventory restock workflow..." />;
   }
 
   return (
-    <main className="admin-inventory-restock-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Inventory Restock Workflow</h1>
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
+        <div>
+          <h1 className="myn-seller-title">Inventory Restock Workflow</h1>
+          <p className="myn-seller-subtitle">
+            Decide whether returned products go back to sellable stock, open-box
+            inventory, damaged hold, or blocked restock.
+          </p>
+        </div>
 
-              <p className="text-muted mb-0">
-                Decide whether returned products go back to sellable stock,
-                open-box inventory, damaged hold, or blocked restock.
-              </p>
-            </div>
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadData()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
 
-            <button
-              type="button"
-              className="btn btn-outline-secondary align-self-lg-start support-agent-header-btn"
-              onClick={() => void loadData()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
+      <section className="myn-admin-kpi-grid">
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Return Items</span>
+          <strong className="myn-admin-kpi-tile-val">{summary.totalItems}</strong>
+        </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Ready</span>
+          <strong className="myn-admin-kpi-tile-val" style={{ color: "#03a685" }}>
+            {summary.ready}
+          </strong>
+        </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Dispute Pending</span>
+          <strong className="myn-admin-kpi-tile-val" style={{ color: "#b77900" }}>
+            {summary.disputePending}
+          </strong>
+        </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">QC Failed</span>
+          <strong className="myn-admin-kpi-tile-val" style={{ color: "#ff3f6c" }}>
+            {summary.qcFailed}
+          </strong>
+        </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Logged</span>
+          <strong className="myn-admin-kpi-tile-val">{summary.logged}</strong>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        <div className="row g-3 mb-4">
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Return Items</span>
-              <strong className="d-block fs-5">{summary.totalItems}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Ready</span>
-              <strong className="d-block fs-5">{summary.ready}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Dispute Pending</span>
-              <strong className="d-block fs-5">
-                {summary.disputePending}
-              </strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">QC Failed</span>
-              <strong className="d-block fs-5">{summary.qcFailed}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Logged</span>
-              <strong className="d-block fs-5">{summary.logged}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-6">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search return, order, product, seller..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-3">
-              <label className="form-label fw-semibold">Status Filter</label>
-              <select
-                className="form-select"
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as RestockStatusFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="READY">Ready</option>
-                <option value="DISPUTE_PENDING">Dispute Pending</option>
-                <option value="QC_FAILED">QC Failed</option>
-                <option value="LOGGED">Logged</option>
-              </select>
-            </div>
-
-            <div className="col-lg-3 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100 w-lg-auto"
-                disabled={!searchText && statusFilter === "ALL"}
-                onClick={() => {
-                  setSearchText("");
-                  setStatusFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle me-2" />
-                Clear
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {visibleCandidates.length === 0 ? (
-          <EmptyState
-            title="No restock candidates found"
-            message="No returned products match the selected restock filters."
-            iconClassName="bi bi-box-arrow-in-down text-primary"
+      <section className="myn-admin-filter-bar">
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Search</label>
+          <input
+            className="myn-admin-input"
+            value={searchText}
+            placeholder="Search return, order, product, seller..."
+            onChange={(event) => setSearchText(event.target.value)}
           />
-        ) : (
-          <div className="row g-3">
-            {visibleCandidates.map((candidate) => (
-              <div
-                className="col-12 col-xl-6"
-                key={`${candidate.request.id}-${candidate.item.productId}`}
-              >
-                <AdminInventoryRestockDecisionCard
-                  request={candidate.request}
-                  item={candidate.item}
-                  disputes={disputes}
-                  restockLogs={restockLogs}
-                  isSaving={
-                    savingKey ===
-                    `${candidate.request.id}-${candidate.item.productId}`
-                  }
-                  onCreateDecision={handleCreateDecision}
-                />
-              </div>
-            ))}
-          </div>
-        )}
+        </div>
+
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Status Filter</label>
+          <ResponsiveDropdown
+            value={statusFilter}
+            options={statusFilterOptions}
+            onChange={(nextValue) =>
+              setStatusFilter(nextValue as RestockStatusFilter)
+            }
+            ariaLabel="Filter restock status"
+          />
+        </div>
+
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          disabled={!searchText && statusFilter === "ALL"}
+          onClick={() => {
+            setSearchText("");
+            setStatusFilter("ALL");
+          }}
+        >
+          <i className="bi bi-x-circle" aria-hidden="true" />
+          Clear
+        </button>
       </section>
-    </main>
+
+      {visibleCandidates.length === 0 ? (
+        <EmptyState
+          title="No restock candidates found"
+          message="No returned products match the selected restock filters."
+          iconClassName="bi bi-box-arrow-in-down text-primary"
+        />
+      ) : (
+        <div className="myn-admin-card-grid">
+          {visibleCandidates.map((candidate) => (
+            <AdminInventoryRestockDecisionCard
+              key={`${candidate.request.id}-${candidate.item.productId}`}
+              request={candidate.request}
+              item={candidate.item}
+              disputes={disputes}
+              restockLogs={restockLogs}
+              isSaving={
+                savingKey ===
+                `${candidate.request.id}-${candidate.item.productId}`
+              }
+              onCreateDecision={handleCreateDecision}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 

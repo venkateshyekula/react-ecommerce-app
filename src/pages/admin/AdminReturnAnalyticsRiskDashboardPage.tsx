@@ -4,6 +4,7 @@ import ReturnAnalyticsRiskTables from "../../components/admin/ReturnRiskIntellig
 import ReturnAnalyticsSummaryCards from "../../components/admin/ReturnAnalyticsSummaryCards";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { returnAnalyticsService } from "../../services/returnAnalyticsRiskService";
 import type {
@@ -15,6 +16,14 @@ import type {
 } from "../../types/returnAnalyticsRisk";
 
 type RiskFilter = "ALL" | ReturnAnalyticsRiskLevel;
+
+const RISK_FILTER_OPTIONS = [
+  { value: "ALL", label: "All" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" }
+];
 
 const AdminReturnAnalyticsPage = () => {
   const { showToast } = useToast();
@@ -121,8 +130,8 @@ const AdminReturnAnalyticsPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-return-analytics-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <Loader message="Loading return analytics dashboard..." />
         </div>
       </main>
@@ -131,120 +140,106 @@ const AdminReturnAnalyticsPage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-return-analytics-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
           <EmptyState
             title="Return analytics unavailable"
             message="Return analytics dashboard could not be loaded."
-            iconClassName="bi bi-graph-up-arrow text-primary"
+            iconClassName="bi bi-graph-up-arrow"
           />
-        </section>
+          <div style={{ marginTop: 16 }}>
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-primary"
+              onClick={() => void loadDashboard()}
+            >
+              <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+              Retry Loading
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-return-analytics-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12P
-            </span>
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Return Analytics + Fraud Risk Intelligence
+          </h1>
+          <p className="myn-admin-page-sub">
+            Monitor return trends, refund exposure, QC failures, seller risk,
+            product quality risk, and customer return abuse signals.
+          </p>
+        </div>
 
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Return Analytics + Fraud Risk Intelligence
-              </h1>
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isLoading}
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
 
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1"
-                disabled={isLoading}
-                onClick={() => void loadDashboard()}
-              >
-                <i className="bi bi-arrow-clockwise me-2" />
-                Refresh
-              </button>
-            </div>
+      <ReturnAnalyticsSummaryCards summary={dashboardData.summary} />
 
-            <p className="text-muted mb-0">
-              Monitor return trends, refund exposure, QC failures, seller risk,
-              product quality risk, and customer return abuse signals.
-            </p>
+      <ReturnAnalyticsCharts reasonTrends={dashboardData.reasonTrends} />
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-filter-grid">
+          <div className="myn-admin-col-6">
+            <label htmlFor="analytics-search-input" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="analytics-search-input"
+              type="search"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search customer, product, seller, brand, category..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+
+          <div className="myn-admin-col-4">
+            <label className="myn-admin-label">Risk Level</label>
+            <ResponsiveDropdown
+              value={riskFilter}
+              options={RISK_FILTER_OPTIONS}
+              placeholder="All"
+              ariaLabel="Filter by risk level"
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
+
+          <div
+            className="myn-admin-col-2"
+            style={{ display: "flex", alignItems: "flex-end" }}
+          >
+            <button
+              type="button"
+              className="myn-admin-btn myn-admin-btn-secondary"
+              style={{ width: "100%", justifyContent: "center" }}
+              disabled={!searchText && riskFilter === "ALL"}
+              onClick={handleClearFilters}
+            >
+              <i className="bi bi-x-circle" aria-hidden="true" />
+              Clear
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        <ReturnAnalyticsSummaryCards summary={dashboardData.summary} />
-
-        <ReturnAnalyticsCharts reasonTrends={dashboardData.reasonTrends} />
-
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-7">
-              <label
-                htmlFor="analytics-search-input"
-                className="form-label fw-semibold"
-              >
-                Search
-              </label>
-
-              <input
-                id="analytics-search-input"
-                type="search"
-                className="form-control"
-                value={searchText}
-                placeholder="Search customer, product, seller, brand, category..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-4 col-lg-3">
-              <label
-                htmlFor="analytics-risk-filter"
-                className="form-label fw-semibold"
-              >
-                Risk Level
-              </label>
-
-              <select
-                id="analytics-risk-filter"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
-            </div>
-
-            <div className="col-md-2 col-lg-2">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!searchText && riskFilter === "ALL"}
-                onClick={handleClearFilters}
-              >
-                <i className="bi bi-x-circle me-2" />
-                Clear
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <ReturnAnalyticsRiskTables
-          customerRows={filteredCustomerRows}
-          productRows={filteredProductRows}
-          sellerRows={filteredSellerRows}
-        />
-      </section>
+      <ReturnAnalyticsRiskTables
+        customerRows={filteredCustomerRows}
+        productRows={filteredProductRows}
+        sellerRows={filteredSellerRows}
+      />
     </main>
   );
 };

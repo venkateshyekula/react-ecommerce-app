@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
 import { orderService } from "../../services/orderService";
 import { refundService } from "../../services/refundService";
@@ -10,10 +10,11 @@ import { walletService } from "../../services/walletService";
 import type {
   RefundMethod,
   RefundRecord,
-  RefundStatus
+  RefundStatus,
 } from "../../types/refund";
 import type { ReturnRequest } from "../../types/returnRequest";
 import { formatCurrency } from "../../utils/currencyFormatter";
+import "../../styles/adminPortal.css";
 
 const refundStatuses: RefundStatus[] = [
   "PENDING",
@@ -22,7 +23,7 @@ const refundStatuses: RefundStatus[] = [
   "PROCESSING",
   "COMPLETED",
   "FAILED",
-  "CANCELLED"
+  "CANCELLED",
 ];
 
 const refundMethods: RefundMethod[] = [
@@ -30,7 +31,7 @@ const refundMethods: RefundMethod[] = [
   "ORIGINAL_PAYMENT_MODE",
   "WALLET",
   "COUPON",
-  "MANUAL_BANK_TRANSFER"
+  "MANUAL_BANK_TRANSFER",
 ];
 
 const statusLabels: Record<RefundStatus, string> = {
@@ -40,7 +41,7 @@ const statusLabels: Record<RefundStatus, string> = {
   PROCESSING: "Processing",
   COMPLETED: "Completed",
   FAILED: "Failed",
-  CANCELLED: "Cancelled"
+  CANCELLED: "Cancelled",
 };
 
 const methodLabels: Record<RefundMethod, string> = {
@@ -48,8 +49,21 @@ const methodLabels: Record<RefundMethod, string> = {
   ORIGINAL_PAYMENT_MODE: "Original Payment Mode",
   WALLET: "Wallet Credit",
   COUPON: "Coupon",
-  MANUAL_BANK_TRANSFER: "Manual Bank Transfer"
+  MANUAL_BANK_TRANSFER: "Manual Bank Transfer",
 };
+
+const statusFilterOptions = [
+  { value: "", label: "All Statuses" },
+  ...refundStatuses.map((status) => ({
+    value: status,
+    label: statusLabels[status],
+  })),
+];
+
+const rowStatusOptions = refundStatuses.map((status) => ({
+  value: status,
+  label: statusLabels[status],
+}));
 
 const refundableReturnStatuses = [
   "APPROVED",
@@ -57,24 +71,24 @@ const refundableReturnStatuses = [
   "PICKUP_COMPLETED",
   "QUALITY_CHECK_PENDING",
   "QUALITY_CHECK_COMPLETED",
-  "REFUND_INITIATED"
+  "REFUND_INITIATED",
 ];
 
-const getBadgeClass = (status: RefundStatus): string => {
+const getPillClass = (status: RefundStatus): string => {
   switch (status) {
     case "COMPLETED":
-      return "bg-success";
+      return "is-success";
     case "FAILED":
     case "CANCELLED":
-      return "bg-danger";
+      return "is-danger";
     case "PENDING_REVIEW":
-      return "bg-warning text-dark";
+      return "is-warning";
     case "INITIATED":
     case "PROCESSING":
-      return "bg-primary";
+      return "is-pink";
     case "PENDING":
     default:
-      return "bg-secondary";
+      return "is-info";
   }
 };
 
@@ -113,7 +127,7 @@ const AdminRefundsPage = () => {
 
       const [refundList, requestList] = await Promise.all([
         refundService.getRefunds(),
-        returnRequestService.getRequests()
+        returnRequestService.getRequests(),
       ]);
 
       setRefunds(
@@ -165,7 +179,7 @@ const AdminRefundsPage = () => {
         refund.method,
         refund.status,
         refund.reason,
-        refund.compensationCouponCode
+        refund.compensationCouponCode,
       ]
         .filter(Boolean)
         .join(" ")
@@ -180,11 +194,11 @@ const AdminRefundsPage = () => {
     itemsPerPage,
     paginatedItems: paginatedRefunds,
     setCurrentPage,
-    setItemsPerPage
+    setItemsPerPage,
   } = useAdminTablePagination({
     items: filteredRefunds,
     defaultItemsPerPage: 10,
-    resetDependencies: [searchText, statusFilter]
+    resetDependencies: [searchText, statusFilter],
   });
 
   const createRefundFromReturnRequest = async (
@@ -212,21 +226,21 @@ const AdminRefundsPage = () => {
         initiatedAt: now,
         compensationCouponCode:
           method === "COUPON" ? `COMP-${Date.now()}` : undefined,
-        walletCreditAmount: method === "WALLET" ? refundAmount : undefined
+        walletCreditAmount: method === "WALLET" ? refundAmount : undefined,
       });
 
       const updatePromises: Promise<unknown>[] = [
         returnRequestService.updateRequest(request.id, {
           status: "REFUND_INITIATED",
           refundInitiatedAt: now,
-          updatedAt: now
-        })
+          updatedAt: now,
+        }),
       ];
 
       if (request.orderDbId) {
         updatePromises.push(
           orderService.updateOrder(request.orderDbId, {
-            orderStatus: "Returned"
+            orderStatus: "Returned",
           })
         );
       }
@@ -234,7 +248,9 @@ const AdminRefundsPage = () => {
       await Promise.all(updatePromises);
 
       setRefunds((previousRefunds) => [createdRefund, ...previousRefunds]);
-      setSuccessMessage(`Refund ${createdRefund.refundId} initiated successfully.`);
+      setSuccessMessage(
+        `Refund ${createdRefund.refundId} initiated successfully.`
+      );
     } catch {
       setErrorMessage("Unable to initiate refund.");
     } finally {
@@ -246,16 +262,17 @@ const AdminRefundsPage = () => {
     refund: RefundRecord,
     status: RefundStatus
   ): Promise<void> => {
+    if (status === refund.status) {
+      return;
+    }
+
     try {
       setUpdatingId(refund.id);
       setErrorMessage("");
       setSuccessMessage("");
 
       const now = new Date().toISOString();
-
-      const patchPayload: Partial<RefundRecord> = {
-        status
-      };
+      const patchPayload: Partial<RefundRecord> = { status };
 
       if (status === "COMPLETED") {
         patchPayload.completedAt = now;
@@ -274,7 +291,7 @@ const AdminRefundsPage = () => {
         await returnRequestService.updateRequest(refund.returnRequestId, {
           status: "REFUND_COMPLETED",
           refundedAt: now,
-          updatedAt: now
+          updatedAt: now,
         });
 
         if (refund.method === "WALLET") {
@@ -298,7 +315,7 @@ const AdminRefundsPage = () => {
               createdAt: now,
               referenceId: refund.refundId,
               refundId: refund.refundId,
-              orderId: refund.orderId
+              orderId: refund.orderId,
             });
           }
         }
@@ -325,43 +342,51 @@ const AdminRefundsPage = () => {
   }
 
   return (
-    <div className="admin-refunds-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Refunds</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-seller-title">Refunds</h1>
+          <p className="myn-seller-subtitle">
             Initiate and manage customer refunds, coupons, and wallet credits.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadData()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadData()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">Approved Returns Awaiting Refund</h5>
+      <section className="myn-seller-panel" style={{ marginBottom: 18 }}>
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">
+            Approved Returns Awaiting Refund
+          </h2>
+        </div>
 
         {refundableRequests.length === 0 ? (
-          <p className="text-muted mb-0">
+          <p className="myn-seller-empty">
             No approved return requests pending refund.
           </p>
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle">
+          <div className="myn-seller-table-wrap">
+            <table className="myn-seller-table">
               <thead>
                 <tr>
                   <th>Return Request</th>
@@ -379,8 +404,10 @@ const AdminRefundsPage = () => {
                   return (
                     <tr key={request.id}>
                       <td>
-                        <strong>{getReturnRequestDisplayId(request)}</strong>
-                        <p className="small text-muted mb-0">
+                        <p className="myn-seller-cell-title">
+                          {getReturnRequestDisplayId(request)}
+                        </p>
+                        <p className="myn-seller-cell-meta">
                           {request.requestedAt
                             ? new Date(request.requestedAt).toLocaleString(
                                 "en-IN"
@@ -390,23 +417,26 @@ const AdminRefundsPage = () => {
                       </td>
 
                       <td>{request.orderId}</td>
-
                       <td>{request.reason}</td>
-
                       <td>
                         <strong>{formatCurrency(refundAmount)}</strong>
                       </td>
 
                       <td>
-                        <div className="d-flex flex-wrap gap-2">
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 6,
+                          }}
+                        >
                           {refundMethods.map((method) => (
-                            <Button
+                            <button
                               key={method}
-                              variant="outline-primary"
-                              className="btn-sm"
-                              isLoading={
-                                creatingReturnRequestId === request.id
-                              }
+                              type="button"
+                              className="myn-seller-btn-outline"
+                              style={{ padding: "5px 9px", fontSize: 11 }}
+                              disabled={creatingReturnRequestId === request.id}
                               onClick={() =>
                                 void createRefundFromReturnRequest(
                                   request,
@@ -415,7 +445,7 @@ const AdminRefundsPage = () => {
                               }
                             >
                               {methodLabels[method]}
-                            </Button>
+                            </button>
                           ))}
                         </div>
                       </td>
@@ -426,39 +456,35 @@ const AdminRefundsPage = () => {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Refund Records</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Refund Records</h2>
 
-          <div className="d-flex flex-column flex-md-row gap-2">
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <input
-              className="form-control admin-search-input"
+              className="myn-admin-input myn-admin-search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Search refund..."
             />
 
-            <select
-              className="form-select admin-status-filter"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as RefundStatus | "")
-              }
-            >
-              <option value="">All Statuses</option>
-              {refundStatuses.map((status) => (
-                <option value={status} key={status}>
-                  {statusLabels[status]}
-                </option>
-              ))}
-            </select>
+            <div style={{ minWidth: 185 }}>
+              <ResponsiveDropdown
+                value={statusFilter}
+                options={statusFilterOptions}
+                onChange={(nextValue) =>
+                  setStatusFilter(nextValue as RefundStatus | "")
+                }
+                ariaLabel="Filter refund status"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Refund</th>
@@ -474,52 +500,51 @@ const AdminRefundsPage = () => {
               {paginatedRefunds.map((refund) => (
                 <tr key={refund.id}>
                   <td>
-                    <strong>{refund.refundId}</strong>
-                    <p className="small text-muted mb-0">
+                    <p className="myn-seller-cell-title">{refund.refundId}</p>
+                    <p className="myn-seller-cell-meta">
                       {new Date(refund.initiatedAt).toLocaleString("en-IN")}
                     </p>
                   </td>
 
                   <td>{refund.orderId}</td>
-
                   <td>{methodLabels[refund.method]}</td>
-
                   <td>
                     <strong>{formatCurrency(refund.amount)}</strong>
                   </td>
 
                   <td>
-                    <span className={`badge ${getBadgeClass(refund.status)}`}>
+                    <span
+                      className={`myn-seller-pill ${getPillClass(
+                        refund.status
+                      )}`}
+                    >
                       {statusLabels[refund.status]}
                     </span>
                   </td>
 
                   <td>
-                    <select
-                      className="form-select form-select-sm admin-status-filter"
-                      value={refund.status}
-                      disabled={updatingId === refund.id}
-                      onChange={(event) =>
-                        void updateRefundStatus(
-                          refund,
-                          event.target.value as RefundStatus
-                        )
-                      }
-                    >
-                      {refundStatuses.map((status) => (
-                        <option value={status} key={status}>
-                          {statusLabels[status]}
-                        </option>
-                      ))}
-                    </select>
+                    <div style={{ minWidth: 170 }}>
+                      <ResponsiveDropdown
+                        value={refund.status}
+                        disabled={updatingId === refund.id}
+                        options={rowStatusOptions}
+                        onChange={(nextValue) =>
+                          void updateRefundStatus(
+                            refund,
+                            nextValue as RefundStatus
+                          )
+                        }
+                        ariaLabel={`Update status for ${refund.refundId}`}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
 
               {filteredRefunds.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No refunds found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">No refunds found.</p>
                   </td>
                 </tr>
               ) : null}
@@ -535,7 +560,7 @@ const AdminRefundsPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="refunds"
         />
-      </div>
+      </section>
     </div>
   );
 };

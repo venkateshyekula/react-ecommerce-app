@@ -1,11 +1,12 @@
 import type { AgentGeoTrackingSummary } from "../../types/agentGeoTracking";
+import "../../styles/adminPortal.css";
 
 type AgentGeoTrackingSummaryCardsProps = {
   summary: AgentGeoTrackingSummary;
 };
 
 const AgentGeoTrackingSummaryCards = ({
-  summary
+  summary,
 }: AgentGeoTrackingSummaryCardsProps) => {
   const avgAge = Number.isFinite(summary.averageLocationAgeMinutes)
     ? summary.averageLocationAgeMinutes
@@ -16,68 +17,64 @@ const AgentGeoTrackingSummaryCards = ({
       label: "Tasks",
       value: summary.totalRows ?? 0,
       iconClassName: "bi bi-list-task",
-      badgeClassName: "text-bg-primary"
+      tone: "is-charcoal",
     },
     {
       label: "Live",
       value: summary.liveTrackingRows ?? 0,
       iconClassName: "bi bi-broadcast",
-      badgeClassName: "text-bg-success"
+      tone: "is-teal",
     },
     {
       label: "Stale",
       value: summary.staleTrackingRows ?? 0,
       iconClassName: "bi bi-clock-history",
-      badgeClassName: "text-bg-warning text-dark"
+      tone: "is-amber",
     },
     {
       label: "No Location",
       value: summary.noLocationRows ?? 0,
       iconClassName: "bi bi-geo-alt",
-      badgeClassName: "text-bg-danger"
+      tone: "is-pink",
     },
     {
       label: "Active Agents",
       value: summary.activeAgents ?? 0,
       iconClassName: "bi bi-person-check",
-      badgeClassName: "text-bg-info"
+      tone: "is-teal",
     },
     {
       label: "Breached",
       value: summary.breachedTasks ?? 0,
       iconClassName: "bi bi-exclamation-octagon",
-      badgeClassName: "text-bg-danger"
+      tone: "is-pink",
     },
     {
       label: "High Risk",
       value: (summary.highRiskRows ?? 0) + (summary.criticalRiskRows ?? 0),
       iconClassName: "bi bi-shield-exclamation",
-      badgeClassName: "text-bg-warning text-dark"
+      tone: "is-amber",
     },
     {
       label: "Avg Age",
       value: `${avgAge}m`,
       iconClassName: "bi bi-stopwatch",
-      badgeClassName: "text-bg-secondary"
-    }
+      tone: "is-charcoal",
+    },
   ];
 
   return (
-    <div className="row g-3 mb-4">
+    <div className="myn-admin-kpi-grid">
       {cards.map((card) => (
-        <div className="col-6 col-md-3 col-xl-3" key={card.label}>
-          <div className="bg-white border rounded-4 p-3 h-100 shadow-sm d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <span className="text-muted small d-block mb-1">{card.label}</span>
-                <strong className="fs-5 text-dark">{card.value}</strong>
-              </div>
-
-              <span className={`badge rounded-pill p-2 ${card.badgeClassName}`}>
-                <i className={`${card.iconClassName} fs-6`} aria-hidden="true" />
-              </span>
-            </div>
+        <div className="myn-admin-kpi-compact" key={card.label}>
+          <div>
+            <p className="myn-admin-kpi-label">{card.label}</p>
+            <p className="myn-admin-kpi-value">{card.value}</p>
           </div>
+
+          <span className={`myn-admin-kpi-compact-icon ${card.tone}`}>
+            <i className={card.iconClassName} aria-hidden="true" />
+          </span>
         </div>
       ))}
     </div>

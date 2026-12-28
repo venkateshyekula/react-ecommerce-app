@@ -2,8 +2,9 @@ import type {
   AgentMobileFilters,
   AgentMobileTaskPriority,
   AgentMobileTaskStatus,
-  AgentMobileTaskType
+  AgentMobileTaskType,
 } from "../../types/agentMobileExperience";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 
 type AgentMobileTaskFiltersProps = {
   filters: AgentMobileFilters;
@@ -20,21 +21,21 @@ const statusOptions: AgentMobileTaskStatus[] = [
   "FAILED",
   "RESCHEDULED",
   "COMPLETED",
-  "CANCELLED"
+  "CANCELLED",
 ];
 
 const typeOptions: AgentMobileTaskType[] = [
   "RETURN_PICKUP",
   "DELIVERY",
   "PROOF_VERIFICATION",
-  "SUPPORT_VISIT"
+  "SUPPORT_VISIT",
 ];
 
 const priorityOptions: AgentMobileTaskPriority[] = [
   "LOW",
   "MEDIUM",
   "HIGH",
-  "CRITICAL"
+  "CRITICAL",
 ];
 
 const formatLabel = (value: string): string => {
@@ -44,9 +45,33 @@ const formatLabel = (value: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
+const statusDropdownOptions = [
+  { value: "ALL", label: "All Status" },
+  ...statusOptions.map((status) => ({
+    value: status,
+    label: formatLabel(status),
+  })),
+];
+
+const typeDropdownOptions = [
+  { value: "ALL", label: "All Types" },
+  ...typeOptions.map((type) => ({
+    value: type,
+    label: formatLabel(type),
+  })),
+];
+
+const priorityDropdownOptions = [
+  { value: "ALL", label: "All Priority" },
+  ...priorityOptions.map((priority) => ({
+    value: priority,
+    label: formatLabel(priority),
+  })),
+];
+
 const AgentMobileTaskFilters = ({
   filters,
-  onChange
+  onChange,
 }: AgentMobileTaskFiltersProps) => {
   const hasActiveFilters =
     Boolean(filters.searchText) ||
@@ -55,117 +80,94 @@ const AgentMobileTaskFilters = ({
     filters.priority !== "ALL";
 
   return (
-    <div className="bg-white border rounded-4 p-3 mb-3 shadow-sm">
-      <div className="row g-2 align-items-end">
-        <div className="col-12">
-          <label htmlFor="agentTaskSearchInput" className="form-label fw-semibold">
-            Search
+    <div className="myn-agent-panel" style={{ marginBottom: 16 }}>
+      <div>
+        <label htmlFor="agentTaskSearchInput" className="myn-agent-label">
+          Search
+        </label>
+        <input
+          id="agentTaskSearchInput"
+          className="myn-agent-input"
+          value={filters.searchText}
+          placeholder="Search task, return, order, customer, city, pincode..."
+          onChange={(event) =>
+            onChange({
+              ...filters,
+              searchText: event.target.value,
+            })
+          }
+        />
+      </div>
+
+      <div className="myn-agent-filter-grid">
+        <div>
+          <label htmlFor="agentTaskStatusSelect" className="myn-agent-label">
+            Status
           </label>
-          <input
-            id="agentTaskSearchInput"
-            className="form-control"
-            value={filters.searchText}
-            placeholder="Search task, return, order, customer, city, pincode..."
-            onChange={(event) =>
+          <ResponsiveDropdown
+            id="agentTaskStatusSelect"
+            value={filters.status}
+            options={statusDropdownOptions}
+            onChange={(value) =>
               onChange({
                 ...filters,
-                searchText: event.target.value
+                status: value as AgentMobileFilters["status"],
               })
             }
           />
         </div>
 
-        <div className="col-6 col-md-4">
-          <label htmlFor="agentTaskStatusSelect" className="form-label fw-semibold">
-            Status
-          </label>
-          <select
-            id="agentTaskStatusSelect"
-            className="form-select"
-            value={filters.status}
-            onChange={(event) =>
-              onChange({
-                ...filters,
-                status: event.target.value as AgentMobileFilters["status"]
-              })
-            }
-          >
-            <option value="ALL">All Status</option>
-            {statusOptions.map((status) => (
-              <option value={status} key={status}>
-                {formatLabel(status)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="col-6 col-md-4">
-          <label htmlFor="agentTaskTypeSelect" className="form-label fw-semibold">
+        <div>
+          <label htmlFor="agentTaskTypeSelect" className="myn-agent-label">
             Type
           </label>
-          <select
+          <ResponsiveDropdown
             id="agentTaskTypeSelect"
-            className="form-select"
             value={filters.taskType}
-            onChange={(event) =>
+            options={typeDropdownOptions}
+            onChange={(value) =>
               onChange({
                 ...filters,
-                taskType: event.target.value as AgentMobileFilters["taskType"]
+                taskType: value as AgentMobileFilters["taskType"],
               })
             }
-          >
-            <option value="ALL">All Types</option>
-            {typeOptions.map((type) => (
-              <option value={type} key={type}>
-                {formatLabel(type)}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
-        <div className="col-6 col-md-3">
-          <label htmlFor="agentTaskPrioritySelect" className="form-label fw-semibold">
+        <div>
+          <label htmlFor="agentTaskPrioritySelect" className="myn-agent-label">
             Priority
           </label>
-          <select
+          <ResponsiveDropdown
             id="agentTaskPrioritySelect"
-            className="form-select"
             value={filters.priority}
-            onChange={(event) =>
+            options={priorityDropdownOptions}
+            onChange={(value) =>
               onChange({
                 ...filters,
-                priority: event.target.value as AgentMobileFilters["priority"]
+                priority: value as AgentMobileFilters["priority"],
               })
             }
-          >
-            <option value="ALL">All Priority</option>
-            {priorityOptions.map((priority) => (
-              <option value={priority} key={priority}>
-                {formatLabel(priority)}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
-        <div className="col-6 col-md-1">
-          <button
-            type="button"
-            className="btn btn-outline-secondary w-100 d-flex justify-content-center align-items-center"
-            disabled={!hasActiveFilters}
-            aria-label="Clear filters"
-            title="Clear filters"
-            onClick={() =>
-              onChange({
-                searchText: "",
-                status: "ALL",
-                taskType: "ALL",
-                priority: "ALL"
-              })
-            }
-          >
-            <i className="bi bi-x-circle" aria-hidden="true" />
-          </button>
-        </div>
+        <button
+          type="button"
+          className="myn-agent-btn myn-agent-btn-outline myn-agent-filter-clear"
+          disabled={!hasActiveFilters}
+          aria-label="Clear filters"
+          title="Clear filters"
+          onClick={() =>
+            onChange({
+              searchText: "",
+              status: "ALL",
+              taskType: "ALL",
+              priority: "ALL",
+            })
+          }
+        >
+          <i className="bi bi-x-circle" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

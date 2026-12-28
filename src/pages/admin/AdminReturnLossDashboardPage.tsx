@@ -4,14 +4,23 @@ import AdminReturnLossSummaryCards from "../../components/admin/AdminReturnLossS
 import AdminSellerLiabilityTable from "../../components/admin/AdminSellerLiabilityTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { returnLossDashboardService } from "../../services/returnLossDashboardService";
 import type {
   ReturnLossDashboardData,
-  ReturnLossSeverity
+  ReturnLossSeverity,
 } from "../../types/returnLossDashboard";
 
 type RiskFilter = "ALL" | ReturnLossSeverity;
+
+const riskFilterOptions = [
+  { value: "ALL", label: "All Levels" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" },
+];
 
 const AdminReturnLossDashboardPage = () => {
   const { showToast } = useToast();
@@ -74,8 +83,8 @@ const AdminReturnLossDashboardPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-return-loss-dashboard-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel" style={{ padding: "48px 16px" }}>
           <Loader message="Loading return loss dashboard..." />
         </div>
       </main>
@@ -84,14 +93,14 @@ const AdminReturnLossDashboardPage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-return-loss-dashboard-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-empty-panel">
           <EmptyState
             title="Dashboard unavailable"
             message="Return loss dashboard data could not be loaded."
-            iconClassName="bi bi-graph-down-arrow text-primary"
+            iconClassName="bi bi-graph-down-arrow"
           />
-        </section>
+        </div>
       </main>
     );
   }
@@ -99,65 +108,58 @@ const AdminReturnLossDashboardPage = () => {
   const isFilterActive = Boolean(searchText) || riskFilter !== "ALL";
 
   return (
-    <main className="admin-return-loss-dashboard-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">
-                Return Loss + Seller Liability Dashboard
-              </h1>
-
-              <p className="text-muted mb-0">
-                Track return financial impact, restock recovery, damaged losses,
-                seller disputes, and seller-wise risk.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary align-self-start align-self-lg-center"
-              disabled={isRefreshing}
-              onClick={() => void loadDashboard(true)}
-            >
-              <i
-                className={`bi bi-arrow-clockwise me-2 ${
-                  isRefreshing ? "spin" : ""
-                }`}
-              />
-              {isRefreshing ? "Refreshing..." : "Refresh"}
-            </button>
-          </div>
+    <main className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Return Loss + Seller Liability Dashboard
+          </h1>
+          <p className="myn-admin-page-sub">
+            Track return financial impact, restock recovery, damaged losses,
+            seller disputes, and seller-wise risk.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <AdminReturnLossSummaryCards summary={dashboardData.summary} />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isRefreshing}
+          onClick={() => void loadDashboard(true)}
+        >
+          <i
+            className={`bi bi-arrow-clockwise${isRefreshing ? " myn-admin-spin" : ""}`}
+          />
+          {isRefreshing ? "Refreshing..." : "Refresh"}
+        </button>
+      </div>
 
-        <AdminReturnLossBreakdownCards breakdown={dashboardData.breakdown} />
+      <AdminReturnLossSummaryCards summary={dashboardData.summary} />
 
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-md-6">
-              <label htmlFor="sellerSearch" className="form-label fw-semibold">
+      <AdminReturnLossBreakdownCards breakdown={dashboardData.breakdown} />
+
+      <div className="myn-admin-panel" style={{ marginBottom: 16 }}>
+        <div style={{ padding: 16 }}>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-6">
+              <label htmlFor="sellerSearch" className="myn-admin-label">
                 Search Seller
               </label>
-              <div className="input-group">
-                <span className="input-group-text bg-white text-muted">
+              <div style={{ display: "flex", gap: 8 }}>
+                <div className="myn-admin-search" style={{ flex: 1 }}>
                   <i className="bi bi-search" />
-                </span>
-                <input
-                  id="sellerSearch"
-                  type="text"
-                  className="form-control border-start-0"
-                  value={searchText}
-                  placeholder="Search seller ID or seller name..."
-                  onChange={(e) => setSearchText(e.target.value)}
-                />
+                  <input
+                    id="sellerSearch"
+                    type="text"
+                    className="myn-admin-input"
+                    value={searchText}
+                    placeholder="Search seller ID or seller name..."
+                    onChange={(e) => setSearchText(e.target.value)}
+                  />
+                </div>
                 {searchText && (
                   <button
                     type="button"
-                    className="btn btn-outline-secondary"
+                    className="myn-admin-btn myn-admin-btn-outline"
                     onClick={() => setSearchText("")}
                     aria-label="Clear search text"
                   >
@@ -167,43 +169,37 @@ const AdminReturnLossDashboardPage = () => {
               </div>
             </div>
 
-            <div className="col-md-3">
-              <label htmlFor="riskFilterSelect" className="form-label fw-semibold">
-                Risk Filter
-              </label>
-              <select
-                id="riskFilterSelect"
-                className="form-select"
+            <div className="myn-admin-col-3">
+              <label className="myn-admin-label">Risk Filter</label>
+              <ResponsiveDropdown
                 value={riskFilter}
-                onChange={(e) => setRiskFilter(e.target.value as RiskFilter)}
-              >
-                <option value="ALL">All Levels</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
+                options={riskFilterOptions}
+                onChange={(value) => setRiskFilter(value as RiskFilter)}
+              />
             </div>
 
-            <div className="col-md-3 d-flex justify-content-md-end">
+            <div
+              className="myn-admin-col-3"
+              style={{ display: "flex", alignItems: "flex-end", justifyContent: "flex-end" }}
+            >
               <button
                 type="button"
-                className="btn btn-outline-secondary w-100 w-md-auto"
+                className="myn-admin-btn myn-admin-btn-outline"
                 disabled={!isFilterActive}
                 onClick={() => {
                   setSearchText("");
                   setRiskFilter("ALL");
                 }}
               >
-                <i className="bi bi-x-circle me-2" />
+                <i className="bi bi-x-circle" />
                 Clear Filters
               </button>
             </div>
           </div>
         </div>
+      </div>
 
-        <AdminSellerLiabilityTable sellers={filteredSellers} />
-      </section>
+      <AdminSellerLiabilityTable sellers={filteredSellers} />
     </main>
   );
 };

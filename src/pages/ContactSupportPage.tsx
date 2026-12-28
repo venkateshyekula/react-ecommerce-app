@@ -1,18 +1,20 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
+  type DragEvent,
   type FormEvent
 } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import Button from "../components/common/Button";
-import FormInput from "../components/common/FormInput";
+import CustomDropdown from "../components/common/CustomDropdown";
+import { useCustomToast } from "../components/common/useCustomToast";
 import SupportAttachmentPreview from "../components/support/SupportAttachmentPreview";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
 import { customerSupportService } from "../services/customerSupportService";
 import { notificationService } from "../services/notificationService";
+import "../styles/contactSupport.css";
 import type {
   CustomerSupportTicket,
   SupportTicketAttachment,
@@ -69,6 +71,20 @@ const priorityOptions: Array<{
   { label: "Medium", value: "MEDIUM" },
   { label: "High", value: "HIGH" },
   { label: "Urgent", value: "URGENT" }
+];
+
+const issueTypeOptions: Array<{
+  label: string;
+  value: SupportTicketIssueType;
+}> = [
+  { value: "GENERAL", label: "General return query" },
+  { value: "RAISE_RETURN_ISSUE", label: "Raise return issue" },
+  { value: "REFUND_DELAY", label: "Refund delay" },
+  { value: "QC_REJECTED", label: "QC rejected" },
+  { value: "PICKUP_DELAY", label: "Pickup delay" },
+  { value: "PICKUP_FAILED", label: "Pickup failed" },
+  { value: "RETURN_STATUS_QUERY", label: "Return status query" },
+  { value: "OTHER", label: "Other" }
 ];
 
 const validIssueTypes: SupportTicketIssueType[] = [
@@ -231,9 +247,10 @@ const buildSupportTicketsUrl = ({
 
 const ContactSupportPage = () => {
   const { currentUser } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const returnSupportPrefill = useMemo(() => {
     const orderId = searchParams.get("orderId")?.trim() ?? "";
@@ -275,6 +292,7 @@ const ContactSupportPage = () => {
   const [serverError, setServerError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [attachments, setAttachments] = useState<SupportTicketAttachment[]>([]);
+  const [isDraggingFiles, setIsDraggingFiles] = useState<boolean>(false);
   const [existingReturnTickets, setExistingReturnTickets] = useState<
     CustomerSupportTicket[]
   >([]);
@@ -380,14 +398,12 @@ const ContactSupportPage = () => {
     void checkExistingReturnTickets();
   }, [currentUser, values.orderId, values.returnRequestId]);
 
-  const handleAttachmentChange = async (
-    event: ChangeEvent<HTMLInputElement>
+  const processAttachmentFiles = async (
+    selectedFiles: File[]
   ): Promise<void> => {
-    if (!currentUser || !event.target.files) {
+    if (!currentUser || selectedFiles.length === 0) {
       return;
     }
-
-    const selectedFiles = Array.from(event.target.files);
 
     if (
       attachments.length + selectedFiles.length >
@@ -398,7 +414,6 @@ const ContactSupportPage = () => {
         `You can upload up to ${SUPPORT_ATTACHMENT_MAX_COUNT} files.`,
         "warning"
       );
-      event.target.value = "";
       return;
     }
 
@@ -425,9 +440,47 @@ const ContactSupportPage = () => {
           : "Unable to attach selected file.";
 
       showToast("Attachment failed", message, "danger");
-    } finally {
-      event.target.value = "";
     }
+  };
+
+  const handleAttachmentChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ): Promise<void> => {
+    if (!event.target.files) {
+      return;
+    }
+
+    const selectedFiles = Array.from(event.target.files);
+    await processAttachmentFiles(selectedFiles);
+    event.target.value = "";
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    if (!isDraggingFiles) {
+      setIsDraggingFiles(true);
+    }
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDraggingFiles(false);
+    }
+  };
+
+  const handleDrop = async (
+    event: DragEvent<HTMLDivElement>
+  ): Promise<void> => {
+    event.preventDefault();
+    setIsDraggingFiles(false);
+
+    if (!event.dataTransfer.files || event.dataTransfer.files.length === 0) {
+      return;
+    }
+
+    const droppedFiles = Array.from(event.dataTransfer.files);
+    await processAttachmentFiles(droppedFiles);
   };
 
   const handleRemoveAttachment = (attachmentId: string): void => {
@@ -436,14 +489,10 @@ const ContactSupportPage = () => {
     );
   };
 
-  const handleInputChange = (
-    event: ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+  const updateField = (
+    fieldName: keyof ContactSupportFormValues,
+    value: string
   ): void => {
-    const { name, value } = event.target;
-    const fieldName = name as keyof ContactSupportFormValues;
-
     setValues((previousValues) => {
       if (fieldName === "category") {
         return {
@@ -468,7 +517,7 @@ const ContactSupportPage = () => {
 
       return {
         ...previousValues,
-        [fieldName]: value // Fixed computed property key!
+        [fieldName]: value
       };
     });
 
@@ -479,6 +528,15 @@ const ContactSupportPage = () => {
     });
 
     setServerError("");
+  };
+
+  const handleInputChange = (
+    event: ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ): void => {
+    const { name, value } = event.target;
+    updateField(name as keyof ContactSupportFormValues, value);
   };
 
   const validateForm = (): boolean => {
@@ -538,7 +596,11 @@ const ContactSupportPage = () => {
     event.preventDefault();
 
     if (!currentUser) {
-      showToast("Login required", "Please login to contact support.", "warning");
+      showToast(
+        "Login required",
+        "Please login to contact support.",
+        "warning"
+      );
       navigate("/login", { replace: true });
       return;
     }
@@ -656,438 +718,484 @@ const ContactSupportPage = () => {
     : "";
 
   return (
-    <main className="contact-support-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Contact Support</h1>
-              <p className="text-muted mb-0">
-                Submit a support request for orders, refunds, payments, wallet,
-                rewards, coupons or account issues.
-              </p>
-            </div>
+    <main className="csp-page">
+      <div className="csp-shell">
+        <header className="csp-header">
+          <h1 className="csp-title">Contact Support</h1>
+          <p className="csp-subtitle">
+            Get help with orders, returns, refunds, payments and more.
+          </p>
+        </header>
 
-            <div className="d-flex flex-wrap gap-2">
-              <Link to="/faqs" className="btn btn-outline-secondary">
-                <i className="bi bi-question-circle me-2" />
-                View FAQs
-              </Link>
+        <div className="csp-layout">
+          {/* Left Column: Create Support Ticket Form Card */}
+          <section
+            className="csp-card csp-form-card"
+            aria-labelledby="create-ticket-heading"
+          >
+            <h2 id="create-ticket-heading" className="csp-card-title">
+              Create Support Ticket
+            </h2>
 
-              <Link to="/support-tickets" className="btn btn-outline-secondary">
-                <i className="bi bi-ticket-detailed me-2" />
-                My Tickets
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        <div className="row g-4 justify-content-center">
-          <div className="col-lg-8">
-            <div className="card border">
-              <div className="card-header bg-white p-4">
-                <h5 className="fw-bold mb-1">Create Support Ticket</h5>
-                <p className="text-muted small mb-0">
-                  Our support team will review your request and update the
-                  ticket status.
-                </p>
+            {serverError ? (
+              <div className="csp-alert csp-alert--danger" role="alert">
+                {serverError}
               </div>
+            ) : null}
 
-              <div className="card-body p-4">
-                {serverError ? (
-                  <div className="alert alert-danger" role="alert">
-                    {serverError}
-                  </div>
-                ) : null}
-
-                {values.category === "RETURN_REFUND" &&
-                (values.orderId || values.returnRequestId) ? (
-                  <div className="alert alert-info border-0 shadow-sm">
-                    <div className="d-flex align-items-start gap-2">
-                      <i className="bi bi-arrow-return-left mt-1" />
-                      <div>
-                        <strong>Return-linked support request</strong>
-                        <div className="small">
-                          {values.orderId ? (
-                            <>
-                              Order ID: <strong>{values.orderId}</strong>{" "}
-                            </>
-                          ) : null}
-                          {values.returnRequestId ? (
-                            <>
-                              Return ID:{" "}
-                              <strong>{values.returnRequestId}</strong>
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ) : null}
-
-                {isCheckingExistingTickets ? (
-                  <div className="alert alert-light border d-flex align-items-center gap-2">
-                    <span className="spinner-border spinner-border-sm" />
-                    Checking existing return support tickets...
-                  </div>
-                ) : null}
-
-                {primaryExistingTicket ? (
-                  <div className="alert alert-warning border-0 shadow-sm">
-                    <div className="d-flex flex-column gap-3">
-                      <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
-                        <div>
-                          <h6 className="fw-bold mb-1">
-                            Existing support ticket found
-                          </h6>
-                          <p className="mb-2 small">
-                            You already have an active ticket for this return or
-                            order. Continue the existing conversation for faster
-                            resolution.
-                          </p>
-
-                          <div className="d-flex flex-wrap gap-2 small">
-                            <span className="badge text-bg-light border text-dark">
-                              {primaryExistingTicket.ticketId}
-                            </span>
-                            <span className="badge text-bg-info">
-                              {formatLabel(primaryExistingTicket.status)}
-                            </span>
-                            {primaryExistingTicket.orderId ? (
-                              <span className="badge text-bg-light border text-dark">
-                                Order: {primaryExistingTicket.orderId}
-                              </span>
-                            ) : null}
-                            {existingTicketReturnId ? (
-                              <span className="badge text-bg-light border text-dark">
-                                Return: {existingTicketReturnId}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <div className="small text-muted mt-2">
-                            Last updated:{" "}
-                            <strong>
-                              {formatDateTime(primaryExistingTicket.updatedAt)}
-                            </strong>
-                          </div>
-                        </div>
-
-                        <div className="d-flex flex-wrap align-items-start gap-2">
-                          <Link
-                            to={buildSupportTicketsUrl({
-                              orderId:
-                                primaryExistingTicket.orderId || values.orderId,
-                              returnRequestId:
-                                existingTicketReturnId ||
-                                values.returnRequestId,
-                              ticketId: primaryExistingTicket.ticketId
-                            })}
-                            className="btn btn-sm btn-outline-dark"
-                          >
-                            <i className="bi bi-ticket-detailed me-2" />
-                            View Existing Ticket
-                          </Link>
-
-                          {!allowDuplicateCreation ? (
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-warning"
-                              onClick={() => setAllowDuplicateCreation(true)}
-                            >
-                              Create New Anyway
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-secondary"
-                              onClick={() => {
-                                setAllowDuplicateCreation(false);
-                                setDuplicateReason("");
-                              }}
-                            >
-                              Cancel Duplicate
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {allowDuplicateCreation ? (
-                        <div className="border rounded-4 bg-white p-3">
-                          <label
-                            htmlFor="duplicateReason"
-                            className="form-label fw-semibold small"
-                          >
-                            Why do you want to create a new ticket?
-                          </label>
-                          <textarea
-                            id="duplicateReason"
-                            className="form-control"
-                            rows={3}
-                            maxLength={MAX_DUPLICATE_REASON_LENGTH}
-                            placeholder="Example: This is a different issue for the same return."
-                            value={duplicateReason}
-                            onChange={(event) =>
-                              setDuplicateReason(event.target.value)
-                            }
-                          />
-                          <div className="form-text text-end">
-                            {duplicateReason.length}/
-                            {MAX_DUPLICATE_REASON_LENGTH}
-                          </div>
-                        </div>
+            {values.category === "RETURN_REFUND" &&
+            (values.orderId || values.returnRequestId) ? (
+              <div className="csp-alert csp-alert--info">
+                <div className="csp-alert__row">
+                  <i className="bi bi-arrow-return-left" aria-hidden="true" />
+                  <div>
+                    <strong>Return-linked support request</strong>
+                    <div className="csp-alert__meta">
+                      {values.orderId ? (
+                        <>
+                          Order ID: <strong>{values.orderId}</strong>{" "}
+                        </>
+                      ) : null}
+                      {values.returnRequestId ? (
+                        <>
+                          Return ID: <strong>{values.returnRequestId}</strong>
+                        </>
                       ) : null}
                     </div>
                   </div>
-                ) : null}
-
-                <form onSubmit={handleSubmit} noValidate>
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label
-                        htmlFor="category"
-                        className="form-label fw-semibold"
-                      >
-                        Category
-                      </label>
-                      <select
-                        id="category"
-                        name="category"
-                        className={`form-select ${
-                          errors.category ? "is-invalid" : ""
-                        }`}
-                        value={values.category}
-                        onChange={handleInputChange}
-                      >
-                        {categoryOptions.map((option) => (
-                          <option value={option.value} key={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.category ? (
-                        <div className="invalid-feedback">
-                          {errors.category}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="col-md-6">
-                      <label
-                        htmlFor="priority"
-                        className="form-label fw-semibold"
-                      >
-                        Priority
-                      </label>
-                      <select
-                        id="priority"
-                        name="priority"
-                        className={`form-select ${
-                          errors.priority ? "is-invalid" : ""
-                        }`}
-                        value={values.priority}
-                        onChange={handleInputChange}
-                      >
-                        {priorityOptions.map((option) => (
-                          <option value={option.value} key={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.priority ? (
-                        <div className="invalid-feedback">
-                          {errors.priority}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="col-md-6">
-                      <FormInput
-                        label="Order ID (Optional)"
-                        name="orderId"
-                        type="text"
-                        placeholder="Example: ORD-20260712-1001"
-                        value={values.orderId}
-                        error={errors.orderId}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    {values.category === "RETURN_REFUND" ? (
-                      <>
-                        <div className="col-md-6">
-                          <FormInput
-                            label="Return Request ID"
-                            name="returnRequestId"
-                            type="text"
-                            placeholder="Example: RET-1001"
-                            value={values.returnRequestId}
-                            error={errors.returnRequestId}
-                            onChange={handleInputChange}
-                          />
-                        </div>
-
-                        <div className="col-md-6">
-                          <label
-                            htmlFor="issueType"
-                            className="form-label fw-semibold"
-                          >
-                            Return Issue Type
-                          </label>
-                          <select
-                            id="issueType"
-                            name="issueType"
-                            className="form-select"
-                            value={values.issueType}
-                            onChange={handleInputChange}
-                          >
-                            <option value="GENERAL">General return query</option>
-                            <option value="RAISE_RETURN_ISSUE">
-                              Raise return issue
-                            </option>
-                            <option value="REFUND_DELAY">Refund delay</option>
-                            <option value="QC_REJECTED">QC rejected</option>
-                            <option value="PICKUP_DELAY">Pickup delay</option>
-                            <option value="PICKUP_FAILED">Pickup failed</option>
-                            <option value="RETURN_STATUS_QUERY">
-                              Return status query
-                            </option>
-                            <option value="OTHER">Other</option>
-                          </select>
-                        </div>
-                      </>
-                    ) : null}
-
-                    <div className="col-12">
-                      <FormInput
-                        label="Subject"
-                        name="subject"
-                        type="text"
-                        placeholder="Briefly describe the issue"
-                        value={values.subject}
-                        error={errors.subject}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    <div className="col-12">
-                      <label
-                        htmlFor="message"
-                        className="form-label fw-semibold"
-                      >
-                        Message
-                      </label>
-                      <textarea
-                        id="message"
-                        name="message"
-                        className={`form-control ${
-                          errors.message ? "is-invalid" : ""
-                        }`}
-                        rows={6}
-                        maxLength={MAX_MESSAGE_LENGTH}
-                        placeholder="Describe your support issue in detail..."
-                        value={values.message}
-                        onChange={handleInputChange}
-                      />
-                      {errors.message ? (
-                        <div className="invalid-feedback">
-                          {errors.message}
-                        </div>
-                      ) : null}
-                      <div className="form-text text-end">
-                        {values.message.length}/{MAX_MESSAGE_LENGTH}
-                      </div>
-                    </div>
-
-                    <div className="col-12">
-                      <label
-                        htmlFor="supportAttachments"
-                        className="form-label fw-semibold"
-                      >
-                        Attach Evidence (Optional)
-                      </label>
-                      <div className="file-upload">
-                        <input
-                          id="supportAttachments"
-                          type="file"
-                          className="form-control"
-                          multiple
-                          accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain,.doc,.docx"
-                          onChange={(event) =>
-                            void handleAttachmentChange(event)
-                          }
-                        />
-                        <div className="form-text">
-                          Upload up to 3 files. Supported: images, PDF, DOC,
-                          DOCX, TXT. Max 3 MB each.
-                        </div>
-                      </div>
-
-                      <SupportAttachmentPreview
-                        attachments={attachments}
-                        onRemove={handleRemoveAttachment}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
-                    <Link
-                      to="/help-center"
-                      className="btn btn-outline-secondary"
-                    >
-                      Cancel
-                    </Link>
-
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      isLoading={isSubmitting}
-                      disabled={
-                        isSubmitting ||
-                        isCheckingExistingTickets ||
-                        shouldBlockDuplicateSubmit
-                      }
-                    >
-                      <i className="bi bi-send me-2" />
-                      {shouldBlockDuplicateSubmit
-                        ? "Existing Ticket Found"
-                        : "Submit Ticket"}
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-
-          <aside className="col-lg-4">
-            <div className="card border">
-              <div className="card-body p-4">
-                <h5 className="fw-bold mb-3">Before submitting</h5>
-                <div className="support-help-list">
-                  <Link to="/faqs">
-                    <i className="bi bi-question-circle" />
-                    <span>Check FAQs for quick answers</span>
-                  </Link>
-                  <Link to="/orders">
-                    <i className="bi bi-box-seam" />
-                    <span>Check Orders & Returns for status</span>
-                  </Link>
-                  <Link to="/wallet">
-                    <i className="bi bi-wallet2" />
-                    <span>Check wallet and refund credit</span>
-                  </Link>
-                  <Link to="/coupon-history">
-                    <i className="bi bi-ticket-perforated" />
-                    <span>Check coupon usage history</span>
-                  </Link>
                 </div>
               </div>
+            ) : null}
+
+            {isCheckingExistingTickets ? (
+              <div className="csp-alert csp-alert--neutral">
+                <span
+                  className="csp-spinner csp-spinner--dark"
+                  aria-hidden="true"
+                />
+                <span>Checking existing return support tickets...</span>
+              </div>
+            ) : null}
+
+            {primaryExistingTicket ? (
+              <div className="csp-alert csp-alert--warning">
+                <div className="csp-dup-box">
+                  <div className="csp-dup-head">
+                    <div>
+                      <h3 className="csp-dup-title">
+                        Existing support ticket found
+                      </h3>
+                      <p className="csp-dup-desc">
+                        You already have an active ticket for this return or
+                        order. Continue the existing conversation for faster
+                        resolution.
+                      </p>
+
+                      <div className="csp-dup-badges">
+                        <span className="csp-badge">
+                          {primaryExistingTicket.ticketId}
+                        </span>
+                        <span className="csp-badge csp-badge--info">
+                          {formatLabel(primaryExistingTicket.status)}
+                        </span>
+                        {primaryExistingTicket.orderId ? (
+                          <span className="csp-badge">
+                            Order: {primaryExistingTicket.orderId}
+                          </span>
+                        ) : null}
+                        {existingTicketReturnId ? (
+                          <span className="csp-badge">
+                            Return: {existingTicketReturnId}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="csp-dup-updated">
+                        Last updated:{" "}
+                        <strong>
+                          {formatDateTime(primaryExistingTicket.updatedAt)}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className="csp-dup-actions">
+                      <Link
+                        to={buildSupportTicketsUrl({
+                          orderId:
+                            primaryExistingTicket.orderId || values.orderId,
+                          returnRequestId:
+                            existingTicketReturnId || values.returnRequestId,
+                          ticketId: primaryExistingTicket.ticketId
+                        })}
+                        className="csp-btn-sm"
+                      >
+                        <i
+                          className="bi bi-ticket-detailed"
+                          aria-hidden="true"
+                        />
+                        <span>View Existing Ticket</span>
+                      </Link>
+
+                      {!allowDuplicateCreation ? (
+                        <button
+                          type="button"
+                          className="csp-btn-sm csp-btn-sm--pink"
+                          onClick={() => setAllowDuplicateCreation(true)}
+                        >
+                          Create New Anyway
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="csp-btn-sm"
+                          onClick={() => {
+                            setAllowDuplicateCreation(false);
+                            setDuplicateReason("");
+                          }}
+                        >
+                          Cancel Duplicate
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {allowDuplicateCreation ? (
+                    <div className="csp-dup-reason">
+                      <label htmlFor="duplicateReason" className="csp-label">
+                        Why do you want to create a new ticket?
+                      </label>
+                      <div className="csp-textarea-box">
+                        <textarea
+                          id="duplicateReason"
+                          className="csp-textarea"
+                          style={{ minHeight: "84px" }}
+                          rows={3}
+                          maxLength={MAX_DUPLICATE_REASON_LENGTH}
+                          placeholder="Example: This is a different issue for the same return."
+                          value={duplicateReason}
+                          onChange={(event) =>
+                            setDuplicateReason(event.target.value)
+                          }
+                        />
+                        <span className="csp-counter">
+                          {duplicateReason.length} /{" "}
+                          {MAX_DUPLICATE_REASON_LENGTH}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+
+            <form className="csp-form" onSubmit={handleSubmit} noValidate>
+              {/* Row 1: Category & Priority */}
+              <div className="csp-row-2">
+                <div className="csp-field">
+                  <label htmlFor="category" className="csp-label">
+                    Category <span className="csp-req">*</span>
+                  </label>
+                  <CustomDropdown
+                    id="category"
+                    value={values.category}
+                    options={categoryOptions}
+                    invalid={Boolean(errors.category)}
+                    iconClassName="bi bi-box"
+                    ariaLabel="Category"
+                    onChange={(nextVal) => updateField("category", nextVal)}
+                  />
+                  {errors.category ? (
+                    <span className="csp-error">{errors.category}</span>
+                  ) : null}
+                </div>
+
+                <div className="csp-field csp-field--priority">
+                  <label htmlFor="priority" className="csp-label">
+                    Priority <span className="csp-req">*</span>
+                  </label>
+                  <CustomDropdown
+                    id="priority"
+                    value={values.priority}
+                    options={priorityOptions}
+                    invalid={Boolean(errors.priority)}
+                    iconClassName="bi bi-reception-3"
+                    ariaLabel="Priority"
+                    onChange={(nextVal) => updateField("priority", nextVal)}
+                  />
+                  {errors.priority ? (
+                    <span className="csp-error">{errors.priority}</span>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Row 2: Order ID & Return Request ID */}
+              <div className="csp-row-2">
+                <div className="csp-field">
+                  <label htmlFor="orderId" className="csp-label">
+                    Order ID <span className="csp-opt">(Optional)</span>
+                  </label>
+                  <input
+                    id="orderId"
+                    name="orderId"
+                    type="text"
+                    className={`csp-input${errors.orderId ? " is-invalid" : ""}`}
+                    placeholder="e.g. ORD-2084"
+                    value={values.orderId}
+                    onChange={handleInputChange}
+                  />
+                  {errors.orderId ? (
+                    <span className="csp-error">{errors.orderId}</span>
+                  ) : null}
+                </div>
+
+                <div className="csp-field">
+                  <label htmlFor="returnRequestId" className="csp-label">
+                    Return Request ID{" "}
+                    {values.category === "RETURN_REFUND" ? (
+                      <span className="csp-req">*</span>
+                    ) : (
+                      <span className="csp-opt">(Optional)</span>
+                    )}
+                  </label>
+                  <input
+                    id="returnRequestId"
+                    name="returnRequestId"
+                    type="text"
+                    className={`csp-input${
+                      errors.returnRequestId ? " is-invalid" : ""
+                    }`}
+                    placeholder="e.g. RET-1042"
+                    value={values.returnRequestId}
+                    onChange={handleInputChange}
+                  />
+                  {errors.returnRequestId ? (
+                    <span className="csp-error">{errors.returnRequestId}</span>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Conditional Return Issue Type */}
+              {values.category === "RETURN_REFUND" ? (
+                <div className="csp-field">
+                  <label htmlFor="issueType" className="csp-label">
+                    Return Issue Type
+                  </label>
+                  <CustomDropdown
+                    id="issueType"
+                    value={values.issueType}
+                    options={issueTypeOptions}
+                    iconClassName="bi bi-tag"
+                    ariaLabel="Return issue type"
+                    onChange={(nextVal) => updateField("issueType", nextVal)}
+                  />
+                </div>
+              ) : null}
+
+              {/* Subject */}
+              <div className="csp-field">
+                <label htmlFor="subject" className="csp-label">
+                  Subject <span className="csp-req">*</span>
+                </label>
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  maxLength={MAX_SUBJECT_LENGTH}
+                  className={`csp-input${errors.subject ? " is-invalid" : ""}`}
+                  placeholder="Refund status for my order"
+                  value={values.subject}
+                  onChange={handleInputChange}
+                />
+                {errors.subject ? (
+                  <span className="csp-error">{errors.subject}</span>
+                ) : null}
+              </div>
+
+              {/* Message with in-box counter */}
+              <div className="csp-field">
+                <label htmlFor="message" className="csp-label">
+                  Message <span className="csp-req">*</span>
+                </label>
+                <div
+                  className={`csp-textarea-box${
+                    errors.message ? " is-invalid" : ""
+                  }`}
+                >
+                  <textarea
+                    id="message"
+                    name="message"
+                    className="csp-textarea"
+                    rows={5}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    placeholder="Describe your support issue in detail..."
+                    value={values.message}
+                    onChange={handleInputChange}
+                  />
+                  <span className="csp-counter" aria-live="polite">
+                    {values.message.length} / {MAX_MESSAGE_LENGTH}
+                  </span>
+                </div>
+                {errors.message ? (
+                  <span className="csp-error">{errors.message}</span>
+                ) : null}
+              </div>
+
+              {/* Attachments Drag & Drop Zone */}
+              <div className="csp-field">
+                <label htmlFor="supportAttachments" className="csp-label">
+                  Attachments <span className="csp-opt">(Optional)</span>
+                </label>
+
+                <div
+                  className={`csp-dropzone${
+                    isDraggingFiles ? " is-dragging" : ""
+                  }`}
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(event) => void handleDrop(event)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  aria-label="Upload attachments"
+                >
+                  <input
+                    ref={fileInputRef}
+                    id="supportAttachments"
+                    type="file"
+                    className="csp-dropzone__input"
+                    multiple
+                    accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain,.doc,.docx"
+                    onChange={(event) => void handleAttachmentChange(event)}
+                    tabIndex={-1}
+                  />
+
+                  <i
+                    className="bi bi-cloud-arrow-up csp-dropzone__icon"
+                    aria-hidden="true"
+                  />
+                  <p className="csp-dropzone__text">
+                    Drag &amp; drop files here or{" "}
+                    <span className="csp-dropzone__browse">Browse</span>
+                  </p>
+                  <p className="csp-dropzone__hint">
+                    Up to {SUPPORT_ATTACHMENT_MAX_COUNT} files &bull; Max 3 MB
+                    each (JPG, PNG, WEBP, PDF, DOC, DOCX, TXT)
+                  </p>
+                </div>
+
+                {attachments.length > 0 ? (
+                  <div className="csp-attachments-preview">
+                    <SupportAttachmentPreview
+                      attachments={attachments}
+                      onRemove={handleRemoveAttachment}
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Full-width Primary Submit CTA */}
+              <div className="csp-form-actions">
+                <Link to="/help-center" className="csp-btn-sm csp-cancel-btn">
+                  Cancel
+                </Link>
+                <button
+                  type="submit"
+                  className="csp-submit-btn"
+                  disabled={
+                    isSubmitting ||
+                    isCheckingExistingTickets ||
+                    shouldBlockDuplicateSubmit
+                  }
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="csp-spinner" aria-hidden="true" />
+                      <span>Submitting Ticket...</span>
+                    </>
+                  ) : shouldBlockDuplicateSubmit ? (
+                    <span>Existing Ticket Found</span>
+                  ) : (
+                    <span className="csp-submit-label">
+                      <i className="bi bi-send" aria-hidden="true" />
+                      Submit Ticket
+                    </span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {/* Right Column: Before Submitting & My Support Tickets */}
+          <aside className="csp-sidebar" aria-label="Support guidance">
+            <div className="csp-card csp-info-card">
+              <div className="csp-info-head">
+                <i
+                  className="bi bi-info-circle csp-info-head__icon"
+                  aria-hidden="true"
+                />
+                <h2 className="csp-info-head__title">Before Submitting</h2>
+              </div>
+
+              <ul className="csp-checklist">
+                <li className="csp-checklist__item">
+                  <i
+                    className="bi bi-check2 csp-checklist__icon"
+                    aria-hidden="true"
+                  />
+                  <span>Use a clear and specific subject.</span>
+                </li>
+                <li className="csp-checklist__item">
+                  <i
+                    className="bi bi-check2 csp-checklist__icon"
+                    aria-hidden="true"
+                  />
+                  <span>Include your order ID or return ID.</span>
+                </li>
+                <li className="csp-checklist__item">
+                  <i
+                    className="bi bi-check2 csp-checklist__icon"
+                    aria-hidden="true"
+                  />
+                  <span>Add relevant details and screenshots (if any).</span>
+                </li>
+                <li className="csp-checklist__item">
+                  <i
+                    className="bi bi-check2 csp-checklist__icon"
+                    aria-hidden="true"
+                  />
+                  <span>We usually respond within 24 hours.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="csp-tickets-card">
+              <div className="csp-tickets-head">
+                <i
+                  className="bi bi-ticket-perforated csp-tickets-head__icon"
+                  aria-hidden="true"
+                />
+                <h2 className="csp-tickets-head__title">My Support Tickets</h2>
+              </div>
+
+              <p className="csp-tickets-desc">
+                View and track the status of your support requests.
+              </p>
+
+              <Link to="/support-tickets" className="csp-tickets-link">
+                <span>View My Tickets</span>
+                <i className="bi bi-arrow-right" aria-hidden="true" />
+              </Link>
             </div>
           </aside>
         </div>
-      </section>
+      </div>
+
     </main>
   );
 };

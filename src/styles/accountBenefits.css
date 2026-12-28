@@ -1,0 +1,1366 @@
+/* =========================================================
+   ShopEase — Myntra-Style Account Benefits & Ledgers
+   ========================================================= */
+
+.myn-benefits-wrap {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.myn-page {
+  /*background: #f5f5f6;*/
+  background: #ffffff;
+  color: #282c3f;
+  min-height: 100%;
+  padding: 24px 0 40px;
+}
+
+.myn-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header */
+.myn-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-page-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #282c3f;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+}
+
+.myn-page-subtitle {
+  font-size: 13px;
+  color: #7e818c;
+  margin: 0;
+}
+
+.myn-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Section header inside Profile Details */
+.myn-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #282c3f;
+  margin: 0;
+}
+
+/* Buttons */
+.myn-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #282c3f;
+  background: #ffffff;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.myn-btn-outline:hover {
+  border-color: #ff3f6c;
+  color: #ff3f6c;
+}
+
+.myn-link-pink {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ff3f6c;
+  text-decoration: none;
+}
+
+.myn-link-pink:hover {
+  text-decoration: underline;
+}
+
+/* Alert */
+.myn-alert-error {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 2px;
+}
+
+/* Insights 4-col grid */
+.myn-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Ledger Panel */
+.myn-panel {
+  margin-top: 24px;
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+}
+
+.myn-panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #282c3f;
+  margin: 0 0 2px;
+}
+
+.myn-panel-subtitle {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 0;
+}
+
+/* Ledger Rows */
+.myn-ledger-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.myn-ledger-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f2;
+  transition: background-color 0.15s ease;
+}
+
+.myn-ledger-row:last-child {
+  border-bottom: 0;
+}
+
+.myn-ledger-row:hover {
+  background: #fafafa;
+}
+
+.myn-ledger-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.myn-ledger-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f5f5f6;
+  color: #535766;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.myn-ledger-icon.is-credit,
+.myn-ledger-icon.is-earned,
+.myn-ledger-icon.is-adjusted,
+.myn-ledger-icon.is-wallet {
+  background: #e6f7f4;
+  color: #03a685;
+}
+
+.myn-ledger-icon.is-debit,
+.myn-ledger-icon.is-redeemed,
+.myn-ledger-icon.is-coupon {
+  background: #fff0f3;
+  color: #ff3f6c;
+}
+
+.myn-ledger-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 3px;
+}
+
+.myn-ledger-meta {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 0 0 2px;
+}
+
+.myn-ledger-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.myn-ledger-amount {
+  font-size: 14px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 6px 0 0;
+}
+
+.myn-ledger-amount.is-positive {
+  color: #03a685;
+}
+
+.myn-ledger-amount.is-negative {
+  color: #282c3f;
+}
+
+/* Status pills */
+.myn-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  background: #f5f5f6;
+  color: #535766;
+}
+
+.myn-pill.is-success {
+  background: #e6f7f4;
+  color: #03a685;
+}
+
+.myn-pill.is-pink {
+  background: #fff0f3;
+  color: #ff3f6c;
+}
+
+.myn-pill.is-info {
+  background: #eef6ff;
+  color: #175cd3;
+}
+
+.myn-pill.is-warning {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.myn-pill.is-muted {
+  background: #f5f5f6;
+  color: #7e818c;
+}
+
+/* Spacing utility */
+.myn-mt-20 {
+  margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .myn-insight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .myn-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .myn-insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .myn-ledger-row {
+    flex-direction: column;
+  }
+
+  .myn-ledger-right {
+    text-align: left;
+  }
+}
+
+/* =========================================================
+   Batch 3 — Insights, Wallet Summary, Expiry Alerts & Coupons
+   ========================================================= */
+
+/* Insight card */
+.myn-insight-card {
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  padding: 16px;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.myn-insight-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin: 0 0 6px;
+}
+
+.myn-insight-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+
+.myn-insight-value.is-primary {
+  color: #ff3f6c;
+}
+
+.myn-insight-value.is-success {
+  color: #03a685;
+}
+
+.myn-insight-value.is-warning {
+  color: #b54708;
+}
+
+.myn-insight-value.is-info {
+  color: #175cd3;
+}
+
+.myn-insight-value.is-danger {
+  color: #b42318;
+}
+
+.myn-insight-desc {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.myn-insight-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f5f5f6;
+  color: #535766;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.myn-insight-icon.is-primary {
+  background: #fff0f3;
+  color: #ff3f6c;
+}
+
+.myn-insight-icon.is-success {
+  background: #e6f7f4;
+  color: #03a685;
+}
+
+.myn-insight-icon.is-warning {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.myn-insight-icon.is-info {
+  background: #eef6ff;
+  color: #175cd3;
+}
+
+.myn-insight-icon.is-danger {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+/* Summary hero card (Wallet & Coupons) */
+.myn-summary-hero {
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  padding: 20px 24px;
+}
+
+.myn-summary-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.myn-summary-hero-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin: 0 0 6px;
+}
+
+.myn-summary-hero-amount {
+  font-size: 28px;
+  font-weight: 800;
+  color: #ff3f6c;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.myn-summary-hero-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff0f3;
+  border: 1px solid #ffc6d3;
+  color: #ff3f6c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.myn-summary-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #eaeaec;
+}
+
+.myn-summary-stat-box {
+  background: #f5f5f6;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  padding: 12px 14px;
+}
+
+.myn-summary-stat-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin-bottom: 4px;
+}
+
+.myn-summary-stat-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #282c3f;
+}
+
+.myn-summary-stat-value.is-credit {
+  color: #03a685;
+}
+
+.myn-summary-stat-value.is-debit {
+  color: #ff3f6c;
+}
+
+/* Expiry alert card (Rewards & Wallet) */
+.myn-expiry-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #fffaeb;
+  border: 1px solid #fedf89;
+  border-left: 3px solid #f79009;
+  border-radius: 2px;
+}
+
+.myn-expiry-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fef0c7;
+  color: #b54708;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.myn-expiry-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.myn-expiry-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #7a2e0e;
+  margin: 0 0 4px;
+}
+
+.myn-expiry-subtitle {
+  font-size: 13px;
+  color: #93370d;
+  margin: 0 0 12px;
+}
+
+.myn-expiry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.myn-expiry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #fedf89;
+  border-radius: 2px;
+}
+
+.myn-expiry-amount {
+  font-size: 13px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 2px;
+}
+
+.myn-expiry-desc {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 0;
+}
+
+.myn-expiry-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 4px 10px;
+  background: #fef0c7;
+  color: #b54708;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.myn-expiry-pill small {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: none;
+  color: #93370d;
+  margin-top: 1px;
+}
+
+/* Coupon code tag */
+.myn-coupon-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #282c3f;
+  background: #fafafa;
+  border: 1px dashed #ff3f6c;
+  border-radius: 2px;
+}
+
+@media (max-width: 639px) {
+  .myn-summary-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .myn-expiry-card {
+    flex-direction: column;
+  }
+
+  .myn-expiry-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .myn-expiry-pill {
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   Batch 4 — Order Success, Payment, Invoice & Recommended
+   ========================================================= */
+
+/* Primary & outline buttons */
+.myn-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #ff3f6c;
+  border: 1px solid #ff3f6c;
+  border-radius: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.myn-btn-primary:hover {
+  background: #e63562;
+  border-color: #e63562;
+  color: #ffffff;
+}
+
+.myn-btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #d92d20;
+  background: #ffffff;
+  border: 1px solid #fecdca;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.myn-btn-danger-outline:hover:not(:disabled) {
+  background: #fef3f2;
+  border-color: #d92d20;
+}
+
+.myn-btn-danger-outline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.myn-btn-success-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #03a685;
+  background: #ffffff;
+  border: 1px solid #a6e3d5;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.myn-btn-success-outline:hover {
+  background: #e6f7f4;
+  border-color: #03a685;
+}
+
+/* Order Success */
+.myn-os-card {
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  padding: 32px 28px;
+}
+
+.myn-os-hero {
+  text-align: center;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-os-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #e6f7f4;
+  color: #03a685;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.myn-os-icon.is-cancelled {
+  background: #fef3f2;
+  color: #d92d20;
+}
+
+.myn-os-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 6px;
+}
+
+.myn-os-subtitle {
+  font-size: 14px;
+  color: #7e818c;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.myn-os-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.myn-os-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  background: #f5f5f6;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  margin-bottom: 24px;
+}
+
+.myn-os-summary-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin: 0 0 4px;
+}
+
+.myn-os-summary-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0;
+}
+
+.myn-os-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #282c3f;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-os-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.myn-os-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.myn-os-item-img {
+  width: 68px;
+  height: 84px;
+  object-fit: cover;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.myn-os-item-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.myn-os-item-brand {
+  font-size: 12px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 2px;
+}
+
+.myn-os-item-name {
+  font-size: 13px;
+  color: #535766;
+  margin: 0 0 6px;
+}
+
+.myn-os-item-meta {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 4px 0 0;
+}
+
+.myn-os-item-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #282c3f;
+  white-space: nowrap;
+}
+
+.myn-os-address {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #535766;
+  margin: 0 0 24px;
+}
+
+.myn-os-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #eaeaec;
+}
+
+/* Payment Processing */
+.myn-session-bar {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  background: #f5f5f6;
+  border: 1px solid #eaeaec;
+  border-left: 3px solid #282c3f;
+  border-radius: 2px;
+  font-size: 13px;
+  color: #282c3f;
+}
+
+.myn-session-meta {
+  font-size: 12px;
+  color: #7e818c;
+  margin-top: 2px;
+}
+
+.myn-payment-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.myn-payment-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Tax Invoice */
+.myn-inv-doc {
+  background: #ffffff;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  padding: 28px;
+  color: #282c3f;
+}
+
+.myn-inv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #282c3f;
+}
+
+.myn-inv-head h2 {
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 2px;
+}
+
+.myn-inv-head p {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 0;
+}
+
+.myn-inv-brand {
+  text-align: right;
+}
+
+.myn-inv-brand strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ff3f6c;
+}
+
+.myn-inv-brand span {
+  font-size: 11px;
+  color: #7e818c;
+}
+
+.myn-inv-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  background: #f5f5f6;
+  border: 1px solid #eaeaec;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+
+.myn-inv-meta-grid span {
+  display: block;
+  color: #7e818c;
+  margin-bottom: 2px;
+}
+
+.myn-inv-party-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-inv-party-grid h6 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #282c3f;
+  margin: 0 0 6px;
+}
+
+.myn-inv-party-grid p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.myn-inv-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #eaeaec;
+  margin-bottom: 20px;
+}
+
+.myn-inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.myn-inv-table th {
+  padding: 10px 12px;
+  background: #f5f5f6;
+  color: #282c3f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: left;
+  border-bottom: 1px solid #d4d5d9;
+  white-space: nowrap;
+}
+
+.myn-inv-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eaeaec;
+  vertical-align: top;
+}
+
+.myn-inv-table .is-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.myn-inv-table-sub {
+  font-size: 11px;
+  color: #7e818c;
+  margin-top: 2px;
+}
+
+.myn-inv-total-row td {
+  font-weight: 700;
+  background: #fafafa;
+  border-bottom: 0;
+}
+
+.myn-inv-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.myn-inv-declaration {
+  padding: 14px 16px;
+  background: #fafafa;
+  border: 1px solid #eaeaec;
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-inv-declaration h6 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #282c3f;
+  margin: 0 0 8px;
+}
+
+.myn-inv-declaration p {
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+
+.myn-inv-summary {
+  border: 1px solid #eaeaec;
+  padding: 14px 16px;
+  font-size: 13px;
+}
+
+.myn-inv-summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  color: #535766;
+}
+
+.myn-inv-summary-row .is-credit {
+  color: #03a685;
+}
+
+.myn-inv-grand-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #282c3f;
+  font-size: 15px;
+  font-weight: 800;
+  color: #282c3f;
+}
+
+.myn-inv-gst {
+  border: 1px solid #eaeaec;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.myn-inv-gst-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.myn-inv-gst-head h6 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 2px;
+}
+
+.myn-inv-gst-head p {
+  font-size: 12px;
+  color: #7e818c;
+  margin: 0;
+}
+
+.myn-inv-gst-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.myn-inv-gst-grid span {
+  display: block;
+  color: #7e818c;
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.myn-inv-gst-note {
+  font-size: 11px;
+  color: #7e818c;
+  margin: 0;
+}
+
+.myn-inv-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 16px;
+}
+
+.myn-inv-signature {
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 10px;
+  border: 1px solid #d4d5d9;
+  text-align: center;
+  font-size: 12px;
+}
+
+.myn-inv-signature strong {
+  display: block;
+  color: #282c3f;
+  line-height: 1.4;
+}
+
+.myn-inv-signature span {
+  color: #7e818c;
+}
+
+.myn-inv-signature .myn-inv-signature-line {
+  width: 78%;
+  min-height: 28px;
+  border-bottom: 1px solid #94969f;
+}
+
+.myn-inv-footnote {
+  padding-top: 12px;
+  border-top: 1px solid #eaeaec;
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  color: #7e818c;
+}
+
+/* Recommended For You */
+.myn-pref-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.myn-pref-tile {
+  background: #f5f5f6;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  padding: 14px 16px;
+}
+
+.myn-pref-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin: 0 0 4px;
+}
+
+.myn-pref-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0;
+}
+
+.myn-rec-grid {
+  --m-pink: #ff3f6c;
+  --m-pink-hover: #e63660;
+  --m-text: #282c3f;
+  --m-muted: #535766;
+  --m-subtle: #7e818c;
+  --m-light-text: #94969f;
+  --m-border: #d4d5d9;
+  --m-border-light: #eaeaec;
+  --m-border-soft: #edebef;
+  --m-bg: #ffffff;
+  --m-surface: #f5f5f6;
+  --m-teal: #14958f;
+  --m-orange: #ff905a;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.myn-rec-grid .product-imageSliderContainer {
+  aspect-ratio: 3 / 2;
+}
+
+.myn-rec-grid .product-actions {
+  position: static;
+  display: none;
+  padding: 10px 10px 6px;
+  transform: none;
+}
+
+.myn-rec-grid .product-base:hover .product-actions,
+.myn-rec-grid .product-base:focus-within .product-actions {
+  display: block;
+}
+
+.myn-rec-reason {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #fafafa;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+}
+
+.myn-rec-reason-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #282c3f;
+  margin: 0 0 4px;
+}
+
+.myn-rec-reason-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: #7e818c;
+}
+
+@media (max-width: 991px) {
+  .myn-payment-grid,
+  .myn-inv-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .myn-inv-meta-grid,
+  .myn-rec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .myn-inv-gst-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .myn-inv-party-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .myn-os-card,
+  .myn-inv-doc {
+    padding: 18px 14px;
+  }
+
+  .myn-os-summary-grid,
+  .myn-pref-grid,
+  .myn-rec-grid,
+  .myn-inv-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .myn-os-item {
+    flex-wrap: wrap;
+  }
+
+  .myn-os-actions {
+    flex-direction: column;
+  }
+
+  .myn-inv-head {
+    flex-direction: column;
+  }
+
+  .myn-inv-brand {
+    text-align: left;
+  }
+
+  .myn-inv-signatures {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .invoice-no-print {
+    display: none !important;
+  }
+
+  .myn-page {
+    padding: 0;
+  }
+
+  .myn-container {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .myn-inv-doc {
+    border: 0;
+    padding: 0;
+  }
+}

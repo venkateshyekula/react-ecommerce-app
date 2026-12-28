@@ -7,12 +7,14 @@ import {
 } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import SupportAttachmentPreview from "../../components/support/SupportAttachmentPreview";
 import SupportConversationThread from "../../components/support/SupportConversationThread";
 import SupportInvestigationPanel from "../../components/support/SupportInvestigationPanel";
 import SupportEscalationPanel from "../../components/support/SupportEscalationPanel";
+import "../../components/support/SupportLayout.css";
 import { useAuth } from "../../context/useAuth";
-import { useToast } from "../../context/useToast";
+import { useCustomToast } from "../../context/useCustomToast";
 import { customerSupportService } from "../../services/customerSupportService";
 import { notificationService } from "../../services/notificationService";
 import { couponRedemptionService } from "../../services/couponRedemptionService";
@@ -22,12 +24,14 @@ import { rewardService } from "../../services/rewardService";
 import { walletService } from "../../services/walletService";
 import { supportEscalationService } from "../../services/supportEscalationService";
 import { supportTeamService } from "../../services/supportTeamService";
+import { refundService } from "../../services/refundService";
 import type { CouponRedemption } from "../../types/couponRedemption";
 import type { Order } from "../../types/order";
 import type { PaymentTransaction } from "../../types/payment";
 import type { RewardTransaction } from "../../types/rewards";
 import type { WalletTransaction } from "../../types/wallet";
 import type { SupportTeamMember } from "../../types/supportTeam";
+import type { RefundRequest } from "../../types/refund";
 import type {
   CreateSupportEscalationPayload,
   SupportEscalation,
@@ -55,7 +59,6 @@ import {
 import {
   buildSupportSlaSummary,
   calculateSlaDueAt,
-  getSlaBadgeClass,
   getSlaLabel,
   getSupportSlaState,
   getTicketSlaDueAt,
@@ -75,8 +78,6 @@ import {
   getSupportTeamTextGuidance,
   getSupportTicketAccessPolicy,
 } from "../../utils/supportTicketAccessUtils";
-import { refundService } from "../../services/refundService";
-import { RefundRequest } from "../../types/refund";
 
 type TicketStatusFilter = "ALL" | SupportTicketStatus;
 type TicketPriorityFilter = "ALL" | SupportTicketPriority;
@@ -140,48 +141,70 @@ const priorityOptions: Array<{
   { label: "Urgent", value: "URGENT" },
 ];
 
+const slaFilterOptions: Array<{
+  label: string;
+  value: TicketSlaFilter;
+}> = [
+  { label: "All", value: "ALL" },
+  { label: "Overdue", value: "OVERDUE" },
+  { label: "Due Today", value: "DUE_TODAY" },
+  { label: "Breach Soon", value: "BREACH_SOON" },
+  { label: "Escalated", value: "ESCALATED" },
+];
+
 const MIN_SUPPORT_REPLY_LENGTH = 2;
 const MAX_SUPPORT_REPLY_LENGTH = 1500;
 const MAX_INTERNAL_NOTE_LENGTH = 1000;
 
 const validSupportStatuses = statusOptions.map((option) => option.value);
 
-const getStatusBadgeClass = (status: SupportTicketStatus): string => {
+// Flat Myntra pill color mapping for ticket status values.
+const getStatusPillClass = (status: SupportTicketStatus): string => {
   switch (status) {
     case "OPEN":
-      return "text-bg-warning";
-
+      return "is-warning";
     case "IN_PROGRESS":
-      return "text-bg-info";
-
+      return "is-info";
     case "ON_HOLD":
-      return "text-bg-secondary";
-
+      return "is-neutral";
     case "RESOLVED":
-      return "text-bg-success";
-
+      return "is-success";
     case "CLOSED":
-      return "text-bg-dark";
-
+      return "is-dark";
     default:
-      return "text-bg-light";
+      return "is-neutral";
   }
 };
 
-const getPriorityBadgeClass = (priority: SupportTicketPriority): string => {
+// Flat Myntra pill color mapping for ticket priority values.
+const getPriorityPillClass = (priority: SupportTicketPriority): string => {
   switch (priority) {
     case "URGENT":
-      return "text-bg-danger";
-
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning";
-
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info";
-
+      return "is-info";
     case "LOW":
     default:
-      return "text-bg-light border";
+      return "is-neutral";
+  }
+};
+
+// Flat Myntra pill color mapping for computed SLA state values.
+const getSlaPillClass = (slaState: string): string => {
+  switch (slaState) {
+    case "OVERDUE":
+      return "is-danger";
+    case "DUE_TODAY":
+      return "is-warning";
+    case "BREACH_SOON":
+      return "is-info";
+    case "ON_TRACK":
+    case "MET":
+      return "is-success";
+    default:
+      return "is-neutral";
   }
 };
 
@@ -196,6 +219,7 @@ const formatLabel = (value: string): string => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
+// Filters duplicate activity entries that mirror messages already shown in the timeline.
 const isMessageLikeActivity = (label: string): boolean => {
   const normalizedLabel = label.toLowerCase();
 
@@ -205,6 +229,7 @@ const isMessageLikeActivity = (label: string): boolean => {
   );
 };
 
+// Merges ticket activities and messages into a deduplicated chronological timeline.
 const getSupportTimelineItems = (
   ticket: CustomerSupportTicket,
 ): SupportTimelineItem[] => {
@@ -273,45 +298,38 @@ const getTimelineIconClass = (type: SupportTimelineItemType): string => {
   switch (type) {
     case "TICKET_CREATED":
       return "bi bi-ticket-detailed";
-
     case "CUSTOMER_MESSAGE":
       return "bi bi-person-lines-fill";
-
     case "SUPPORT_MESSAGE":
       return "bi bi-headset";
-
     case "STATUS_UPDATE":
       return "bi bi-arrow-repeat";
-
     case "SYSTEM":
     default:
       return "bi bi-info-circle";
   }
 };
 
+// Maps timeline items to collision-free .myn-sup-tl-* state and role classes.
 const getTimelineStepClass = (
   type: SupportTimelineItemType,
   index: number,
   totalItems: number,
 ): string => {
-  const stateClass = index === totalItems - 1 ? "active" : "completed";
+  const stateClass = index === totalItems - 1 ? "is-active" : "is-completed";
 
   switch (type) {
     case "SUPPORT_MESSAGE":
-      return `${stateClass} support`;
-
+      return `${stateClass} is-support`;
     case "CUSTOMER_MESSAGE":
-      return `${stateClass} customer`;
-
+      return `${stateClass} is-customer`;
     case "STATUS_UPDATE":
-      return `${stateClass} status`;
-
+      return `${stateClass} is-status`;
     case "TICKET_CREATED":
-      return `${stateClass} created`;
-
+      return `${stateClass} is-created`;
     case "SYSTEM":
     default:
-      return `${stateClass} system`;
+      return `${stateClass} is-system`;
   }
 };
 
@@ -319,22 +337,19 @@ const getTimelineStepDescription = (type: SupportTimelineItemType): string => {
   switch (type) {
     case "TICKET_CREATED":
       return "Support ticket has been created and is waiting for review.";
-
     case "SUPPORT_MESSAGE":
       return "Support team added a reply for the customer.";
-
     case "CUSTOMER_MESSAGE":
       return "Customer added more information to the ticket.";
-
     case "STATUS_UPDATE":
       return "Ticket status was updated by the support workflow.";
-
     case "SYSTEM":
     default:
       return "Ticket activity was recorded.";
   }
 };
 
+// Client-side validation executed before persisting status, reply, attachments, or internal notes.
 const validateSupportTicketUpdate = ({
   selectedTicket,
   nextStatus,
@@ -391,12 +406,14 @@ const validateSupportTicketUpdate = ({
 
 const SupportTicketsPage = () => {
   const { currentUser } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
+  // Ticket collection & selected detail state
   const [tickets, setTickets] = useState<CustomerSupportTicket[]>([]);
   const [selectedTicket, setSelectedTicket] =
     useState<CustomerSupportTicket | null>(null);
 
+  // Filter toolbar state
   const [searchText, setSearchText] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<TicketStatusFilter>("ALL");
   const [priorityFilter, setPriorityFilter] =
@@ -405,18 +422,23 @@ const SupportTicketsPage = () => {
     useState<TicketCategoryFilter>("ALL");
   const [slaFilter, setSlaFilter] = useState<TicketSlaFilter>("ALL");
 
+  // Ticket update form state
   const [replyText, setReplyText] = useState<string>("");
   const [replyAttachments, setReplyAttachments] = useState<
     SupportTicketAttachment[]
   >([]);
+  const [isDraggingAttachments, setIsDraggingAttachments] =
+    useState<boolean>(false);
   const [internalNote, setInternalNote] = useState<string>("");
   const [nextStatus, setNextStatus] =
     useState<SupportTicketStatus>("IN_PROGRESS");
 
+  // Request lifecycle flags
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [updatingTicketId, setUpdatingTicketId] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
+  // Investigation evidence loaded for the active ticket
   const [investigationOrder, setInvestigationOrder] = useState<Order | null>(
     null,
   );
@@ -431,10 +453,11 @@ const SupportTicketsPage = () => {
   const [investigationCouponRedemptions, setInvestigationCouponRedemptions] =
     useState<CouponRedemption[]>([]);
   const [investigationRefundRequests, setInvestigationRefundRequests] =
-    useState<RefundRequest[]>([]);  
+    useState<RefundRequest[]>([]);
   const [isInvestigationLoading, setIsInvestigationLoading] =
     useState<boolean>(false);
 
+  // Escalations & dedicated team-member scoping state
   const [ticketEscalations, setTicketEscalations] = useState<
     SupportEscalation[]
   >([]);
@@ -447,13 +470,13 @@ const SupportTicketsPage = () => {
     new Set(),
   );
 
+  // Fetch all tickets, normalize SLA fields, and sort newest first.
   const loadTickets = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
       setErrorMessage("");
 
       const data = await customerSupportService.getTickets();
-
       const normalizedTickets = data.map((ticket) =>
         normalizeSupportTicketSla(ticket),
       );
@@ -483,123 +506,122 @@ const SupportTicketsPage = () => {
     setInvestigationRefundRequests([]);
   }, []);
 
+  // Load linked order, payment, wallet, reward, coupon, and refund records for a selected ticket.
   const loadInvestigationDetails = useCallback(
-  async (ticket: CustomerSupportTicket): Promise<void> => {
-    try {
-      setIsInvestigationLoading(true);
-      resetInvestigationDetails();
+    async (ticket: CustomerSupportTicket): Promise<void> => {
+      try {
+        setIsInvestigationLoading(true);
+        resetInvestigationDetails();
 
-      const [
-        userPaymentTransactions,
-        userWalletTransactions,
-        userRewardTransactions,
-        userCouponRedemptions,
-        userRefundRequests,
-      ] = await Promise.all([
-        paymentTransactionService.getTransactionsByUserId(ticket.userId),
-        walletService.getTransactionsByUserId(ticket.userId),
-        rewardService.getTransactionsByUserId(ticket.userId),
-        couponRedemptionService.getRedemptionsByUserId(ticket.userId),
-        refundService.getRefundRequestsByUserId(ticket.userId),
-      ]);
+        const [
+          userPaymentTransactions,
+          userWalletTransactions,
+          userRewardTransactions,
+          userCouponRedemptions,
+          userRefundRequests,
+        ] = await Promise.all([
+          paymentTransactionService.getTransactionsByUserId(ticket.userId),
+          walletService.getTransactionsByUserId(ticket.userId),
+          rewardService.getTransactionsByUserId(ticket.userId),
+          couponRedemptionService.getRedemptionsByUserId(ticket.userId),
+          refundService.getRefundRequestsByUserId(ticket.userId),
+        ]);
 
-      let relatedOrder: Order | null = null;
+        let relatedOrder: Order | null = null;
 
-      if (ticket.orderId) {
-        relatedOrder = await orderService.getOrderByOrderId(ticket.orderId);
-      }
+        if (ticket.orderId) {
+          relatedOrder = await orderService.getOrderByOrderId(ticket.orderId);
+        }
 
-      const filteredPaymentTransactions = ticket.orderId
-        ? userPaymentTransactions.filter(
-            (transaction) =>
-              transaction.orderId === ticket.orderId ||
-              transaction.issueFlag === "ORDER_NOT_CREATED" ||
-              transaction.issueFlag === "DUPLICATE_DEBIT" ||
-              transaction.status === "REFUND_REQUIRED",
-          )
-        : userPaymentTransactions;
-
-      const filteredWalletTransactions = ticket.orderId
-        ? userWalletTransactions.filter(
-            (transaction) => transaction.orderId === ticket.orderId,
-          )
-        : userWalletTransactions;
-
-      const filteredRewardTransactions = ticket.orderId
-        ? userRewardTransactions.filter(
-            (transaction) => transaction.orderId === ticket.orderId,
-          )
-        : userRewardTransactions;
-
-      const filteredCouponRedemptions = ticket.orderId
-        ? userCouponRedemptions.filter(
-            (redemption) => redemption.orderId === ticket.orderId,
-          )
-        : userCouponRedemptions;
-
-      const paymentIds = new Set(
-        filteredPaymentTransactions.map((transaction) => transaction.paymentId),
-      );
-
-      const filteredRefundRequests = userRefundRequests.filter(
-        (refundRequest) => {
-          const matchesOrder =
-            Boolean(ticket.orderId) && refundRequest.orderId === ticket.orderId;
-
-          const matchesPayment = paymentIds.has(refundRequest.paymentId);
-
-          const matchesUnlinkedIssue =
-            !refundRequest.orderId &&
-            filteredPaymentTransactions.some(
+        const filteredPaymentTransactions = ticket.orderId
+          ? userPaymentTransactions.filter(
               (transaction) =>
-                transaction.paymentId === refundRequest.paymentId &&
-                (transaction.issueFlag === "ORDER_NOT_CREATED" ||
-                  transaction.issueFlag === "DUPLICATE_DEBIT" ||
-                  transaction.status === "REFUND_REQUIRED"),
-            );
+                transaction.orderId === ticket.orderId ||
+                transaction.issueFlag === "ORDER_NOT_CREATED" ||
+                transaction.issueFlag === "DUPLICATE_DEBIT" ||
+                transaction.status === "REFUND_REQUIRED",
+            )
+          : userPaymentTransactions;
 
-          return matchesOrder || matchesPayment || matchesUnlinkedIssue;
-        },
-      );
+        const filteredWalletTransactions = ticket.orderId
+          ? userWalletTransactions.filter(
+              (transaction) => transaction.orderId === ticket.orderId,
+            )
+          : userWalletTransactions;
 
-      setInvestigationOrder(relatedOrder);
-      setInvestigationPaymentTransactions(filteredPaymentTransactions);
-      setInvestigationWalletTransactions(filteredWalletTransactions);
-      setInvestigationRewardTransactions(filteredRewardTransactions);
-      setInvestigationCouponRedemptions(filteredCouponRedemptions);
-      setInvestigationRefundRequests(filteredRefundRequests);
-    } catch {
-      resetInvestigationDetails();
+        const filteredRewardTransactions = ticket.orderId
+          ? userRewardTransactions.filter(
+              (transaction) => transaction.orderId === ticket.orderId,
+            )
+          : userRewardTransactions;
 
-      showToast(
-        "Investigation load failed",
-        "Unable to load related order/payment details for this ticket.",
-        "warning",
-      );
-    } finally {
-      setIsInvestigationLoading(false);
-    }
-  },
-  [resetInvestigationDetails, showToast],
-);
+        const filteredCouponRedemptions = ticket.orderId
+          ? userCouponRedemptions.filter(
+              (redemption) => redemption.orderId === ticket.orderId,
+            )
+          : userCouponRedemptions;
+
+        const paymentIds = new Set(
+          filteredPaymentTransactions.map(
+            (transaction) => transaction.paymentId,
+          ),
+        );
+
+        const filteredRefundRequests = userRefundRequests.filter(
+          (refundRequest) => {
+            const matchesOrder =
+              Boolean(ticket.orderId) &&
+              refundRequest.orderId === ticket.orderId;
+            const matchesPayment = paymentIds.has(refundRequest.paymentId);
+            const matchesUnlinkedIssue =
+              !refundRequest.orderId &&
+              filteredPaymentTransactions.some(
+                (transaction) =>
+                  transaction.paymentId === refundRequest.paymentId &&
+                  (transaction.issueFlag === "ORDER_NOT_CREATED" ||
+                    transaction.issueFlag === "DUPLICATE_DEBIT" ||
+                    transaction.status === "REFUND_REQUIRED"),
+              );
+
+            return matchesOrder || matchesPayment || matchesUnlinkedIssue;
+          },
+        );
+
+        setInvestigationOrder(relatedOrder);
+        setInvestigationPaymentTransactions(filteredPaymentTransactions);
+        setInvestigationWalletTransactions(filteredWalletTransactions);
+        setInvestigationRewardTransactions(filteredRewardTransactions);
+        setInvestigationCouponRedemptions(filteredCouponRedemptions);
+        setInvestigationRefundRequests(filteredRefundRequests);
+      } catch {
+        resetInvestigationDetails();
+        showToast(
+          "Investigation load failed",
+          "Unable to load related order/payment details for this ticket.",
+          "warning",
+        );
+      } finally {
+        setIsInvestigationLoading(false);
+      }
+    },
+    [resetInvestigationDetails, showToast],
+  );
 
   const resetEscalationDetails = useCallback((): void => {
     setTicketEscalations([]);
   }, []);
 
+  // Load escalation records linked to the selected ticket.
   const loadEscalationDetails = useCallback(
     async (ticket: CustomerSupportTicket): Promise<void> => {
       try {
         setIsEscalationLoading(true);
-
         const data = await supportEscalationService.getEscalationsByTicketDbId(
           ticket.id,
         );
-
         setTicketEscalations(data);
       } catch {
         setTicketEscalations([]);
-
         showToast(
           "Escalation load failed",
           "Unable to load escalation details for this ticket.",
@@ -612,6 +634,7 @@ const SupportTicketsPage = () => {
     [showToast],
   );
 
+  // Determine whether the signed-in support user belongs to a scoped internal team.
   const loadCurrentTeamScope = useCallback(async (): Promise<void> => {
     if (!currentUser || currentUser.role !== "SUPPORT") {
       setCurrentTeamMember(null);
@@ -670,7 +693,6 @@ const SupportTicketsPage = () => {
       setTeamScopedTicketIds(scopedTicketIds);
     } catch {
       const fallbackMember = buildFallbackMember();
-
       setCurrentTeamMember(fallbackMember);
 
       if (!fallbackMember) {
@@ -680,7 +702,6 @@ const SupportTicketsPage = () => {
 
       try {
         const escalations = await supportEscalationService.getEscalations();
-
         const scopedTicketIds = new Set(
           escalations
             .filter(
@@ -697,6 +718,7 @@ const SupportTicketsPage = () => {
       }
     }
   }, [currentUser]);
+
   useEffect(() => {
     void loadTickets();
   }, [loadTickets]);
@@ -705,6 +727,7 @@ const SupportTicketsPage = () => {
     void loadCurrentTeamScope();
   }, [loadCurrentTeamScope]);
 
+  // Restrict visible tickets when the signed-in user is scoped to an escalation team.
   const teamScopedTickets = useMemo(() => {
     if (!currentTeamMember) {
       return tickets;
@@ -717,6 +740,7 @@ const SupportTicketsPage = () => {
     );
   }, [tickets, currentTeamMember, teamScopedTicketIds, currentUser]);
 
+  // Summary status counts for top KPI row.
   const summary = useMemo(() => {
     return {
       total: teamScopedTickets.length,
@@ -737,6 +761,7 @@ const SupportTicketsPage = () => {
     };
   }, [teamScopedTickets]);
 
+  // SLA risk counts for second KPI row.
   const slaSummary = useMemo(() => {
     return buildSupportSlaSummary(teamScopedTickets);
   }, [teamScopedTickets]);
@@ -751,19 +776,17 @@ const SupportTicketsPage = () => {
     );
   }, [searchText, statusFilter, categoryFilter, priorityFilter, slaFilter]);
 
+  // Apply search, status, priority, category, SLA, and team-scope filters.
   const filteredTickets = useMemo(() => {
     const normalizedSearch = searchText.trim().toLowerCase();
 
     return teamScopedTickets.filter((ticket) => {
       const matchesStatus =
         statusFilter === "ALL" || ticket.status === statusFilter;
-
       const matchesPriority =
         priorityFilter === "ALL" || ticket.priority === priorityFilter;
-
       const matchesCategory =
         categoryFilter === "ALL" || ticket.category === categoryFilter;
-
       const matchesSla =
         slaFilter === "ALL" ||
         (slaFilter === "ESCALATED" && Boolean(ticket.escalated)) ||
@@ -812,10 +835,26 @@ const SupportTicketsPage = () => {
     priorityFilter,
     categoryFilter,
     slaFilter,
-    currentTeamMember, // Added
-    teamScopedTicketIds, // Added
-    currentUser?.id, // Added (safely checks the id property)
+    currentTeamMember,
+    teamScopedTicketIds,
+    currentUser?.id,
   ]);
+
+  // Normalized options arrays for ResponsiveDropdown filters.
+  const statusFilterOptions = useMemo(
+    () => [{ label: "All", value: "ALL" }, ...statusOptions],
+    [],
+  );
+
+  const categoryFilterOptions = useMemo(
+    () => [{ label: "All", value: "ALL" }, ...categoryOptions],
+    [],
+  );
+
+  const priorityFilterOptions = useMemo(
+    () => [{ label: "All", value: "ALL" }, ...priorityOptions],
+    [],
+  );
 
   const currentSupportTeamCode = useMemo(() => {
     return (
@@ -827,16 +866,18 @@ const SupportTicketsPage = () => {
   }, [currentTeamMember, currentUser]);
 
   const accessPolicy = useMemo(() => {
-  return getSupportTicketAccessPolicy({
-    currentUser: currentUser
-      ? {
-          ...currentUser,
-          supportTeamCode: currentUser.supportTeamCode as SupportEscalationTeam | undefined,
-        }
-      : null,
-    currentTeamMember,
-  });
-}, [currentUser, currentTeamMember]);
+    return getSupportTicketAccessPolicy({
+      currentUser: currentUser
+        ? {
+            ...currentUser,
+            supportTeamCode: currentUser.supportTeamCode as
+              | SupportEscalationTeam
+              | undefined,
+          }
+        : null,
+      currentTeamMember,
+    });
+  }, [currentUser, currentTeamMember]);
 
   const teamTextGuidance = useMemo(() => {
     return getSupportTeamTextGuidance(currentSupportTeamCode);
@@ -848,15 +889,21 @@ const SupportTicketsPage = () => {
     }
 
     const statusChanged = selectedTicket.status !== nextStatus;
-    const hasReplyContent =
-      accessPolicy.canSendCustomerReply
-        ? replyText.trim().length > 0 || replyAttachments.length > 0
-        : replyText.trim().length > 0;
+    const hasReplyContent = accessPolicy.canSendCustomerReply
+      ? replyText.trim().length > 0 || replyAttachments.length > 0
+      : replyText.trim().length > 0;
     const internalNoteChanged =
       (selectedTicket.internalNote ?? "") !== internalNote.trim();
 
     return statusChanged || hasReplyContent || internalNoteChanged;
-  }, [selectedTicket, nextStatus, replyText, replyAttachments, internalNote, accessPolicy]);
+  }, [
+    selectedTicket,
+    nextStatus,
+    replyText,
+    replyAttachments,
+    internalNote,
+    accessPolicy,
+  ]);
 
   const selectedTicketInvestigation = useMemo(() => {
     if (!selectedTicket) {
@@ -880,6 +927,7 @@ const SupportTicketsPage = () => {
     investigationCouponRedemptions,
   ]);
 
+  // Keep selected ticket synced after reloads and clear selection if filtered out.
   useEffect(() => {
     if (!selectedTicket) {
       return;
@@ -941,14 +989,13 @@ const SupportTicketsPage = () => {
     resetEscalationDetails();
   };
 
-  const handleSupportReplyAttachmentChange = async (
-    event: ChangeEvent<HTMLInputElement>,
+  // Shared helper used by both Browse input and drag-and-drop onto the dropzone.
+  const processSupportReplyFiles = async (
+    selectedFiles: File[],
   ): Promise<void> => {
-    if (!currentUser || !event.target.files) {
+    if (!currentUser || selectedFiles.length === 0) {
       return;
     }
-
-    const selectedFiles = Array.from(event.target.files);
 
     if (
       replyAttachments.length + selectedFiles.length >
@@ -959,8 +1006,6 @@ const SupportTicketsPage = () => {
         `You can upload up to ${SUPPORT_ATTACHMENT_MAX_COUNT} files.`,
         "warning",
       );
-
-      event.target.value = "";
       return;
     }
 
@@ -987,9 +1032,19 @@ const SupportTicketsPage = () => {
           : "Unable to attach selected file.";
 
       showToast("Attachment failed", message, "danger");
-    } finally {
-      event.target.value = "";
     }
+  };
+
+  const handleSupportReplyAttachmentChange = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ): Promise<void> => {
+    if (!event.target.files) {
+      return;
+    }
+
+    const selectedFiles = Array.from(event.target.files);
+    await processSupportReplyFiles(selectedFiles);
+    event.target.value = "";
   };
 
   const handleRemoveSupportReplyAttachment = (attachmentId: string): void => {
@@ -1343,737 +1398,651 @@ ${trimmedReply}`.trim()
 
   if (isLoading) {
     return (
-      <main className="support-agent-tickets-page bg-light">
-        <div className="container-fluid py-5">
-          <Loader message="Loading support tickets..." />
-        </div>
+      <main className="myn-sup-tkt-page">
+        <Loader message="Loading support tickets..." />
       </main>
     );
   }
 
   return (
-    <main className="support-agent-tickets-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Support Tickets</h1>
-              <p className="text-muted mb-0">
-                Review customer support requests, monitor SLA risk, and update
-                ticket status.
-              </p>
-            </div>
+    <main className="myn-sup-tkt-page">
+      {/* Page header & refresh trigger */}
+      <header className="myn-sup-tkt-header">
+        <div>
+          <h1 className="myn-sup-tkt-title">Support Tickets</h1>
+          <p className="myn-sup-tkt-subtitle">
+            Review customer support requests, monitor SLA risk, and update
+            ticket status.
+          </p>
+        </div>
 
-            <button
-              type="button"
-              className="btn btn-outline-secondary support-agent-header-btn"
-              onClick={() => void loadTickets()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
+        <button
+          type="button"
+          className="myn-sup-btn is-outline"
+          onClick={() => void loadTickets()}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </header>
+
+      {errorMessage ? (
+        <div className="myn-sup-tkt-banner is-danger" role="alert">
+          <i className="bi bi-exclamation-circle" />
+          <span>{errorMessage}</span>
+        </div>
+      ) : null}
+
+      {/* Row 1: Ticket status KPI summary */}
+      <section className="myn-sup-tkt-kpi-grid" aria-label="Ticket summary">
+        <div className="myn-sup-tkt-kpi">
+          <span>Total</span>
+          <strong>{summary.total}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi">
+          <span>Open</span>
+          <strong>{summary.open}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi">
+          <span>In Progress</span>
+          <strong>{summary.inProgress}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi">
+          <span>On Hold</span>
+          <strong>{summary.onHold}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-success">
+          <span>Resolved</span>
+          <strong>{summary.resolved}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-danger">
+          <span>Urgent</span>
+          <strong>{summary.urgent}</strong>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        {errorMessage ? (
-          <div className="alert alert-danger" role="alert">
-            {errorMessage}
-          </div>
-        ) : null}
+      {/* Row 2: SLA risk KPI summary */}
+      <section className="myn-sup-tkt-kpi-grid" aria-label="SLA summary">
+        <div className="myn-sup-tkt-kpi">
+          <span>Active SLA</span>
+          <strong>{slaSummary.totalActive}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-danger">
+          <span>Overdue</span>
+          <strong>{slaSummary.overdue}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-warning">
+          <span>Due Today</span>
+          <strong>{slaSummary.dueToday}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-info">
+          <span>Breach Soon</span>
+          <strong>{slaSummary.breachSoon}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-danger">
+          <span>Escalated</span>
+          <strong>{slaSummary.escalated}</strong>
+        </div>
+        <div className="myn-sup-tkt-kpi is-danger">
+          <span>SLA Urgent</span>
+          <strong>{slaSummary.urgent}</strong>
+        </div>
+      </section>
 
-        <div className="row g-3 mb-4">
-          <div className="col-md col-6">
-            <div className="support-summary-tile bg-white border rounded-4 p-3">
-              <span>Total</span>
-              <strong>{summary.total}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-summary-tile bg-white border rounded-4 p-3">
-              <span>Open</span>
-              <strong>{summary.open}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-summary-tile bg-white border rounded-4 p-3">
-              <span>In Progress</span>
-              <strong>{summary.inProgress}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-summary-tile bg-white border rounded-4 p-3">
-              <span>On Hold</span>
-              <strong>{summary.onHold}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-summary-tile bg-white border rounded-4 p-3">
-              <span>Resolved</span>
-              <strong>{summary.resolved}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-summary-tile bg-white border rounded-4 p-3">
-              <span>Urgent</span>
-              <strong>{summary.urgent}</strong>
-            </div>
+      {/* Filter toolbar (Search + 4 ResponsiveDropdown filters + Clear) */}
+      <section className="myn-sup-tkt-toolbar" aria-label="Ticket filters">
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Search</label>
+          <div className="myn-sup-tkt-search-wrap">
+            <i className="bi bi-search" />
+            <input
+              className="myn-sup-input is-sm"
+              placeholder="Ticket, customer, order or subject"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
         </div>
 
-        <div className="row g-3 mb-4">
-          <div className="col-md col-6">
-            <div className="support-sla-tile bg-white border rounded-4 p-3">
-              <span>Active SLA</span>
-              <strong>{slaSummary.totalActive}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-sla-tile bg-white border rounded-4 p-3">
-              <span>Overdue</span>
-              <strong className="text-danger">{slaSummary.overdue}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-sla-tile bg-white border rounded-4 p-3">
-              <span>Due Today</span>
-              <strong className="text-warning">{slaSummary.dueToday}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-sla-tile bg-white border rounded-4 p-3">
-              <span>Breach Soon</span>
-              <strong className="text-info">{slaSummary.breachSoon}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-sla-tile bg-white border rounded-4 p-3">
-              <span>Escalated</span>
-              <strong className="text-danger">{slaSummary.escalated}</strong>
-            </div>
-          </div>
-
-          <div className="col-md col-6">
-            <div className="support-sla-tile bg-white border rounded-4 p-3">
-              <span>SLA Urgent</span>
-              <strong className="text-danger">{slaSummary.urgent}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="support-ticket-toolbar bg-white border rounded-4 p-3 mb-4">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-3">
-              <label className="form-label fw-semibold">Search</label>
-
-              <div className="input-group">
-                <span className="input-group-text bg-white">
-                  <i className="bi bi-search text-muted" />
-                </span>
-
-                <input
-                  className="form-control"
-                  placeholder="Ticket, customer, order or subject"
-                  value={searchText}
-                  onChange={(event) => setSearchText(event.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">Status</label>
-
-              <select
-                className="form-select"
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as TicketStatusFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                {statusOptions.map((option) => (
-                  <option value={option.value} key={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">Category</label>
-
-              <select
-                className="form-select"
-                value={categoryFilter}
-                onChange={(event) =>
-                  setCategoryFilter(event.target.value as TicketCategoryFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                {categoryOptions.map((option) => (
-                  <option value={option.value} key={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">Priority</label>
-
-              <select
-                className="form-select"
-                value={priorityFilter}
-                onChange={(event) =>
-                  setPriorityFilter(event.target.value as TicketPriorityFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                {priorityOptions.map((option) => (
-                  <option value={option.value} key={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold">SLA</label>
-
-              <select
-                className="form-select"
-                value={slaFilter}
-                onChange={(event) =>
-                  setSlaFilter(event.target.value as TicketSlaFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="OVERDUE">Overdue</option>
-                <option value="DUE_TODAY">Due Today</option>
-                <option value="BREACH_SOON">Breach Soon</option>
-                <option value="ESCALATED">Escalated</option>
-              </select>
-            </div>
-
-            <div className="col-md-4 col-lg-1">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!hasActiveFilters}
-                onClick={() => {
-                  setSearchText("");
-                  setStatusFilter("ALL");
-                  setCategoryFilter("ALL");
-                  setPriorityFilter("ALL");
-                  setSlaFilter("ALL");
-                }}
-                title={
-                  hasActiveFilters
-                    ? "Clear selected filters"
-                    : "No filters selected"
-                }
-              >
-                Clear
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {currentTeamMember ? (
-          <div
-            className="alert alert-info d-flex align-items-start gap-2"
-            role="alert"
-          >
-            <i className="bi bi-shield-check mt-1" />
-            <div>
-              <strong>Team scoped view enabled.</strong>
-              <div className="small">
-                You are viewing tickets linked to{" "}
-                <strong className="role-font">
-                  {currentTeamMember.teamCode}
-                </strong>{" "}
-                escalations or assigned to you.
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {filteredTickets.length === 0 ? (
-          <EmptyState
-            title="No support tickets found"
-            message="There are no support tickets matching your current filters."
-            iconClassName="bi bi-ticket-detailed text-primary"
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Status</label>
+          <ResponsiveDropdown
+            options={statusFilterOptions}
+            value={statusFilter}
+            onChange={(val) => setStatusFilter(val as TicketStatusFilter)}
           />
-        ) : (
-          <div className="row g-3">
-            <div className="col-xl-6">
-              <div className="support-agent-ticket-list d-flex flex-column gap-3">
-                {filteredTickets.map((ticket) => {
-                  const slaState = getSupportSlaState(ticket);
+        </div>
 
-                  return (
-                    <button
-                      type="button"
-                      className={`support-agent-ticket-card bg-white border rounded-4 p-4 text-start ${
-                        selectedTicket?.id === ticket.id ? "active" : ""
-                      }`}
-                      key={ticket.id}
-                      onClick={() => handleOpenTicket(ticket)}
-                    >
-                      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-                        <div>
-                          <div className="d-flex flex-wrap gap-2 mb-2">
-                            <span className="badge text-bg-light border">
-                              {ticket.ticketId}
-                            </span>
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Category</label>
+          <ResponsiveDropdown
+            options={categoryFilterOptions}
+            value={categoryFilter}
+            onChange={(val) => setCategoryFilter(val as TicketCategoryFilter)}
+          />
+        </div>
 
-                            <span
-                              className={`badge ${getStatusBadgeClass(
-                                ticket.status,
-                              )}`}
-                            >
-                              {formatLabel(ticket.status)}
-                            </span>
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">Priority</label>
+          <ResponsiveDropdown
+            options={priorityFilterOptions}
+            value={priorityFilter}
+            onChange={(val) => setPriorityFilter(val as TicketPriorityFilter)}
+          />
+        </div>
 
-                            <span
-                              className={`badge ${getPriorityBadgeClass(
-                                ticket.priority,
-                              )}`}
-                            >
-                              {formatLabel(ticket.priority)}
-                            </span>
+        <div className="myn-sup-field">
+          <label className="myn-sup-field-label">SLA</label>
+          <ResponsiveDropdown
+            options={slaFilterOptions}
+            value={slaFilter}
+            onChange={(val) => setSlaFilter(val as TicketSlaFilter)}
+          />
+        </div>
 
-                            <span className="badge text-bg-light border">
-                              {formatLabel(ticket.category)}
-                            </span>
+        <button
+          type="button"
+          className="myn-sup-btn is-sm is-outline"
+          disabled={!hasActiveFilters}
+          onClick={() => {
+            setSearchText("");
+            setStatusFilter("ALL");
+            setCategoryFilter("ALL");
+            setPriorityFilter("ALL");
+            setSlaFilter("ALL");
+          }}
+          title={
+            hasActiveFilters
+              ? "Clear selected filters"
+              : "No filters selected"
+          }
+        >
+          Clear
+        </button>
+      </section>
 
-                            <span
-                              className={`badge ${getSlaBadgeClass(slaState)}`}
-                            >
-                              {getSlaLabel(slaState)}
-                            </span>
+      {currentTeamMember ? (
+        <div className="myn-sup-tkt-banner is-info" role="alert">
+          <i className="bi bi-shield-check" />
+          <div>
+            <strong>Team scoped view enabled.</strong> Viewing tickets linked to{" "}
+            <strong>{currentTeamMember.teamCode}</strong> escalations or
+            assigned to you.
+          </div>
+        </div>
+      ) : null}
 
-                            {ticket.escalated ? (
-                              <span className="badge text-bg-danger">
-                                Escalated
-                              </span>
-                            ) : null}
+      {filteredTickets.length === 0 ? (
+        <EmptyState
+          title="No support tickets found"
+          message="There are no support tickets matching your current filters."
+          iconClassName="bi bi-ticket-detailed"
+        />
+      ) : (
+        <div className="myn-sup-tkt-workspace">
+          {/* Left column: Ticket queue list */}
+          <div className="myn-sup-tkt-list">
+            {filteredTickets.map((ticket) => {
+              const slaState = getSupportSlaState(ticket);
+              const isSelected = selectedTicket?.id === ticket.id;
 
-                            {ticket.unreadForSupport ? (
-                              <span className="badge text-bg-primary">
-                                New Reply
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <h5 className="fw-bold mb-2">{ticket.subject}</h5>
-
-                          <p className="text-muted mb-2 rounded-4 p-3 support-ticket-preview">
-                            {ticket.message}
-                          </p>
-
-                          <p className="small text-muted mb-0">
-                            Customer: <strong>{ticket.userName}</strong> ·{" "}
-                            {ticket.userEmail}
-                          </p>
-
-                          {ticket.orderId ? (
-                            <p className="small text-muted mb-0">
-                              Order ID: <strong>{ticket.orderId}</strong>
-                            </p>
-                          ) : null}
-                        </div>
-
-                        <div className="small text-muted text-lg-end">
-                          <div>
-                            Created:{" "}
-                            {new Date(ticket.createdAt).toLocaleString("en-IN")}
-                          </div>
-
-                          <div>
-                            Updated:{" "}
-                            {new Date(ticket.updatedAt).toLocaleString("en-IN")}
-                          </div>
-
-                          <div>
-                            SLA Due:{" "}
-                            {new Date(getTicketSlaDueAt(ticket)).toLocaleString(
-                              "en-IN",
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="col-xl-6">
-              <div className="support-agent-detail-panel bg-white border rounded-4 p-4">
-                {!selectedTicket ? (
-                  <div className="text-center py-5">
-                    <i className="bi bi-ticket-detailed fs-1 text-muted d-block mb-3" />
-                    <h5 className="fw-bold">Select a ticket</h5>
-                    <p className="text-muted mb-0">
-                      Choose a support ticket from the list to update status or
-                      reply.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-                      <div>
-                        <span className="badge text-bg-light border mb-2">
-                          {selectedTicket.ticketId}
+              return (
+                <button
+                  type="button"
+                  className={`myn-sup-tkt-card ${isSelected ? "is-active" : ""}`}
+                  key={ticket.id}
+                  onClick={() => handleOpenTicket(ticket)}
+                >
+                  <div className="myn-sup-tkt-card-top">
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="myn-sup-tkt-badges">
+                        <span className="myn-sup-pill is-neutral">
+                          {ticket.ticketId}
                         </span>
-
-                        <h5 className="fw-bold mb-1">
-                          {selectedTicket.subject}
-                        </h5>
-
-                        <p className="text-muted small mb-0">
-                          {selectedTicket.userName} · {selectedTicket.userEmail}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary"
-                        onClick={handleClosePanel}
-                      >
-                        Close
-                      </button>
-                    </div>
-
-                    <div className="support-agent-message-box border rounded-4 p-3 mb-3">
-                      <h6 className="fw-bold mb-2">Customer Message</h6>
-                      <p className="text-muted mb-0">
-                        {selectedTicket.message}
-                      </p>
-                    </div>
-
-                    <div className="support-sla-detail-box border rounded-4 p-3 mb-3">
-                      <div className="d-flex justify-content-between gap-3">
-                        <div>
-                          <h6 className="fw-bold mb-1">SLA Tracking</h6>
-                          <p className="text-muted small mb-0">
-                            Due by{" "}
-                            {new Date(
-                              getTicketSlaDueAt(selectedTicket),
-                            ).toLocaleString("en-IN")}
-                          </p>
-                        </div>
-
-                        <div className="text-end">
-                          <span
-                            className={`badge ${getSlaBadgeClass(
-                              getSupportSlaState(selectedTicket),
-                            )}`}
-                          >
-                            {getSlaLabel(getSupportSlaState(selectedTicket))}
+                        <span
+                          className={`myn-sup-pill ${getStatusPillClass(
+                            ticket.status,
+                          )}`}
+                        >
+                          {formatLabel(ticket.status)}
+                        </span>
+                        <span
+                          className={`myn-sup-pill ${getPriorityPillClass(
+                            ticket.priority,
+                          )}`}
+                        >
+                          {formatLabel(ticket.priority)}
+                        </span>
+                        <span className="myn-sup-pill is-neutral">
+                          {formatLabel(ticket.category)}
+                        </span>
+                        <span
+                          className={`myn-sup-pill ${getSlaPillClass(slaState)}`}
+                        >
+                          {getSlaLabel(slaState)}
+                        </span>
+                        {ticket.escalated ? (
+                          <span className="myn-sup-pill is-danger">
+                            Escalated
                           </span>
-
-                          {selectedTicket.escalated ? (
-                            <span className="badge text-bg-danger ms-2">
-                              Escalated
-                            </span>
-                          ) : null}
-                        </div>
+                        ) : null}
+                        {ticket.unreadForSupport ? (
+                          <span className="myn-sup-pill is-dark">
+                            New Reply
+                          </span>
+                        ) : null}
                       </div>
 
-                      {selectedTicket.escalationReason ? (
-                        <p className="text-danger small fw-semibold mt-2 mb-0">
-                          {selectedTicket.escalationReason}
+                      <h5 className="myn-sup-tkt-card-subject">
+                        {ticket.subject}
+                      </h5>
+
+                      <p className="myn-sup-tkt-card-preview">
+                        {ticket.message}
+                      </p>
+
+                      <p className="myn-sup-tkt-card-meta">
+                        Customer: <strong>{ticket.userName}</strong> ·{" "}
+                        {ticket.userEmail}
+                      </p>
+
+                      {ticket.orderId ? (
+                        <p className="myn-sup-tkt-card-meta">
+                          Order ID: <strong>{ticket.orderId}</strong>
                         </p>
                       ) : null}
                     </div>
 
-                    <SupportInvestigationPanel
-                      ticket={selectedTicket}
-                      relatedOrder={investigationOrder}
-                      paymentTransactions={investigationPaymentTransactions}
-                      walletTransactions={investigationWalletTransactions}
-                      rewardTransactions={investigationRewardTransactions}
-                      couponRedemptions={investigationCouponRedemptions}
-                      isLoading={isInvestigationLoading}
-                    />
-                    <SupportEscalationPanel
-                      ticket={selectedTicket}
-                      escalations={ticketEscalations}
-                      suggestedTeam={suggestEscalationTeam({
-                        ticket: selectedTicket,
-                        issueType: selectedTicketInvestigation?.issueType,
-                      })}
-                      recommendedAction={
-                        selectedTicketInvestigation?.recommendedAction
-                      }
-                      currentUser={
-                        currentUser
-                          ? {
-                              id: currentUser.id,
-                              name: currentUser.name,
-                            }
-                          : null
-                      }
-                      relatedOrder={investigationOrder}
-                      paymentTransactions={investigationPaymentTransactions}
-                      walletTransactions={investigationWalletTransactions}
-                      rewardTransactions={investigationRewardTransactions}
-                      couponRedemptions={investigationCouponRedemptions}
-                      refundRequests={investigationRefundRequests}
-                      isEvidenceLoading={isInvestigationLoading}
-                      isTeamMemberView={accessPolicy.isSupportTeamMember}
-                      isLoading={isEscalationLoading}
-                      isSaving={isEscalationSaving}
-                      onCreateEscalation={handleCreateEscalation}
-                      onUpdateEscalationStatus={handleUpdateEscalationStatus}
-                      onAssignEscalationToMember={
-                        handleAssignEscalationToMember
-                      }
-                    />
-
-                    {accessPolicy.canViewConversationThread ? (
-                      <SupportConversationThread
-                        messages={getTicketMessages(selectedTicket)}
-                        title="Conversation Thread"
-                      />
-                    ) : (
-                      <div className="alert alert-light border small">
-                        <strong>Escalation Context Summary:</strong>{" "}
-                        Full customer conversation thread is restricted for team
-                        members. Use the customer message, investigation
-                        workspace, evidence panel, and escalation notes to
-                        resolve the assigned issue.
+                    <div className="myn-sup-tkt-card-dates">
+                      <div>
+                        Created:{" "}
+                        {new Date(ticket.createdAt).toLocaleString("en-IN")}
                       </div>
-                    )}
-
-                    {accessPolicy.canViewTicketActivity ? (
-                    <div className="support-ticket-progress-card mb-3">
-                      <div className="support-ticket-progress-header">
-                        <div>
-                          <h5 className="fw-bold mb-1">Ticket Activity</h5>
-                          <p className="mb-0 text-muted">
-                            Current Status:{" "}
-                            <strong>
-                              {formatLabel(selectedTicket.status)}
-                            </strong>
-                          </p>
-                        </div>
-
-                        <span
-                          className={`support-ticket-status-pill ${selectedTicket.status.toLowerCase()}`}
-                        >
-                          {formatLabel(selectedTicket.status)}
-                        </span>
+                      <div>
+                        Updated:{" "}
+                        {new Date(ticket.updatedAt).toLocaleString("en-IN")}
                       </div>
-
-                      <div className="support-ticket-progress-timeline">
-                        {getSupportTimelineItems(selectedTicket).map(
-                          (timelineItem, index, timelineItems) => (
-                            <div
-                              className={`support-ticket-progress-step ${getTimelineStepClass(
-                                timelineItem.type,
-                                index,
-                                timelineItems.length,
-                              )}`}
-                              key={timelineItem.id}
-                            >
-                              <div className="support-ticket-progress-marker">
-                                <span className="support-ticket-progress-icon">
-                                  <i
-                                    className={getTimelineIconClass(
-                                      timelineItem.type,
-                                    )}
-                                  />
-                                </span>
-                              </div>
-
-                              <div className="support-ticket-progress-content">
-                                <h6>{timelineItem.label}</h6>
-
-                                <p className="support-ticket-progress-description">
-                                  {getTimelineStepDescription(
-                                    timelineItem.type,
-                                  )}
-                                </p>
-
-                                <div className="support-ticket-progress-event">
-                                  <span className="support-ticket-event-dot" />
-
-                                  <div className="support-ticket-event-card">
-                                    <strong>{timelineItem.label}</strong>
-                                    <p>{timelineItem.description}</p>
-
-                                    <div className="support-ticket-event-meta">
-                                      <span>
-                                        <i className="bi bi-person-badge" />
-                                        {timelineItem.actorName}
-                                      </span>
-
-                                      <span>
-                                        <i className="bi bi-clock" />
-                                        {new Date(
-                                          timelineItem.createdAt,
-                                        ).toLocaleString("en-IN")}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ),
+                      <div>
+                        SLA Due:{" "}
+                        {new Date(getTicketSlaDueAt(ticket)).toLocaleString(
+                          "en-IN",
                         )}
                       </div>
                     </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-                    ) : null}
+          {/* Right column: Selected ticket detail workspace */}
+          <div className="myn-sup-tkt-detail">
+            {!selectedTicket ? (
+              <div className="myn-sup-tkt-empty-detail">
+                <i className="bi bi-ticket-detailed" />
+                <h5>Select a ticket</h5>
+                <p>
+                  Choose a support ticket from the list to update status or
+                  reply.
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* Detail header */}
+                <div className="myn-sup-tkt-detail-head">
+                  <div>
+                    <span className="myn-sup-pill is-neutral">
+                      {selectedTicket.ticketId}
+                    </span>
+                    <h5 className="myn-sup-tkt-detail-subject">
+                      {selectedTicket.subject}
+                    </h5>
+                    <p className="myn-sup-tkt-detail-sub">
+                      {selectedTicket.userName} · {selectedTicket.userEmail}
+                    </p>
+                  </div>
 
-                    {accessPolicy.canChangeTicketStatus ? (
-                      <div className="mb-3">
-                        <label
-                          htmlFor="ticketStatus"
-                          className="form-label fw-semibold"
-                        >
-                          Ticket Status
-                        </label>
+                  <button
+                    type="button"
+                    className="myn-sup-btn is-sm is-outline"
+                    onClick={handleClosePanel}
+                  >
+                    Close
+                  </button>
+                </div>
 
-                        <select
-                          id="ticketStatus"
-                          className="form-select"
-                          value={nextStatus}
-                          onChange={(event) =>
-                            setNextStatus(
-                              event.target.value as SupportTicketStatus,
-                            )
-                          }
-                        >
-                          {statusOptions.map((option) => (
-                            <option value={option.value} key={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : (
-                      <div className="alert alert-light border small">
-                        <strong>Main ticket status is managed by Support Agents.</strong>
-                        <div>
-                          Team members should update the escalation status and
-                          add a resolution note instead.
-                        </div>
-                      </div>
-                    )}
+                {/* Original customer message */}
+                <div className="myn-sup-tkt-box">
+                  <h6 className="myn-sup-tkt-box-title">Customer Message</h6>
+                  <p className="myn-sup-tkt-box-text">
+                    {selectedTicket.message}
+                  </p>
+                </div>
 
-                    <div className="mb-3">
-                      <label
-                        htmlFor="supportReply"
-                        className="form-label fw-semibold"
-                      >
-                        Add Support Reply
-                      </label>
-
-                      <textarea
-                        id="supportReply"
-                        className="form-control"
-                        rows={5}
-                        maxLength={MAX_SUPPORT_REPLY_LENGTH}
-                        placeholder="Write a new reply visible to the customer..."
-                        value={replyText}
-                        onChange={(event) => setReplyText(event.target.value)}
-                      />
-
-                      <div className="file-upload mt-3">
-                        <input
-                          id="supportAttachments"
-                          type="file"
-                          className="form-control"
-                          multiple
-                          accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain,.doc,.docx"
-                          onChange={(event) =>
-                            void handleSupportReplyAttachmentChange(event)
-                          }
-                        />
-                        <div className="form-text">
-                          Upload up to 3 files. Supported: images, PDF, DOC,
-                          DOCX, TXT. Max 3 MB each.
-                        </div>
-                      </div>
-
-                      <SupportAttachmentPreview
-                        attachments={replyAttachments}
-                        onRemove={handleRemoveSupportReplyAttachment}
-                      />
+                {/* SLA tracking box */}
+                <div className="myn-sup-tkt-box">
+                  <div className="myn-sup-tkt-box-head">
+                    <div>
+                      <h6 className="myn-sup-tkt-box-title">SLA Tracking</h6>
+                      <p className="myn-sup-tkt-box-text">
+                        Due by{" "}
+                        {new Date(
+                          getTicketSlaDueAt(selectedTicket),
+                        ).toLocaleString("en-IN")}
+                      </p>
                     </div>
 
-                    <div className="mb-4">
-                      <label
-                        htmlFor="internalNote"
-                        className="form-label fw-semibold"
+                    <div className="myn-sup-tkt-sla-pills">
+                      <span
+                        className={`myn-sup-pill ${getSlaPillClass(
+                          getSupportSlaState(selectedTicket),
+                        )}`}
                       >
-                        Internal Note
-                      </label>
+                        {getSlaLabel(getSupportSlaState(selectedTicket))}
+                      </span>
 
-                      <textarea
-                        id="internalNote"
-                        className="form-control"
-                        rows={4}
-                        maxLength={MAX_INTERNAL_NOTE_LENGTH}
-                        placeholder={teamTextGuidance.internalNotePlaceholder}
-                        value={internalNote}
+                      {selectedTicket.escalated ? (
+                        <span className="myn-sup-pill is-danger">
+                          Escalated
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {selectedTicket.escalationReason ? (
+                    <p className="myn-sup-tkt-box-reason">
+                      {selectedTicket.escalationReason}
+                    </p>
+                  ) : null}
+                </div>
+
+                {/* Investigation workspace panel */}
+                <SupportInvestigationPanel
+                  ticket={selectedTicket}
+                  relatedOrder={investigationOrder}
+                  paymentTransactions={investigationPaymentTransactions}
+                  walletTransactions={investigationWalletTransactions}
+                  rewardTransactions={investigationRewardTransactions}
+                  couponRedemptions={investigationCouponRedemptions}
+                  isLoading={isInvestigationLoading}
+                />
+
+                {/* Escalation workflow panel */}
+                <SupportEscalationPanel
+                  ticket={selectedTicket}
+                  escalations={ticketEscalations}
+                  suggestedTeam={suggestEscalationTeam({
+                    ticket: selectedTicket,
+                    issueType: selectedTicketInvestigation?.issueType,
+                  })}
+                  recommendedAction={
+                    selectedTicketInvestigation?.recommendedAction
+                  }
+                  currentUser={
+                    currentUser
+                      ? {
+                          id: currentUser.id,
+                          name: currentUser.name,
+                        }
+                      : null
+                  }
+                  relatedOrder={investigationOrder}
+                  paymentTransactions={investigationPaymentTransactions}
+                  walletTransactions={investigationWalletTransactions}
+                  rewardTransactions={investigationRewardTransactions}
+                  couponRedemptions={investigationCouponRedemptions}
+                  refundRequests={investigationRefundRequests}
+                  isEvidenceLoading={isInvestigationLoading}
+                  isTeamMemberView={accessPolicy.isSupportTeamMember}
+                  isLoading={isEscalationLoading}
+                  isSaving={isEscalationSaving}
+                  onCreateEscalation={handleCreateEscalation}
+                  onUpdateEscalationStatus={handleUpdateEscalationStatus}
+                  onAssignEscalationToMember={handleAssignEscalationToMember}
+                />
+
+                {/* Conversation thread (restricted for team members) */}
+                {accessPolicy.canViewConversationThread ? (
+                  <SupportConversationThread
+                    messages={getTicketMessages(selectedTicket)}
+                    title="Conversation Thread"
+                  />
+                ) : (
+                  <div
+                    className="myn-sup-alert is-info"
+                    style={{ marginBottom: 14 }}
+                  >
+                    <strong>Escalation Context Summary:</strong> Full customer
+                    conversation thread is restricted for team members. Use the
+                    customer message, investigation workspace, evidence panel,
+                    and escalation notes to resolve the assigned issue.
+                  </div>
+                )}
+
+                {/* Ticket activity timeline (.myn-sup-tl-* flat Myntra) */}
+                {accessPolicy.canViewTicketActivity ? (
+                  <div className="myn-sup-tl-card">
+                    <div className="myn-sup-tl-head">
+                      <div>
+                        <h5>Ticket Activity</h5>
+                        <p>
+                          Current Status:{" "}
+                          <strong>{formatLabel(selectedTicket.status)}</strong>
+                        </p>
+                      </div>
+
+                      <span
+                        className={`myn-sup-pill ${getStatusPillClass(
+                          selectedTicket.status,
+                        )}`}
+                      >
+                        {formatLabel(selectedTicket.status)}
+                      </span>
+                    </div>
+
+                    <div className="myn-sup-tl-list">
+                      {getSupportTimelineItems(selectedTicket).map(
+                        (timelineItem, index, timelineItems) => (
+                          <div
+                            className={`myn-sup-tl-step ${getTimelineStepClass(
+                              timelineItem.type,
+                              index,
+                              timelineItems.length,
+                            )}`}
+                            key={timelineItem.id}
+                          >
+                            <div className="myn-sup-tl-marker">
+                              <span className="myn-sup-tl-icon">
+                                <i
+                                  className={getTimelineIconClass(
+                                    timelineItem.type,
+                                  )}
+                                />
+                              </span>
+                            </div>
+
+                            <div className="myn-sup-tl-body">
+                              <h6 className="myn-sup-tl-label">
+                                {timelineItem.label}
+                              </h6>
+                              <p className="myn-sup-tl-desc">
+                                {getTimelineStepDescription(timelineItem.type)}
+                              </p>
+
+                              <div className="myn-sup-tl-event">
+                                <strong>{timelineItem.label}</strong>
+                                <p>{timelineItem.description}</p>
+
+                                <div className="myn-sup-tl-meta">
+                                  <span>
+                                    <i className="bi bi-person-badge" />
+                                    {timelineItem.actorName}
+                                  </span>
+                                  <span>
+                                    <i className="bi bi-clock" />
+                                    {new Date(
+                                      timelineItem.createdAt,
+                                    ).toLocaleString("en-IN")}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Status update dropdown (restricted for team members) */}
+                {accessPolicy.canChangeTicketStatus ? (
+                  <div className="myn-sup-field myn-sup-tkt-form-block">
+                    <label
+                      htmlFor="ticketStatus"
+                      className="myn-sup-field-label"
+                    >
+                      Ticket Status
+                    </label>
+                    <ResponsiveDropdown
+                      options={statusOptions}
+                      value={nextStatus}
+                      onChange={(val) =>
+                        setNextStatus(val as SupportTicketStatus)
+                      }
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="myn-sup-alert is-info"
+                    style={{ marginBottom: 14 }}
+                  >
+                    <strong>
+                      Main ticket status is managed by Support Agents.
+                    </strong>{" "}
+                    Team members should update the escalation status and add a
+                    resolution note instead.
+                  </div>
+                )}
+
+                {/* Customer reply + drag-and-drop attachments */}
+                <div className="myn-sup-field myn-sup-tkt-form-block">
+                  <label htmlFor="supportReply" className="myn-sup-field-label">
+                    Add Support Reply
+                  </label>
+                  <textarea
+                    id="supportReply"
+                    className="myn-sup-textarea"
+                    rows={5}
+                    maxLength={MAX_SUPPORT_REPLY_LENGTH}
+                    placeholder="Write a new reply visible to the customer..."
+                    value={replyText}
+                    onChange={(event) => setReplyText(event.target.value)}
+                  />
+
+                  <div className="myn-sup-tkt-upload">
+                    <div className="myn-sup-attach-header">
+                      <strong>Attachments</strong>
+                      <span>(Optional)</span>
+                    </div>
+
+                    <label
+                      htmlFor="supportAttachments"
+                      className={`myn-sup-dropzone ${
+                        isDraggingAttachments ? "is-dragging" : ""
+                      }`}
+                      onDragOver={(event) => {
+                        event.preventDefault();
+                        setIsDraggingAttachments(true);
+                      }}
+                      onDragLeave={() => setIsDraggingAttachments(false)}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        setIsDraggingAttachments(false);
+                        const droppedFiles = Array.from(
+                          event.dataTransfer.files,
+                        );
+                        void processSupportReplyFiles(droppedFiles);
+                      }}
+                    >
+                      <input
+                        id="supportAttachments"
+                        type="file"
+                        className="myn-sup-dropzone-input"
+                        multiple
+                        accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain,.doc,.docx"
                         onChange={(event) =>
-                          setInternalNote(event.target.value)
+                          void handleSupportReplyAttachmentChange(event)
                         }
                       />
+                      <i className="bi bi-cloud-arrow-up myn-sup-dropzone-icon" />
+                      <p className="myn-sup-dropzone-title">
+                        Drag &amp; drop files here or{" "}
+                        <span className="myn-sup-dropzone-browse">Browse</span>
+                      </p>
+                      <p className="myn-sup-dropzone-meta">
+                        Up to {SUPPORT_ATTACHMENT_MAX_COUNT} files • Max 3 MB
+                        each (JPG, PNG, WEBP, PDF, DOC, DOCX, TXT)
+                      </p>
+                    </label>
+                  </div>
 
-                      <div className="form-text text-end">
-                        {internalNote.length}/{MAX_INTERNAL_NOTE_LENGTH}
-                      </div>
-                    </div>
+                  <SupportAttachmentPreview
+                    attachments={replyAttachments}
+                    onRemove={handleRemoveSupportReplyAttachment}
+                  />
+                </div>
 
-                    <button
-                      type="button"
-                      className="btn btn-primary w-100 support-agent-save-btn"
-                      disabled={
-                        updatingTicketId === selectedTicket.id ||
-                        !canUpdateSelectedTicket
-                      }
-                      title={
-                        canUpdateSelectedTicket
-                          ? "Update ticket"
-                          : "Make a status, reply, attachment, or note change before updating"
-                      }
-                      onClick={() => void handleUpdateTicket()}
-                    >
-                      {updatingTicketId === selectedTicket.id ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" />
-                          Updating...
-                        </>
-                      ) : (
-                        <>
-                          <i className="bi bi-check2-circle me-2" />
-                          Update Ticket
-                        </>
-                      )}
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
+                {/* Internal note */}
+                <div className="myn-sup-field myn-sup-tkt-form-block">
+                  <label htmlFor="internalNote" className="myn-sup-field-label">
+                    Internal Note
+                  </label>
+                  <textarea
+                    id="internalNote"
+                    className="myn-sup-textarea"
+                    rows={4}
+                    maxLength={MAX_INTERNAL_NOTE_LENGTH}
+                    placeholder={teamTextGuidance.internalNotePlaceholder}
+                    value={internalNote}
+                    onChange={(event) => setInternalNote(event.target.value)}
+                  />
+                  <div className="myn-sup-tkt-help is-right">
+                    {internalNote.length}/{MAX_INTERNAL_NOTE_LENGTH}
+                  </div>
+                </div>
+
+                {/* Save button */}
+                <button
+                  type="button"
+                  className="myn-sup-btn is-primary is-full"
+                  disabled={
+                    updatingTicketId === selectedTicket.id ||
+                    !canUpdateSelectedTicket
+                  }
+                  title={
+                    canUpdateSelectedTicket
+                      ? "Update ticket"
+                      : "Make a status, reply, attachment, or note change before updating"
+                  }
+                  onClick={() => void handleUpdateTicket()}
+                >
+                  {updatingTicketId === selectedTicket.id ? (
+                    <>
+                      <span className="myn-sup-spinner on-dark" />
+                      Updating...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-check2-circle" />
+                      Update Ticket
+                    </>
+                  )}
+                </button>
+              </>
+            )}
           </div>
-        )}
-      </section>
+        </div>
+      )}
     </main>
   );
 };

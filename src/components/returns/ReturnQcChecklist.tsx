@@ -11,6 +11,7 @@ const ReturnQcChecklist = ({
   disabled = false,
   onChecklistChange,
 }: ReturnQcChecklistProps) => {
+  // Toggle individual QC check pass state when panel is editable
   const handleToggle = (checkId: string): void => {
     if (disabled) return;
 
@@ -28,27 +29,27 @@ const ReturnQcChecklist = ({
 
   if (checklistResults.length === 0) {
     return (
-      <div className="alert alert-light border small mb-0">
+      <div className="myn-sup-ev-empty">
         No QC checklist configured for this item.
       </div>
     );
   }
 
   return (
-    <div className="return-qc-checklist">
+    <div className="myn-sup-qc-checklist">
       {checklistResults.map((check) => {
         const inputId = `qc-check-${check.checkId}`;
 
         return (
           <div
             key={check.checkId}
-            className={`return-qc-check-item ${
-              check.passed ? "return-qc-check-item--passed" : ""
-            } ${disabled ? "return-qc-check-item--disabled opacity-75" : ""}`}
+            className={`myn-sup-qc-check-item ${
+              check.passed ? "is-passed" : ""
+            } ${disabled ? "is-disabled" : ""}`}
           >
             <input
               id={inputId}
-              className="form-check-input mt-0 me-2"
+              className="myn-sup-qc-checkbox"
               type="checkbox"
               checked={check.passed}
               disabled={disabled}
@@ -56,19 +57,14 @@ const ReturnQcChecklist = ({
               onChange={() => handleToggle(check.checkId)}
             />
 
-            <label
-              htmlFor={inputId}
-              className={`form-check-label user-select-none ${
-                disabled ? "cursor-not-allowed" : "cursor-pointer"
-              }`}
-            >
+            <label htmlFor={inputId} className="myn-sup-qc-check-label">
               <span>{check.label}</span>
               {check.required ? (
-                <span className="text-danger ms-1" aria-hidden="true">
+                <span className="myn-sup-qc-req" aria-hidden="true">
                   *
                 </span>
               ) : (
-                <span className="text-muted ms-1 small">(Optional)</span>
+                <span className="myn-sup-qc-opt">(Optional)</span>
               )}
             </label>
           </div>

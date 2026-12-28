@@ -7,20 +7,20 @@ type SellerPayoutSettlementChartsProps = {
   summary: SellerPayoutSettlementSummary;
 };
 
-const getRiskBadgeClass = (riskLevel: SellerPayoutRiskLevel): string => {
+const getRiskPillClass = (riskLevel: SellerPayoutRiskLevel): string => {
   if (riskLevel === "CRITICAL") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (riskLevel === "HIGH") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
   if (riskLevel === "MEDIUM") {
-    return "text-bg-info";
+    return "is-info";
   }
 
-  return "text-bg-success";
+  return "is-success";
 };
 
 const SellerPayoutSettlementCharts = ({
@@ -52,99 +52,83 @@ const SellerPayoutSettlementCharts = ({
     {
       label: "Pending",
       count: summary.pendingSettlements,
-      className: "text-bg-warning text-dark"
+      pillClass: "is-warning"
     },
     {
       label: "Under Review",
       count: summary.underReviewSettlements,
-      className: "text-bg-info"
+      pillClass: "is-info"
     },
     {
       label: "Approved",
       count: summary.approvedSettlements,
-      className: "text-bg-primary"
+      pillClass: "is-info"
     },
     {
       label: "Settled",
       count: summary.settledSettlements,
-      className: "text-bg-success"
+      pillClass: "is-success"
     },
     {
       label: "On Hold",
       count: summary.onHoldSettlements,
-      className: "text-bg-danger"
+      pillClass: "is-danger"
     },
     {
       label: "Rejected",
       count: summary.rejectedSettlements,
-      className: "text-bg-secondary"
+      pillClass: "is-muted"
     }
   ];
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Risk Distribution Card */}
-      <div className="col-12 col-xl-5">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4 d-flex flex-column">
-            <h5 className="fw-bold mb-1">Seller Payout Risk Distribution</h5>
-            <p className="small text-muted mb-3">
+    <section className="myn-admin-charts-split">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Seller Payout Risk Distribution</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Sellers grouped by payout liability risk.
             </p>
-
-            <div className="row g-2 flex-grow-1">
-              {riskCards.map((risk) => (
-                <div className="col-6" key={risk.label}>
-                  <div className="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <span className={`badge align-self-start ${getRiskBadgeClass(risk.label)}`}>
-                        {risk.label}
-                      </span>
-                    </div>
-                    <div className="mt-2">
-                      <strong className="d-block fs-4 text-dark">{risk.count}</strong>
-                      <span className="text-muted small">Sellers</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
+        </div>
+
+        <div className="myn-admin-risk-grid">
+          {riskCards.map((risk) => (
+            <div className="myn-admin-risk-card" key={risk.label}>
+              <span className={`myn-admin-pill ${getRiskPillClass(risk.label)}`}>
+                {risk.label}
+              </span>
+              <strong className="myn-admin-risk-value">{risk.count}</strong>
+              <span className="myn-admin-risk-sub">Sellers</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Settlement Status Card */}
-      <div className="col-12 col-xl-7">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4 d-flex flex-column">
-            <h5 className="fw-bold mb-1">Settlement Status Overview</h5>
-            <p className="small text-muted mb-3">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Settlement Status Overview</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Current payout settlement status across seller accounts.
             </p>
-
-            <div className="row g-2 flex-grow-1">
-              {settlementCards.map((status) => (
-                <div className="col-6 col-md-4" key={status.label}>
-                  <div className="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <span className={`badge align-self-start ${status.className}`}>
-                        {status.label}
-                      </span>
-                    </div>
-                    <div className="mt-2">
-                      <strong className="d-block fs-4 text-dark">
-                        {status.count}
-                      </strong>
-                      <span className="text-muted small">Settlements</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
+
+        <div className="myn-admin-status-3-grid">
+          {settlementCards.map((status) => (
+            <div className="myn-admin-risk-card" key={status.label}>
+              <span className={`myn-admin-pill ${status.pillClass}`}>
+                {status.label}
+              </span>
+              <strong className="myn-admin-risk-value">{status.count}</strong>
+              <span className="myn-admin-risk-sub">Settlements</span>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

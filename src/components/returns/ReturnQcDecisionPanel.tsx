@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import type { ReturnRequest } from "../../types/returnRequest";
 import type {
   ReturnItemConditionGrade,
@@ -17,6 +18,7 @@ import {
 } from "../../utils/returnQcUtils";
 import ReturnQcChecklist from "./ReturnQcChecklist";
 import ReturnQcEvidenceCapturePanel from "./ReturnQcEvidenceCapturePanel";
+import "../support/SupportLayout.css";
 
 type ReturnRequestItem = ReturnRequest["items"][number];
 
@@ -72,7 +74,7 @@ const ReturnQcDecisionPanel = ({
       buildInitialQcEvidenceState(inspection),
     );
 
-  // Sync component state whenever selected item or inspection updates
+  // Sync form state whenever the active item or its saved inspection changes.
   useEffect(() => {
     setConditionGrade(inspection?.conditionGrade ?? "SELLABLE");
     setChecklistResults(
@@ -82,6 +84,23 @@ const ReturnQcDecisionPanel = ({
     setQcRemarks(inspection?.qcRemarks ?? "");
     setEvidenceState(buildInitialQcEvidenceState(inspection));
   }, [inspection, item.category, item.productId]);
+
+  const conditionGradeDropdownOptions = useMemo(
+    () =>
+      returnConditionGradeOptions.map(
+        (option: {
+          value: ReturnItemConditionGrade;
+          label: string;
+          refundEligible: boolean;
+        }) => ({
+          value: option.value,
+          label: `${option.label}${
+            option.refundEligible ? " - Refund Eligible" : " - Review Needed"
+          }`,
+        }),
+      ),
+    [],
+  );
 
   const requiredChecksPassed = useMemo(() => {
     return areRequiredChecksPassed(checklistResults);
@@ -124,81 +143,65 @@ const ReturnQcDecisionPanel = ({
   };
 
   return (
-    <div className="return-qc-decision-panel bg-white border rounded-4 p-4 shadow-sm">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+    <div className="myn-sup-ret-panel">
+      {/* Header with item category pill */}
+      <div className="myn-sup-ret-panel-head">
         <div>
-          <h5 className="fw-bold mb-1">QC Decision Panel</h5>
-          <p className="text-muted small mb-0">
+          <h5 className="myn-sup-ret-panel-title">QC Decision Panel</h5>
+          <p className="myn-sup-ret-panel-sub">
             Grade returned item condition, verify barcode or serial number,
             capture evidence, and submit QC decision.
           </p>
         </div>
 
-        <span className="badge text-bg-light border align-self-start">
+        <span className="myn-sup-pill is-neutral">
           {item.category ?? "General"}
         </span>
       </div>
 
       {!canPerformQc ? (
-        <div className="alert alert-info small mb-3">
+        <div className="myn-sup-alert is-info" style={{ marginBottom: 12 }}>
           You can view warehouse QC details, but only Warehouse Agents or Admins
           can submit QC decisions.
         </div>
       ) : null}
 
-      <div className="alert alert-light border small mb-3">
-        <strong>Selected Item:</strong> {item.name}
-        <br />
-        <strong>Quantity:</strong> {item.quantity}
-        {item.selectedSize ? (
-          <>
-            <br />
-            <strong>Size:</strong> {item.selectedSize}
-          </>
-        ) : null}
+      {/* Selected item summary */}
+      <div className="myn-sup-qc-dec-selected">
+        <div>
+          <strong>Selected Item:</strong> {item.name}
+        </div>
+        <div>
+          <strong>Quantity:</strong> {item.quantity}
+          {item.selectedSize ? (
+            <>
+              {" "}
+              · <strong>Size:</strong> {item.selectedSize}
+            </>
+          ) : null}
+        </div>
       </div>
 
-      <div className="mb-3">
-        <label
-          className="form-label small fw-semibold"
-          htmlFor="qc-condition-grade"
-        >
+      {/* Item condition grade dropdown */}
+      <div className="myn-sup-field myn-sup-qc-dec-block">
+        <label className="myn-sup-field-label" htmlFor="qc-condition-grade">
           Item Condition Grade
         </label>
-
-        <select
-          id="qc-condition-grade"
-          className="form-select"
+        <ResponsiveDropdown
+          options={conditionGradeDropdownOptions}
           value={conditionGrade}
           disabled={isUpdating || !canPerformQc}
-          onChange={(event) =>
-            setConditionGrade(event.target.value as ReturnItemConditionGrade)
+          onChange={(val) =>
+            setConditionGrade(val as ReturnItemConditionGrade)
           }
-        >
-          {returnConditionGradeOptions.map(
-            (option: {
-              value: ReturnItemConditionGrade;
-              label: string;
-              refundEligible: boolean;
-            }) => (
-              <option value={option.value} key={option.value}>
-                {option.label}
-                {option.refundEligible
-                  ? " - Refund Eligible"
-                  : " - Review Needed"}
-              </option>
-            ),
-          )}
-        </select>
+        />
       </div>
 
-      <div className="mb-3">
-        <div className="d-flex justify-content-between gap-2 mb-2">
-          <label className="form-label small fw-semibold mb-0">
-            QC Checklist
-          </label>
-
-          <span className="text-muted small">* Required checks</span>
+      {/* Inspection checklist */}
+      <div className="myn-sup-qc-dec-block">
+        <div className="myn-sup-qc-dec-label-row">
+          <label className="myn-sup-field-label">QC Checklist</label>
+          <span className="myn-sup-qc-dec-hint">* Required checks</span>
         </div>
 
         <ReturnQcChecklist
@@ -208,7 +211,8 @@ const ReturnQcDecisionPanel = ({
         />
       </div>
 
-      <div className="mb-3">
+      {/* Barcode / serial / photo evidence capture */}
+      <div className="myn-sup-qc-dec-block">
         <ReturnQcEvidenceCapturePanel
           evidenceState={evidenceState}
           disabled={isUpdating || !canPerformQc}
@@ -216,23 +220,20 @@ const ReturnQcDecisionPanel = ({
         />
       </div>
 
-      <div className="mb-3">
-        <div className="d-flex justify-content-between align-items-center mb-1">
-          <label
-            className="form-label small fw-semibold mb-0"
-            htmlFor="qc-remarks"
-          >
+      {/* Remarks textarea */}
+      <div className="myn-sup-qc-dec-block">
+        <div className="myn-sup-qc-dec-label-row">
+          <label className="myn-sup-field-label" htmlFor="qc-remarks">
             QC Remarks
           </label>
-
-          <span className="text-muted small text-danger fw-semibold">
+          <span className="myn-sup-qc-dec-hint is-danger">
             {canPerformQc && isRemarksEmpty ? "Required for QC Failure" : ""}
           </span>
         </div>
 
         <textarea
           id="qc-remarks"
-          className="form-control"
+          className="myn-sup-textarea"
           rows={4}
           value={qcRemarks}
           disabled={isUpdating || !canPerformQc}
@@ -241,8 +242,9 @@ const ReturnQcDecisionPanel = ({
         />
       </div>
 
+      {/* Blocking warning banner when QC pass criteria aren't met */}
       {canPerformQc && !canPassQc ? (
-        <div className="alert alert-warning small mb-3">
+        <div className="myn-sup-alert is-warning" style={{ marginBottom: 14 }}>
           <strong>QC Pass blocked:</strong>{" "}
           {!requiredChecksPassed
             ? "All required checklist items must be passed."
@@ -258,10 +260,11 @@ const ReturnQcDecisionPanel = ({
         </div>
       ) : null}
 
-      <div className="d-flex flex-wrap gap-2">
+      {/* Decision actions */}
+      <div className="myn-sup-qc-dec-actions">
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="myn-sup-btn is-sm is-outline"
           disabled={isUpdating || !canPerformQc}
           onClick={() => void onSaveDraft(buildPayload())}
         >
@@ -270,14 +273,13 @@ const ReturnQcDecisionPanel = ({
 
         <button
           type="button"
-          className="btn btn-sm btn-success"
+          className="myn-sup-btn is-sm is-success"
           disabled={isUpdating || !canPassQc || !canPerformQc}
           onClick={() =>
             void onQcPassed({
               ...buildPayload(),
               qcRemarks:
-                qcRemarks.trim() ||
-                "QC passed. Item is eligible for refund.",
+                qcRemarks.trim() || "QC passed. Item is eligible for refund.",
             })
           }
         >
@@ -286,7 +288,7 @@ const ReturnQcDecisionPanel = ({
 
         <button
           type="button"
-          className="btn btn-sm btn-outline-danger"
+          className="myn-sup-btn is-sm is-danger-outline"
           disabled={isUpdating || isRemarksEmpty || !canPerformQc}
           title={
             isRemarksEmpty

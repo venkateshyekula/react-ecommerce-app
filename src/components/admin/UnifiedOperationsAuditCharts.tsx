@@ -8,46 +8,44 @@ type UnifiedOperationsAuditChartsProps = {
   summary?: UnifiedOperationsAuditSummary;
 };
 
-const getSeverityBadgeClass = (severity: UnifiedAuditSeverity): string => {
+const getSeverityPillClass = (severity: UnifiedAuditSeverity): string => {
   switch (severity) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info";
+      return "is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-const getComplianceBadgeClass = (
+const getCompliancePillClass = (
   status: UnifiedAuditComplianceStatus
 ): string => {
   switch (status) {
     case "NON_COMPLIANT":
-      return "text-bg-danger";
+      return "is-danger";
     case "REVIEW_REQUIRED":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "COMPLIANT":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
-// Formats ENUM strings like "REVIEW_REQUIRED" to "Review Required"
 const formatLabel = (label: string): string =>
   label
     .replace(/_/g, " ")
     .toLowerCase()
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
-// Human-readable date formatting
 const formatDate = (dateStr?: string | null): string => {
   if (!dateStr) return "N/A";
   const date = new Date(dateStr);
-  return isNaN(date.getTime()) ? dateStr : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? dateStr : date.toLocaleString();
 };
 
 const UnifiedOperationsAuditCharts = ({
@@ -77,71 +75,61 @@ const UnifiedOperationsAuditCharts = ({
   ];
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Severity Distribution */}
-      <div className="col-12 col-xl-6">
-        <div className="card border-0 shadow-sm rounded-4 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Severity Distribution</h5>
-            <p className="small text-muted mb-3">
+    <section className="myn-admin-charts-split myn-unified-audit-charts">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Severity Distribution</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Unified operations audit events grouped by severity.
             </p>
-
-            <div className="row g-2">
-              {severityCards.map((card) => (
-                <div className="col-6" key={card.label}>
-                  <div className="border rounded-4 p-3 bg-light h-100">
-                    <span
-                      className={`badge ${getSeverityBadgeClass(card.label)}`}
-                    >
-                      {formatLabel(card.label)}
-                    </span>
-                    <strong className="d-block fs-4 mt-2">
-                      {card.count.toLocaleString()}
-                    </strong>
-                    <span className="text-muted small">Events</span>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
+        </div>
+
+        <div className="myn-admin-risk-grid">
+          {severityCards.map((card) => (
+            <div className="myn-admin-risk-card" key={card.label}>
+              <span className={`myn-admin-pill ${getSeverityPillClass(card.label)}`}>
+                {formatLabel(card.label)}
+              </span>
+              <strong className="myn-admin-risk-value">
+                {card.count.toLocaleString()}
+              </strong>
+              <span className="myn-admin-risk-sub">Events</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Compliance Status */}
-      <div className="col-12 col-xl-6">
-        <div className="card border-0 shadow-sm rounded-4 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Compliance Status</h5>
-            <p className="small text-muted mb-3">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Compliance Status</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Unified audit records grouped by compliance review status.
             </p>
-
-            <div className="row g-2">
-              {complianceCards.map((card) => (
-                <div className="col-12 col-md-4" key={card.label}>
-                  <div className="border rounded-4 p-3 bg-light h-100">
-                    <span
-                      className={`badge ${getComplianceBadgeClass(card.label)}`}
-                    >
-                      {formatLabel(card.label)}
-                    </span>
-                    <strong className="d-block fs-4 mt-2">
-                      {card.count.toLocaleString()}
-                    </strong>
-                    <span className="text-muted small">Records</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="small text-muted mt-3">
-              Latest audit: {formatDate(summary.latestAuditAt)}
-            </div>
           </div>
         </div>
+
+        <div className="myn-admin-status-3-grid">
+          {complianceCards.map((card) => (
+            <div className="myn-admin-risk-card" key={card.label}>
+              <span className={`myn-admin-pill ${getCompliancePillClass(card.label)}`}>
+                {formatLabel(card.label)}
+              </span>
+              <strong className="myn-admin-risk-value">
+                {card.count.toLocaleString()}
+              </strong>
+              <span className="myn-admin-risk-sub">Records</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="myn-admin-cell-sub" style={{ marginTop: 12 }}>
+          Latest audit: {formatDate(summary.latestAuditAt)}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

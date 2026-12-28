@@ -9,14 +9,12 @@ import { useWishlist } from "../../context/useWishlist";
 import type {
   Product,
   ProductSizeOption,
-  ProductViewMode,
 } from "../../types/product";
 
 import { getDiscountedPrice } from "../../utils/currencyFormatter";
 
 interface ProductCardProps {
   product: Product;
-  viewMode?: ProductViewMode;
 }
 
 const MAX_VISIBLE_SIZES = 4;
@@ -76,7 +74,7 @@ const isImageUrl = (image: string): boolean => {
   );
 };
 
-const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
+const ProductCard = ({ product }: ProductCardProps) => {
   const { currentUser } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const navigate = useNavigate();
@@ -152,7 +150,6 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
       <article
         className={[
           "product-base",
-          viewMode === "list" ? "product-base--list" : "",
           isOutOfStock ? "product-base--outOfStock" : "",
         ]
           .filter(Boolean)
@@ -221,61 +218,59 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
             </div>
           ) : null}
 
-          {viewMode === "grid" ? (
-            <button
-              type="button"
-              className="product-similarItemCta"
-              onClick={handleViewSimilarClick}
-              aria-label={`View products similar to ${product.name}`}
+          <button
+            type="button"
+            className="product-similarItemCta"
+            onClick={handleViewSimilarClick}
+            aria-label={`View products similar to ${product.name}`}
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <rect
-                  x="1.5"
-                  y="2"
-                  width="5"
-                  height="5"
-                  rx="0.8"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-                <rect
-                  x="9.5"
-                  y="2"
-                  width="5"
-                  height="5"
-                  rx="0.8"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-                <rect
-                  x="1.5"
-                  y="9"
-                  width="5"
-                  height="5"
-                  rx="0.8"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-                <rect
-                  x="9.5"
-                  y="9"
-                  width="5"
-                  height="5"
-                  rx="0.8"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-              <span>View Similar</span>
-            </button>
-          ) : null}
+              <rect
+                x="1.5"
+                y="2"
+                width="5"
+                height="5"
+                rx="0.8"
+                stroke="currentColor"
+                strokeWidth="1.3"
+              />
+              <rect
+                x="9.5"
+                y="2"
+                width="5"
+                height="5"
+                rx="0.8"
+                stroke="currentColor"
+                strokeWidth="1.3"
+              />
+              <rect
+                x="1.5"
+                y="9"
+                width="5"
+                height="5"
+                rx="0.8"
+                stroke="currentColor"
+                strokeWidth="1.3"
+              />
+              <rect
+                x="9.5"
+                y="9"
+                width="5"
+                height="5"
+                rx="0.8"
+                stroke="currentColor"
+                strokeWidth="1.3"
+              />
+            </svg>
+            <span>View Similar</span>
+          </button>
         </div>
 
         <div className="product-infoWrap">
@@ -371,7 +366,7 @@ const ProductCard = ({ product, viewMode = "grid" }: ProductCardProps) => {
                 <span>{isWishlisted ? "WISHLISTED" : "WISHLIST"}</span>
               </button>
 
-              {sizeOptions.length > 0 && viewMode === "grid" ? (
+              {sizeOptions.length > 0 ? (
                 <div className="product-sizeDisplayDiv">
                   <span>Sizes:</span>
                   <span className="product-sizeButtonsContaier">

@@ -4,6 +4,7 @@ import AgentEscalationSummaryCards from "../../components/admin/AgentEscalationS
 import AgentEscalationTable from "../../components/admin/AgentEscalationTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { agentEscalationReassignmentService } from "../../services/agentEscalationReassignmentService";
 import type {
@@ -12,12 +13,20 @@ import type {
   AgentEscalationRiskLevel,
   AgentEscalationSource,
   AgentEscalationStatus,
-  AgentEscalationWorkflowRow
+  AgentEscalationWorkflowRow,
 } from "../../types/agentEscalationReassignment";
+import "../../styles/adminPortal.css";
 
 type SourceFilter = "ALL" | AgentEscalationSource;
 type StatusFilter = "ALL" | AgentEscalationStatus;
 type RiskFilter = "ALL" | AgentEscalationRiskLevel;
+
+const formatLabel = (value: string): string => {
+  return value
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+};
 
 const sourceOptions: AgentEscalationSource[] = [
   "RETURN_PICKUP",
@@ -25,7 +34,7 @@ const sourceOptions: AgentEscalationSource[] = [
   "PROOF_VERIFICATION",
   "SLA_BREACH",
   "SUPPORT_ESCALATION",
-  "MANUAL_ADMIN_REVIEW"
+  "MANUAL_ADMIN_REVIEW",
 ];
 
 const statusOptions: AgentEscalationStatus[] = [
@@ -34,22 +43,39 @@ const statusOptions: AgentEscalationStatus[] = [
   "REASSIGNED",
   "ESCALATED",
   "RESOLVED",
-  "CANCELLED"
+  "CANCELLED",
 ];
 
 const riskOptions: AgentEscalationRiskLevel[] = [
   "LOW",
   "MEDIUM",
   "HIGH",
-  "CRITICAL"
+  "CRITICAL",
 ];
 
-const formatLabel = (value: string): string => {
-  return value
-    .replace(/_/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-};
+const sourceDropdownOptions = [
+  { value: "ALL", label: "All Sources" },
+  ...sourceOptions.map((source) => ({
+    value: source,
+    label: formatLabel(source),
+  })),
+];
+
+const statusDropdownOptions = [
+  { value: "ALL", label: "All Statuses" },
+  ...statusOptions.map((status) => ({
+    value: status,
+    label: formatLabel(status),
+  })),
+];
+
+const riskDropdownOptions = [
+  { value: "ALL", label: "All Risk Levels" },
+  ...riskOptions.map((risk) => ({
+    value: risk,
+    label: formatLabel(risk),
+  })),
+];
 
 const AdminAgentEscalationReassignmentPage = () => {
   const { showToast } = useToast();
@@ -74,7 +100,7 @@ const AdminAgentEscalationReassignmentPage = () => {
       showToast(
         "Agent escalation failed",
         "Unable to load agent escalation dashboard.",
-        "danger"
+        "danger",
       );
     } finally {
       setIsLoading(false);
@@ -94,8 +120,7 @@ const AdminAgentEscalationReassignmentPage = () => {
         sourceFilter === "ALL" || row.source === sourceFilter;
       const matchesStatus =
         statusFilter === "ALL" || row.status === statusFilter;
-      const matchesRisk =
-        riskFilter === "ALL" || row.riskLevel === riskFilter;
+      const matchesRisk = riskFilter === "ALL" || row.riskLevel === riskFilter;
 
       if (!matchesSource || !matchesStatus || !matchesRisk) {
         return false;
@@ -125,7 +150,7 @@ const AdminAgentEscalationReassignmentPage = () => {
         row.status,
         row.riskLevel,
         row.reassignmentReasons?.join(" "),
-        row.recommendedActions?.join(" ")
+        row.recommendedActions?.join(" "),
       ]
         .filter(Boolean)
         .join(" ")
@@ -138,7 +163,7 @@ const AdminAgentEscalationReassignmentPage = () => {
   const handleAction = async (
     row: AgentEscalationWorkflowRow,
     action: AgentEscalationAction,
-    newAgentId?: string
+    newAgentId?: string,
   ): Promise<void> => {
     if (isSaving) return;
 
@@ -146,7 +171,7 @@ const AdminAgentEscalationReassignmentPage = () => {
       showToast(
         "Reassignment failed",
         "Please select an available agent before reassignment.",
-        "warning"
+        "warning",
       );
       return;
     }
@@ -158,7 +183,7 @@ const AdminAgentEscalationReassignmentPage = () => {
         row,
         action,
         newAgentId,
-        reason: `${formatLabel(action)} completed for ${row.issueTitle}.`
+        reason: `${formatLabel(action)} completed for ${row.issueTitle}.`,
       });
 
       await loadDashboard();
@@ -166,13 +191,13 @@ const AdminAgentEscalationReassignmentPage = () => {
       showToast(
         "Agent workflow updated",
         `${formatLabel(action)} completed successfully.`,
-        "success"
+        "success",
       );
     } catch {
       showToast(
         "Agent workflow failed",
         "Unable to complete agent escalation action.",
-        "danger"
+        "danger",
       );
     } finally {
       setIsSaving(false);
@@ -187,186 +212,147 @@ const AdminAgentEscalationReassignmentPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-agent-escalation-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading agent escalation workflow..." />
-        </div>
-      </main>
+      <div className="myn-admin-page">
+        <Loader message="Loading agent escalation workflow..." />
+      </div>
     );
   }
 
   if (!dashboardData) {
     return (
-      <main className="admin-agent-escalation-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <EmptyState
-            title="Agent escalation dashboard unavailable"
-            message="Advanced agent escalation workflow could not be loaded."
-            iconClassName="bi bi-diagram-3 text-primary"
-          />
-        </section>
-      </main>
+      <div className="myn-admin-page">
+        <EmptyState
+          title="Agent escalation dashboard unavailable"
+          message="Advanced agent escalation workflow could not be loaded."
+          iconClassName="bi bi-diagram-3"
+        />
+      </div>
     );
   }
 
   const totalRowCount = dashboardData.rows?.length ?? 0;
 
   return (
-    <main className="admin-agent-escalation-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <span className="badge rounded-pill text-bg-primary mb-2">
-            Phase 12V
-          </span>
-
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <h1 className="fw-bold mb-1 fs-3">
-              Advanced Agent Escalation + Reassignment Workflow
-            </h1>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary btn-sm"
-              disabled={isSaving || isLoading}
-              onClick={() => void loadDashboard()}
-            >
-              <i
-                className={`bi bi-arrow-clockwise me-2 ${
-                  isSaving ? "spin" : ""
-                }`}
-                aria-hidden="true"
-              />
-              Refresh Dashboard
-            </button>
-          </div>
-
-          <p className="text-muted mb-0 small">
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Advanced Agent Escalation + Reassignment Workflow
+          </h1>
+          <p className="myn-admin-page-sub">
             Escalate delayed agent tasks, reassign unavailable or overloaded
             agents, resolve breached workflows, and monitor reassignment
             recommendations.
           </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <AgentEscalationSummaryCards summary={dashboardData.summary} />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isSaving || isLoading}
+          onClick={() => void loadDashboard()}
+        >
+          {isSaving ? (
+            <>
+              <span className="myn-admin-spin" />
+              Refreshing...
+            </>
+          ) : (
+            <>
+              <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+              Refresh Dashboard
+            </>
+          )}
+        </button>
+      </div>
 
-        <AgentEscalationCharts summary={dashboardData.summary} />
+      <AgentEscalationSummaryCards summary={dashboardData.summary} />
 
-        {/* Filter Toolbar */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h6 className="fw-bold mb-0">Filter Escalation Queue</h6>
-            <span className="badge text-bg-light border text-muted">
-              Showing {filteredRows.length} of {totalRowCount} rows
-            </span>
-          </div>
+      <AgentEscalationCharts summary={dashboardData.summary} />
 
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-4">
-              <label htmlFor="filter-search" className="form-label fw-semibold small">
-                Search
-              </label>
-              <input
-                id="filter-search"
-                className="form-control"
-                value={searchText}
-                placeholder="Search task, return, agent, customer, reason..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label htmlFor="filter-source" className="form-label fw-semibold small">
-                Source
-              </label>
-              <select
-                id="filter-source"
-                className="form-select"
-                value={sourceFilter}
-                onChange={(event) =>
-                  setSourceFilter(event.target.value as SourceFilter)
-                }
-              >
-                <option value="ALL">All Sources</option>
-                {sourceOptions.map((source) => (
-                  <option value={source} key={source}>
-                    {formatLabel(source)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label htmlFor="filter-status" className="form-label fw-semibold small">
-                Status
-              </label>
-              <select
-                id="filter-status"
-                className="form-select"
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as StatusFilter)
-                }
-              >
-                <option value="ALL">All Statuses</option>
-                {statusOptions.map((status) => (
-                  <option value={status} key={status}>
-                    {formatLabel(status)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <label htmlFor="filter-risk" className="form-label fw-semibold small">
-                Risk Level
-              </label>
-              <select
-                id="filter-risk"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All Risk Levels</option>
-                {riskOptions.map((risk) => (
-                  <option value={risk} key={risk}>
-                    {formatLabel(risk)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!hasActiveFilters}
-                onClick={() => {
-                  setSearchText("");
-                  setSourceFilter("ALL");
-                  setStatusFilter("ALL");
-                  setRiskFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle me-2" aria-hidden="true" />
-                Clear Filters
-              </button>
-            </div>
-          </div>
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head" style={{ marginBottom: 14 }}>
+          <h2 className="myn-admin-panel-title">Filter Escalation Queue</h2>
+          <span className="myn-admin-chip">
+            Showing {filteredRows.length} of {totalRowCount} rows
+          </span>
         </div>
 
-        <AgentEscalationTable
-          rows={filteredRows}
-          agents={dashboardData.agents}
-          onAction={(row, action, newAgentId) =>
-            void handleAction(row, action, newAgentId)
-          }
-        />
-      </section>
-    </main>
+        <div className="myn-admin-filter-5-grid">
+          <div>
+            <label htmlFor="filter-search" className="myn-admin-label">
+              Search
+            </label>
+            <input
+              id="filter-search"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search task, return, agent, customer, reason..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="filter-source" className="myn-admin-label">
+              Source
+            </label>
+            <ResponsiveDropdown
+              id="filter-source"
+              value={sourceFilter}
+              options={sourceDropdownOptions}
+              onChange={(value) => setSourceFilter(value as SourceFilter)}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="filter-status" className="myn-admin-label">
+              Status
+            </label>
+            <ResponsiveDropdown
+              id="filter-status"
+              value={statusFilter}
+              options={statusDropdownOptions}
+              onChange={(value) => setStatusFilter(value as StatusFilter)}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="filter-risk" className="myn-admin-label">
+              Risk Level
+            </label>
+            <ResponsiveDropdown
+              id="filter-risk"
+              value={riskFilter}
+              options={riskDropdownOptions}
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-secondary"
+            disabled={!hasActiveFilters}
+            onClick={() => {
+              setSearchText("");
+              setSourceFilter("ALL");
+              setStatusFilter("ALL");
+              setRiskFilter("ALL");
+            }}
+          >
+            <i className="bi bi-x-circle" aria-hidden="true" />
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <AgentEscalationTable
+        rows={filteredRows}
+        agents={dashboardData.agents}
+        onAction={(row, action, newAgentId) =>
+          void handleAction(row, action, newAgentId)
+        }
+      />
+    </div>
   );
 };
 

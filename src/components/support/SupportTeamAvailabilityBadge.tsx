@@ -9,20 +9,16 @@ const getBadgeClass = (
 ): string => {
   switch (status) {
     case "AVAILABLE":
-      return "support-availability-badge-success";
-
+      return "myn-sup-avail myn-sup-avail--teal";
     case "BUSY":
-      return "support-availability-badge-warning";
-
+      return "myn-sup-avail myn-sup-avail--amber";
     case "AWAY":
-      return "support-availability-badge-info";
-
+      return "myn-sup-avail myn-sup-avail--info";
     case "ON_LEAVE":
-      return "support-availability-badge-dark";
-
+      return "myn-sup-avail myn-sup-avail--dark";
     case "OFFLINE":
     default:
-      return "support-availability-badge-secondary";
+      return "myn-sup-avail";
   }
 };
 
@@ -36,11 +32,11 @@ const formatStatus = (
 };
 
 const SupportTeamAvailabilityBadge = ({
-  status = "OFFLINE"
+  status = "OFFLINE",
 }: SupportTeamAvailabilityBadgeProps) => {
   return (
-    <span className={`support-availability-badge ${getBadgeClass(status)}`}>
-      <span className="support-availability-dot" />
+    <span className={getBadgeClass(status)}>
+      <span className="myn-sup-avail-dot" aria-hidden="true" />
       <span>{formatStatus(status)}</span>
     </span>
   );

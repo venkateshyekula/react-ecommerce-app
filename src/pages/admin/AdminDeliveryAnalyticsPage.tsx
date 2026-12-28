@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
 import { apiClient } from "../../services/apiClient";
 import { deliveryService } from "../../services/deliveryService";
 import { warehouseService } from "../../services/warehouseService";
 import type { DeliveryZone, Warehouse } from "../../types/delivery";
+import "../../styles/adminPortal.css";
 
 interface DeliveryAnalyticsOrder {
   id: string;
@@ -47,7 +47,7 @@ const AdminDeliveryAnalyticsPage = () => {
       const [zoneList, warehouseList, orderList] = await Promise.all([
         deliveryService.getZones(),
         warehouseService.getWarehouses(),
-        apiClient.get<DeliveryAnalyticsOrder[]>("/orders")
+        apiClient.get<DeliveryAnalyticsOrder[]>("/orders"),
       ]);
 
       setZones(zoneList);
@@ -55,7 +55,7 @@ const AdminDeliveryAnalyticsPage = () => {
       setOrders(orderList);
     } catch {
       setErrorMessage(
-        "Unable to load delivery analytics. Please make sure JSON Server is running."
+        "Unable to load delivery analytics. Please make sure JSON Server is running.",
       );
     } finally {
       setIsLoading(false);
@@ -92,7 +92,7 @@ const AdminDeliveryAnalyticsPage = () => {
 
     const totalDays = activeZones.reduce(
       (sum, zone) => sum + zone.deliveryDays,
-      0
+      0,
     );
 
     return Number((totalDays / activeZones.length).toFixed(1));
@@ -106,21 +106,21 @@ const AdminDeliveryAnalyticsPage = () => {
     return activeZones.filter((zone) => zone.freeDelivery).length;
   }, [activeZones]);
 
-  const getZoneByPincode = (pincode?: string): DeliveryZone | null => {
-    if (!pincode || pincode.length < 2) {
-      return null;
-    }
-
-    const prefix = pincode.substring(0, 2);
-
-    return (
-      zones.find(
-        (zone) => zone.active && zone.prefixes.includes(prefix)
-      ) ?? null
-    );
-  };
-
   const zoneOrderMetrics = useMemo<ZoneOrderMetric[]>(() => {
+    const getZoneByPincode = (pincode?: string): DeliveryZone | null => {
+      if (!pincode || pincode.length < 2) {
+        return null;
+      }
+
+      const prefix = pincode.substring(0, 2);
+
+      return (
+        zones.find(
+          (zone) => zone.active && zone.prefixes.includes(prefix),
+        ) ?? null
+      );
+    };
+
     const metricsMap = new Map<number, ZoneOrderMetric>();
 
     zones.forEach((zone) => {
@@ -128,7 +128,7 @@ const AdminDeliveryAnalyticsPage = () => {
         zoneId: zone.id,
         zoneName: zone.zone,
         orderCount: 0,
-        totalRevenue: 0
+        totalRevenue: 0,
       });
     });
 
@@ -149,12 +149,12 @@ const AdminDeliveryAnalyticsPage = () => {
         ...existingMetric,
         orderCount: existingMetric.orderCount + 1,
         totalRevenue:
-          existingMetric.totalRevenue + Number(order.totalAmount ?? 0)
+          existingMetric.totalRevenue + Number(order.totalAmount ?? 0),
       });
     });
 
     return Array.from(metricsMap.values()).sort(
-      (first, second) => second.orderCount - first.orderCount
+      (first, second) => second.orderCount - first.orderCount,
     );
   }, [orders, zones]);
 
@@ -162,7 +162,7 @@ const AdminDeliveryAnalyticsPage = () => {
     return warehouses
       .map((warehouse) => {
         const linkedZones = zones.filter(
-          (zone) => zone.warehouseId === warehouse.id
+          (zone) => zone.warehouseId === warehouse.id,
         );
 
         const averageDays =
@@ -175,11 +175,11 @@ const AdminDeliveryAnalyticsPage = () => {
           warehouseId: warehouse.id,
           warehouseName: warehouse.name,
           linkedZoneCount: linkedZones.length,
-          averageDeliveryDays: Number(averageDays.toFixed(1))
+          averageDeliveryDays: Number(averageDays.toFixed(1)),
         };
       })
       .sort(
-        (first, second) => second.linkedZoneCount - first.linkedZoneCount
+        (first, second) => second.linkedZoneCount - first.linkedZoneCount,
       );
   }, [warehouses, zones]);
 
@@ -190,7 +190,7 @@ const AdminDeliveryAnalyticsPage = () => {
   const maxWarehouseZoneCount = useMemo(() => {
     return Math.max(
       ...warehouseLoadMetrics.map((metric) => metric.linkedZoneCount),
-      1
+      1,
     );
   }, [warehouseLoadMetrics]);
 
@@ -198,7 +198,7 @@ const AdminDeliveryAnalyticsPage = () => {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(value);
   };
 
@@ -207,209 +207,194 @@ const AdminDeliveryAnalyticsPage = () => {
   }
 
   return (
-    <div className="admin-delivery-analytics-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
         <div>
-          <h1 className="fw-bold mb-1">Delivery Analytics</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-admin-page-title">Delivery Analytics</h1>
+          <p className="myn-admin-page-sub">
             Track delivery zone coverage, warehouse mapping, SLA and order
             distribution.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadData()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadData()}
+        >
+          <i className="bi bi-arrow-repeat" />
           Refresh
-        </Button>
+        </button>
       </div>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-admin-notice is-error" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="row g-4 mb-4">
-        <div className="col-md-6 col-xl-3">
-          <div className="delivery-analytics-stat-card">
-            <div className="delivery-analytics-stat-icon bg-primary-subtle text-primary">
-              <i className="bi bi-geo-alt" />
-            </div>
-
-            <div>
-              <p className="text-muted mb-1">Active Zones</p>
-              <h3 className="fw-bold mb-0">
-                {activeZones.length}/{zones.length}
-              </h3>
-            </div>
+      <div className="myn-admin-kpi-grid">
+        <div className="myn-admin-kpi">
+          <div className="myn-admin-kpi-icon is-pink">
+            <i className="bi bi-geo-alt" />
+          </div>
+          <div>
+            <p className="myn-admin-kpi-label">Active Zones</p>
+            <p className="myn-admin-kpi-value">
+              {activeZones.length}/{zones.length}
+            </p>
           </div>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="delivery-analytics-stat-card">
-            <div className="delivery-analytics-stat-icon bg-success-subtle text-success">
-              <i className="bi bi-building" />
-            </div>
-
-            <div>
-              <p className="text-muted mb-1">Active Warehouses</p>
-              <h3 className="fw-bold mb-0">
-                {activeWarehouses.length}/{warehouses.length}
-              </h3>
-            </div>
+        <div className="myn-admin-kpi">
+          <div className="myn-admin-kpi-icon is-teal">
+            <i className="bi bi-building" />
+          </div>
+          <div>
+            <p className="myn-admin-kpi-label">Active Warehouses</p>
+            <p className="myn-admin-kpi-value">
+              {activeWarehouses.length}/{warehouses.length}
+            </p>
           </div>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="delivery-analytics-stat-card">
-            <div className="delivery-analytics-stat-icon bg-warning-subtle text-warning">
-              <i className="bi bi-clock-history" />
-            </div>
-
-            <div>
-              <p className="text-muted mb-1">Avg Delivery SLA</p>
-              <h3 className="fw-bold mb-0">{averageDeliveryDays} Days</h3>
-            </div>
+        <div className="myn-admin-kpi">
+          <div className="myn-admin-kpi-icon is-amber">
+            <i className="bi bi-clock-history" />
+          </div>
+          <div>
+            <p className="myn-admin-kpi-label">Avg Delivery SLA</p>
+            <p className="myn-admin-kpi-value">{averageDeliveryDays} Days</p>
           </div>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="delivery-analytics-stat-card">
-            <div className="delivery-analytics-stat-icon bg-info-subtle text-info">
-              <i className="bi bi-signpost-split" />
-            </div>
-
-            <div>
-              <p className="text-muted mb-1">Pincode Prefixes</p>
-              <h3 className="fw-bold mb-0">{totalPrefixes}</h3>
-            </div>
+        <div className="myn-admin-kpi">
+          <div className="myn-admin-kpi-icon is-charcoal">
+            <i className="bi bi-signpost-split" />
+          </div>
+          <div>
+            <p className="myn-admin-kpi-label">Pincode Prefixes</p>
+            <p className="myn-admin-kpi-value">{totalPrefixes}</p>
           </div>
         </div>
       </div>
 
-      <div className="row g-4 mb-4">
-        <div className="col-lg-6">
-          <div className="admin-panel-card h-100">
-            <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-              <div>
-                <h5 className="fw-bold mb-1">Service Availability</h5>
-                <p className="text-muted small mb-0">
-                  COD and free delivery status across active delivery zones.
-                </p>
+      <div className="myn-admin-two-col">
+        <div className="myn-admin-panel" style={{ marginBottom: 0 }}>
+          <h2 className="myn-admin-panel-title">Service Availability</h2>
+          <p className="myn-admin-page-sub" style={{ marginBottom: 16 }}>
+            COD and free delivery status across active delivery zones.
+          </p>
+
+          <div className="myn-admin-bar-list">
+            <div>
+              <div className="myn-admin-bar-head">
+                <span className="myn-admin-bar-label">COD Available Zones</span>
+                <span className="myn-admin-bar-meta">
+                  {codAvailableZones}/{activeZones.length}
+                </span>
+              </div>
+
+              <div className="myn-admin-bar-track">
+                <span
+                  className="myn-admin-bar-fill is-charcoal"
+                  style={{
+                    width: `${
+                      activeZones.length
+                        ? (codAvailableZones / activeZones.length) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
               </div>
             </div>
 
-            <div className="delivery-analytics-progress-list">
-              <div>
-                <div className="d-flex justify-content-between mb-2">
-                  <span className="fw-semibold">COD Available Zones</span>
-                  <span className="fw-bold">
-                    {codAvailableZones}/{activeZones.length}
-                  </span>
-                </div>
-
-                <div className="delivery-analytics-progress">
-                  <span
-                    style={{
-                      width: `${
-                        activeZones.length
-                          ? (codAvailableZones / activeZones.length) * 100
-                          : 0
-                      }%`
-                    }}
-                  />
-                </div>
+            <div>
+              <div className="myn-admin-bar-head">
+                <span className="myn-admin-bar-label">Free Delivery Zones</span>
+                <span className="myn-admin-bar-meta">
+                  {freeDeliveryZones}/{activeZones.length}
+                </span>
               </div>
 
-              <div>
-                <div className="d-flex justify-content-between mb-2">
-                  <span className="fw-semibold">Free Delivery Zones</span>
-                  <span className="fw-bold">
-                    {freeDeliveryZones}/{activeZones.length}
-                  </span>
-                </div>
-
-                <div className="delivery-analytics-progress success">
-                  <span
-                    style={{
-                      width: `${
-                        activeZones.length
-                          ? (freeDeliveryZones / activeZones.length) * 100
-                          : 0
-                      }%`
-                    }}
-                  />
-                </div>
+              <div className="myn-admin-bar-track">
+                <span
+                  className="myn-admin-bar-fill is-teal"
+                  style={{
+                    width: `${
+                      activeZones.length
+                        ? (freeDeliveryZones / activeZones.length) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="col-lg-6">
-          <div className="admin-panel-card h-100">
-            <h5 className="fw-bold mb-3">Warehouse Load</h5>
+        <div className="myn-admin-panel" style={{ marginBottom: 0 }}>
+          <h2 className="myn-admin-panel-title">Warehouse Load</h2>
 
-            <div className="delivery-analytics-bar-list">
-              {warehouseLoadMetrics.map((metric) => (
-                <div className="delivery-analytics-bar-item" key={metric.warehouseId}>
-                  <div className="d-flex justify-content-between gap-3 mb-2">
-                    <span className="fw-semibold">
-                      {metric.warehouseName}
-                    </span>
-
-                    <span className="text-muted small">
-                      {metric.linkedZoneCount} zones
-                    </span>
-                  </div>
-
-                  <div className="delivery-analytics-horizontal-bar">
-                    <span
-                      style={{
-                        width: `${
-                          (metric.linkedZoneCount / maxWarehouseZoneCount) *
-                          100
-                        }%`
-                      }}
-                    />
-                  </div>
-
-                  <p className="text-muted small mb-0 mt-1">
-                    Avg SLA: {metric.averageDeliveryDays} days
-                  </p>
+          <div className="myn-admin-bar-list">
+            {warehouseLoadMetrics.map((metric) => (
+              <div key={metric.warehouseId}>
+                <div className="myn-admin-bar-head">
+                  <span className="myn-admin-bar-label">
+                    {metric.warehouseName}
+                  </span>
+                  <span className="myn-admin-bar-meta">
+                    {metric.linkedZoneCount} zones · Avg{" "}
+                    {metric.averageDeliveryDays}d
+                  </span>
                 </div>
-              ))}
 
-              {warehouseLoadMetrics.length === 0 ? (
-                <p className="text-muted mb-0">No warehouses found.</p>
-              ) : null}
-            </div>
+                <div className="myn-admin-bar-track">
+                  <span
+                    className="myn-admin-bar-fill"
+                    style={{
+                      width: `${
+                        (metric.linkedZoneCount / maxWarehouseZoneCount) * 100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+
+            {warehouseLoadMetrics.length === 0 ? (
+              <p className="myn-admin-page-sub">No warehouses found.</p>
+            ) : null}
           </div>
         </div>
       </div>
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">Zone Order Distribution</h5>
+      <div className="myn-admin-panel">
+        <h2 className="myn-admin-panel-title">Zone Order Distribution</h2>
 
-        <div className="delivery-analytics-zone-list">
+        <div className="myn-admin-zone-grid">
           {zoneOrderMetrics.map((metric) => (
-            <div className="delivery-zone-performance-card" key={metric.zoneId}>
-              <div className="delivery-zone-performance-header">
+            <div className="myn-admin-zone-card" key={metric.zoneId}>
+              <div className="myn-admin-zone-card-head">
                 <div>
-                  <h6 className="fw-bold mb-1">{metric.zoneName}</h6>
-                  <p className="text-muted small mb-0">
+                  <h3 className="myn-admin-zone-card-title">
+                    {metric.zoneName}
+                  </h3>
+                  <p className="myn-admin-zone-card-sub">
                     Revenue: {formatCurrency(metric.totalRevenue)}
                   </p>
                 </div>
 
-                <span className="delivery-zone-order-count">
+                <span className="myn-admin-zone-count">
                   {metric.orderCount} Orders
                 </span>
               </div>
 
-              <div className="delivery-analytics-horizontal-bar mt-3">
+              <div className="myn-admin-bar-track">
                 <span
+                  className="myn-admin-bar-fill"
                   style={{
-                    width: `${(metric.orderCount / maxZoneOrderCount) * 100}%`
+                    width: `${(metric.orderCount / maxZoneOrderCount) * 100}%`,
                   }}
                 />
               </div>
@@ -417,16 +402,18 @@ const AdminDeliveryAnalyticsPage = () => {
           ))}
 
           {zoneOrderMetrics.length === 0 ? (
-            <p className="text-muted mb-0">No delivery zone metrics found.</p>
+            <p className="myn-admin-page-sub">
+              No delivery zone metrics found.
+            </p>
           ) : null}
         </div>
       </div>
 
-      <div className="admin-panel-card">
-        <h5 className="fw-bold mb-3">Delivery Zone Details</h5>
+      <div className="myn-admin-panel">
+        <h2 className="myn-admin-panel-title">Delivery Zone Details</h2>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-admin-table-wrap">
+          <table className="myn-admin-table">
             <thead>
               <tr>
                 <th>Zone</th>
@@ -457,8 +444,8 @@ const AdminDeliveryAnalyticsPage = () => {
 
                     <td>
                       <span
-                        className={`badge ${
-                          zone.cashOnDelivery ? "bg-success" : "bg-secondary"
+                        className={`myn-admin-pill ${
+                          zone.cashOnDelivery ? "is-success" : "is-muted"
                         }`}
                       >
                         {zone.cashOnDelivery ? "Yes" : "No"}
@@ -467,8 +454,8 @@ const AdminDeliveryAnalyticsPage = () => {
 
                     <td>
                       <span
-                        className={`badge ${
-                          zone.freeDelivery ? "bg-success" : "bg-secondary"
+                        className={`myn-admin-pill ${
+                          zone.freeDelivery ? "is-success" : "is-muted"
                         }`}
                       >
                         {zone.freeDelivery ? "Yes" : "No"}
@@ -477,8 +464,8 @@ const AdminDeliveryAnalyticsPage = () => {
 
                     <td>
                       <span
-                        className={`badge ${
-                          zone.active ? "bg-success" : "bg-secondary"
+                        className={`myn-admin-pill ${
+                          zone.active ? "is-success" : "is-muted"
                         }`}
                       >
                         {zone.active ? "Active" : "Inactive"}
@@ -490,7 +477,7 @@ const AdminDeliveryAnalyticsPage = () => {
 
               {zones.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center text-muted py-4">
+                  <td colSpan={7} className="myn-admin-empty-cell">
                     No delivery zones found.
                   </td>
                 </tr>

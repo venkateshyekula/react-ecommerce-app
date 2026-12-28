@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import { agentEscalationReassignmentService } from "../../services/agentEscalationReassignmentService";
 import type {
   AgentEscalationAction,
   AgentEscalationRiskLevel,
   AgentEscalationStatus,
   AgentEscalationWorkflowRow,
-  AgentProfileLite
+  AgentProfileLite,
 } from "../../types/agentEscalationReassignment";
+import "../../styles/adminPortal.css";
 
 type AgentEscalationTableProps = {
   rows: AgentEscalationWorkflowRow[];
@@ -15,48 +17,48 @@ type AgentEscalationTableProps = {
   onAction: (
     row: AgentEscalationWorkflowRow,
     action: AgentEscalationAction,
-    newAgentId?: string
+    newAgentId?: string,
   ) => void;
 };
 
 const pageSizeOptions = [5, 10, 20, 50];
 
-const getRiskBadgeClass = (risk: AgentEscalationRiskLevel): string => {
+const getRiskPillClass = (risk: AgentEscalationRiskLevel): string => {
   switch (risk) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info text-dark";
+      return "is-info";
     case "LOW":
-      return "text-bg-success";
+      return "is-success";
     default:
-      return "text-bg-secondary";
+      return "is-muted";
   }
 };
 
-const getStatusBadgeClass = (status: AgentEscalationStatus): string => {
+const getStatusPillClass = (status: AgentEscalationStatus): string => {
   switch (status) {
     case "OPEN":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "ESCALATED":
-      return "text-bg-danger";
+      return "is-danger";
     case "REASSIGNED":
-      return "text-bg-primary";
+      return "is-info";
     case "RESOLVED":
-      return "text-bg-success";
+      return "is-success";
     case "CANCELLED":
-      return "text-bg-secondary";
+      return "is-muted";
     default:
-      return "text-bg-info text-dark";
+      return "is-info";
   }
 };
 
 const AgentEscalationTable = ({
   rows,
   agents,
-  onAction
+  onAction,
 }: AgentEscalationTableProps) => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
@@ -70,10 +72,19 @@ const AgentEscalationTable = ({
     setCurrentPage(1);
   }, [rows.length, pageSize]);
 
-  // Memoize available agents to avoid re-filtering on every state update
   const availableAgents = useMemo(() => {
     return agents.filter((agent) => agent.availabilityStatus === "AVAILABLE");
   }, [agents]);
+
+  const agentDropdownOptions = useMemo(() => {
+    return [
+      { value: "", label: "Select agent" },
+      ...availableAgents.map((agent) => ({
+        value: agent.agentId,
+        label: `${agent.agentName} · ${agent.activeTaskCount} active`,
+      })),
+    ];
+  }, [availableAgents]);
 
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -86,11 +97,10 @@ const AgentEscalationTable = ({
   const handleActionClick = (
     row: AgentEscalationWorkflowRow,
     action: AgentEscalationAction,
-    newAgentId?: string
+    newAgentId?: string,
   ) => {
     onAction(row, action, newAgentId);
-    
-    // Clear selected agent state for this row after reassigning
+
     if (action === "REASSIGN_AGENT") {
       setSelectedAgentByRow((prev) => {
         const updated = { ...prev };
@@ -101,215 +111,234 @@ const AgentEscalationTable = ({
   };
 
   return (
-    <div className="card border-0 shadow-sm rounded-4">
-      <div className="card-body p-4">
-        <h5 className="fw-bold mb-1">
+    <div className="myn-admin-panel">
+      <div style={{ marginBottom: 14 }}>
+        <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
           Advanced Agent Escalation + Reassignment Queue
-        </h5>
-        <p className="small text-muted mb-3">
+        </h2>
+        <p className="myn-admin-page-sub">
           Escalate delayed tasks, reassign unavailable agents, and resolve
           high-risk agent operation issues.
         </p>
+      </div>
 
-        {rows.length === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No agent escalation rows match the selected filters.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th scope="col">Issue</th>
-                    <th scope="col">Current Agent</th>
-                    <th scope="col">Suggested Agent</th>
-                    <th scope="col">Attempts / SLA</th>
-                    <th scope="col">Reasons</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Risk</th>
-                    <th scope="col" className="text-end">Actions</th>
-                  </tr>
-                </thead>
+      {rows.length === 0 ? (
+        <div className="myn-admin-empty-box">
+          No agent escalation rows match the selected filters.
+        </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Issue</th>
+                  <th scope="col">Current Agent</th>
+                  <th scope="col">Suggested Agent</th>
+                  <th scope="col">Attempts / SLA</th>
+                  <th scope="col">Reasons</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Risk</th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    Actions
+                  </th>
+                </tr>
+              </thead>
 
-                <tbody>
-                  {paginatedRows.map((row) => {
-                    const targetAgentId =
-                      selectedAgentByRow[row.id] || row.suggestedAgentId;
+              <tbody>
+                {paginatedRows.map((row) => {
+                  const targetAgentId =
+                    selectedAgentByRow[row.id] || row.suggestedAgentId;
 
-                    return (
-                      <tr key={row.id}>
-                        <td>
-                          <div className="fw-semibold">{row.issueTitle}</div>
-                          <div className="small text-muted">{row.issueDetails}</div>
-                          <div className="small text-muted">
-                            Return: {row.returnRequestId ?? "N/A"}
+                  return (
+                    <tr key={row.id}>
+                      <td style={{ minWidth: 200 }}>
+                        <div className="myn-admin-cell-main">
+                          {row.issueTitle}
+                        </div>
+                        <div className="myn-admin-cell-sub">
+                          {row.issueDetails}
+                        </div>
+                        <div className="myn-admin-cell-sub">
+                          Return: {row.returnRequestId ?? "N/A"}
+                        </div>
+                        <div className="myn-admin-cell-sub">
+                          Order: {row.orderId ?? "N/A"}
+                        </div>
+                      </td>
+
+                      <td>
+                        <div className="myn-admin-cell-main">
+                          {row.currentAgentName ?? "Unassigned"}
+                        </div>
+                        <div className="myn-admin-cell-sub">
+                          {row.currentAgentId ?? "N/A"}
+                        </div>
+                      </td>
+
+                      <td style={{ minWidth: 200 }}>
+                        <div className="myn-admin-cell-main">
+                          {row.suggestedAgentName ?? "No suggestion"}
+                        </div>
+                        <div
+                          className="myn-admin-cell-sub"
+                          style={{ marginBottom: 8 }}
+                        >
+                          {row.suggestedAgentId ?? "N/A"}
+                        </div>
+
+                        <ResponsiveDropdown
+                          id={`escalate-agent-${row.id}`}
+                          value={selectedAgentByRow[row.id] ?? ""}
+                          options={agentDropdownOptions}
+                          placeholder="Select agent"
+                          onChange={(value) =>
+                            setSelectedAgentByRow((previous) => ({
+                              ...previous,
+                              [row.id]: value,
+                            }))
+                          }
+                        />
+                      </td>
+
+                      <td>
+                        <div className="myn-admin-cell-main">
+                          Attempts: {row.attemptCount}
+                        </div>
+                        <div className="myn-admin-cell-sub">
+                          Failed: {row.failedAttemptCount}
+                        </div>
+                        <div className="myn-admin-cell-sub">
+                          Elapsed: {row.elapsedHours} hrs
+                        </div>
+                        {row.breachedHours > 0 ? (
+                          <div className="myn-admin-overdue">
+                            Breached: {row.breachedHours} hrs
                           </div>
-                          <div className="small text-muted">
-                            Order: {row.orderId ?? "N/A"}
-                          </div>
-                        </td>
+                        ) : null}
+                      </td>
 
-                        <td>
-                          <div className="fw-medium">
-                            {row.currentAgentName ?? "Unassigned"}
-                          </div>
-                          <div className="small text-muted">
-                            {row.currentAgentId ?? "N/A"}
-                          </div>
-                        </td>
-
-                        <td>
-                          <div>{row.suggestedAgentName ?? "No suggestion"}</div>
-                          <div className="small text-muted">
-                            {row.suggestedAgentId ?? "N/A"}
-                          </div>
-
-                          <select
-                            className="form-select form-select-sm mt-2"
-                            value={selectedAgentByRow[row.id] ?? ""}
-                            aria-label={`Select new agent for ${row.issueTitle}`}
-                            onChange={(event) =>
-                              setSelectedAgentByRow((previous) => ({
-                                ...previous,
-                                [row.id]: event.target.value
-                              }))
-                            }
-                          >
-                            <option value="">Select agent</option>
-                            {availableAgents.map((agent) => (
-                              <option value={agent.agentId} key={agent.agentId}>
-                                {agent.agentName} · {agent.activeTaskCount} active
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-
-                        <td>
-                          <div>Attempts: {row.attemptCount}</div>
-                          <div className="small text-muted">
-                            Failed: {row.failedAttemptCount}
-                          </div>
-                          <div className="small text-muted">
-                            Elapsed: {row.elapsedHours} hrs
-                          </div>
-                          {row.breachedHours > 0 ? (
-                            <div className="small text-danger fw-semibold">
-                              Breached: {row.breachedHours} hrs
-                            </div>
-                          ) : null}
-                        </td>
-
-                        <td style={{ minWidth: 260 }}>
-                          <ul className="small mb-0 ps-3">
-                            {row.reassignmentReasons.slice(0, 3).map((reason, idx) => (
+                      <td style={{ minWidth: 240 }}>
+                        <ul className="myn-admin-reason-list">
+                          {row.reassignmentReasons
+                            .slice(0, 3)
+                            .map((reason, idx) => (
                               <li key={`${row.id}-reason-${idx}`}>{reason}</li>
                             ))}
-                          </ul>
-                          <div className="small text-muted mt-1">
-                            Updated:{" "}
-                            {agentEscalationReassignmentService.formatDateTime(
-                              row.updatedAt
-                            )}
-                          </div>
-                        </td>
+                        </ul>
+                        <div
+                          className="myn-admin-cell-sub"
+                          style={{ marginTop: 6 }}
+                        >
+                          Updated:{" "}
+                          {agentEscalationReassignmentService.formatDateTime(
+                            row.updatedAt,
+                          )}
+                        </div>
+                      </td>
 
-                        <td>
-                          <span
-                            className={`badge ${getStatusBadgeClass(row.status)}`}
+                      <td>
+                        <span
+                          className={`myn-admin-pill ${getStatusPillClass(
+                            row.status,
+                          )}`}
+                        >
+                          {row.status.replace(/_/g, " ")}
+                        </span>
+                        {row.escalationId ? (
+                          <div
+                            className="myn-admin-cell-sub"
+                            style={{ marginTop: 4 }}
                           >
-                            {row.status.replace(/_/g, " ")}
-                          </span>
-                          {row.escalationId ? (
-                            <div className="small text-muted mt-1">
-                              {row.escalationId}
-                            </div>
-                          ) : null}
-                        </td>
-
-                        <td>
-                          <span
-                            className={`badge ${getRiskBadgeClass(row.riskLevel)}`}
-                          >
-                            {row.riskLevel}
-                          </span>
-                        </td>
-
-                        <td className="text-end" style={{ minWidth: 240 }}>
-                          <div className="d-flex flex-wrap justify-content-end gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-danger"
-                              onClick={() =>
-                                handleActionClick(row, "ESCALATE_TO_MANAGER")
-                              }
-                            >
-                              Escalate
-                            </button>
-
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-primary"
-                              onClick={() =>
-                                handleActionClick(
-                                  row,
-                                  "REASSIGN_AGENT",
-                                  targetAgentId
-                                )
-                              }
-                              disabled={!targetAgentId}
-                            >
-                              Reassign
-                            </button>
-
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-info"
-                              onClick={() =>
-                                handleActionClick(row, "MARK_IN_PROGRESS")
-                              }
-                            >
-                              Progress
-                            </button>
-
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-success"
-                              onClick={() =>
-                                handleActionClick(row, "MARK_RESOLVED")
-                              }
-                            >
-                              Resolve
-                            </button>
+                            {row.escalationId}
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        ) : null}
+                      </td>
 
-            <div className="mt-3">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={rows.length}
-                pageSize={pageSize}
-                itemsPerPage={pageSize}
-                itemsPerPageOptions={pageSizeOptions}
-                startItem={startItem}
-                endItem={endItem}
-                onPageChange={setCurrentPage}
-                onItemsPerPageChange={(nextPageSize: number) => {
-                  setPageSize(nextPageSize);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-          </>
-        )}
-      </div>
+                      <td>
+                        <span
+                          className={`myn-admin-pill ${getRiskPillClass(
+                            row.riskLevel,
+                          )}`}
+                        >
+                          {row.riskLevel}
+                        </span>
+                      </td>
+
+                      <td style={{ minWidth: 210 }}>
+                        <div className="myn-admin-action-stack">
+                          <button
+                            type="button"
+                            className="myn-admin-action-btn is-pink"
+                            onClick={() =>
+                              handleActionClick(row, "ESCALATE_TO_MANAGER")
+                            }
+                          >
+                            Escalate
+                          </button>
+
+                          <button
+                            type="button"
+                            className="myn-admin-action-btn is-charcoal"
+                            onClick={() =>
+                              handleActionClick(
+                                row,
+                                "REASSIGN_AGENT",
+                                targetAgentId,
+                              )
+                            }
+                            disabled={!targetAgentId}
+                          >
+                            Reassign
+                          </button>
+
+                          <button
+                            type="button"
+                            className="myn-admin-action-btn is-muted"
+                            onClick={() =>
+                              handleActionClick(row, "MARK_IN_PROGRESS")
+                            }
+                          >
+                            Progress
+                          </button>
+
+                          <button
+                            type="button"
+                            className="myn-admin-action-btn is-teal"
+                            onClick={() =>
+                              handleActionClick(row, "MARK_RESOLVED")
+                            }
+                          >
+                            Resolve
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="myn-admin-pagination-wrap">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={rows.length}
+              pageSize={pageSize}
+              itemsPerPage={pageSize}
+              itemsPerPageOptions={pageSizeOptions}
+              startItem={startItem}
+              endItem={endItem}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={(nextPageSize: number) => {
+                setPageSize(nextPageSize);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

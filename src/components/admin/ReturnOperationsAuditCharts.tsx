@@ -8,34 +8,34 @@ type ReturnOperationsAuditChartsProps = {
   summary: ReturnOperationsAuditSummary;
 };
 
-const getSeverityBadgeClass = (severity: ReturnAuditSeverity): string => {
+const getSeverityPillClass = (severity: ReturnAuditSeverity): string => {
   if (severity === "CRITICAL") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (severity === "HIGH") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
   if (severity === "MEDIUM") {
-    return "text-bg-info";
+    return "is-info";
   }
 
-  return "text-bg-success";
+  return "is-success";
 };
 
-const getComplianceBadgeClass = (
+const getCompliancePillClass = (
   status: ReturnAuditComplianceStatus
 ): string => {
   if (status === "NON_COMPLIANT") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (status === "REVIEW_REQUIRED") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
-  return "text-bg-success";
+  return "is-success";
 };
 
 const formatTimestamp = (dateString?: string): string => {
@@ -47,131 +47,153 @@ const formatTimestamp = (dateString?: string): string => {
 const ReturnOperationsAuditCharts = ({
   summary
 }: ReturnOperationsAuditChartsProps) => {
-  const totalRecords = summary.totalAuditRecords || 1; // Prevent division by zero
+  const totalRecords = summary.totalAuditRecords || 1;
 
   const severityRows: Array<{
     label: ReturnAuditSeverity;
     count: number;
-    badgeClass: string;
+    fillClass: string;
   }> = [
-    { label: "LOW", count: summary.lowSeverityEvents, badgeClass: "bg-success" },
-    { label: "MEDIUM", count: summary.mediumSeverityEvents, badgeClass: "bg-info" },
-    { label: "HIGH", count: summary.highSeverityEvents, badgeClass: "bg-warning" },
-    { label: "CRITICAL", count: summary.criticalSeverityEvents, badgeClass: "bg-danger" }
+    { label: "LOW", count: summary.lowSeverityEvents, fillClass: "is-teal" },
+    {
+      label: "MEDIUM",
+      count: summary.mediumSeverityEvents,
+      fillClass: "is-charcoal"
+    },
+    { label: "HIGH", count: summary.highSeverityEvents, fillClass: "is-amber" },
+    {
+      label: "CRITICAL",
+      count: summary.criticalSeverityEvents,
+      fillClass: "is-danger"
+    }
   ];
 
   const complianceRows: Array<{
     label: ReturnAuditComplianceStatus;
     count: number;
-    badgeClass: string;
+    fillClass: string;
   }> = [
-    { label: "COMPLIANT", count: summary.compliantEvents, badgeClass: "bg-success" },
-    { label: "REVIEW_REQUIRED", count: summary.reviewRequiredEvents, badgeClass: "bg-warning" },
-    { label: "NON_COMPLIANT", count: summary.nonCompliantEvents, badgeClass: "bg-danger" }
+    {
+      label: "COMPLIANT",
+      count: summary.compliantEvents,
+      fillClass: "is-teal"
+    },
+    {
+      label: "REVIEW_REQUIRED",
+      count: summary.reviewRequiredEvents,
+      fillClass: "is-amber"
+    },
+    {
+      label: "NON_COMPLIANT",
+      count: summary.nonCompliantEvents,
+      fillClass: "is-danger"
+    }
   ];
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Severity Distribution */}
-      <div className="col-12 col-xl-6">
-        <div className="card border-0 shadow-sm rounded-4 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Severity Distribution</h5>
-            <p className="small text-muted mb-3">
+    <section className="myn-admin-charts-split myn-return-audit-charts">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Severity Distribution</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Operational audit events grouped by severity level.
             </p>
-
-            <div className="row g-2">
-              {severityRows.map((row) => {
-                const percentage = Math.round((row.count / totalRecords) * 100);
-
-                return (
-                  <div className="col-6" key={row.label}>
-                    <div className="border rounded-4 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <div className="d-flex justify-content-between align-items-center">
-                          <span className={`badge ${getSeverityBadgeClass(row.label)}`}>
-                            {row.label}
-                          </span>
-                          <span className="text-muted extra-small">{percentage}%</span>
-                        </div>
-                        <strong className="d-block fs-4 mt-2">{row.count.toLocaleString()}</strong>
-                        <span className="text-muted small">Events</span>
-                      </div>
-
-                      {/* Visual progress bar */}
-                      <div className="progress mt-2" style={{ height: "4px" }}>
-                        <div
-                          className={`progress-bar ${row.badgeClass}`}
-                          role="progressbar"
-                          style={{ width: `${percentage}%` }}
-                          aria-valuenow={percentage}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
+        </div>
+
+        <div className="myn-admin-risk-grid">
+          {severityRows.map((row) => {
+            const percentage = Math.round((row.count / totalRecords) * 100);
+
+            return (
+              <div className="myn-admin-risk-card" key={row.label}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 6
+                  }}
+                >
+                  <span className={`myn-admin-pill ${getSeverityPillClass(row.label)}`}>
+                    {row.label}
+                  </span>
+                  <span className="myn-admin-cell-sub">{percentage}%</span>
+                </div>
+                <strong className="myn-admin-risk-value">
+                  {row.count.toLocaleString()}
+                </strong>
+                <span className="myn-admin-risk-sub">Events</span>
+                <div
+                  className="myn-admin-bar-track myn-admin-score-track"
+                  role="progressbar"
+                  aria-valuenow={percentage}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={`myn-admin-bar-fill ${row.fillClass}`}
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Compliance Status */}
-      <div className="col-12 col-xl-6">
-        <div className="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Compliance Status</h5>
-            <p className="small text-muted mb-3">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Compliance Status</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Audit records grouped by compliance export status.
             </p>
-
-            <div className="row g-2">
-              {complianceRows.map((row) => {
-                const percentage = Math.round((row.count / totalRecords) * 100);
-
-                return (
-                  <div className="col-12 col-md-4" key={row.label}>
-                    <div className="border rounded-4 p-3 bg-light h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <div className="d-flex justify-content-between align-items-center">
-                          <span className={`badge ${getComplianceBadgeClass(row.label)}`}>
-                            {row.label.replace(/_/g, " ")}
-                          </span>
-                        </div>
-                        <strong className="d-block fs-4 mt-2">{row.count.toLocaleString()}</strong>
-                        <span className="text-muted small">Records ({percentage}%)</span>
-                      </div>
-
-                      {/* Visual progress bar */}
-                      <div className="progress mt-2" style={{ height: "4px" }}>
-                        <div
-                          className={`progress-bar ${row.badgeClass}`}
-                          role="progressbar"
-                          style={{ width: `${percentage}%` }}
-                          aria-valuenow={percentage}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="card-footer bg-transparent border-0 px-4 pb-3 pt-0">
-            <span className="small text-muted">
-              <i className="bi bi-clock-history me-1" />
-              Latest audit event: <strong>{formatTimestamp(summary.latestAuditAt)}</strong>
-            </span>
           </div>
         </div>
+
+        <div className="myn-admin-status-3-grid">
+          {complianceRows.map((row) => {
+            const percentage = Math.round((row.count / totalRecords) * 100);
+
+            return (
+              <div className="myn-admin-risk-card" key={row.label}>
+                <span className={`myn-admin-pill ${getCompliancePillClass(row.label)}`}>
+                  {row.label.replace(/_/g, " ")}
+                </span>
+                <strong className="myn-admin-risk-value">
+                  {row.count.toLocaleString()}
+                </strong>
+                <span className="myn-admin-risk-sub">
+                  Records ({percentage}%)
+                </span>
+                <div
+                  className="myn-admin-bar-track myn-admin-score-track"
+                  role="progressbar"
+                  aria-valuenow={percentage}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={`myn-admin-bar-fill ${row.fillClass}`}
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="myn-admin-panel-foot">
+          <span>
+            <i className="bi bi-clock-history" aria-hidden="true" /> Latest
+            audit event:{" "}
+            <strong>{formatTimestamp(summary.latestAuditAt)}</strong>
+          </span>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

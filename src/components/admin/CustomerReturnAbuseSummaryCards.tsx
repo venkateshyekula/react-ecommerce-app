@@ -6,20 +6,22 @@ type CustomerReturnAbuseSummaryCardsProps = {
 };
 
 const CustomerReturnAbuseSummaryCards = ({
-  summary
+  summary,
 }: CustomerReturnAbuseSummaryCardsProps) => {
   const cards = [
     {
       label: "Customers",
       value: summary.totalCustomers,
       iconClassName: "bi bi-people",
-      badgeClassName: "text-bg-primary"
+      bg: "#f5f5f6",
+      color: "#282c3f",
     },
     {
       label: "Returns",
       value: summary.totalReturns,
       iconClassName: "bi bi-arrow-return-left",
-      badgeClassName: "text-bg-info"
+      bg: "#f0f4ff",
+      color: "#282c3f",
     },
     {
       label: "Refund Value",
@@ -27,72 +29,94 @@ const CustomerReturnAbuseSummaryCards = ({
         summary.totalRefundAmount
       ),
       iconClassName: "bi bi-cash-stack",
-      badgeClassName: "text-bg-success"
+      bg: "#e6f7f4",
+      color: "#03a685",
     },
     {
       label: "High Risk",
       value: summary.highRiskCustomers + summary.criticalRiskCustomers,
       iconClassName: "bi bi-shield-exclamation",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Repeated Reasons",
       value: summary.customersWithRepeatedReasons,
       iconClassName: "bi bi-repeat",
-      badgeClassName: "text-bg-warning text-dark"
+      bg: "#fff9eb",
+      color: "#b77900",
     },
     {
       label: "High Refund Value",
       value: summary.customersWithHighRefundValue,
       iconClassName: "bi bi-wallet2",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Failed Pickup Pattern",
       value: summary.customersWithFailedPickupPattern,
       iconClassName: "bi bi-truck",
-      badgeClassName: "text-bg-warning text-dark"
+      bg: "#fff9eb",
+      color: "#b77900",
     },
     {
       label: "Rejected Proofs",
       value: summary.customersWithRejectedProofs,
       iconClassName: "bi bi-card-checklist",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "QC Failures",
       value: summary.customersWithQcFailures,
       iconClassName: "bi bi-clipboard-x",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Critical",
       value: summary.criticalRiskCustomers,
       iconClassName: "bi bi-exclamation-octagon",
-      badgeClassName: "text-bg-danger"
-    }
+      bg: "#fff0f3",
+      color: "#ff3f6c",
+    },
   ];
 
   return (
-    <div className="row g-3 mb-4">
+    <div className="myn-admin-kpi-5-grid" style={{ marginBottom: 16 }}>
       {cards.map((card) => (
-        <div className="col-6 col-md-4 col-xl-2" key={card.label}>
-          <div className="bg-white border rounded-3 p-3 h-100 shadow-sm">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div className="overflow-hidden">
-                <span className="text-muted small d-block text-truncate">
-                  {card.label}
-                </span>
-                <strong className="fs-6 text-dark d-block text-truncate">
-                  {card.value}
-                </strong>
-              </div>
+        <div className="myn-admin-kpi-compact" key={card.label}>
+          <span
+            className="myn-admin-kpi-compact-icon"
+            style={{ background: card.bg, color: card.color }}
+          >
+            <i className={card.iconClassName} aria-hidden="true" />
+          </span>
 
-              <span
-                className={`badge align-slef-start rounded-pill ${card.badgeClassName} p-2 d-inline-flex align-items-center justify-content-center`}
-              >
-                <i className={`${card.iconClassName} fs-6`} />
-              </span>
+          <div style={{ minWidth: 0 }}>
+            <div
+              className="myn-admin-cell-sub"
+              style={{
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {card.label}
+            </div>
+            <div
+              style={{
+                fontSize: 18,
+                fontWeight: 700,
+                color: "#282c3f",
+                lineHeight: 1.25,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {card.value}
             </div>
           </div>
         </div>

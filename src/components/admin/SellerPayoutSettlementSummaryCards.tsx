@@ -5,21 +5,28 @@ type SellerPayoutSettlementSummaryCardsProps = {
   summary: SellerPayoutSettlementSummary;
 };
 
+type KpiItem = {
+  label: string;
+  value: string | number;
+  iconClassName: string;
+  toneClassName: string;
+};
+
 const SellerPayoutSettlementSummaryCards = ({
   summary
 }: SellerPayoutSettlementSummaryCardsProps) => {
-  const cards = [
+  const cards: KpiItem[] = [
     {
       label: "Sellers",
       value: summary.totalSellers,
       iconClassName: "bi bi-shop-window",
-      badgeClassName: "text-bg-primary"
+      toneClassName: "is-charcoal"
     },
     {
       label: "Returns",
       value: summary.totalReturns,
       iconClassName: "bi bi-arrow-return-left",
-      badgeClassName: "text-bg-info"
+      toneClassName: "is-charcoal"
     },
     {
       label: "Refund Amount",
@@ -27,7 +34,7 @@ const SellerPayoutSettlementSummaryCards = ({
         summary.totalRefundAmount
       ),
       iconClassName: "bi bi-cash",
-      badgeClassName: "text-bg-success"
+      toneClassName: "is-teal"
     },
     {
       label: "Seller Liability",
@@ -35,7 +42,7 @@ const SellerPayoutSettlementSummaryCards = ({
         summary.totalSellerLiabilityAmount
       ),
       iconClassName: "bi bi-exclamation-triangle",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       label: "Damage Value",
@@ -43,7 +50,7 @@ const SellerPayoutSettlementSummaryCards = ({
         summary.totalDamagedInventoryValue
       ),
       iconClassName: "bi bi-box-seam",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       label: "Payout Adjustment",
@@ -51,51 +58,54 @@ const SellerPayoutSettlementSummaryCards = ({
         summary.totalPayoutAdjustmentAmount
       ),
       iconClassName: "bi bi-wallet2",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       label: "Pending",
       value: summary.pendingSettlements,
       iconClassName: "bi bi-hourglass-split",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       label: "On Hold",
       value: summary.onHoldSettlements,
       iconClassName: "bi bi-pause-circle",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       label: "Settled",
       value: summary.settledSettlements,
       iconClassName: "bi bi-check-circle",
-      badgeClassName: "text-bg-success"
+      toneClassName: "is-teal"
     },
     {
       label: "High Risk",
       value: summary.highRiskSellers + summary.criticalRiskSellers,
       iconClassName: "bi bi-shield-exclamation",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     }
   ];
 
   return (
-    <div className="row g-3 mb-4">
+    <section className="myn-admin-kpi-5-grid">
       {cards.map((card) => (
-        <div className="col-6 col-sm-4 col-md-3 col-xl-2" key={card.label}>
-          <div className="bg-white border rounded-3 p-3 h-100 shadow-sm d-flex justify-content-between align-items-start gap-2">
-            <div>
-              <span className="text-muted small d-block mb-1">{card.label}</span>
-              <strong className="fs-6 text-dark">{card.value}</strong>
-            </div>
-
-            <span className={`badge align-self-start rounded-pill p-2 ${card.badgeClassName}`}>
-              <i className={`${card.iconClassName} fs-6`} />
-            </span>
+        <div className="myn-admin-kpi-compact" key={card.label}>
+          <div>
+            <span className="myn-admin-cell-sub">{card.label}</span>
+            <strong className="myn-admin-cell-main" style={{ display: "block", marginTop: 4, fontSize: 16 }}>
+              {card.value}
+            </strong>
           </div>
+
+          <span
+            className={`myn-admin-kpi-compact-icon myn-admin-kpi-icon ${card.toneClassName}`}
+            aria-hidden="true"
+          >
+            <i className={card.iconClassName} />
+          </span>
         </div>
       ))}
-    </div>
+    </section>
   );
 };
 

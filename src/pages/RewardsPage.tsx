@@ -2,33 +2,30 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EmptyState from "../components/common/EmptyState";
 import Loader from "../components/common/Loader";
+import RewardExpiryAlertCard from "../components/rewards/RewardExpiryAlertCard";
 import RewardSummaryCard from "../components/rewards/RewardSummaryCard";
 import { useAuth } from "../context/useAuth";
+import { notificationService } from "../services/notificationService";
 import { rewardService } from "../services/rewardService";
 import type { RewardTransaction } from "../types/rewards";
-import RewardExpiryAlertCard from "../components/rewards/RewardExpiryAlertCard";
-import { notificationService } from "../services/notificationService";
 import {
   getExpiredRewardTransactions,
   getExpiringRewardTransactions,
   getRewardExpiryNotificationReferenceId,
-  getRewardExpiryReferenceId
+  getRewardExpiryReferenceId,
 } from "../utils/rewardExpiryUtils";
+import "../styles/accountBenefits.css";
 
-const getRewardBadgeClass = (type: RewardTransaction["type"]): string => {
+const getRewardPillClass = (type: RewardTransaction["type"]): string => {
   switch (type) {
     case "EARNED":
     case "ADJUSTED":
-      return "success";
-
+      return "is-success";
     case "REDEEMED":
-      return "primary";
-
+      return "is-pink";
     case "EXPIRED":
-      return "secondary";
-
     default:
-      return "secondary";
+      return "is-muted";
   }
 };
 
@@ -36,19 +33,14 @@ const getSourceLabel = (source: RewardTransaction["source"]): string => {
   switch (source) {
     case "ORDER":
       return "Order";
-
     case "WALLET":
       return "Wallet";
-
     case "PROMOTION":
       return "Promotion";
-
     case "ADMIN_ADJUSTMENT":
       return "Admin Adjustment";
-
     case "EXPIRY":
       return "Expiry";
-
     default:
       return source;
   }
@@ -101,108 +93,108 @@ const RewardsPage = () => {
   }, [transactions]);
 
   const expiringRewards = useMemo(() => {
-  return getExpiringRewardTransactions(transactions, 7);
-}, [transactions]);
+    return getExpiringRewardTransactions(transactions, 7);
+  }, [transactions]);
 
-const expiredRewards = useMemo(() => {
-  return getExpiredRewardTransactions(transactions);
-}, [transactions]);
+  const expiredRewards = useMemo(() => {
+    return getExpiredRewardTransactions(transactions);
+  }, [transactions]);
 
-useEffect(() => {
-  const createExpiredRewardTransactions = async (): Promise<void> => {
-    if (!currentUser || expiredRewards.length === 0) {
-      return;
-    }
+  useEffect(() => {
+    const createExpiredRewardTransactions = async (): Promise<void> => {
+      if (!currentUser || expiredRewards.length === 0) {
+        return;
+      }
 
-    try {
-      await Promise.all(
-        expiredRewards.map(async (transaction) => {
-          const referenceId = getRewardExpiryReferenceId(transaction);
+      try {
+        await Promise.all(
+          expiredRewards.map(async (transaction) => {
+            const referenceId = getRewardExpiryReferenceId(transaction);
 
-          const existingExpiryTransactions =
-            await rewardService.getTransactionsByUserIdAndReferenceId(
-              currentUser.id,
-              referenceId
-            );
+            const existingExpiryTransactions =
+              await rewardService.getTransactionsByUserIdAndReferenceId(
+                currentUser.id,
+                referenceId
+              );
 
-          if (existingExpiryTransactions.length > 0) {
-            return;
-          }
+            if (existingExpiryTransactions.length > 0) {
+              return;
+            }
 
-          const createdTransaction = await rewardService.createTransaction({
-            transactionId: `RWD-EXP-${Date.now()}`,
-            userId: currentUser.id,
-            type: "EXPIRED",
-            source: "EXPIRY",
-            points: transaction.points,
-            description: `Expired reward points from ${transaction.transactionId}`,
-            createdAt: new Date().toISOString(),
-            referenceId,
-            orderId: transaction.orderId
-          });
+            const createdTransaction = await rewardService.createTransaction({
+              transactionId: `RWD-EXP-${Date.now()}`,
+              userId: currentUser.id,
+              type: "EXPIRED",
+              source: "EXPIRY",
+              points: transaction.points,
+              description: `Expired reward points from ${transaction.transactionId}`,
+              createdAt: new Date().toISOString(),
+              referenceId,
+              orderId: transaction.orderId,
+            });
 
-          setTransactions((previousTransactions) => [
-            createdTransaction,
-            ...previousTransactions
-          ]);
-        })
-      );
-    } catch {
-      // Do not block rewards page if expiry automation fails.
-    }
-  };
+            setTransactions((previousTransactions) => [
+              createdTransaction,
+              ...previousTransactions,
+            ]);
+          })
+        );
+      } catch {
+        // Do not block rewards page if expiry automation fails.
+      }
+    };
 
-  void createExpiredRewardTransactions();
-}, [currentUser, expiredRewards]);
+    void createExpiredRewardTransactions();
+  }, [currentUser, expiredRewards]);
 
-useEffect(() => {
-  const createRewardExpiryNotifications = async (): Promise<void> => {
-    if (!currentUser || expiringRewards.length === 0) {
-      return;
-    }
+  useEffect(() => {
+    const createRewardExpiryNotifications = async (): Promise<void> => {
+      if (!currentUser || expiringRewards.length === 0) {
+        return;
+      }
 
-    try {
-      await Promise.all(
-        expiringRewards.map(async ({ transaction, daysLeft }) => {
-          const referenceId =
-            getRewardExpiryNotificationReferenceId(transaction);
+      try {
+        await Promise.all(
+          expiringRewards.map(async ({ transaction, daysLeft }) => {
+            const referenceId =
+              getRewardExpiryNotificationReferenceId(transaction);
 
-          const existingNotifications =
-            await notificationService.getNotificationsByUserIdAndReferenceId(
-              currentUser.id,
-              referenceId
-            );
+            const existingNotifications =
+              await notificationService.getNotificationsByUserIdAndReferenceId(
+                currentUser.id,
+                referenceId
+              );
 
-          if (existingNotifications.length > 0) {
-            return;
-          }
+            if (existingNotifications.length > 0) {
+              return;
+            }
 
-          await notificationService.createNotification({
-            userId: currentUser.id,
-            title: "Reward points expiring soon",
-            message:
-              daysLeft === 0
-                ? `${transaction.points} reward points expire today.`
-                : `${transaction.points} reward points expire in ${daysLeft} day${
-                    daysLeft > 1 ? "s" : ""
-                  }.`,
-            type: "WARNING",
-            referenceId
-          });
-        })
-      );
-    } catch {
-      // Do not block rewards page if notification creation fails.
-    }
-  };
+            await notificationService.createNotification({
+              userId: currentUser.id,
+              title: "Reward points expiring soon",
+              message:
+                daysLeft === 0
+                  ? `${transaction.points} reward points expire today.`
+                  : `${transaction.points} reward points expire in ${daysLeft} day${
+                      daysLeft > 1 ? "s" : ""
+                    }.`,
+              type: "WARNING",
+              referenceId,
+            });
+          })
+        );
+      } catch {
+        // Do not block rewards page if notification creation fails.
+      }
+    };
 
-  void createRewardExpiryNotifications();
-}, [currentUser, expiringRewards]);
+    void createRewardExpiryNotifications();
+  }, [currentUser, expiringRewards]);
 
   if (isLoading) {
     return (
-      <main className="rewards-page bg-light shopease-brand-page">
-        <div className="container-fluid py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading rewards..." />
         </div>
       </main>
@@ -214,40 +206,40 @@ useEffect(() => {
   }
 
   return (
-    <main className="rewards-page bg-light shopease-brand-page">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">My Rewards</h1>
-              <p className="text-muted mb-0">
-                Track reward points earned from orders and promotions.
-              </p>
-            </div>
+    <main className="myn-page">
+      <div className="myn-container">
+        <header className="myn-page-header">
+          <div>
+            <h1 className="myn-page-title">Reward Summary</h1>
+            <p className="myn-page-subtitle">
+              Track reward points earned from orders and promotions.
+            </p>
+          </div>
 
-            <Link to="/wallet" className="btn btn-outline-primary">
-              <i className="bi bi-wallet2 me-2" />
+          <div className="myn-header-actions">
+            <Link to="/wallet" className="myn-btn-outline">
+              <i className="bi bi-wallet2" aria-hidden="true" />
               View Wallet
             </Link>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <section className="container-fluid py-4">
         {errorMessage ? (
-          <div className="alert alert-danger" role="alert">
+          <div className="myn-alert-error" role="alert">
             {errorMessage}
           </div>
         ) : null}
 
         <RewardSummaryCard transactions={transactions} />
 
-        <RewardExpiryAlertCard expiringRewards={expiringRewards} />
+        <div className="myn-mt-20">
+          <RewardExpiryAlertCard expiringRewards={expiringRewards} />
+        </div>
 
-        <div className="card border mt-4">
-          <div className="card-header bg-white">
-            <h5 className="fw-bold mb-1">Reward Ledger</h5>
-            <p className="text-muted small mb-0">
+        <section className="myn-panel">
+          <div className="myn-panel-header">
+            <h2 className="myn-panel-title">Reward Ledger</h2>
+            <p className="myn-panel-subtitle">
               All earned, redeemed and expired reward point transactions.
             </p>
           </div>
@@ -259,64 +251,78 @@ useEffect(() => {
               iconClassName="bi bi-stars"
             />
           ) : (
-            <div className="list-group list-group-flush">
-              {latestTransactions.map((transaction) => (
-                <div
-                  className="list-group-item d-flex flex-column flex-md-row justify-content-between gap-3"
-                  key={transaction.id}
-                >
-                  <div>
-                    <strong>{transaction.description}</strong>
+            <div className="myn-ledger-list">
+              {latestTransactions.map((transaction) => {
+                const isPositive =
+                  transaction.type === "EARNED" ||
+                  transaction.type === "ADJUSTED";
 
-                    <p className="text-muted small mb-0">
-                      {getSourceLabel(transaction.source)} •{" "}
-                      {new Date(transaction.createdAt).toLocaleString("en-IN")}
-                    </p>
+                return (
+                  <div className="myn-ledger-row" key={transaction.id}>
+                    <div className="myn-ledger-left">
+                      <span
+                        className={`myn-ledger-icon ${
+                          isPositive ? "is-earned" : "is-redeemed"
+                        }`}
+                      >
+                        <i className="bi bi-stars" />
+                      </span>
 
-                    {transaction.orderId ? (
-                      <p className="text-muted small mb-0">
-                        Order: {transaction.orderId}
+                      <div>
+                        <p className="myn-ledger-title">
+                          {transaction.description}
+                        </p>
+                        <p className="myn-ledger-meta">
+                          {getSourceLabel(transaction.source)} •{" "}
+                          {new Date(transaction.createdAt).toLocaleString(
+                            "en-IN"
+                          )}
+                        </p>
+                        {transaction.orderId ? (
+                          <p className="myn-ledger-meta">
+                            Order: {transaction.orderId}
+                          </p>
+                        ) : null}
+                        {transaction.expiresAt ? (
+                          <p className="myn-ledger-meta">
+                            Expires:{" "}
+                            {new Date(transaction.expiresAt).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="myn-ledger-right">
+                      <span
+                        className={`myn-pill ${getRewardPillClass(
+                          transaction.type
+                        )}`}
+                      >
+                        {transaction.type}
+                      </span>
+
+                      <p
+                        className={`myn-ledger-amount ${
+                          isPositive ? "is-positive" : "is-negative"
+                        }`}
+                      >
+                        {isPositive ? "+" : "-"} {transaction.points} pts
                       </p>
-                    ) : null}
-
-                    {transaction.expiresAt ? (
-                      <p className="text-muted small mb-0">
-                        Expires:{" "}
-                        {new Date(transaction.expiresAt).toLocaleDateString(
-                          "en-IN",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric"
-                          }
-                        )}
-                      </p>
-                    ) : null}
+                    </div>
                   </div>
-
-                  <div className="text-md-end">
-                    <span
-                      className={`badge bg-${getRewardBadgeClass(
-                        transaction.type
-                      )}`}
-                    >
-                      {transaction.type}
-                    </span>
-
-                    <h6 className="fw-bold mt-2 mb-0">
-                      {transaction.type === "EARNED" ||
-                      transaction.type === "ADJUSTED"
-                        ? "+"
-                        : "-"}{" "}
-                      {transaction.points} pts
-                    </h6>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 };

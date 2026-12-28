@@ -4,7 +4,7 @@ import EmptyState from "../components/common/EmptyState";
 import Loader from "../components/common/Loader";
 import AddressFormModal from "../components/profile/AddressFormModal";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { addressService } from "../services/addressService";
 import type {
   CreateAddressPayload,
@@ -15,7 +15,7 @@ import { confirmDelete } from "../utils/deleteConfirmationUtils";
 
 const AddressBookPage = () => {
   const { currentUser } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<SavedAddress | null>(

@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import Button from "../components/common/Button";
 import Loader from "../components/common/Loader";
 import OrderDeliveryPromiseCard from "../components/orders/OrderDeliveryPromiseCard";
 import OrderFulfillmentTimeline from "../components/orders/OrderFulfillmentTimeline";
 import OrderRefundStatusCard from "../components/orders/OrderRefundStatusCard";
 import OrderRewardRedemptionCard from "../components/orders/OrderRewardRedemptionCard";
 import OrderWalletPaymentCard from "../components/orders/OrderWalletPaymentCard";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { orderService } from "../services/orderService";
 import { refundService } from "../services/refundService";
 import { rewardService } from "../services/rewardService";
@@ -19,22 +18,23 @@ import {
   calculateEarnedRewardPoints,
   getRewardExpiryDate,
 } from "../utils/rewardUtils";
+import "../styles/accountBenefits.css";
 
-const getLocalOrderStatusBadgeClass = (status: string): string => {
+const getLocalOrderStatusPillClass = (status: string): string => {
   if (status === "Order Placed") {
-    return "bg-primary-subtle text-primary border border-primary-subtle px-3 py-2";
+    return "is-info";
   }
 
   if (status === "Cancelled" || status === "Order Cancelled") {
-    return "bg-danger-subtle text-danger border border-danger-subtle px-3 py-2";
+    return "is-pink";
   }
 
-  return "bg-success-subtle text-success border border-success-subtle px-3 py-2";
+  return "is-success";
 };
 
 const OrderSuccessPage = () => {
   const { orderId } = useParams<{ orderId: string }>();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -71,7 +71,7 @@ const OrderSuccessPage = () => {
 
           const points = calculateEarnedRewardPoints(
             orderDetails.totalAmount,
-            activeRule,
+            activeRule
           );
 
           if (points > 0 && activeRule) {
@@ -101,13 +101,13 @@ const OrderSuccessPage = () => {
           showToast(
             "Warning",
             "Order placed successfully, but reward points could not be processed right now.",
-            "warning",
+            "warning"
           );
         }
 
         try {
           const refundRecords = await refundService.getRefundsByOrderId(
-            orderDetails.orderId,
+            orderDetails.orderId
           );
 
           setRefunds(refundRecords);
@@ -117,7 +117,7 @@ const OrderSuccessPage = () => {
         }
       } catch {
         setErrorMessage(
-          "Unable to load order details. Please make sure JSON Server is running.",
+          "Unable to load order details. Please make sure JSON Server is running."
         );
       } finally {
         setIsLoading(false);
@@ -131,7 +131,7 @@ const OrderSuccessPage = () => {
     if (!order) return;
 
     const confirmCancel = window.confirm(
-      "Are you sure you want to cancel this order? This action cannot be undone.",
+      "Are you sure you want to cancel this order? This action cannot be undone."
     );
 
     if (!confirmCancel) return;
@@ -142,13 +142,13 @@ const OrderSuccessPage = () => {
 
       const updatedOrder = await orderService.cancelOrder(
         order.id,
-        "Cancelled by customer from order confirmation screen.",
+        "Cancelled by customer from order confirmation screen."
       );
 
       setOrder(updatedOrder);
 
       const updatedRefunds = await refundService.getRefundsByOrderId(
-        updatedOrder.orderId,
+        updatedOrder.orderId
       );
 
       setRefunds(updatedRefunds);
@@ -168,8 +168,8 @@ const OrderSuccessPage = () => {
 
   if (isLoading) {
     return (
-      <main className="order-success-page bg-light shopease-brand-page">
-        <div className="container-fluid py-3">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading order confirmation..." />
         </div>
       </main>
@@ -178,13 +178,16 @@ const OrderSuccessPage = () => {
 
   if (errorMessage || !order) {
     return (
-      <main className="order-success-page bg-light shopease-brand-page">
-        <div className="container-fluid py-3">
-          {
-            <Link to="/products" className="btn btn-primary">
-              Continue Shopping
-            </Link>
-          }
+      <main className="myn-page">
+        <div className="myn-container">
+          {errorMessage ? (
+            <div className="myn-alert-error" role="alert">
+              {errorMessage}
+            </div>
+          ) : null}
+          <Link to="/products" className="myn-btn-primary">
+            Continue Shopping
+          </Link>
         </div>
       </main>
     );
@@ -201,203 +204,169 @@ const OrderSuccessPage = () => {
     currentStatusStr === "Cancelled" || currentStatusStr === "Order Cancelled";
 
   return (
-    <main className="order-success-page bg-light shopease-brand-page">
-      <section className="container-fluid py-3">
-        <div className="row justify-content-center">
-          <div className="col-xl">
-            {cancelError ? (
-              <div className="alert alert-danger mb-4 rounded-4" role="alert">
-                <i className="bi bi-exclamation-triangle-fill me-2" />
-                {cancelError}
-              </div>
-            ) : null}
+    <main className="myn-page">
+      <div className="myn-container">
+        {cancelError ? (
+          <div className="myn-alert-error" role="alert">
+            <i className="bi bi-exclamation-triangle-fill me-2" />
+            {cancelError}
+          </div>
+        ) : null}
 
-            <div className="order-success-card bg-white rounded-4 p-4 text-center mb-4 shopease-brand-card">
-              <div
-                className={`success-icon mx-auto mb-3 ${
-                  isCancelled ? "bg-danger-subtle text-danger" : ""
-                }`}
+        <div className="myn-os-card">
+          <div className="myn-os-hero">
+            <div
+              className={`myn-os-icon ${isCancelled ? "is-cancelled" : ""}`}
+              aria-hidden="true"
+            >
+              <i className={`bi ${isCancelled ? "bi-x-lg" : "bi-check-lg"}`} />
+            </div>
+
+            <h1 className="myn-os-title">
+              {isCancelled ? "Order Cancelled" : "Order Placed Successfully!"}
+            </h1>
+
+            <p className="myn-os-subtitle">
+              {isCancelled
+                ? "This package pipeline sequence was completely cancelled. Distribution steps are terminated."
+                : "Thank you for shopping with ShopEase. Your order has been created and tracking has started."}
+            </p>
+          </div>
+
+          <div className="myn-os-stack">
+            <OrderDeliveryPromiseCard deliveryPromise={order.deliveryPromise} />
+            <OrderRewardRedemptionCard
+              rewardRedemption={order.rewardRedemption}
+            />
+            <OrderWalletPaymentCard walletRedemption={order.walletRedemption} />
+            <OrderFulfillmentTimeline
+              fulfillmentStatus={getFallbackFulfillmentStatus(
+                order.orderStatus,
+                order.fulfillmentStatus
+              )}
+              orderStatus={order.orderStatus}
+              events={order.trackingEvents}
+            />
+            <OrderRefundStatusCard refunds={refunds} />
+          </div>
+
+          <div className="myn-os-summary-grid">
+            <div>
+              <p className="myn-os-summary-label">Order ID</p>
+              <p className="myn-os-summary-value">{order.orderId}</p>
+            </div>
+
+            <div>
+              <p className="myn-os-summary-label">Order Date</p>
+              <p className="myn-os-summary-value">{formattedDate}</p>
+            </div>
+
+            <div>
+              <p className="myn-os-summary-label">Total Amount</p>
+              <p className="myn-os-summary-value">
+                {formatCurrency(order.totalAmount)}
+              </p>
+            </div>
+
+            <div>
+              <p className="myn-os-summary-label">Payment Method</p>
+              <p className="myn-os-summary-value">{order.paymentMethod}</p>
+            </div>
+
+            <div>
+              <p className="myn-os-summary-label">Order Status</p>
+              <span
+                className={`myn-pill ${getLocalOrderStatusPillClass(
+                  currentStatusStr
+                )}`}
               >
-                <i
-                  className={`bi ${isCancelled ? "bi-x-lg" : "bi-check-lg"}`}
-                />
-              </div>
+                {order.orderStatus}
+              </span>
+            </div>
 
-              <h1 className="fw-bold mb-2">
-                {isCancelled ? "Order Cancelled" : "Order Placed Successfully!"}
-              </h1>
-
-              <p className="text-muted mb-4">
-                {isCancelled
-                  ? "This package pipeline sequence was completely cancelled. Distribution steps are terminated."
-                  : "Thank you for shopping with ShopEase. Your order has been created and tracking has started."}
+            <div>
+              <p className="myn-os-summary-label">Items</p>
+              <p className="myn-os-summary-value">
+                {order.items.length} item{order.items.length > 1 ? "s" : ""}
               </p>
-
-              <div className="mb-4">
-                <OrderDeliveryPromiseCard
-                  deliveryPromise={order.deliveryPromise}
-                />
-              </div>
-
-              <div className="mb-4">
-                <OrderRewardRedemptionCard
-                  rewardRedemption={order.rewardRedemption}
-                />
-              </div>
-
-              <div className="mb-4">
-                <OrderWalletPaymentCard
-                  walletRedemption={order.walletRedemption}
-                />
-              </div>
-
-              <div className="mb-4">
-                <OrderFulfillmentTimeline
-                  fulfillmentStatus={getFallbackFulfillmentStatus(
-                    order.orderStatus,
-                    order.fulfillmentStatus,
-                  )}
-                  orderStatus={order.orderStatus}
-                  events={order.trackingEvents}
-                />
-              </div>
-
-              <div className="mb-4">
-                <OrderRefundStatusCard refunds={refunds} />
-              </div>
-
-              <div className="order-success-summary bg-light rounded-4 p-4 mb-4">
-                <div className="row g-3 text-start">
-                  <div className="col-md-4">
-                    <p className="small text-muted mb-1">Order ID</p>
-                    <h6 className="fw-bold mb-0">{order.orderId}</h6>
-                  </div>
-
-                  <div className="col-md-4">
-                    <p className="small text-muted mb-1">Order Date</p>
-                    <h6 className="fw-bold mb-0">{formattedDate}</h6>
-                  </div>
-
-                  <div className="col-md-4">
-                    <p className="small text-muted mb-1">Total Amount</p>
-                    <h6 className="fw-bold mb-0">
-                      {formatCurrency(order.totalAmount)}
-                    </h6>
-                  </div>
-
-                  <div className="col-md-4">
-                    <p className="small text-muted mb-1">Payment Method</p>
-                    <h6 className="fw-bold mb-0">{order.paymentMethod}</h6>
-                  </div>
-
-                  <div className="col-md-4">
-                    <p className="small text-muted mb-1">Order Status</p>
-                    <span
-                      className={`badge ${getLocalOrderStatusBadgeClass(
-                        currentStatusStr,
-                      )}`}
-                    >
-                      {order.orderStatus}
-                    </span>
-                  </div>
-
-                  <div className="col-md-4">
-                    <p className="small text-muted mb-1">Items</p>
-                    <h6 className="fw-bold mb-0">
-                      {order.items.length} item
-                      {order.items.length > 1 ? "s" : ""}
-                    </h6>
-                  </div>
-                </div>
-              </div>
-
-              <hr className="my-4" />
-
-              <h5 className="fw-bold mb-3">Ordered Items</h5>
-
-              <div className="order-items-list">
-                {order.items.map((item) => (
-                  <div
-                    key={`${order.orderId}-${item.productId}`}
-                    className="order-item-row d-flex align-items-center gap-3 mb-3"
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="rounded-3 border object-fit-cover"
-                      style={{ width: "75px", height: "75px" }}
-                    />
-
-                    <div className="flex-grow-1">
-                      <h6 className="fw-semibold mb-1">{item.name}</h6>
-                      <p className="text-muted small mb-1">{item.brand}</p>
-
-                      {item.selectedSize ? (
-                        <span className="order-size-badge">
-                          Size: {item.selectedSize}
-                        </span>
-                      ) : null}
-
-                      <p className="small mb-0 mt-1">
-                        {formatCurrency(item.price)} × {item.quantity}
-                      </p>
-                    </div>
-
-                    <div className="fw-bold">
-                      {formatCurrency(item.subtotal)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <hr className="my-4" />
-
-              <h5 className="fw-bold mb-3">Delivery Address</h5>
-
-              <p className="text-muted mb-0">
-                {order.deliveryAddress.fullName}, {order.deliveryAddress.mobile}
-                <br />
-                {order.deliveryAddress.addressLine},{" "}
-                {order.deliveryAddress.city}, {order.deliveryAddress.state} -{" "}
-                {order.deliveryAddress.pincode}
-              </p>
-
-              <hr className="my-4" />
-
-              <div className="d-flex flex-column flex-sm-row justify-content-center gap-3">
-                <Link to="/orders" className="btn btn-primary px-4">
-                  <i className="bi bi-receipt me-2" />
-                  View My Orders
-                </Link>
-
-                <Link
-                  to={`/invoice/${orderId}`}
-                  className="btn btn-outline-primary"
-                >
-                  <i className="bi bi-receipt me-2" />
-                  View Invoice
-                </Link>
-
-                <Link to="/products" className="btn btn-outline-primary px-4">
-                  Continue Shopping
-                </Link>
-
-                {isEligibleForCancellation ? (
-                  <Button
-                    variant="outline-danger"
-                    className="px-4"
-                    isLoading={isCancelling}
-                    onClick={handleCancelOrder}
-                  >
-                    <i className="bi bi-x-circle me-2" />
-                    Cancel Order
-                  </Button>
-                ) : null}
-              </div>
             </div>
           </div>
+
+          <h2 className="myn-os-section-title">Ordered Items</h2>
+
+          <div className="myn-os-items">
+            {order.items.map((item) => (
+              <div
+                key={`${order.orderId}-${item.productId}`}
+                className="myn-os-item"
+              >
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="myn-os-item-img"
+                />
+
+                <div className="myn-os-item-info">
+                  <p className="myn-os-item-brand">{item.brand}</p>
+                  <p className="myn-os-item-name">{item.name}</p>
+
+                  {item.selectedSize ? (
+                    <span className="myn-pill is-muted">
+                      Size: {item.selectedSize}
+                    </span>
+                  ) : null}
+
+                  <p className="myn-os-item-meta">
+                    {formatCurrency(item.price)} × {item.quantity}
+                  </p>
+                </div>
+
+                <div className="myn-os-item-price">
+                  {formatCurrency(item.subtotal)}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <h2 className="myn-os-section-title">Delivery Address</h2>
+
+          <p className="myn-os-address">
+            <strong>{order.deliveryAddress.fullName}</strong> ·{" "}
+            {order.deliveryAddress.mobile}
+            <br />
+            {order.deliveryAddress.addressLine}, {order.deliveryAddress.city},{" "}
+            {order.deliveryAddress.state} - {order.deliveryAddress.pincode}
+          </p>
+
+          <div className="myn-os-actions">
+            <Link to="/orders" className="myn-btn-primary">
+              <i className="bi bi-receipt" aria-hidden="true" />
+              View My Orders
+            </Link>
+
+            <Link to={`/invoice/${orderId}`} className="myn-btn-outline">
+              <i className="bi bi-file-earmark-text" aria-hidden="true" />
+              View Invoice
+            </Link>
+
+            <Link to="/products" className="myn-btn-outline">
+              Continue Shopping
+            </Link>
+
+            {isEligibleForCancellation ? (
+              <button
+                type="button"
+                className="myn-btn-danger-outline"
+                disabled={isCancelling}
+                onClick={() => void handleCancelOrder()}
+              >
+                <i className="bi bi-x-circle" aria-hidden="true" />
+                {isCancelling ? "Cancelling..." : "Cancel Order"}
+              </button>
+            ) : null}
+          </div>
         </div>
-      </section>
+      </div>
     </main>
   );
 };

@@ -26,119 +26,158 @@ const ReturnFraudDistributionCharts: React.FC<
     {
       label: "Low",
       value: summary?.lowRiskPatterns ?? 0,
-      colorClass: "bg-success",
+      fillClass: "is-teal",
     },
     {
       label: "Medium",
       value: summary?.mediumRiskPatterns ?? 0,
-      colorClass: "bg-info",
+      fillClass: "is-charcoal",
     },
     {
       label: "High",
       value: summary?.highRiskPatterns ?? 0,
-      // Custom style fallback in case bg-orange isn't in main CSS bundle
-      colorClass: "bg-warning text-dark",
+      fillClass: "is-amber",
     },
     {
       label: "Critical",
       value: summary?.criticalRiskPatterns ?? 0,
-      colorClass: "bg-danger",
+      fillClass: "is-danger",
     },
   ];
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Fraud Risk Distribution Bar Chart */}
-      <div className="col-lg-7">
-        <div className="card border-0 shadow-sm h-100">
-          <div className="card-body">
-            <h5 className="fw-bold mb-3">Fraud Risk Distribution</h5>
+    <div className="myn-admin-charts-split" style={{ marginBottom: 16 }}>
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <h3 className="myn-admin-panel-title">Fraud Risk Distribution</h3>
+        </div>
 
-            <div className="d-flex flex-column gap-3">
-              {distribution.map((item) => {
-                const percent = getPercent(item.value, totalFlagged);
+        <div style={{ padding: 16 }}>
+          <div className="myn-admin-bar-list">
+            {distribution.map((item) => {
+              const percent = getPercent(item.value, totalFlagged);
 
-                return (
-                  <div key={item.label}>
-                    <div className="d-flex justify-content-between mb-1">
-                      <span className="fw-semibold">{item.label}</span>
-                      <span className="text-muted">
-                        {item.value} ({percent}%)
-                      </span>
-                    </div>
-
-                    <div
-                      className="progress"
-                      role="progressbar"
-                      aria-label={`${item.label} fraud risk`}
-                      aria-valuenow={percent}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      style={{ height: "10px" }}
-                    >
-                      <div
-                        className={`progress-bar ${item.colorClass}`}
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
+              return (
+                <div key={item.label}>
+                  <div className="myn-admin-bar-head">
+                    <span className="myn-admin-bar-label">{item.label}</span>
+                    <span className="myn-admin-bar-meta">
+                      {item.value} ({percent}%)
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+
+                  <div
+                    className="myn-admin-bar-track"
+                    role="progressbar"
+                    aria-label={`${item.label} fraud risk`}
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className={`myn-admin-bar-fill ${item.fillClass}`}
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Top Fraud Pattern Highlight Card */}
-      <div className="col-lg-5">
-        <div className="card border-0 shadow-sm h-100">
-          <div className="card-body">
-            <h5 className="fw-bold mb-3">Top Fraud Pattern</h5>
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <h3 className="myn-admin-panel-title">Top Fraud Pattern</h3>
+        </div>
 
-            {topPattern ? (
-              <>
-                <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-                  <div className="text-truncate">
-                    <h5 className="fw-bold mb-1 text-truncate">
-                      {topPattern.customerName}
-                    </h5>
-                    <p className="text-muted mb-0 small text-truncate">
-                      {topPattern.customerEmail || topPattern.customerId}
-                    </p>
-                  </div>
-
+        <div style={{ padding: 16 }}>
+          {topPattern ? (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 16,
+                  marginBottom: 16,
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
                   <div
-                    className="rounded-circle d-flex flex-column justify-content-center align-items-center text-white bg-danger shadow-sm"
                     style={{
-                      width: "80px",
-                      height: "80px",
-                      minWidth: "80px",
+                      fontSize: 16,
+                      fontWeight: 700,
+                      color: "#282c3f",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
                     }}
                   >
-                    <strong className="fs-4 lh-1">{topPattern.fraudScore}</strong>
-                    <small style={{ fontSize: "0.7rem" }}>SCORE</small>
+                    {topPattern.customerName}
+                  </div>
+                  <div
+                    className="myn-admin-cell-sub"
+                    style={{
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {topPattern.customerEmail || topPattern.customerId}
                   </div>
                 </div>
 
-                <div className="border-top pt-2 mt-2">
-                  <span className="fw-semibold small text-muted d-block mb-2">
-                    Top Risk Signals:
+                <div
+                  style={{
+                    width: 72,
+                    height: 72,
+                    minWidth: 72,
+                    borderRadius: "50%",
+                    background: "#ff3f6c",
+                    color: "#ffffff",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <strong style={{ fontSize: 22, lineHeight: 1 }}>
+                    {topPattern.fraudScore}
+                  </strong>
+                  <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.04em" }}>
+                    SCORE
                   </span>
-                  <ul className="mb-0 ps-3">
-                    {topPattern.riskReasons.slice(0, 4).map((reason, idx) => (
-                      <li key={`${reason}-${idx}`} className="text-muted small mb-1">
-                        {reason}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-              </>
-            ) : (
-              <div className="d-flex h-75 align-items-center justify-content-center">
-                <p className="text-muted mb-0">No fraud pattern data available.</p>
               </div>
-            )}
-          </div>
+
+              <div
+                style={{
+                  borderTop: "1px solid #eaeaec",
+                  paddingTop: 12,
+                }}
+              >
+                <div
+                  className="myn-admin-label"
+                  style={{ marginBottom: 8 }}
+                >
+                  Top Risk Signals
+                </div>
+                <ul className="myn-admin-reason-list" style={{ marginBottom: 0 }}>
+                  {topPattern.riskReasons.slice(0, 4).map((reason, idx) => (
+                    <li key={`${reason}-${idx}`}>{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          ) : (
+            <div
+              className="myn-admin-empty-cell"
+              style={{ padding: "36px 16px" }}
+            >
+              No fraud pattern data available.
+            </div>
+          )}
         </div>
       </div>
     </div>

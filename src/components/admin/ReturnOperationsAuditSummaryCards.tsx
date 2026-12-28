@@ -13,92 +13,96 @@ const ReturnOperationsAuditSummaryCards = ({
       label: "Audit Records",
       value: summary.totalAuditRecords,
       iconClassName: "bi bi-journal-text",
-      badgeClassName: "text-bg-primary"
+      toneClassName: "is-charcoal"
     },
     {
       id: "return-events",
       label: "Return Events",
       value: summary.returnRequestEvents,
       iconClassName: "bi bi-arrow-return-left",
-      badgeClassName: "text-bg-info"
+      toneClassName: "is-charcoal"
     },
     {
       id: "refund-events",
       label: "Refund Events",
       value: summary.refundEvents,
       iconClassName: "bi bi-cash-stack",
-      badgeClassName: "text-bg-success"
+      toneClassName: "is-teal"
     },
     {
       id: "proof-events",
       label: "Proof Events",
       value: summary.pickupProofEvents + summary.deliveryProofEvents,
       iconClassName: "bi bi-card-checklist",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       id: "seller-disputes",
       label: "Seller Disputes",
       value: summary.sellerDisputeEvents,
       iconClassName: "bi bi-shield-exclamation",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       id: "automation-events",
       label: "Automation Events",
       value: summary.automationRuleEvents,
       iconClassName: "bi bi-sliders",
-      badgeClassName: "text-bg-primary"
+      toneClassName: "is-charcoal"
     },
     {
       id: "high-severity",
       label: "High Severity",
       value: summary.highSeverityEvents + summary.criticalSeverityEvents,
       iconClassName: "bi bi-exclamation-triangle",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       id: "review-required",
       label: "Review Required",
       value: summary.reviewRequiredEvents,
       iconClassName: "bi bi-eye",
-      badgeClassName: "text-bg-warning text-dark"
+      toneClassName: "is-amber"
     },
     {
       id: "non-compliant",
       label: "Non-Compliant",
       value: summary.nonCompliantEvents,
       iconClassName: "bi bi-x-octagon",
-      badgeClassName: "text-bg-danger"
+      toneClassName: "is-pink"
     },
     {
       id: "exportable-records",
       label: "Exportable",
       value: summary.exportableRecords,
       iconClassName: "bi bi-download",
-      badgeClassName: "text-bg-success"
+      toneClassName: "is-teal"
     }
   ];
 
   return (
-    <div className="row g-3 mb-4">
+    <section className="myn-admin-kpi-5-grid">
       {cards.map((card) => (
-        <div className="col-6 col-md-4 col-xl-2" key={card.id}>
-          <div className="bg-white border rounded-4 p-3 h-100 shadow-sm">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <span className="text-muted small d-block mb-1">{card.label}</span>
-                <strong className="fs-6">{card.value.toLocaleString()}</strong>
-              </div>
-
-              <span className={`badge rounded-pill ${card.badgeClassName} p-2 d-inline-flex align-items-center justify-content-center`}>
-                <i className={card.iconClassName} />
-              </span>
-            </div>
+        <div className="myn-admin-kpi-compact" key={card.id}>
+          <div style={{ minWidth: 0 }}>
+            <span className="myn-admin-cell-sub">{card.label}</span>
+            <strong
+              className="myn-admin-cell-main"
+              style={{ display: "block", marginTop: 4, fontSize: 16 }}
+            >
+              {card.value.toLocaleString()}
+            </strong>
           </div>
+
+          <span
+            className={`myn-admin-kpi-compact-icon myn-admin-kpi-icon ${card.toneClassName}`}
+            aria-hidden="true"
+          >
+            <i className={card.iconClassName} />
+          </span>
         </div>
       ))}
-    </div>
+    </section>
   );
 };
 

@@ -10,75 +10,72 @@ const AgentMobileSummaryCards = ({ summary }: AgentMobileSummaryCardsProps) => {
       label: "Tasks",
       value: summary.totalTasks,
       iconClassName: "bi bi-list-task",
-      badgeClassName: "text-bg-primary"
+      iconTone: "is-pink",
     },
     {
       label: "Assigned",
       value: summary.assignedTasks,
       iconClassName: "bi bi-person-check",
-      badgeClassName: "text-bg-info"
+      iconTone: "is-info",
     },
     {
       label: "In Progress",
       value: summary.inProgressTasks,
       iconClassName: "bi bi-arrow-repeat",
-      badgeClassName: "text-bg-warning text-dark"
+      iconTone: "is-warning",
     },
     {
       label: "Reached",
       value: summary.reachedLocationTasks,
       iconClassName: "bi bi-geo-alt",
-      badgeClassName: "text-bg-primary"
+      iconTone: "is-pink",
     },
     {
       label: "Completed",
       value: summary.completedTasks,
       iconClassName: "bi bi-check-circle",
-      badgeClassName: "text-bg-success"
+      iconTone: "is-success",
     },
     {
       label: "Failed",
       value: summary.failedTasks,
       iconClassName: "bi bi-x-circle",
-      badgeClassName: "text-bg-danger"
+      iconTone: "is-danger",
     },
     {
       label: "Proof Pending",
       value: summary.proofPendingTasks,
       iconClassName: "bi bi-camera",
-      badgeClassName: "text-bg-warning text-dark"
+      iconTone: "is-warning",
     },
     {
       label: "High Priority",
       value: summary.highPriorityTasks + summary.criticalPriorityTasks,
-      subValue: summary.criticalPriorityTasks > 0 ? `${summary.criticalPriorityTasks} Critical` : undefined,
+      subValue:
+        summary.criticalPriorityTasks > 0
+          ? `${summary.criticalPriorityTasks} Critical`
+          : undefined,
       iconClassName: "bi bi-exclamation-triangle",
-      badgeClassName: "text-bg-danger"
-    }
+      iconTone: "is-danger",
+    },
   ];
 
   return (
-    <div className="row g-2 mb-3">
+    <div className="myn-agent-kpi-4-grid">
       {cards.map((card) => (
-        <div className="col-6 col-md-3" key={card.label}>
-          <div className="bg-white border rounded-4 p-3 h-100 shadow-sm">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <span className="text-muted small d-block">{card.label}</span>
-                <strong className="fs-5">{card.value}</strong>
-                {card.subValue && (
-                  <span className="d-block text-danger fw-semibold extra-small mt-1">
-                    {card.subValue}
-                  </span>
-                )}
-              </div>
-
-              <span
-                className={`badge rounded-pill ${card.badgeClassName} p-2 d-inline-flex align-items-center justify-content-center`}
-              >
-                <i className={card.iconClassName} aria-hidden="true" />
-              </span>
+        <div className="myn-agent-kpi" key={card.label}>
+          <div className="myn-agent-kpi-head">
+            <div>
+              <span className="myn-agent-kpi-label">{card.label}</span>
+              <strong className="myn-agent-kpi-value">{card.value}</strong>
+              {card.subValue && (
+                <span className="myn-agent-kpi-sub">{card.subValue}</span>
+              )}
             </div>
+
+            <span className={`myn-agent-kpi-icon ${card.iconTone}`}>
+              <i className={card.iconClassName} aria-hidden="true" />
+            </span>
           </div>
         </div>
       ))}

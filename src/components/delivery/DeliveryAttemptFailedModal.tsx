@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import type { AgentAssignment } from "../../types/agentAssignment";
+import "../agent/AgentLayout.css";
 
 type DeliveryAttemptFailedModalProps = {
   assignment: AgentAssignment;
@@ -17,8 +19,13 @@ const predefinedReasons = [
   "Customer phone not reachable",
   "Payment not ready for COD",
   "Address inaccessible",
-  "Other"
+  "Other",
 ];
+
+const reasonOptions = predefinedReasons.map((reason) => ({
+  value: reason,
+  label: reason,
+}));
 
 const MIN_REASON_LENGTH = 5;
 
@@ -26,7 +33,7 @@ const DeliveryAttemptFailedModal = ({
   assignment,
   isSaving,
   onClose,
-  onSubmit
+  onSubmit,
 }: DeliveryAttemptFailedModalProps) => {
   const [selectedReason, setSelectedReason] = useState<string>(
     "Customer unavailable"
@@ -73,146 +80,118 @@ const DeliveryAttemptFailedModal = ({
   };
 
   return (
-    <>
-      <div
-        className="modal d-block"
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content border-0 shadow-lg rounded-4">
-            <form onSubmit={(e) => void handleSubmit(e)}>
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title fw-bold">
-                    Mark Delivery Attempted
-                  </h5>
-                  <p className="text-muted small mb-0">
-                    {assignment.taskId} · {assignment.customerName}
-                  </p>
-                </div>
+    <div
+      className="myn-agent-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={isSaving ? undefined : onClose}
+    >
+      <div className="myn-agent-modal" onClick={(e) => e.stopPropagation()}>
+        <form onSubmit={(e) => void handleSubmit(e)}>
+          <div className="myn-agent-modal-head">
+            <div>
+              <h3 className="myn-agent-modal-title">
+                Mark Delivery Attempted
+              </h3>
+              <p className="myn-agent-task-meta" style={{ marginTop: 2 }}>
+                {assignment.taskId} · {assignment.customerName}
+              </p>
+            </div>
 
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={onClose}
-                  disabled={isSaving}
-                  aria-label="Close"
-                />
-              </div>
-
-              <div className="modal-body">
-                {errorMessage ? (
-                  <div className="alert alert-danger small">
-                    {errorMessage}
-                  </div>
-                ) : null}
-
-                <div className="alert alert-warning small mb-3">
-                  Please provide a reason why this delivery attempt could not be
-                  completed.
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    Attempt Reason
-                  </label>
-
-                  <select
-                    className="form-select"
-                    value={selectedReason}
-                    disabled={isSaving}
-                    onChange={(event) => handleReasonChange(event.target.value)}
-                  >
-                    {predefinedReasons.map((reason) => (
-                      <option value={reason} key={reason}>
-                        {reason}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {selectedReason === "Other" ? (
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Custom Reason
-                    </label>
-
-                    <textarea
-                      className="form-control"
-                      rows={4}
-                      value={customReason}
-                      disabled={isSaving}
-                      onChange={(event) => {
-                        setCustomReason(event.target.value);
-                        setErrorMessage("");
-                      }}
-                      placeholder="Enter failed delivery attempt reason..."
-                    />
-
-                    <div className="form-text">
-                      Minimum {MIN_REASON_LENGTH} characters required ({customReason.trim().length}/{MIN_REASON_LENGTH}).
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="border rounded-4 p-3 bg-light small">
-                  <div>
-                    <strong>Order:</strong> {assignment.orderId ?? assignment.taskId}
-                  </div>
-
-                  {assignment.scheduledSlot ? (
-                    <div>
-                      <strong>Slot:</strong> {assignment.scheduledSlot}
-                    </div>
-                  ) : null}
-
-                  <div>
-                    <strong>Current Attempts:</strong>{" "}
-                    {assignment.attemptCount ?? 0}
-                  </div>
-                </div>
-              </div>
-
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={onClose}
-                  disabled={isSaving}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="btn btn-danger"
-                  disabled={isSaving || !isValid}
-                >
-                  {isSaving ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" />
-                      Saving...
-                    </>
-                  ) : (
-                    <>
-                      <i className="bi bi-x-circle me-2" />
-                      Save Attempt
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+            <button
+              type="button"
+              className="myn-agent-modal-close"
+              onClick={onClose}
+              disabled={isSaving}
+              aria-label="Close"
+            >
+              <i className="bi bi-x-lg" />
+            </button>
           </div>
-        </div>
-      </div>
 
-      <div
-        className="modal-backdrop show"
-        onClick={isSaving ? undefined : onClose}
-      />
-    </>
+          <div className="myn-agent-modal-body">
+            {errorMessage ? (
+              <div className="myn-agent-notice is-danger" role="alert">
+                {errorMessage}
+              </div>
+            ) : null}
+
+            <div className="myn-agent-notice is-warning">
+              Please provide a reason why this delivery attempt could not be
+              completed.
+            </div>
+
+            <div style={{ marginBottom: 14 }}>
+              <label className="myn-agent-label">Attempt Reason</label>
+              <ResponsiveDropdown
+                value={selectedReason}
+                options={reasonOptions}
+                onChange={handleReasonChange}
+              />
+            </div>
+
+            {selectedReason === "Other" ? (
+              <div style={{ marginBottom: 14 }}>
+                <label className="myn-agent-label">Custom Reason</label>
+                <textarea
+                  className="myn-agent-textarea"
+                  rows={4}
+                  value={customReason}
+                  disabled={isSaving}
+                  onChange={(event) => {
+                    setCustomReason(event.target.value);
+                    setErrorMessage("");
+                  }}
+                  placeholder="Enter failed delivery attempt reason..."
+                />
+                <div
+                  style={{ fontSize: 11.5, color: "#7e818c", marginTop: 4 }}
+                >
+                  Minimum {MIN_REASON_LENGTH} characters required (
+                  {customReason.trim().length}/{MIN_REASON_LENGTH}).
+                </div>
+              </div>
+            ) : null}
+
+            <div className="myn-agent-notice" style={{ marginBottom: 0 }}>
+              <div>
+                <strong>Order:</strong>{" "}
+                {assignment.orderId ?? assignment.taskId}
+              </div>
+              {assignment.scheduledSlot ? (
+                <div>
+                  <strong>Slot:</strong> {assignment.scheduledSlot}
+                </div>
+              ) : null}
+              <div>
+                <strong>Current Attempts:</strong>{" "}
+                {assignment.attemptCount ?? 0}
+              </div>
+            </div>
+          </div>
+
+          <div className="myn-agent-modal-foot">
+            <button
+              type="button"
+              className="myn-agent-btn myn-agent-btn-outline"
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="myn-agent-btn myn-agent-btn-primary"
+              disabled={isSaving || !isValid}
+            >
+              <i className="bi bi-x-circle" />
+              {isSaving ? "Saving..." : "Save Attempt"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 };
 

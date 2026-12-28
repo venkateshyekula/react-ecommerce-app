@@ -1,11 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { reviewService } from "../../services/reviewService";
 import type { ProductReview, ReviewStatus } from "../../types/review";
 import { useToast } from "../../context/useToast";
+import "../../styles/adminPortal.css";
 
-const statusOptions: Array<ReviewStatus | ""> = ["", "PUBLISHED", "HIDDEN"];
+const statusFilterOptions = [
+  { value: "", label: "All Statuses" },
+  { value: "PUBLISHED", label: "Published" },
+  { value: "HIDDEN", label: "Hidden" },
+];
+
+const rowStatusOptions = [
+  { value: "PUBLISHED", label: "PUBLISHED" },
+  { value: "HIDDEN", label: "HIDDEN" },
+];
 
 const AdminReviewsPage = () => {
   const [reviews, setReviews] = useState<ProductReview[]>([]);
@@ -49,7 +59,7 @@ const AdminReviewsPage = () => {
       const matchesSearch =
         !query ||
         review.userName.toLowerCase().includes(query) ||
-        (review.title ?? "").toLowerCase().includes(query) ||
+          (review.title ?? "").toLowerCase().includes(query) ||
         review.comment.toLowerCase().includes(query) ||
         review.productId.toLowerCase().includes(query);
 
@@ -63,6 +73,10 @@ const AdminReviewsPage = () => {
     review: ProductReview,
     status: ReviewStatus
   ): Promise<void> => {
+    if (status === review.status) {
+      return;
+    }
+
     try {
       setUpdatingReviewId(review.id);
 
@@ -100,9 +114,9 @@ const AdminReviewsPage = () => {
       );
 
       showToast(
-"Review deleted",
-"Review was deleted successfully.",
-"success"
+        "Review deleted",
+        "Review was deleted successfully.",
+        "success"
       );
     } catch {
       showToast("Unable to delete review", "Please try again.", "danger");
@@ -114,59 +128,71 @@ const AdminReviewsPage = () => {
   }
 
   return (
-    <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Customer Feedback</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-seller-title">Customer Feedback</h1>
+          <p className="myn-seller-subtitle">
             Moderate customer reviews and product feedback.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadReviews()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadReviews()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <div className="row g-3">
-          <div className="col-md-8">
-            <input
-              className="form-control"
-              placeholder="Search by customer, product ID, title, or comment..."
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <select
-              className="form-select"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as ReviewStatus | "")
-              }
-            >
-              {statusOptions.map((status) => (
-                <option key={status || "ALL"} value={status}>
-                  {status || "All Statuses"}
-                </option>
-              ))}
-            </select>
-          </div>
+      <section className="myn-admin-filter-bar">
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Search</label>
+          <input
+            className="myn-admin-input"
+            placeholder="Search by customer, product ID, title, or comment..."
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
         </div>
-      </div>
 
-      <div className="admin-panel-card">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Status</label>
+          <ResponsiveDropdown
+            value={statusFilter}
+            options={statusFilterOptions}
+            onChange={(nextValue) =>
+              setStatusFilter(nextValue as ReviewStatus | "")
+            }
+            ariaLabel="Filter review status"
+          />
+        </div>
+
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          disabled={!searchText && !statusFilter}
+          onClick={() => {
+            setSearchText("");
+            setStatusFilter("");
+          }}
+        >
+          <i className="bi bi-x-circle" aria-hidden="true" />
+          Clear
+        </button>
+      </section>
+
+      <section className="myn-seller-panel">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Review</th>
@@ -181,28 +207,33 @@ const AdminReviewsPage = () => {
             <tbody>
               {filteredReviews.map((review) => (
                 <tr key={review.id}>
-                  <td>
-                    <h6 className="fw-semibold mb-1">{review.title}</h6>
-                    <p className="small text-muted mb-0">{review.comment}</p>
+                  <td style={{ maxWidth: 340 }}>
+                    <p className="myn-seller-cell-title">
+                      {review.title?.trim() ||
+                        `${review.rating}-star product review`}
+                    </p>
+                    <p className="myn-seller-cell-meta">{review.comment}</p>
                   </td>
 
                   <td>{review.userName}</td>
 
-                  <td>{review.productId}</td>
+                  <td className="myn-seller-cell-meta">{review.productId}</td>
 
                   <td>
-                    <span className="rating-badge">
-                      <i className="bi bi-star-fill text-warning me-1" />
+                    <span className="myn-seller-pill is-warning">
+                      <i
+                        className="bi bi-star-fill"
+                        style={{ marginRight: 4, fontSize: 10 }}
+                        aria-hidden="true"
+                      />
                       {review.rating}
                     </span>
                   </td>
 
                   <td>
                     <span
-                      className={`badge ${
-                        review.status === "PUBLISHED"
-                          ? "bg-success"
-                          : "bg-secondary"
+                      className={`myn-seller-pill ${
+                        review.status === "PUBLISHED" ? "is-success" : "is-info"
                       }`}
                     >
                       {review.status}
@@ -210,29 +241,31 @@ const AdminReviewsPage = () => {
                   </td>
 
                   <td>
-                    <div className="d-flex gap-2">
-                      <select
-                        className="form-select form-select-sm admin-review-status-select"
-                        value={review.status}
-                        disabled={updatingReviewId === review.id}
-                        onChange={(event) =>
-                          void handleStatusChange(
-                            review,
-                            event.target.value as ReviewStatus
-                          )
-                        }
-                      >
-                        <option value="PUBLISHED">PUBLISHED</option>
-                        <option value="HIDDEN">HIDDEN</option>
-                      </select>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{ minWidth: 132 }}>
+                        <ResponsiveDropdown
+                          value={review.status}
+                          disabled={updatingReviewId === review.id}
+                          options={rowStatusOptions}
+                          onChange={(nextValue) =>
+                            void handleStatusChange(
+                              review,
+                              nextValue as ReviewStatus
+                            )
+                          }
+                          ariaLabel={`Update status for review by ${review.userName}`}
+                        />
+                      </div>
 
-                      <Button
-                        variant="outline-danger"
-                        className="btn-sm"
+                      <button
+                        type="button"
+                        className="myn-admin-icon-btn is-delete"
                         onClick={() => void handleDelete(review.id)}
+                        aria-label={`Delete review by ${review.userName}`}
+                        title="Delete"
                       >
-                        Delete
-                      </Button>
+                        <i className="bi bi-trash3" aria-hidden="true" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -240,15 +273,15 @@ const AdminReviewsPage = () => {
 
               {filteredReviews.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No reviews found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">No reviews found.</p>
                   </td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

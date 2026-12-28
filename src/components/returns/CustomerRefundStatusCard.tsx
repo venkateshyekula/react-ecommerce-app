@@ -53,48 +53,66 @@ const getNumberValue = (
 };
 
 const formatCurrency = (amount: number): string => {
-  if (amount <= 0) return "Pending calculation";
+  if (amount <= 0) return "Pending";
 
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(amount);
 };
 
-const formatDate = (dateStr: string): string => {
-  if (!dateStr || dateStr === "Not available") return dateStr;
-
-  const parsed = new Date(dateStr);
-  if (isNaN(parsed.getTime())) return dateStr;
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  }).format(parsed);
+const formatStatusText = (status: string): string => {
+  if (!status) return "Pending";
+  return status
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 };
 
-const getBadgeClassName = (status: string): string => {
+const getPillModifier = (status: string): string => {
   const normalized = status.toUpperCase();
 
-  if (["COMPLETED", "SUCCESS", "SETTLED"].includes(normalized)) {
-    return "text-bg-success";
+  if (["COMPLETED", "SUCCESS", "SETTLED", "REFUNDED"].includes(normalized)) {
+    return "mr-pill--success";
   }
 
   if (["FAILED", "REJECTED"].includes(normalized)) {
-    return "text-bg-danger";
+    return "mr-pill--danger";
   }
 
-  if (["PROCESSING", "INITIATED"].includes(normalized)) {
-    return "text-bg-info";
+  if (["PROCESSING", "INITIATED", "REFUND_INITIATED"].includes(normalized)) {
+    return "mr-pill--info";
   }
 
   if (["ON_HOLD", "HOLD"].includes(normalized)) {
-    return "text-bg-warning";
+    return "mr-pill--warning";
   }
 
-  return "text-bg-secondary";
+  return "mr-pill--neutral";
+};
+
+const getDescription = (status: string, mode: string): string => {
+  const normalized = status.toUpperCase();
+  const modeLabel =
+    mode && mode !== "Not available"
+      ? `to your ${mode.toLowerCase().replace(/_/g, " ")}`
+      : "to your original payment method";
+
+  if (["COMPLETED", "SUCCESS", "SETTLED", "REFUNDED"].includes(normalized)) {
+    return `Your refund has been credited ${modeLabel}.`;
+  }
+
+  if (["PROCESSING", "INITIATED", "REFUND_INITIATED"].includes(normalized)) {
+    return `Your refund has been initiated ${modeLabel}.`;
+  }
+
+  if (["FAILED", "REJECTED"].includes(normalized)) {
+    return "Your refund needs attention. Please contact support for quick help.";
+  }
+
+  return `Your refund will be processed ${modeLabel} after quality check.`;
 };
 
 const CustomerRefundStatusCard = ({ request }: CustomerRefundStatusCardProps) => {
@@ -102,13 +120,13 @@ const CustomerRefundStatusCard = ({ request }: CustomerRefundStatusCardProps) =>
     "refundAmount",
     "settlementAmount",
     "returnRefundAmount",
-    "amount"
+    "amount",
   ]);
 
   const refundMode = getStringValue(request, [
     "refundMode",
     "settlementMode",
-    "paymentMode"
+    "paymentMode",
   ]);
 
   const refundStatus = getStringValue(
@@ -117,78 +135,60 @@ const CustomerRefundStatusCard = ({ request }: CustomerRefundStatusCardProps) =>
     "Pending"
   );
 
-  const rawExpectedDate = getStringValue(request, [
-    "expectedRefundDate",
-    "refundExpectedDate",
-    "estimatedRefundDate"
-  ]);
-
-  const expectedRefundDate = formatDate(rawExpectedDate);
-
-  const refundReferenceId = getStringValue(request, [
-    "refundReferenceId",
-    "settlementReferenceId",
-    "transactionReferenceId"
-  ]);
-
-  const normalizedStatus = refundStatus.toUpperCase();
+  const refundReferenceId = getStringValue(
+    request,
+    ["refundReferenceId", "settlementReferenceId", "transactionReferenceId"],
+    ""
+  );
 
   return (
-    <div className="card border-0 shadow-sm h-100">
-      <div className="card-body">
-        <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <h5 className="fw-bold mb-1">Refund status</h5>
-            <p className="text-muted small mb-0">
-              Refund will be processed after successful quality check.
-            </p>
-          </div>
+    <div className="mr-row-card">
+      <div
+        className="mr-row-card__icon mr-row-card__icon--refund"
+        aria-hidden="true"
+      >
+        <i className="bi bi-currency-rupee" />
+      </div>
 
-          <span
-            className={`badge align-self-start rounded-pill ${getBadgeClassName(refundStatus)}`}
-          >
-            {refundStatus}
+      <div className="mr-row-card__content">
+        <h5 className="mr-row-card__title">Refund Status</h5>
+        <p className="mr-row-card__desc">
+          {getDescription(refundStatus, refundMode)}
+        </p>
+
+        <div className="mr-row-card__meta">
+          <span className="mr-row-card__metaItem">
+            <span className="mr-row-card__metaLabel">Refund amount:</span>{" "}
+            <strong className="mr-row-card__metaValue">
+              {formatCurrency(refundAmount)}
+            </strong>
           </span>
+
+          <span className="mr-row-card__divider" aria-hidden="true">
+            |
+          </span>
+
+          <span className="mr-row-card__metaItem">
+            <span className="mr-row-card__metaLabel">Status:</span>
+            <span className={`mr-pill ${getPillModifier(refundStatus)}`}>
+              {formatStatusText(refundStatus)}
+            </span>
+          </span>
+
+          {refundReferenceId && (
+            <>
+              <span className="mr-row-card__divider" aria-hidden="true">
+                |
+              </span>
+              <span className="mr-row-card__metaItem">
+                <span className="mr-row-card__metaLabel">Ref:</span>{" "}
+                <strong className="mr-row-card__metaValue">
+                  {refundReferenceId}
+                </strong>
+              </span>
+            </>
+          )}
         </div>
-
-        <div className="row g-3">
-          <div className="col-sm-6">
-            <div className="customer-return-info-box">
-              <span className="text-muted small d-block">Refund amount</span>
-              <strong>{formatCurrency(refundAmount)}</strong>
-            </div>
-          </div>
-
-          <div className="col-sm-6">
-            <div className="customer-return-info-box">
-              <span className="text-muted small d-block">Refund mode</span>
-              <strong>{refundMode}</strong>
-            </div>
-          </div>
-
-          <div className="col-sm-6">
-            <div className="customer-return-info-box">
-              <span className="text-muted small d-block">Expected refund date</span>
-              <strong>{expectedRefundDate}</strong>
-            </div>
-          </div>
-
-          <div className="col-sm-6">
-            <div className="customer-return-info-box">
-              <span className="text-muted small d-block">Reference ID</span>
-              <strong>{refundReferenceId}</strong>
-            </div>
-          </div>
-        </div>
-
-        {["FAILED", "REJECTED"].includes(normalizedStatus) && (
-          <div className="alert alert-warning small mt-3 mb-0 d-flex align-items-center gap-2">
-            <i className="bi bi-exclamation-triangle-fill flex-shrink-0" />
-            <div>
-              Your refund needs attention. Please contact support for quick help.
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

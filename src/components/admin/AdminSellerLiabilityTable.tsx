@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SellerLiabilitySummary } from "../../types/returnLossDashboard";
 import { returnLossDashboardService } from "../../services/returnLossDashboardService";
 import Pagination from "../common/Pagination";
@@ -8,157 +8,155 @@ type AdminSellerLiabilityTableProps = {
   pageSize?: number;
 };
 
-const getRiskBadgeClassName = (riskLevel: string): string => {
+const getRiskPillClassName = (riskLevel: string): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "myn-admin-pill is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "myn-admin-pill is-warning";
     case "MEDIUM":
-      return "text-bg-info text-dark";
+      return "myn-admin-pill is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "myn-admin-pill is-success";
   }
 };
 
 const AdminSellerLiabilityTable = ({
   sellers,
-  pageSize = 10
+  pageSize = 10,
 }: AdminSellerLiabilityTableProps) => {
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // Calculate total pages safely
   const totalPages = Math.ceil((sellers?.length ?? 0) / pageSize);
 
-  // Reset to first page when filtered sellers list changes
   useEffect(() => {
     setCurrentPage(1);
   }, [sellers]);
 
-  // Compute paginated slice for display
   const paginatedSellers = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     return (sellers ?? []).slice(startIndex, startIndex + pageSize);
   }, [sellers, currentPage, pageSize]);
 
   return (
-    <div className="card border-0 shadow-sm rounded-4">
-      <div className="card-body p-4">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <div>
-            <h5 className="fw-bold mb-1">Seller Liability Summary</h5>
-            <p className="text-muted small mb-0">
-              Seller-wise return impact, disputes, recovery, damaged loss, and
-              risk score.
-            </p>
-          </div>
+    <div className="myn-admin-panel">
+      <div className="myn-admin-panel-head">
+        <div>
+          <h3 className="myn-admin-panel-title">Seller Liability Summary</h3>
+          <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+            Seller-wise return impact, disputes, recovery, damaged loss, and
+            risk score.
+          </p>
         </div>
+      </div>
 
-        {!sellers || sellers.length === 0 ? (
-          <div className="alert alert-light border mb-0 rounded-3">
-            No seller return liability data available.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle mb-0">
-                <thead className="table-light small text-uppercase text-muted">
-                  <tr>
-                    <th>Seller</th>
-                    <th>Returns</th>
-                    <th>Returned Value</th>
-                    <th>Disputes</th>
-                    <th>Restocked</th>
-                    <th>Open Box</th>
-                    <th>Damaged Loss</th>
-                    <th>Risk</th>
+      {!sellers || sellers.length === 0 ? (
+        <div className="myn-admin-empty-box" style={{ margin: 16 }}>
+          No seller return liability data available.
+        </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th>Seller</th>
+                  <th>Returns</th>
+                  <th>Returned Value</th>
+                  <th>Disputes</th>
+                  <th>Restocked</th>
+                  <th>Open Box</th>
+                  <th>Damaged Loss</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {paginatedSellers.map((seller) => (
+                  <tr key={seller.sellerId}>
+                    <td>
+                      <div className="myn-admin-cell-main">
+                        {seller.sellerName ?? "Unknown Seller"}
+                      </div>
+                      <div className="myn-admin-cell-sub">{seller.sellerId}</div>
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <div className="myn-admin-cell-main">
+                        {seller.totalReturns ?? 0}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Items: {seller.totalReturnedItems ?? 0}
+                      </div>
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap", fontWeight: 600 }}>
+                      {returnLossDashboardService.formatCurrency(
+                        seller.totalReturnedValue ?? 0
+                      )}
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <div className="myn-admin-cell-main">
+                        Total: {seller.totalDisputes ?? 0}
+                      </div>
+                      <div className="myn-admin-cell-sub">
+                        Pending: {seller.pendingDisputes ?? 0} · Approved:{" "}
+                        {seller.approvedDisputes ?? 0} · Rejected:{" "}
+                        {seller.rejectedDisputes ?? 0}
+                      </div>
+                    </td>
+
+                    <td
+                      className="myn-admin-money-pos"
+                      style={{ whiteSpace: "nowrap" }}
+                    >
+                      {returnLossDashboardService.formatCurrency(
+                        seller.restockedValue ?? 0
+                      )}
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap", fontWeight: 600 }}>
+                      {returnLossDashboardService.formatCurrency(
+                        seller.openBoxValue ?? 0
+                      )}
+                    </td>
+
+                    <td
+                      className="myn-admin-money-neg"
+                      style={{ whiteSpace: "nowrap" }}
+                    >
+                      {returnLossDashboardService.formatCurrency(
+                        seller.damagedLoss ?? 0
+                      )}
+                    </td>
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <span className={getRiskPillClassName(seller.riskLevel)}>
+                        {seller.riskLevel ?? "LOW"}
+                      </span>
+                      <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                        Score: {seller.riskScore ?? 0}
+                      </div>
+                    </td>
                   </tr>
-                </thead>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-                <tbody>
-                  {paginatedSellers.map((seller) => (
-                    <tr key={seller.sellerId}>
-                      <td>
-                        <div className="fw-semibold text-dark">
-                          {seller.sellerName ?? "Unknown Seller"}
-                        </div>
-                        <div className="small text-muted">
-                          {seller.sellerId}
-                        </div>
-                      </td>
-
-                      <td className="text-nowrap">
-                        <div className="fw-medium">
-                          {seller.totalReturns ?? 0}
-                        </div>
-                        <div className="small text-muted">
-                          Items: {seller.totalReturnedItems ?? 0}
-                        </div>
-                      </td>
-
-                      <td className="text-nowrap fw-medium">
-                        {returnLossDashboardService.formatCurrency(
-                          seller.totalReturnedValue ?? 0
-                        )}
-                      </td>
-
-                      <td className="text-nowrap">
-                        <div>Total: {seller.totalDisputes ?? 0}</div>
-                        <div className="small text-muted">
-                          Pending: {seller.pendingDisputes ?? 0} · Approved:{" "}
-                          {seller.approvedDisputes ?? 0} · Rejected:{" "}
-                          {seller.rejectedDisputes ?? 0}
-                        </div>
-                      </td>
-
-                      <td className="text-nowrap text-success fw-medium">
-                        {returnLossDashboardService.formatCurrency(
-                          seller.restockedValue ?? 0
-                        )}
-                      </td>
-
-                      <td className="text-nowrap fw-medium">
-                        {returnLossDashboardService.formatCurrency(
-                          seller.openBoxValue ?? 0
-                        )}
-                      </td>
-
-                      <td className="text-nowrap text-danger fw-medium">
-                        {returnLossDashboardService.formatCurrency(
-                          seller.damagedLoss ?? 0
-                        )}
-                      </td>
-
-                      <td className="text-nowrap">
-                        <span
-                          className={`badge rounded-pill ${getRiskBadgeClassName(
-                            seller.riskLevel
-                          )}`}
-                        >
-                          {seller.riskLevel ?? "LOW"}
-                        </span>
-                        <div className="small text-muted mt-1">
-                          Score: {seller.riskScore ?? 0}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
+          <div className="myn-admin-panel-foot">
             <Pagination
-              className="mt-4 pt-3 border-top"
               currentPage={currentPage}
               totalPages={totalPages}
               totalItems={sellers.length}
               pageSize={pageSize}
               onPageChange={(page) => setCurrentPage(page)}
             />
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

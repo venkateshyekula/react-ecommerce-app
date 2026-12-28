@@ -3,7 +3,7 @@ import {
   ReturnAutomationRule,
   returnAutomationActionLabels,
   returnAutomationPriorityLabels,
-  returnAutomationTriggerLabels
+  returnAutomationTriggerLabels,
 } from "../../types/returnAutomationRules";
 
 interface ReturnAutomationRulesTableProps {
@@ -30,21 +30,23 @@ const formatDateTime = (value?: string): string => {
     month: "short",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 };
 
-const getPriorityBadgeClass = (priority: ReturnAutomationRule["priority"]): string => {
+const getPriorityPillClass = (
+  priority: ReturnAutomationRule["priority"]
+): string => {
   switch (priority) {
     case "CRITICAL":
-      return "badge text-bg-danger";
+      return "myn-admin-pill is-danger";
     case "HIGH":
-      return "badge text-bg-warning";
+      return "myn-admin-pill is-warning";
     case "MEDIUM":
-      return "badge text-bg-info text-dark";
+      return "myn-admin-pill is-info";
     case "LOW":
     default:
-      return "badge text-bg-success";
+      return "myn-admin-pill is-success";
   }
 };
 
@@ -53,22 +55,27 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
   loading,
   onEditRule,
   onToggleStatus,
-  onDeleteRule
+  onDeleteRule,
 }) => {
   return (
-    <div className="card border-0 shadow-sm">
-      <div className="card-header bg-white border-bottom py-3">
-        <h5 className="fw-bold mb-1">Automation Rules</h5>
-        <p className="text-muted mb-0 small">
-          Showing {records.length.toLocaleString()} configured return automation rules
-        </p>
+    <div className="myn-admin-panel">
+      <div className="myn-admin-panel-head">
+        <div>
+          <h3 className="myn-admin-panel-title">Automation Rules</h3>
+          <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+            Showing {records.length.toLocaleString()} configured return
+            automation rules
+          </p>
+        </div>
       </div>
 
-      <div className="table-responsive">
-        <table className="table table-hover align-middle mb-0">
-          <thead className="table-light text-secondary text-uppercase small">
+      <div className="myn-admin-table-wrap">
+        <table className="myn-admin-table">
+          <thead>
             <tr>
-              <th scope="col" style={{ minWidth: "200px" }}>Rule</th>
+              <th scope="col" style={{ minWidth: 200 }}>
+                Rule
+              </th>
               <th scope="col">Trigger</th>
               <th scope="col">Priority</th>
               <th scope="col">Status</th>
@@ -76,129 +83,197 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
               <th scope="col">Actions</th>
               <th scope="col">Executions</th>
               <th scope="col">Last Run</th>
-              <th scope="col" className="text-end" style={{ minWidth: "180px" }}>Manage</th>
+              <th scope="col" style={{ textAlign: "right", minWidth: 210 }}>
+                Manage
+              </th>
             </tr>
           </thead>
 
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={9} className="text-center text-muted py-5">
-                  <div className="spinner-border spinner-border-sm text-primary me-2" role="status" />
+                <td colSpan={9} className="myn-admin-empty-cell">
+                  <i
+                    className="bi bi-arrow-clockwise myn-admin-spin"
+                    style={{ marginRight: 8 }}
+                  />
                   Loading return automation rules...
                 </td>
               </tr>
             ) : records.length === 0 ? (
               <tr>
-                <td colSpan={9} className="text-center text-muted py-5">
-                  <p className="mb-0 fw-semibold">No automation rules found.</p>
-                  <small className="text-muted">Create a rule to get started with return automation.</small>
+                <td colSpan={9} className="myn-admin-empty-cell">
+                  <div className="myn-admin-cell-main">
+                    No automation rules found.
+                  </div>
+                  <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                    Create a rule to get started with return automation.
+                  </div>
                 </td>
               </tr>
             ) : (
               records.map((rule) => {
+                const resolvedTrigger = rule.triggerType ?? rule.trigger;
                 const triggerLabel =
-                  returnAutomationTriggerLabels[rule.triggerType ?? rule.trigger] ??
-                  rule.triggerType ??
-                  rule.trigger;
+                  returnAutomationTriggerLabels[resolvedTrigger] ??
+                  resolvedTrigger;
                 const priorityLabel =
-                  returnAutomationPriorityLabels[rule.priority] ?? rule.priority;
+                  returnAutomationPriorityLabels[rule.priority] ??
+                  rule.priority;
                 const actions = rule.actions ?? [];
+                const executionCount = rule.executionCount ?? 0;
+                const successCount = rule.successCount ?? 0;
+                const failureCount = rule.failureCount ?? 0;
 
                 return (
                   <tr key={rule.id}>
-                    {/* Rule & Description */}
                     <td>
-                      <div className="fw-semibold text-dark">{rule.ruleName}</div>
+                      <div className="myn-admin-cell-main">{rule.ruleName}</div>
                       {rule.description && (
-                        <small className="text-muted text-truncate d-block" style={{ maxWidth: "250px" }}>
+                        <div
+                          className="myn-admin-cell-sub"
+                          style={{
+                            maxWidth: 250,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                          title={rule.description}
+                        >
                           {rule.description}
-                        </small>
+                        </div>
                       )}
                     </td>
 
-                    {/* Trigger */}
                     <td>
-                      <span className="small fw-medium text-secondary">{triggerLabel}</span>
+                      <span style={{ fontSize: 13, color: "#535766" }}>
+                        {triggerLabel}
+                      </span>
                     </td>
 
-                    {/* Priority */}
                     <td>
-                      <span className={getPriorityBadgeClass(rule.priority)}>
+                      <span className={getPriorityPillClass(rule.priority)}>
                         {priorityLabel}
                       </span>
                     </td>
 
-                    {/* Status */}
                     <td>
                       <span
                         className={
                           rule.status === "ACTIVE"
-                            ? "badge text-bg-success"
-                            : "badge text-bg-secondary"
+                            ? "myn-admin-pill is-success"
+                            : "myn-admin-pill is-muted"
                         }
                       >
                         {rule.status}
                       </span>
                     </td>
 
-                    {/* Conditions */}
                     <td>
-                      <span className="badge rounded-pill text-bg-light border text-dark fw-normal">
+                      <span className="myn-admin-pill is-muted">
                         {rule.conditions.length} condition
                         {rule.conditions.length === 1 ? "" : "s"}
                       </span>
                     </td>
 
-                    {/* Actions */}
                     <td>
-                      <div className="d-flex flex-column gap-1">
-                        {actions.slice(0, 2).map((action, idx) => {
-                          const actionLabel =
-                            returnAutomationActionLabels[action.actionType] ??
-                            action.actionType;
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 4,
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        {actions.length > 0 ? (
+                          <>
+                            {actions.slice(0, 2).map((action, idx) => {
+                              const actionLabel =
+                                returnAutomationActionLabels[
+                                  action.actionType
+                                ] ?? action.actionType;
 
-                          return (
-                            <span
-                              key={action.id ?? `${rule.id}-action-${idx}`}
-                              className="badge rounded-pill text-bg-light border text-start text-dark fw-normal text-truncate"
-                              style={{ maxWidth: "160px" }}
-                            >
-                              {actionLabel}
-                            </span>
-                          );
-                        })}
+                              return (
+                                <span
+                                  key={action.id ?? `${rule.id}-action-${idx}`}
+                                  className="myn-admin-pill is-muted"
+                                  style={{
+                                    maxWidth: 160,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                  title={actionLabel}
+                                >
+                                  {actionLabel}
+                                </span>
+                              );
+                            })}
 
-                        {actions.length > 2 && (
-                          <small className="text-muted">
-                            +{actions.length - 2} more
-                          </small>
+                            {actions.length > 2 && (
+                              <span className="myn-admin-cell-sub">
+                                +{actions.length - 2} more
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span
+                            className="myn-admin-pill is-muted"
+                            style={{
+                              maxWidth: 160,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                            title={
+                              returnAutomationActionLabels[rule.action] ??
+                              rule.action
+                            }
+                          >
+                            {returnAutomationActionLabels[rule.action] ??
+                              rule.action}
+                          </span>
                         )}
                       </div>
                     </td>
 
-                    {/* Executions */}
                     <td>
-                      <div className="fw-semibold text-dark">
-                        {(rule.executionCount ?? 0).toLocaleString()}
+                      <div className="myn-admin-cell-main">
+                        {executionCount.toLocaleString()}
                       </div>
-                      <small className="text-muted d-block">
-                        <span className="text-success">{rule.successCount ?? 0}</span> /{" "}
-                        <span className="text-danger">{rule.failureCount ?? 0}</span>
-                      </small>
+                      <div className="myn-admin-cell-sub">
+                        <span style={{ color: "#03a685", fontWeight: 600 }}>
+                          {successCount}
+                        </span>{" "}
+                        /{" "}
+                        <span style={{ color: "#e63562", fontWeight: 600 }}>
+                          {failureCount}
+                        </span>
+                      </div>
                     </td>
 
-                    {/* Last Run */}
-                    <td className="small text-secondary">
+                    <td
+                      style={{
+                        whiteSpace: "nowrap",
+                        fontSize: 12.5,
+                        color: "#535766",
+                      }}
+                    >
                       {formatDateTime(rule.lastExecutedAt)}
                     </td>
 
-                    {/* Manage Buttons */}
                     <td>
-                      <div className="d-flex gap-2 justify-content-end">
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 6,
+                          justifyContent: "flex-end",
+                          flexWrap: "wrap",
+                        }}
+                      >
                         <button
                           type="button"
-                          className="btn btn-sm btn-outline-primary"
+                          className="myn-admin-action-btn is-charcoal"
                           onClick={() => onEditRule(rule)}
                           title="Edit Rule"
                         >
@@ -209,18 +284,22 @@ const ReturnAutomationRulesTable: React.FC<ReturnAutomationRulesTableProps> = ({
                           type="button"
                           className={
                             rule.status === "ACTIVE"
-                              ? "btn btn-sm btn-outline-warning"
-                              : "btn btn-sm btn-outline-success"
+                              ? "myn-admin-action-btn is-amber"
+                              : "myn-admin-action-btn is-teal"
                           }
                           onClick={() => onToggleStatus(rule)}
-                          title={rule.status === "ACTIVE" ? "Disable Rule" : "Enable Rule"}
+                          title={
+                            rule.status === "ACTIVE"
+                              ? "Disable Rule"
+                              : "Enable Rule"
+                          }
                         >
                           {rule.status === "ACTIVE" ? "Disable" : "Enable"}
                         </button>
 
                         <button
                           type="button"
-                          className="btn btn-sm btn-outline-danger"
+                          className="myn-admin-action-btn is-pink"
                           onClick={() => onDeleteRule(rule)}
                           title="Delete Rule"
                         >

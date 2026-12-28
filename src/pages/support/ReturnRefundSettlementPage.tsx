@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import ReturnRefundSettlementPanel from "../../components/returns/ReturnRefundSettlementPanel";
 import ReturnStatusBadge from "../../components/returns/ReturnStatusBadge";
 import { useAuth } from "../../context/useAuth";
 import { useToast } from "../../context/useToast";
 import { returnRefundSettlementService } from "../../services/returnRefundSettlementService";
 import { returnRequestService } from "../../services/returnRequestService";
-import type { ReturnRequest } from "../../types/returnRequest";
 import type { ReturnRefundSettlement } from "../../types/returnRefundSettlement";
+import type { ReturnRequest } from "../../types/returnRequest";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import {
   formatSettlementLabel,
   getReturnRefundAmount,
-  getSettlementStatusBadgeClass,
   isReturnEligibleForRefundSettlement,
 } from "../../utils/returnRefundSettlementUtils";
 
@@ -26,6 +26,32 @@ type SettlementFilter =
   | "FAILED"
   | "MANUAL_REVIEW";
 
+const settlementFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "NOT_STARTED", label: "Not Started" },
+  { value: "QUEUED", label: "Queued" },
+  { value: "PROCESSING", label: "Processing" },
+  { value: "SETTLED", label: "Settled" },
+  { value: "FAILED", label: "Failed" },
+  { value: "MANUAL_REVIEW", label: "Manual Review" },
+];
+
+// Maps settlement status to a strict Myntra flat status pill class
+const getSettlementPillClass = (status: string): string => {
+  switch (status) {
+    case "SETTLED":
+      return "myn-sup-pill myn-sup-pill--teal";
+    case "QUEUED":
+    case "PROCESSING":
+    case "MANUAL_REVIEW":
+      return "myn-sup-pill myn-sup-pill--amber";
+    case "FAILED":
+      return "myn-sup-pill myn-sup-pill--pink";
+    default:
+      return "myn-sup-pill";
+  }
+};
+
 const getReturnDisplayId = (request: ReturnRequest): string => {
   return request.returnRequestId ?? request.requestId;
 };
@@ -34,6 +60,7 @@ const ReturnRefundSettlementPage = () => {
   const { currentUser } = useAuth();
   const { showToast } = useToast();
 
+  // Only Admin, Refund Team, and Payment Finance can trigger settlement actions
   const canManageSettlement =
     currentUser?.role === "ADMIN" ||
     currentUser?.supportTeamCode === "REFUND_TEAM" ||
@@ -48,6 +75,10 @@ const ReturnRefundSettlementPage = () => {
   const [filter, setFilter] = useState<SettlementFilter>("ALL");
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  /**
+   * Loads QC-passed return requests eligible for refund settlement along with
+   * their existing settlement records, indexing settlements by returnRequestId.
+   */
   const loadSettlementDashboard = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
@@ -58,7 +89,7 @@ const ReturnRefundSettlementPage = () => {
       ]);
 
       const eligibleRequests = returnRequests.filter(
-        isReturnEligibleForRefundSettlement,
+        isReturnEligibleForRefundSettlement
       );
 
       const groupedSettlements = settlements.reduce<
@@ -73,7 +104,7 @@ const ReturnRefundSettlementPage = () => {
 
       setSelectedReturnId((previousSelectedReturnId) => {
         const stillExists = eligibleRequests.some(
-          (req) => getReturnDisplayId(req) === previousSelectedReturnId,
+          (req) => getReturnDisplayId(req) === previousSelectedReturnId
         );
 
         if (stillExists) {
@@ -88,7 +119,7 @@ const ReturnRefundSettlementPage = () => {
       showToast(
         "Settlement load failed",
         "Unable to load return refund settlement dashboard.",
-        "danger",
+        "danger"
       );
     } finally {
       setIsLoading(false);
@@ -99,6 +130,7 @@ const ReturnRefundSettlementPage = () => {
     void loadSettlementDashboard();
   }, [loadSettlementDashboard]);
 
+  // Filters eligible returns by settlement status and free-text query
   const filteredRequests = useMemo(() => {
     const query = searchText.trim().toLowerCase();
 
@@ -142,7 +174,7 @@ const ReturnRefundSettlementPage = () => {
 
     return (
       filteredRequests.find(
-        (request) => getReturnDisplayId(request) === selectedReturnId,
+        (request) => getReturnDisplayId(request) === selectedReturnId
       ) ?? filteredRequests[0]
     );
   }, [filteredRequests, selectedReturnId]);
@@ -155,7 +187,7 @@ const ReturnRefundSettlementPage = () => {
     ? settlementsByReturnId[selectedReturnDisplayId] ?? null
     : null;
 
-  // Scoped strictly to the active eligible requests
+  // Aggregates KPI counts strictly across eligible requests
   const summary = useMemo(() => {
     let notStarted = 0;
     let queued = 0;
@@ -202,243 +234,217 @@ const ReturnRefundSettlementPage = () => {
   };
 
   if (isLoading) {
-    return (
-      <main className="return-refund-settlement-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading return refund settlements..." />
-        </div>
-      </main>
-    );
+    return <Loader message="Loading return refund settlements..." />;
   }
 
   return (
-    <main className="return-refund-settlement-page bg-light min-vh-100 pb-5">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Return Refund Settlement</h1>
-              <p className="text-muted mb-0">
-                Automate return refund settlement through original payment,
-                wallet credit, or coupon compensation.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary"
-              onClick={() => void loadSettlementDashboard()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
+    <div>
+      {/* Page Header */}
+      <div className="myn-sup-page-header">
+        <div>
+          <h1 className="myn-sup-page-title">Return Refund Settlement</h1>
+          <p className="myn-sup-page-subtitle">
+            Automate return refund settlement through original payment, wallet
+            credit, or coupon compensation.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <div className="row g-3 mb-4">
-          <div className="col-6 col-md">
-            <div className="return-refund-summary-card bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small d-block">Total</span>
-              <strong className="fs-4">{summary.total}</strong>
-            </div>
-          </div>
+        <button
+          type="button"
+          className="myn-sup-btn"
+          onClick={() => void loadSettlementDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
 
-          <div className="col-6 col-md">
-            <div className="return-refund-summary-card bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small d-block">Not Started</span>
-              <strong className="fs-4">{summary.notStarted}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="return-refund-summary-card bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small d-block">Queued</span>
-              <strong className="fs-4 text-primary">{summary.queued}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="return-refund-summary-card bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small d-block">Processing</span>
-              <strong className="fs-4 text-info">{summary.processing}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="return-refund-summary-card bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small d-block">Settled</span>
-              <strong className="fs-4 text-success">{summary.settled}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="return-refund-summary-card bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small d-block">Failed</span>
-              <strong className="fs-4 text-danger">{summary.failed}</strong>
-            </div>
+      {/* 6-card Settlement KPI Summary Row */}
+      <div className="myn-sup-kpi-grid myn-sup-kpi-grid--6">
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Total</span>
+            <span className="myn-sup-kpi-value">{summary.total}</span>
           </div>
         </div>
 
-        <div className="support-ticket-toolbar bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-6">
-              <label className="form-label small fw-semibold">
-                Search Refunds
-              </label>
-
-              <input
-                className="form-control"
-                placeholder="Search return ID, order ID, customer, refund status..."
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-3">
-              <label className="form-label small fw-semibold">
-                Settlement Status
-              </label>
-
-              <select
-                className="form-select"
-                value={filter}
-                onChange={(event) =>
-                  setFilter(event.target.value as SettlementFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="NOT_STARTED">Not Started</option>
-                <option value="QUEUED">Queued</option>
-                <option value="PROCESSING">Processing</option>
-                <option value="SETTLED">Settled</option>
-                <option value="FAILED">Failed</option>
-                <option value="MANUAL_REVIEW">Manual Review</option>
-              </select>
-            </div>
-
-            <div className="col-lg-3">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!searchText.trim() && filter === "ALL"}
-                onClick={handleClearFilters}
-              >
-                Clear Filters
-              </button>
-            </div>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Not Started</span>
+            <span className="myn-sup-kpi-value">{summary.notStarted}</span>
           </div>
         </div>
 
-        {filteredRequests.length === 0 ? (
-          <EmptyState
-            title="No refund settlements found"
-            message="No QC-passed return refunds match the selected filters."
-            iconClassName="bi bi-cash-coin text-primary"
-          />
-        ) : (
-          <div className="row g-3 align-items-start">
-            <div className="col-xl-5">
-              <div className="d-flex flex-column gap-3">
-                {filteredRequests.map((request) => {
-                  const returnId = getReturnDisplayId(request);
-                  const settlement = settlementsByReturnId[returnId];
-                  const refundAmount = getReturnRefundAmount(request);
-                  const isSelected = selectedReturnDisplayId === returnId;
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Queued</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--amber">
+              {summary.queued}
+            </span>
+          </div>
+        </div>
 
-                  return (
-                    <div
-                      className={`return-refund-request-card p-3 bg-white border rounded-4 shadow-sm cursor-pointer transition-all ${
-                        isSelected
-                          ? "border-primary border-2 bg-primary-subtle"
-                          : ""
-                      }`}
-                      style={{ cursor: "pointer" }}
-                      key={request.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => setSelectedReturnId(returnId)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          setSelectedReturnId(returnId);
-                        }
-                      }}
-                    >
-                      <div className="d-flex justify-content-between gap-2 mb-2">
-                        <span className="badge text-bg-light border">
-                          {returnId}
-                        </span>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Processing</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--amber">
+              {summary.processing}
+            </span>
+          </div>
+        </div>
 
-                        <span
-                          className={`badge ${getSettlementStatusBadgeClass(
-                            settlement?.settlementStatus ?? "NOT_STARTED",
-                          )}`}
-                        >
-                          {formatSettlementLabel(
-                            settlement?.settlementStatus ?? "NOT_STARTED",
-                          )}
-                        </span>
-                      </div>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Settled</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--teal">
+              {summary.settled}
+            </span>
+          </div>
+        </div>
 
-                      <h6 className="fw-bold mb-1">
-                        Refund for order {request.orderId}
-                      </h6>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Failed</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--pink">
+              {summary.failed}
+            </span>
+          </div>
+        </div>
+      </div>
 
-                      <p className="small text-muted mb-1">
-                        Customer:{" "}
-                        <strong>{request.userName ?? request.userId}</strong>
-                      </p>
+      {/* Search & Status Filter Toolbar */}
+      <div className="myn-sup-toolbar">
+        <div className="myn-sup-filter-grid myn-sup-filter-grid--returns">
+          <div className="myn-sup-field">
+            <label htmlFor="settlement-search" className="myn-sup-label">
+              Search Refunds
+            </label>
+            <input
+              id="settlement-search"
+              className="myn-sup-input"
+              placeholder="Search return ID, order ID, customer, refund status..."
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
 
-                      <p className="small text-muted mb-2">
-                        Refund Amount:{" "}
-                        <strong>{formatCurrency(refundAmount)}</strong>
-                      </p>
+          <div className="myn-sup-field">
+            <label className="myn-sup-label">Settlement Status</label>
+            <ResponsiveDropdown
+              options={settlementFilterOptions}
+              value={filter}
+              onChange={(val) => setFilter(val as SettlementFilter)}
+              placeholder="All"
+            />
+          </div>
 
-                      <div className="d-flex flex-wrap gap-2">
-                        <ReturnStatusBadge
-                          type="QC"
-                          status={request.qualityCheckStatus ?? "PASSED"}
-                        />
+          <button
+            type="button"
+            className="myn-sup-btn myn-sup-btn--clear"
+            disabled={!searchText.trim() && filter === "ALL"}
+            onClick={handleClearFilters}
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
 
-                        <ReturnStatusBadge
-                          type="REFUND"
-                          status={request.refundStatus ?? "PENDING"}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+      {filteredRequests.length === 0 ? (
+        <EmptyState
+          title="No refund settlements found"
+          message="No QC-passed return refunds match the selected filters."
+          iconClassName="bi bi-cash-coin"
+        />
+      ) : (
+        <div className="myn-sup-settlement-split">
+          {/* Left column: eligible refund settlement cards */}
+          <div className="myn-sup-stack">
+            {filteredRequests.map((request) => {
+              const returnId = getReturnDisplayId(request);
+              const settlement = settlementsByReturnId[returnId];
+              const refundAmount = getReturnRefundAmount(request);
+              const settlementStatus =
+                settlement?.settlementStatus ?? "NOT_STARTED";
+              const isSelected = selectedReturnDisplayId === returnId;
 
-            <div className="col-xl-7">
-              {selectedRequest ? (
-                <ReturnRefundSettlementPanel
-                  request={selectedRequest}
-                  settlement={selectedSettlement}
-                  currentUser={
-                    currentUser
-                      ? {
-                          id: currentUser.id,
-                          name: currentUser.name,
-                        }
-                      : null
-                  }
-                  canManageSettlement={canManageSettlement}
-                  onSettlementChanged={loadSettlementDashboard}
-                />
-              ) : (
-                <div className="bg-white border rounded-4 p-4 text-muted">
-                  Select a return refund to open settlement controls.
+              return (
+                <div
+                  className={`myn-sup-select-card ${
+                    isSelected ? "myn-sup-select-card--selected" : ""
+                  }`}
+                  key={request.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedReturnId(returnId)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedReturnId(returnId);
+                    }
+                  }}
+                >
+                  <div className="myn-sup-select-card-head">
+                    <span className="myn-sup-pill">{returnId}</span>
+                    <span className={getSettlementPillClass(settlementStatus)}>
+                      {formatSettlementLabel(settlementStatus)}
+                    </span>
+                  </div>
+
+                  <h3 className="myn-sup-select-card-title">
+                    Refund for order {request.orderId}
+                  </h3>
+
+                  <p className="myn-sup-select-card-meta">
+                    Customer:{" "}
+                    <strong>{request.userName ?? request.userId}</strong>
+                  </p>
+
+                  <p className="myn-sup-select-card-meta">
+                    Refund Amount:{" "}
+                    <strong>{formatCurrency(refundAmount)}</strong>
+                  </p>
+
+                  <div className="myn-sup-select-card-badges">
+                    <ReturnStatusBadge
+                      type="QC"
+                      status={request.qualityCheckStatus ?? "PASSED"}
+                    />
+                    <ReturnStatusBadge
+                      type="REFUND"
+                      status={request.refundStatus ?? "PENDING"}
+                    />
+                  </div>
                 </div>
-              )}
-            </div>
+              );
+            })}
           </div>
-        )}
-      </section>
-    </main>
+
+          {/* Right column: settlement execution controls */}
+          <div>
+            {selectedRequest ? (
+              <ReturnRefundSettlementPanel
+                request={selectedRequest}
+                settlement={selectedSettlement}
+                currentUser={
+                  currentUser
+                    ? {
+                        id: currentUser.id,
+                        name: currentUser.name,
+                      }
+                    : null
+                }
+                canManageSettlement={canManageSettlement}
+                onSettlementChanged={loadSettlementDashboard}
+              />
+            ) : (
+              <div className="myn-sup-return-placeholder">
+                Select a return refund to open settlement controls.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

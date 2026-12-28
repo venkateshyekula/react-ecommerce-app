@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import ResponsiveCalendar from "../common/ResponsiveCalendar";
+import ResponsiveDropdown from "../common/ResponsiveDropdown";
 import type {
   AgentAssignment,
   AgentProfile,
@@ -7,6 +9,7 @@ import {
   getAgentRemainingCapacity,
   getDateKey,
 } from "../../utils/agentWorkloadUtils";
+import "../../styles/adminPortal.css";
 
 type AdminAgentAssignmentCardProps = {
   assignment: AgentAssignment;
@@ -28,24 +31,24 @@ type AdminAgentAssignmentCardProps = {
   }) => Promise<void>;
 };
 
-const getStatusBadgeClass = (status: string): string => {
+const getStatusPillClass = (status: string): string => {
   if (["ASSIGNED", "ACCEPTED"].includes(status)) {
-    return "text-bg-info";
+    return "is-info";
   }
 
   if (["PICKUP_COMPLETED", "DELIVERED"].includes(status)) {
-    return "text-bg-success";
+    return "is-success";
   }
 
   if (["FAILED", "CANCELLED"].includes(status)) {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (status === "UNASSIGNED") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
-  return "text-bg-secondary";
+  return "is-muted";
 };
 
 const formatLabel = (value: string): string => {
@@ -105,6 +108,16 @@ const AdminAgentAssignmentCard = ({
     return Array.from(uniqueAgentMap.values());
   }, [agents, assignment.taskType]);
 
+  const agentOptions = useMemo(() => {
+    return [
+      { value: "", label: "Select agent" },
+      ...eligibleAgents.map((agent) => ({
+        value: agent.agentId || agent.id,
+        label: `${agent.name} · ${formatLabel(agent.agentType)}`,
+      })),
+    ];
+  }, [eligibleAgents]);
+
   const [selectedAgentId, setSelectedAgentId] = useState<string>(
     assignment.agentId ?? "",
   );
@@ -117,7 +130,6 @@ const AdminAgentAssignmentCard = ({
   );
   const [remarks, setRemarks] = useState<string>(assignment.remarks ?? "");
 
-  // Synchronize state when assignment props change
   useEffect(() => {
     setSelectedAgentId(assignment.agentId ?? "");
     setScheduledDate(
@@ -179,192 +191,200 @@ const AdminAgentAssignmentCard = ({
   };
 
   return (
-    <div className="card border-0 shadow-sm rounded-4 h-100">
-      <div className="card-body p-4">
-        <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-          <div>
-            <div className="d-flex flex-wrap gap-2 mb-2">
-              <span className="badge text-bg-light border">
-                <i className={`${taskIcon} me-1`} />
-                {formatLabel(assignment.taskType)}
-              </span>
+    <article className="myn-admin-task-card">
+      <div className="myn-admin-task-head">
+        <div>
+          <div className="myn-admin-chip-row">
+            <span className="myn-admin-chip">
+              <i className={taskIcon} />
+              {formatLabel(assignment.taskType)}
+            </span>
 
-              <span className="badge text-bg-light border">
-                {assignment.assignmentId}
-              </span>
-            </div>
-
-            <h5 className="fw-bold mb-1">
-              {assignment.customerName || "Customer"}
-            </h5>
-
-            <p className="text-muted small mb-0">
-              Task: <strong>{assignment.taskId}</strong>
-              {assignment.orderId ? (
-                <>
-                  {" "}
-                  · Order: <strong>{assignment.orderId}</strong>
-                </>
-              ) : null}
-            </p>
+            <span className="myn-admin-chip">{assignment.assignmentId}</span>
           </div>
 
-          <span
-            className={`badge align-self-start ${getStatusBadgeClass(
-              assignment.status,
-            )}`}
-          >
-            {formatLabel(assignment.status)}
-          </span>
-        </div>
+          <h3 className="myn-admin-task-title">
+            {assignment.customerName || "Customer"}
+          </h3>
 
-        <div className="alert alert-light border small">
-          <div>
-            <strong>Address:</strong> {assignment.address}
-          </div>
-
-          {assignment.pincode ? (
-            <div>
-              <strong>Pincode:</strong> {assignment.pincode}
-            </div>
-          ) : null}
-
-          {assignment.customerPhone ? (
-            <div>
-              <strong>Phone:</strong> {assignment.customerPhone}
-            </div>
-          ) : null}
-
-          {assignment.scheduledSlot ? (
-            <div>
-              <strong>Current Slot:</strong> {assignment.scheduledSlot}
-            </div>
-          ) : null}
-        </div>
-
-        {assignment.agentId ? (
-          <div className="alert alert-info small mb-3">
-            <strong>Assigned Agent:</strong> {assignment.agentName}{" "}
-            {assignment.agentPhone ? `(${assignment.agentPhone})` : ""}
-          </div>
-        ) : null}
-
-        <div className="row g-3">
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Agent</label>
-            <select
-              className="form-select"
-              value={selectedAgentId}
-              disabled={isSaving}
-              onChange={(event) => setSelectedAgentId(event.target.value)}
-            >
-              <option value="">Select agent</option>
-              {eligibleAgents.map((agent) => (
-                <option
-                  value={agent.agentId}
-                  key={`${agent.id}-${agent.agentId}`}
-                >
-                  {agent.name} · {formatLabel(agent.agentType)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="col-md-3">
-            <label className="form-label fw-semibold">Date</label>
-            <input
-              type="date"
-              className="form-control"
-              value={scheduledDate}
-              disabled={isSaving}
-              onChange={(event) => setScheduledDate(event.target.value)}
-            />
-          </div>
-
-          <div className="col-md-3">
-            <label className="form-label fw-semibold">Slot</label>
-            <input
-              className="form-control"
-              value={scheduledSlot}
-              disabled={isSaving}
-              placeholder="10 AM - 1 PM"
-              onChange={(event) => setScheduledSlot(event.target.value)}
-            />
-          </div>
-
-          <div className="col-12">
-            <label className="form-label fw-semibold">Remarks</label>
-            <textarea
-              className="form-control"
-              rows={2}
-              value={remarks}
-              disabled={isSaving}
-              onChange={(event) => setRemarks(event.target.value)}
-              placeholder="Assignment remarks..."
-            />
-          </div>
-        </div>
-
-        {selectedAgent && capacity ? (
-          <div
-            className={`alert small mt-3 ${
-              isCapacityReached
-                ? "alert-danger"
-                : capacity.isUnlimited
-                  ? "alert-light border"
-                  : "alert-success"
-            }`}
-          >
-            <strong>Agent Capacity:</strong>{" "}
-            {capacity.isUnlimited ? (
+          <p className="myn-admin-task-meta">
+            Task: <strong>{assignment.taskId}</strong>
+            {assignment.orderId ? (
               <>
-                {selectedAgent.name} has no daily task limit configured for{" "}
-                {getDateKey(scheduledDate)}.
+                {" "}
+                · Order: <strong>{assignment.orderId}</strong>
               </>
-            ) : (
-              <>
-                {selectedAgent.name} has {capacity.assignedCount}/
-                {capacity.maxDailyTasks} tasks assigned for{" "}
-                {getDateKey(scheduledDate)}. Remaining capacity:{" "}
-                {capacity.remainingCapacity}.
-              </>
-            )}
-            {isCapacityReached ? (
-              <div className="mt-1 fw-semibold">
-                This agent has reached the max daily task limit. Choose another
-                agent or another date.
-              </div>
             ) : null}
+          </p>
+        </div>
+
+        <span
+          className={`myn-admin-pill ${getStatusPillClass(assignment.status)}`}
+        >
+          {formatLabel(assignment.status)}
+        </span>
+      </div>
+
+      <div className="myn-admin-info-box">
+        <div>
+          <strong>Address:</strong> {assignment.address}
+        </div>
+
+        {assignment.pincode ? (
+          <div>
+            <strong>Pincode:</strong> {assignment.pincode}
           </div>
         ) : null}
 
-        <div className="d-flex justify-content-end mt-3">
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={isSaving || !selectedAgent || isCapacityReached}
-            onClick={handleAssignClick}
+        {assignment.customerPhone ? (
+          <div>
+            <strong>Phone:</strong> {assignment.customerPhone}
+          </div>
+        ) : null}
+
+        {assignment.scheduledSlot ? (
+          <div>
+            <strong>Current Slot:</strong> {assignment.scheduledSlot}
+          </div>
+        ) : null}
+      </div>
+
+      {assignment.agentId ? (
+        <div className="myn-admin-assigned-box">
+          <strong>Assigned Agent:</strong> {assignment.agentName}{" "}
+          {assignment.agentPhone ? `(${assignment.agentPhone})` : ""}
+        </div>
+      ) : null}
+
+      <div className="myn-admin-form-grid">
+        <div className="myn-admin-col-6">
+          <label
+            className="myn-admin-label"
+            htmlFor={`agent-select-${assignment.id}`}
           >
-            {isSaving ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" />
-                Assigning...
-              </>
-            ) : assignment.agentId ? (
-              <>
-                <i className="bi bi-arrow-repeat me-2" />
-                Reassign Agent
-              </>
-            ) : (
-              <>
-                <i className="bi bi-person-plus me-2" />
-                Assign Agent
-              </>
-            )}
-          </button>
+            Agent
+          </label>
+          <ResponsiveDropdown
+            id={`agent-select-${assignment.id}`}
+            value={selectedAgentId}
+            options={agentOptions}
+            onChange={setSelectedAgentId}
+            placeholder="Select agent"
+            disabled={isSaving}
+          />
+        </div>
+
+        <div className="myn-admin-col-3">
+          <label
+            className="myn-admin-label"
+            htmlFor={`agent-date-${assignment.id}`}
+          >
+            Date
+          </label>
+          <ResponsiveCalendar
+            id={`agent-date-${assignment.id}`}
+            value={scheduledDate}
+            onChange={setScheduledDate}
+            placeholder="Select date"
+            disabled={isSaving}
+          />
+        </div>
+
+        <div className="myn-admin-col-3">
+          <label
+            className="myn-admin-label"
+            htmlFor={`agent-slot-${assignment.id}`}
+          >
+            Slot
+          </label>
+          <input
+            id={`agent-slot-${assignment.id}`}
+            className="myn-admin-input"
+            value={scheduledSlot}
+            disabled={isSaving}
+            placeholder="10 AM - 1 PM"
+            onChange={(event) => setScheduledSlot(event.target.value)}
+          />
+        </div>
+
+        <div className="myn-admin-col-12">
+          <label
+            className="myn-admin-label"
+            htmlFor={`agent-remarks-${assignment.id}`}
+          >
+            Remarks
+          </label>
+          <textarea
+            id={`agent-remarks-${assignment.id}`}
+            className="myn-admin-textarea"
+            rows={2}
+            value={remarks}
+            disabled={isSaving}
+            onChange={(event) => setRemarks(event.target.value)}
+            placeholder="Assignment remarks..."
+          />
         </div>
       </div>
-    </div>
+
+      {selectedAgent && capacity ? (
+        <div
+          className={`myn-admin-capacity-box ${
+            isCapacityReached
+              ? "is-full"
+              : capacity.isUnlimited
+                ? ""
+                : "is-ok"
+          }`}
+        >
+          <strong>Agent Capacity:</strong>{" "}
+          {capacity.isUnlimited ? (
+            <>
+              {selectedAgent.name} has no daily task limit configured for{" "}
+              {getDateKey(scheduledDate)}.
+            </>
+          ) : (
+            <>
+              {selectedAgent.name} has {capacity.assignedCount}/
+              {capacity.maxDailyTasks} tasks assigned for{" "}
+              {getDateKey(scheduledDate)}. Remaining capacity:{" "}
+              {capacity.remainingCapacity}.
+            </>
+          )}
+          {isCapacityReached ? (
+            <div className="myn-admin-capacity-warn">
+              This agent has reached the max daily task limit. Choose another
+              agent or another date.
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="myn-admin-task-foot">
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-primary"
+          disabled={isSaving || !selectedAgent || isCapacityReached}
+          onClick={handleAssignClick}
+        >
+          {isSaving ? (
+            <>
+              <span className="myn-admin-spin" />
+              Assigning...
+            </>
+          ) : assignment.agentId ? (
+            <>
+              <i className="bi bi-arrow-repeat" />
+              Reassign Agent
+            </>
+          ) : (
+            <>
+              <i className="bi bi-person-plus" />
+              Assign Agent
+            </>
+          )}
+        </button>
+      </div>
+    </article>
   );
 };
 

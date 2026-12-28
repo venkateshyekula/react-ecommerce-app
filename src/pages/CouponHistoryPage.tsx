@@ -6,6 +6,7 @@ import { useAuth } from "../context/useAuth";
 import { couponRedemptionService } from "../services/couponRedemptionService";
 import type { CouponRedemption } from "../types/couponRedemption";
 import { formatCurrency } from "../utils/currencyFormatter";
+import "../styles/accountBenefits.css";
 
 const CouponHistoryPage = () => {
   const { currentUser } = useAuth();
@@ -58,8 +59,8 @@ const CouponHistoryPage = () => {
 
   if (isLoading) {
     return (
-      <main className="coupon-history-page bg-light shopease-brand-page">
-        <div className="container-fluid py-5">
+      <main className="myn-page">
+        <div className="myn-container">
           <Loader message="Loading coupon history..." />
         </div>
       </main>
@@ -71,51 +72,49 @@ const CouponHistoryPage = () => {
   }
 
   return (
-    <main className="coupon-history-page bg-light shopease-brand-page">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Coupon History</h1>
-              <p className="text-muted mb-0">
-                Track coupons used during checkout and your total coupon savings.
-              </p>
-            </div>
+    <main className="myn-page">
+      <div className="myn-container">
+        <header className="myn-page-header">
+          <div>
+            <h1 className="myn-page-title">Coupon History</h1>
+            <p className="myn-page-subtitle">
+              Track coupons used during checkout and your total coupon savings.
+            </p>
+          </div>
 
-            <Link to="/products" className="btn btn-outline-primary">
-              <i className="bi bi-bag me-2" />
+          <div className="myn-header-actions">
+            <Link to="/products" className="myn-btn-outline">
+              <i className="bi bi-bag" aria-hidden="true" />
               Shop More
             </Link>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <section className="container-fluid py-4">
         {errorMessage ? (
-          <div className="alert alert-danger" role="alert">
+          <div className="myn-alert-error" role="alert">
             {errorMessage}
           </div>
         ) : null}
 
-        <div className="card border shadow-sm rounded-4 mb-4">
-          <div className="card-body d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div className="myn-summary-hero">
+          <div className="myn-summary-hero-top">
             <div>
-              <p className="text-muted mb-1">Total Coupon Savings</p>
-              <h2 className="fw-bold text-primary mb-0">
+              <p className="myn-summary-hero-label">Total Coupon Savings</p>
+              <h2 className="myn-summary-hero-amount">
                 {formatCurrency(totalSavings)}
               </h2>
             </div>
 
-            <div className="coupon-history-summary-icon bg-primary-subtle text-primary">
+            <div className="myn-summary-hero-icon" aria-hidden="true">
               <i className="bi bi-ticket-perforated" />
             </div>
           </div>
         </div>
 
-        <div className="card border shadow-sm rounded-4">
-          <div className="card-header bg-white">
-            <h5 className="fw-bold mb-1">Used Coupons</h5>
-            <p className="text-muted small mb-0">
+        <section className="myn-panel">
+          <div className="myn-panel-header">
+            <h2 className="myn-panel-title">Used Coupons</h2>
+            <p className="myn-panel-subtitle">
               Coupon redemption activity from your orders.
             </p>
           </div>
@@ -127,38 +126,42 @@ const CouponHistoryPage = () => {
               iconClassName="bi bi-ticket-perforated"
             />
           ) : (
-            <div className="list-group list-group-flush">
+            <div className="myn-ledger-list">
               {redemptions.map((redemption) => (
-                <div
-                  className="list-group-item d-flex flex-column flex-md-row justify-content-between gap-3"
-                  key={redemption.id}
-                >
-                  <div>
-                    <strong>{redemption.couponCode}</strong>
+                <div className="myn-ledger-row" key={redemption.id}>
+                  <div className="myn-ledger-left">
+                    <span className="myn-ledger-icon is-coupon">
+                      <i className="bi bi-ticket-perforated" />
+                    </span>
 
-                    <p className="text-muted small mb-0">
-                      Order: {redemption.orderId}
-                    </p>
-
-                    <p className="text-muted small mb-0">
-                      Redeemed on{" "}
-                      {new Date(redemption.redeemedAt).toLocaleString("en-IN")}
-                    </p>
+                    <div>
+                      <span className="myn-coupon-tag">
+                        {redemption.couponCode}
+                      </span>
+                      <p className="myn-ledger-meta">
+                        Order: {redemption.orderId}
+                      </p>
+                      <p className="myn-ledger-meta">
+                        Redeemed on{" "}
+                        {new Date(redemption.redeemedAt).toLocaleString(
+                          "en-IN"
+                        )}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="text-md-end">
-                    <span className="badge bg-success">SAVED</span>
-
-                    <h6 className="fw-bold mt-2 mb-0 text-success">
+                  <div className="myn-ledger-right">
+                    <span className="myn-pill is-success">Saved</span>
+                    <p className="myn-ledger-amount is-positive">
                       {formatCurrency(redemption.discountAmount)}
-                    </h6>
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 };

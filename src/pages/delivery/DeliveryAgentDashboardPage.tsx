@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import DeliveryAttemptFailedModal from "../../components/delivery/DeliveryAttemptFailedModal";
 import DeliveryProofModal from "../../components/delivery/DeliveryProofModal";
 import DeliveryTaskCard from "../../components/delivery/DeliveryTaskCard";
@@ -9,6 +10,7 @@ import { useToast } from "../../context/useToast";
 import { deliveryAgentService } from "../../services/deliveryAgentService";
 import type { AgentAssignment } from "../../types/agentAssignment";
 import type { CreateDeliveryProofPayload } from "../../types/deliveryAgent";
+import "../../components/agent/AgentLayout.css";
 
 type DeliveryTaskFilter =
   | "ALL"
@@ -33,10 +35,10 @@ const DeliveryAgentDashboardPage = () => {
   const [updatingTaskId, setUpdatingTaskId] = useState<string>("");
   const [filter, setFilter] = useState<DeliveryTaskFilter>("ALL");
   const [selectedTask, setSelectedTask] = useState<AgentAssignment | null>(
-    null,
+    null
   );
   const [attemptedTask, setAttemptedTask] = useState<AgentAssignment | null>(
-    null,
+    null
   );
 
   const loadTasks = useCallback(async (): Promise<void> => {
@@ -48,16 +50,14 @@ const DeliveryAgentDashboardPage = () => {
 
     try {
       setIsLoading(true);
-
       const data =
         await deliveryAgentService.getDeliveryTasksByAgentId(agentId);
-
       setTasks(data);
     } catch {
       showToast(
         "Delivery tasks load failed",
         "Unable to load assigned delivery tasks.",
-        "danger",
+        "danger"
       );
     } finally {
       setIsLoading(false);
@@ -83,11 +83,28 @@ const DeliveryAgentDashboardPage = () => {
       outForDelivery: tasks.filter((task) => task.status === "OUT_FOR_DELIVERY")
         .length,
       attempted: tasks.filter((task) =>
-        ["DELIVERY_ATTEMPTED", "FAILED"].includes(task.status),
+        ["DELIVERY_ATTEMPTED", "FAILED"].includes(task.status)
       ).length,
       delivered: tasks.filter((task) => task.status === "DELIVERED").length,
     };
   }, [tasks]);
+
+  const filterOptions = useMemo(
+    () => [
+      { value: "ALL", label: `All (${summary.total})` },
+      { value: "ASSIGNED", label: `Assigned (${summary.assigned})` },
+      {
+        value: "OUT_FOR_DELIVERY",
+        label: `Out for Delivery (${summary.outForDelivery})`,
+      },
+      {
+        value: "DELIVERY_ATTEMPTED",
+        label: `Delivery Attempted (${summary.attempted})`,
+      },
+      { value: "DELIVERED", label: `Delivered (${summary.delivered})` },
+    ],
+    [summary]
+  );
 
   const updateTaskInState = (updatedTask: AgentAssignment): void => {
     const targetId = updatedTask.id || updatedTask.assignmentId;
@@ -95,12 +112,12 @@ const DeliveryAgentDashboardPage = () => {
       previousTasks.map((task) => {
         const currentId = task.id || task.assignmentId;
         return currentId === targetId ? updatedTask : task;
-      }),
+      })
     );
   };
 
   const handleStartDelivery = async (
-    assignment: AgentAssignment,
+    assignment: AgentAssignment
   ): Promise<void> => {
     const targetId = assignment.id || assignment.assignmentId;
     try {
@@ -113,13 +130,13 @@ const DeliveryAgentDashboardPage = () => {
       showToast(
         "Delivery started",
         `Delivery started for ${assignment.taskId}.`,
-        "success",
+        "success"
       );
     } catch {
       showToast(
         "Delivery start failed",
         "Unable to start delivery task.",
-        "danger",
+        "danger"
       );
     } finally {
       setUpdatingTaskId("");
@@ -150,7 +167,7 @@ const DeliveryAgentDashboardPage = () => {
       showToast(
         "Delivery attempt recorded",
         `Delivery attempt reason saved for ${attemptedTask.taskId}.`,
-        "warning",
+        "warning"
       );
 
       setAttemptedTask(null);
@@ -158,7 +175,7 @@ const DeliveryAgentDashboardPage = () => {
       showToast(
         "Attempt update failed",
         "Unable to mark delivery attempted.",
-        "danger",
+        "danger"
       );
     } finally {
       setUpdatingTaskId("");
@@ -186,7 +203,7 @@ const DeliveryAgentDashboardPage = () => {
   };
 
   const handleSubmitProof = async (
-    proofPayload: CreateDeliveryProofPayload,
+    proofPayload: CreateDeliveryProofPayload
   ): Promise<void> => {
     if (!selectedTask) {
       return;
@@ -207,7 +224,7 @@ const DeliveryAgentDashboardPage = () => {
       showToast(
         "Delivery completed",
         `Delivery completed for ${selectedTask.taskId}.`,
-        "success",
+        "success"
       );
 
       setSelectedTask(null);
@@ -215,7 +232,7 @@ const DeliveryAgentDashboardPage = () => {
       showToast(
         "Delivery completion failed",
         "Unable to complete delivery with proof.",
-        "danger",
+        "danger"
       );
     } finally {
       setUpdatingTaskId("");
@@ -224,123 +241,135 @@ const DeliveryAgentDashboardPage = () => {
 
   if (isLoading) {
     return (
-      <main className="delivery-agent-dashboard-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading delivery tasks..." />
-        </div>
+      <main className="myn-agent-panel" style={{ padding: "48px 16px" }}>
+        <Loader message="Loading delivery tasks..." />
       </main>
     );
   }
 
+  const kpiItems: Array<{
+    label: string;
+    count: number;
+    key: DeliveryTaskFilter;
+  }> = [
+    { label: "Total", count: summary.total, key: "ALL" },
+    { label: "Assigned", count: summary.assigned, key: "ASSIGNED" },
+    {
+      label: "Out for Delivery",
+      count: summary.outForDelivery,
+      key: "OUT_FOR_DELIVERY",
+    },
+    {
+      label: "Attempted",
+      count: summary.attempted,
+      key: "DELIVERY_ATTEMPTED",
+    },
+    { label: "Delivered", count: summary.delivered, key: "DELIVERED" },
+  ];
+
   return (
-    <main className="delivery-agent-dashboard-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Delivery Agent Dashboard</h1>
-              <p className="text-muted mb-0">
-                View assigned deliveries, update delivery status, and capture
-                delivery proof.
-              </p>
-            </div>
+    <main>
+      <div className="myn-agent-page-head">
+        <div>
+          <h1 className="myn-agent-page-title">Delivery Agent Dashboard</h1>
+          <p className="myn-agent-page-sub">
+            View assigned deliveries, update delivery status, and capture
+            delivery proof.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="myn-agent-btn myn-agent-btn-outline"
+          onClick={() => void loadTasks()}
+          disabled={isLoading}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </div>
+
+      <div className="myn-agent-kpi-5-grid">
+        {kpiItems.map((item) => {
+          const isActive = filter === item.key;
+
+          return (
             <button
+              key={item.key}
               type="button"
-              className="btn btn-outline-secondary btn-sm mb-1 support-agent-header-btn"
-              onClick={() => void loadTasks()}
-              disabled={isLoading}
+              className="myn-agent-kpi"
+              style={{
+                textAlign: "left",
+                cursor: "pointer",
+                background: isActive ? "#fff0f3" : "#ffffff",
+                borderColor: isActive ? "#ffc6d3" : "#eaeaec",
+                borderTopColor: isActive ? "#ff3f6c" : "#282c3f",
+                borderTopWidth: 2,
+              }}
+              onClick={() => setFilter(item.key)}
             >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        <div className="row g-3 mb-4">
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Total</span>
-              <strong className="d-block fs-5">{summary.total}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Assigned</span>
-              <strong className="d-block fs-5">{summary.assigned}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Out for Delivery</span>
-              <strong className="d-block fs-5">{summary.outForDelivery}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Attempted</span>
-              <strong className="d-block fs-5">{summary.attempted}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div className="bg-white border rounded-4 p-3 shadow-sm">
-              <span className="text-muted small">Delivered</span>
-              <strong className="d-block fs-5">{summary.delivered}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">Status Filter</label>
-              <select
-                className="form-select"
-                value={filter}
-                onChange={(event) =>
-                  setFilter(event.target.value as DeliveryTaskFilter)
-                }
+              <span
+                className="myn-agent-kpi-label"
+                style={{ color: isActive ? "#e63562" : undefined }}
               >
-                <option value="ALL">All</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-                <option value="DELIVERY_ATTEMPTED">Delivery Attempted</option>
-                <option value="DELIVERED">Delivered</option>
-              </select>
-            </div>
-          </div>
-        </div>
+                {item.label}
+              </span>
+              <strong
+                className="myn-agent-kpi-value"
+                style={{ color: isActive ? "#ff3f6c" : undefined }}
+              >
+                {item.count}
+              </strong>
+            </button>
+          );
+        })}
+      </div>
 
-        {filteredTasks.length === 0 ? (
+      <div
+        className="myn-agent-panel"
+        style={{ padding: 16, marginBottom: 16 }}
+      >
+        <div style={{ maxWidth: 320 }}>
+          <label className="myn-agent-label">Status Filter</label>
+          <ResponsiveDropdown
+            value={filter}
+            options={filterOptions}
+            onChange={(value) => setFilter(value as DeliveryTaskFilter)}
+          />
+        </div>
+      </div>
+
+      {filteredTasks.length === 0 ? (
+        <div className="myn-agent-panel" style={{ padding: "32px 16px" }}>
           <EmptyState
             title="No delivery tasks found"
             message="No delivery tasks match the selected filter."
-            iconClassName="bi bi-truck text-primary"
+            iconClassName="bi bi-truck"
           />
-        ) : (
-          <div className="row g-3">
-            {filteredTasks.map((task) => {
-              const taskId = task.id || task.assignmentId;
-              return (
-                <div className="col-12 col-xl-6" key={taskId}>
-                  <DeliveryTaskCard
-                    assignment={task}
-                    isUpdating={updatingTaskId === taskId}
-                    onStartDelivery={handleStartDelivery}
-                    onMarkAttempted={handleMarkAttempted}
-                    onCompleteDelivery={handleCompleteDelivery}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(460px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {filteredTasks.map((task) => {
+            const taskId = task.id || task.assignmentId;
+            return (
+              <DeliveryTaskCard
+                key={taskId}
+                assignment={task}
+                isUpdating={updatingTaskId === taskId}
+                onStartDelivery={handleStartDelivery}
+                onMarkAttempted={handleMarkAttempted}
+                onCompleteDelivery={handleCompleteDelivery}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {selectedTask ? (
         <DeliveryProofModal

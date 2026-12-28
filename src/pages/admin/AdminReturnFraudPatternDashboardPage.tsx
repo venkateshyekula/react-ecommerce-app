@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import ReturnFraudSummaryCards from "../../components/admin/ReturnFraudSummaryCards";
 import ReturnFraudDistributionCharts from "../../components/admin/ReturnFraudDistributionCharts";
 import ReturnFraudIntelligenceTable from "../../components/admin/ReturnFraudIntelligenceTable";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import {
   ReturnFraudInvestigationStatus,
   ReturnFraudPatternFilters,
@@ -36,6 +37,23 @@ const defaultFilters: ReturnFraudPatternFilters = {
   minFraudScore: "",
   maxFraudScore: "",
 };
+
+const riskLevelOptions = [
+  { value: "ALL", label: "All Risk Levels" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" },
+];
+
+const investigationStatusOptions = [
+  { value: "ALL", label: "All Status" },
+  { value: "AUTO_FLAGGED", label: "Auto Flagged" },
+  { value: "UNDER_REVIEW", label: "Under Review" },
+  { value: "ACTION_REQUIRED", label: "Action Required" },
+  { value: "ESCALATED", label: "Escalated" },
+  { value: "CLEARED", label: "Cleared" },
+];
 
 const convertToCsv = (records: ReturnFraudPatternRecord[]): string => {
   const headers = [
@@ -138,6 +156,17 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
   const [error, setError] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
 
+  const patternTypeOptions = useMemo(
+    () => [
+      { value: "ALL", label: "All Patterns" },
+      ...Object.entries(returnFraudPatternTypeLabels).map(([value, label]) => ({
+        value,
+        label,
+      })),
+    ],
+    []
+  );
+
   const loadReturnFraudPatterns = async (): Promise<void> => {
     try {
       setLoading(true);
@@ -231,60 +260,84 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
     setFilters(defaultFilters);
   };
 
+  const scoreBreakdownItems = selectedPattern
+    ? [
+        { label: "Return Frequency", value: selectedPattern.returnFrequencyScore },
+        { label: "Refund Value", value: selectedPattern.refundValueScore },
+        { label: "Reason Pattern", value: selectedPattern.reasonPatternScore },
+        { label: "Seller Pattern", value: selectedPattern.sellerPatternScore },
+        { label: "Product Pattern", value: selectedPattern.productPatternScore },
+        { label: "Location Pattern", value: selectedPattern.locationPatternScore },
+        { label: "QC Failure", value: selectedPattern.qcFailureScore },
+        { label: "Fast Return", value: selectedPattern.fastReturnScore },
+      ]
+    : [];
+
   return (
-    <div className="container-fluid py-4">
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-start gap-3 mb-4 flex-wrap">
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
         <div>
-          <p className="text-primary fw-bold text-uppercase mb-1 small">
-            Phase 12P.4
-          </p>
-          <h2 className="fw-bold mb-1">Return Fraud Pattern Intelligence</h2>
-          <p className="text-muted mb-0">
+          <h2 className="myn-admin-page-title">
+            Return Fraud Pattern Intelligence
+          </h2>
+          <p className="myn-admin-page-sub">
             Detect repeated return abuse, high refund exposure, seller-linked
             patterns, product return clusters, fast returns, QC failure signals,
             and suspicious refund behavior.
           </p>
         </div>
 
-        <div className="d-flex gap-2 flex-wrap">
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
             type="button"
-            className="btn btn-outline-secondary"
+            className="myn-admin-btn myn-admin-btn-outline"
             onClick={loadReturnFraudPatterns}
             disabled={loading}
           >
+            <i className={`bi bi-arrow-clockwise${loading ? " myn-admin-spin" : ""}`} />
             {loading ? "Refreshing..." : "Refresh"}
           </button>
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="myn-admin-btn myn-admin-btn-primary"
             onClick={() => downloadCsv(filteredRecords)}
             disabled={filteredRecords.length === 0}
           >
+            <i className="bi bi-download" />
             Export CSV
           </button>
         </div>
       </div>
 
-      {error && <div className="alert alert-danger mb-4">{error}</div>}
+      {error && (
+        <div
+          className="myn-admin-notice"
+          style={{
+            background: "#fff0f3",
+            borderColor: "#ffc6d3",
+            color: "#e63562",
+            marginBottom: 16,
+          }}
+          role="alert"
+        >
+          <i className="bi bi-exclamation-triangle-fill" />
+          <span>{error}</span>
+        </div>
+      )}
 
-      {/* Summary Cards Section */}
       <ReturnFraudSummaryCards summary={summary} />
 
-      {/* Distribution Charts */}
       <ReturnFraudDistributionCharts summary={summary} records={records} />
 
-      {/* Filter Toolbar */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body py-3">
-          <div className="row g-3 align-items-end">
-            <div className="col-xl-3 col-lg-4 col-md-6">
-              <label className="form-label fw-semibold small">Search</label>
+      <div className="myn-admin-panel" style={{ marginBottom: 16 }}>
+        <div style={{ padding: 16 }}>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-3">
+              <label className="myn-admin-label">Search</label>
               <input
                 type="text"
-                className="form-control"
+                className="myn-admin-input"
                 placeholder="Customer, seller, product, location..."
                 value={filters.searchText}
                 onChange={(event) =>
@@ -296,81 +349,55 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
               />
             </div>
 
-            <div className="col-xl-2 col-lg-4 col-md-6">
-              <label className="form-label fw-semibold small">Risk Level</label>
-              <select
-                className="form-select"
+            <div className="myn-admin-col-2">
+              <label className="myn-admin-label">Risk Level</label>
+              <ResponsiveDropdown
                 value={filters.riskLevel}
-                onChange={(event) =>
+                options={riskLevelOptions}
+                onChange={(val) =>
                   setFilters((prev) => ({
                     ...prev,
-                    riskLevel: event.target.value as
-                      | "ALL"
-                      | ReturnFraudRiskLevel,
+                    riskLevel: val as "ALL" | ReturnFraudRiskLevel,
                   }))
                 }
-              >
-                <option value="ALL">All Risk Levels</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
+              />
             </div>
 
-            <div className="col-xl-2 col-lg-4 col-md-6">
-              <label className="form-label fw-semibold small">Status</label>
-              <select
-                className="form-select"
+            <div className="myn-admin-col-2">
+              <label className="myn-admin-label">Status</label>
+              <ResponsiveDropdown
                 value={filters.investigationStatus}
-                onChange={(event) =>
+                options={investigationStatusOptions}
+                onChange={(val) =>
                   setFilters((prev) => ({
                     ...prev,
-                    investigationStatus: event.target.value as
+                    investigationStatus: val as
                       | "ALL"
                       | ReturnFraudInvestigationStatus,
                   }))
                 }
-              >
-                <option value="ALL">All Status</option>
-                <option value="AUTO_FLAGGED">Auto Flagged</option>
-                <option value="UNDER_REVIEW">Under Review</option>
-                <option value="ACTION_REQUIRED">Action Required</option>
-                <option value="ESCALATED">Escalated</option>
-                <option value="CLEARED">Cleared</option>
-              </select>
+              />
             </div>
 
-            <div className="col-xl-2 col-lg-4 col-md-6">
-              <label className="form-label fw-semibold small">Pattern Type</label>
-              <select
-                className="form-select"
+            <div className="myn-admin-col-2">
+              <label className="myn-admin-label">Pattern Type</label>
+              <ResponsiveDropdown
                 value={filters.patternType}
-                onChange={(event) =>
+                options={patternTypeOptions}
+                onChange={(val) =>
                   setFilters((prev) => ({
                     ...prev,
-                    patternType: event.target.value as
-                      | "ALL"
-                      | ReturnFraudPatternType,
+                    patternType: val as "ALL" | ReturnFraudPatternType,
                   }))
                 }
-              >
-                <option value="ALL">All Patterns</option>
-                {Object.entries(returnFraudPatternTypeLabels).map(
-                  ([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  )
-                )}
-              </select>
+              />
             </div>
 
-            <div className="col-xl-1 col-lg-2 col-md-3 col-6">
-              <label className="form-label fw-semibold small">Min Score</label>
+            <div className="myn-admin-col-1" style={{ gridColumn: "span 1" }}>
+              <label className="myn-admin-label">Min Score</label>
               <input
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 placeholder="0"
                 min="0"
                 max="100"
@@ -384,11 +411,11 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
               />
             </div>
 
-            <div className="col-xl-1 col-lg-2 col-md-3 col-6">
-              <label className="form-label fw-semibold small">Max Score</label>
+            <div className="myn-admin-col-1" style={{ gridColumn: "span 1" }}>
+              <label className="myn-admin-label">Max Score</label>
               <input
                 type="number"
-                className="form-control"
+                className="myn-admin-input"
                 placeholder="100"
                 min="0"
                 max="100"
@@ -402,10 +429,14 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
               />
             </div>
 
-            <div className="col-xl-1 col-lg-2 col-md-6">
+            <div
+              className="myn-admin-col-1"
+              style={{ gridColumn: "span 1", display: "flex", alignItems: "flex-end" }}
+            >
               <button
                 type="button"
-                className="btn btn-outline-secondary w-100"
+                className="myn-admin-btn myn-admin-btn-outline"
+                style={{ width: "100%", justifyContent: "center" }}
                 onClick={resetFilters}
               >
                 Reset
@@ -415,7 +446,6 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Intelligence Records Table */}
       <ReturnFraudIntelligenceTable
         records={paginatedRecords}
         loading={loading}
@@ -427,184 +457,197 @@ const AdminReturnFraudPatternDashboardPage: React.FC = () => {
         onViewPattern={setSelectedPattern}
       />
 
-      {/* Pattern Detail Modal */}
       {selectedPattern && (
         <div
-          className="modal fade show d-block"
-          tabIndex={-1}
+          className="myn-admin-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          style={{ background: "rgba(15, 23, 42, 0.55)" }}
           onClick={() => setSelectedPattern(null)}
         >
           <div
-            className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+            className="myn-admin-modal"
+            style={{ maxWidth: 880, width: "100%" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="modal-content border-0 shadow">
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title fw-bold">
-                    {selectedPattern.customerName}
-                  </h5>
-                  <p className="text-muted mb-0 small">
-                    {selectedPattern.customerEmail ||
-                      selectedPattern.customerId}
-                  </p>
+            <div className="myn-admin-modal-head">
+              <div>
+                <h3 className="myn-admin-modal-title">
+                  {selectedPattern.customerName}
+                </h3>
+                <p className="myn-admin-page-sub" style={{ marginTop: 2 }}>
+                  {selectedPattern.customerEmail || selectedPattern.customerId}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="myn-admin-modal-close"
+                aria-label="Close modal"
+                onClick={() => setSelectedPattern(null)}
+              >
+                <i className="bi bi-x-lg" />
+              </button>
+            </div>
+
+            <div
+              className="myn-admin-modal-body"
+              style={{ maxHeight: "70vh", overflowY: "auto" }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+                  gap: 12,
+                  marginBottom: 20,
+                }}
+              >
+                <div className="myn-admin-risk-card">
+                  <div className="myn-admin-cell-sub">Fraud Score</div>
+                  <div
+                    className="myn-admin-risk-value"
+                    style={{ color: "#ff3f6c" }}
+                  >
+                    {selectedPattern.fraudScore}
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setSelectedPattern(null)}
-                />
+                <div className="myn-admin-risk-card">
+                  <div className="myn-admin-cell-sub">Risk Level</div>
+                  <div className="myn-admin-risk-value">
+                    {selectedPattern.riskLevel}
+                  </div>
+                </div>
+
+                <div className="myn-admin-risk-card">
+                  <div className="myn-admin-cell-sub">Returns</div>
+                  <div className="myn-admin-risk-value">
+                    {selectedPattern.totalReturns}
+                  </div>
+                </div>
+
+                <div className="myn-admin-risk-card">
+                  <div className="myn-admin-cell-sub">Seller</div>
+                  <div
+                    className="myn-admin-cell-main"
+                    style={{
+                      marginTop: 4,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                    title={selectedPattern.sellerName || "N/A"}
+                  >
+                    {selectedPattern.sellerName || "N/A"}
+                  </div>
+                </div>
+
+                <div className="myn-admin-risk-card">
+                  <div className="myn-admin-cell-sub">Location</div>
+                  <div
+                    className="myn-admin-cell-main"
+                    style={{
+                      marginTop: 4,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                    title={selectedPattern.locationCluster || "N/A"}
+                  >
+                    {selectedPattern.locationCluster || "N/A"}
+                  </div>
+                </div>
               </div>
 
-              <div className="modal-body py-4">
-                <div className="row g-3 mb-4">
-                  <div className="col-md-2 col-sm-6">
-                    <div className="border rounded p-3 h-100 bg-light">
-                      <small className="text-muted fw-semibold d-block mb-1">
-                        Fraud Score
-                      </small>
-                      <h4 className="fw-bold mb-0 text-danger">
-                        {selectedPattern.fraudScore}
-                      </h4>
-                    </div>
+              <div className="myn-admin-panel-title" style={{ marginBottom: 10 }}>
+                Score Breakdown
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+                  gap: 8,
+                  marginBottom: 20,
+                }}
+              >
+                {scoreBreakdownItems.map((item) => (
+                  <div
+                    key={item.label}
+                    style={{
+                      border: "1px solid #eaeaec",
+                      background: "#fafafa",
+                      borderRadius: 4,
+                      padding: "8px 12px",
+                      fontSize: 13,
+                      color: "#535766",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <strong style={{ color: "#282c3f" }}>{item.value}</strong>
                   </div>
-
-                  <div className="col-md-2 col-sm-6">
-                    <div className="border rounded p-3 h-100 bg-light">
-                      <small className="text-muted fw-semibold d-block mb-1">
-                        Risk Level
-                      </small>
-                      <h4 className="fw-bold mb-0">
-                        {selectedPattern.riskLevel}
-                      </h4>
-                    </div>
-                  </div>
-
-                  <div className="col-md-2 col-sm-6">
-                    <div className="border rounded p-3 h-100 bg-light">
-                      <small className="text-muted fw-semibold d-block mb-1">
-                        Returns
-                      </small>
-                      <h4 className="fw-bold mb-0">
-                        {selectedPattern.totalReturns}
-                      </h4>
-                    </div>
-                  </div>
-
-                  <div className="col-md-3 col-sm-6">
-                    <div className="border rounded p-3 h-100 bg-light">
-                      <small className="text-muted fw-semibold d-block mb-1">
-                        Seller
-                      </small>
-                      <h6 className="fw-bold mb-0 text-truncate">
-                        {selectedPattern.sellerName || "N/A"}
-                      </h6>
-                    </div>
-                  </div>
-
-                  <div className="col-md-3 col-sm-6">
-                    <div className="border rounded p-3 h-100 bg-light">
-                      <small className="text-muted fw-semibold d-block mb-1">
-                        Location
-                      </small>
-                      <h6 className="fw-bold mb-0 text-truncate">
-                        {selectedPattern.locationCluster || "N/A"}
-                      </h6>
-                    </div>
-                  </div>
-                </div>
-
-                <h6 className="fw-bold mb-2">Score Breakdown</h6>
-                <div className="row g-2 mb-4">
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Return Frequency: <strong>{selectedPattern.returnFrequencyScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Refund Value: <strong>{selectedPattern.refundValueScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Reason Pattern: <strong>{selectedPattern.reasonPatternScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Seller Pattern: <strong>{selectedPattern.sellerPatternScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Product Pattern: <strong>{selectedPattern.productPatternScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Location Pattern: <strong>{selectedPattern.locationPatternScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      QC Failure: <strong>{selectedPattern.qcFailureScore}</strong>
-                    </span>
-                  </div>
-                  <div className="col-md-3 col-sm-6">
-                    <span className="badge text-bg-light border w-100 py-2 fw-normal text-start px-3">
-                      Fast Return: <strong>{selectedPattern.fastReturnScore}</strong>
-                    </span>
-                  </div>
-                </div>
-
-                <h6 className="fw-bold mb-2">Detected Pattern Types</h6>
-                <div className="d-flex flex-wrap gap-2 mb-4">
-                  {selectedPattern.patternTypes.map((type) => (
-                    <span key={type} className="badge rounded-pill text-bg-primary">
-                      {returnFraudPatternTypeLabels[type] || type}
-                    </span>
-                  ))}
-                </div>
-
-                <h6 className="fw-bold mb-2">Risk Reasons</h6>
-                <ul className="text-secondary small mb-4">
-                  {selectedPattern.riskReasons.map((reason, idx) => (
-                    <li key={`${reason}-${idx}`}>{reason}</li>
-                  ))}
-                </ul>
-
-                <h6 className="fw-bold mb-2">Recommended Actions</h6>
-                <ul className="text-secondary small mb-0">
-                  {selectedPattern.recommendedActions.map((action, idx) => (
-                    <li key={`${action}-${idx}`}>{action}</li>
-                  ))}
-                </ul>
+                ))}
               </div>
 
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={() => setSelectedPattern(null)}
-                >
-                  Close
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() =>
-                    downloadCsv([selectedPattern], "return-fraud-pattern")
-                  }
-                >
-                  Export Pattern CSV
-                </button>
+              <div className="myn-admin-panel-title" style={{ marginBottom: 10 }}>
+                Detected Pattern Types
               </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  marginBottom: 20,
+                }}
+              >
+                {selectedPattern.patternTypes.map((type) => (
+                  <span key={type} className="myn-admin-pill is-danger">
+                    {returnFraudPatternTypeLabels[type] || type}
+                  </span>
+                ))}
+              </div>
+
+              <div className="myn-admin-panel-title" style={{ marginBottom: 8 }}>
+                Risk Reasons
+              </div>
+              <ul
+                className="myn-admin-reason-list"
+                style={{ marginBottom: 20 }}
+              >
+                {selectedPattern.riskReasons.map((reason, idx) => (
+                  <li key={`${reason}-${idx}`}>{reason}</li>
+                ))}
+              </ul>
+
+              <div className="myn-admin-panel-title" style={{ marginBottom: 8 }}>
+                Recommended Actions
+              </div>
+              <ul className="myn-admin-reason-list" style={{ marginBottom: 0 }}>
+                {selectedPattern.recommendedActions.map((action, idx) => (
+                  <li key={`${action}-${idx}`}>{action}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="myn-admin-modal-foot">
+              <button
+                type="button"
+                className="myn-admin-btn myn-admin-btn-outline"
+                onClick={() => setSelectedPattern(null)}
+              >
+                Close
+              </button>
+
+              <button
+                type="button"
+                className="myn-admin-btn myn-admin-btn-teal"
+                onClick={() =>
+                  downloadCsv([selectedPattern], "return-fraud-pattern")
+                }
+              >
+                <i className="bi bi-download" />
+                Export Pattern CSV
+              </button>
             </div>
           </div>
         </div>

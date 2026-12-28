@@ -1,18 +1,35 @@
 import { useEffect, useState } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { orderService } from "../../services/orderService";
 import type { Order, OrderStatus } from "../../types/order";
 import { formatCurrency } from "../../utils/currencyFormatter";
-import { getOrderStatusBadgeClass } from "../../utils/orderUtils";
+import "../../styles/adminPortal.css";
 
 const editableStatuses: OrderStatus[] = [
   "Order Placed",
   "Packed",
   "Shipped",
   "Out for Delivery",
-  "Delivered"
+  "Delivered",
 ];
+
+const getOrderStatusPillClass = (status: string): string => {
+  switch (status) {
+    case "Delivered":
+      return "is-success";
+    case "Cancelled":
+      return "is-danger";
+    case "Return Requested":
+    case "Returned":
+      return "is-warning";
+    case "Shipped":
+    case "Out for Delivery":
+      return "is-info";
+    default:
+      return "is-pink";
+  }
+};
 
 const AdminOrdersPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -26,7 +43,6 @@ const AdminOrdersPage = () => {
       setErrorMessage("");
 
       const orderList = await orderService.getOrders();
-
       const sortedOrders = [...orderList].sort(
         (firstOrder, secondOrder) =>
           new Date(secondOrder.orderDate).getTime() -
@@ -51,6 +67,10 @@ const AdminOrdersPage = () => {
     order: Order,
     status: OrderStatus
   ): Promise<void> => {
+    if (status === order.orderStatus) {
+      return;
+    }
+
     try {
       setUpdatingOrderId(order.orderId);
 
@@ -76,30 +96,34 @@ const AdminOrdersPage = () => {
   }
 
   return (
-    <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Order Management</h1>
-          <p className="text-muted mb-0">
-            View orders and update order fulfillment status.
+          <h1 className="myn-seller-title">Order Management</h1>
+          <p className="myn-seller-subtitle">
+            View orders and update order fulfillment status across all sellers.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadOrders()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadOrders()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+      <section className="myn-seller-panel">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Order</th>
@@ -112,83 +136,91 @@ const AdminOrdersPage = () => {
             </thead>
 
             <tbody>
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    <h6 className="fw-semibold mb-1">{order.orderId}</h6>
-                    <p className="small text-muted mb-0">
-                      {new Intl.DateTimeFormat("en-IN", {
-                        dateStyle: "medium"
-                      }).format(new Date(order.orderDate))}
-                    </p>
-                  </td>
+              {orders.map((order) => {
+                const isLocked =
+                  updatingOrderId === order.orderId ||
+                  order.orderStatus === "Cancelled" ||
+                  order.orderStatus === "Return Requested" ||
+                  order.orderStatus === "Returned";
 
-                  <td>
-                    <h6 className="fw-semibold mb-1">
-                      {order.deliveryAddress.fullName}
-                    </h6>
-                    <p className="small text-muted mb-0">
-                      {order.deliveryAddress.mobile}
-                    </p>
-                  </td>
+                const uniqueStatuses = Array.from(
+                  new Set<OrderStatus>([order.orderStatus, ...editableStatuses])
+                );
 
-                  <td>
-                    <span
-                      className={`badge ${getOrderStatusBadgeClass(
-                        order.orderStatus
-                      )}`}
-                    >
-                      {order.orderStatus}
-                    </span>
-                  </td>
+                return (
+                  <tr key={order.id}>
+                    <td>
+                      <p className="myn-seller-cell-title">{order.orderId}</p>
+                      <p className="myn-seller-cell-meta">
+                        {new Intl.DateTimeFormat("en-IN", {
+                          dateStyle: "medium",
+                        }).format(new Date(order.orderDate))}
+                      </p>
+                    </td>
 
-                  <td>{formatCurrency(order.totalAmount)}</td>
-                  <td>{order.paymentMethod}</td>
+                    <td>
+                      <p className="myn-seller-cell-title">
+                        {order.deliveryAddress.fullName}
+                      </p>
+                      <p className="myn-seller-cell-meta">
+                        {order.deliveryAddress.mobile}
+                      </p>
+                    </td>
 
-                  <td>
-                    <div className="d-flex align-items-center gap-2">
-                      <select
-                        className="form-select admin-order-status-select"
-                        value={order.orderStatus}
-                        disabled={
-                          updatingOrderId === order.orderId ||
-                          order.orderStatus === "Cancelled" ||
-                          order.orderStatus === "Return Requested" ||
-                          order.orderStatus === "Returned"
-                        }
-                        onChange={(event) =>
-                          void handleStatusChange(
-                            order,
-                            event.target.value as OrderStatus
-                          )
-                        }
+                    <td>
+                      <span
+                        className={`myn-seller-pill ${getOrderStatusPillClass(
+                          order.orderStatus
+                        )}`}
                       >
-                        {editableStatuses.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
+                        {order.orderStatus}
+                      </span>
+                    </td>
 
-                      {updatingOrderId === order.orderId ? (
-                        <span className="spinner-border spinner-border-sm text-primary" />
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    <td>
+                      <strong>{formatCurrency(order.totalAmount)}</strong>
+                    </td>
+
+                    <td>{order.paymentMethod}</td>
+
+                    <td>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 165 }}>
+                        <ResponsiveDropdown
+                          value={order.orderStatus}
+                          disabled={isLocked}
+                          options={uniqueStatuses.map((status) => ({
+                            value: status,
+                            label: status,
+                          }))}
+                          onChange={(nextStatus) =>
+                            void handleStatusChange(
+                              order,
+                              nextStatus as OrderStatus
+                            )
+                          }
+                          ariaLabel={`Update status for ${order.orderId}`}
+                        />
+
+                        {updatingOrderId === order.orderId ? (
+                          <span className="spinner-border spinner-border-sm text-danger" />
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
 
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No orders found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">No orders found.</p>
                   </td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

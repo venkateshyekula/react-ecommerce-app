@@ -3,16 +3,39 @@ import type { ProductFilters } from "../types/product";
 const DEFAULT_MIN_PRICE = 0;
 const DEFAULT_MAX_PRICE = 100000;
 
+const GENDER_PARAM_MAP: Record<string, ProductFilters["gender"]> = {
+  men: "Men",
+  women: "Women",
+  boys: "Boys",
+  girls: "Girls",
+};
+
+const normalizeGenderParam = (
+  value: string | null,
+  fallback: ProductFilters["gender"],
+): ProductFilters["gender"] => {
+  if (!value) return fallback;
+  const normalized = value.trim().toLowerCase();
+  return GENDER_PARAM_MAP[normalized] ?? fallback;
+};
+
+const parsePriceParam = (value: string | null, fallback: number): number => {
+  if (value === null || value.trim() === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
 export const getProductFiltersFromSearchParams = (
   searchParams: URLSearchParams,
-  defaultFilters: ProductFilters
+  defaultFilters: ProductFilters,
 ): ProductFilters => {
   return {
     ...defaultFilters,
     searchText: searchParams.get("search") ?? defaultFilters.searchText,
-    gender:
-      (searchParams.get("gender") as ProductFilters["gender"]) ??
+    gender: normalizeGenderParam(
+      searchParams.get("gender"),
       defaultFilters.gender,
+    ),
     category:
       (searchParams.get("category") as ProductFilters["category"]) ??
       defaultFilters.category,
@@ -23,8 +46,8 @@ export const getProductFiltersFromSearchParams = (
     priceRange:
       (searchParams.get("priceRange") as ProductFilters["priceRange"]) ??
       defaultFilters.priceRange,
-    priceMin: Number(searchParams.get("min") ?? defaultFilters.priceMin),
-    priceMax: Number(searchParams.get("max") ?? defaultFilters.priceMax),
+    priceMin: parsePriceParam(searchParams.get("min"), defaultFilters.priceMin),
+    priceMax: parsePriceParam(searchParams.get("max"), defaultFilters.priceMax),
     rating:
       (searchParams.get("rating") as ProductFilters["rating"]) ??
       defaultFilters.rating,
@@ -36,12 +59,12 @@ export const getProductFiltersFromSearchParams = (
       defaultFilters.availability,
     sortBy:
       (searchParams.get("sort") as ProductFilters["sortBy"]) ??
-      defaultFilters.sortBy
+      defaultFilters.sortBy,
   };
 };
 
 export const getSearchParamsFromProductFilters = (
-  filters: ProductFilters
+  filters: ProductFilters,
 ): URLSearchParams => {
   const params = new URLSearchParams();
 

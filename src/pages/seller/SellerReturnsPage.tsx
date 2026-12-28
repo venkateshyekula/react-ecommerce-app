@@ -6,7 +6,7 @@ import SellerReturnDashboardFilters, {
   type SellerReturnDisputeFilter,
   type SellerReturnPickupFilter,
   type SellerReturnQcFilter,
-  type SellerReturnRefundFilter
+  type SellerReturnRefundFilter,
 } from "../../components/seller/SellerReturnDashboardFilters";
 import SellerReturnDashboardSummary from "../../components/seller/SellerReturnDashboardSummary";
 import SellerReturnDisputeModal from "../../components/seller/SellerReturnDisputeModal";
@@ -16,14 +16,15 @@ import { sellerReturnDisputeService } from "../../services/sellerReturnDisputeSe
 import type { ReturnRequest } from "../../types/returnRequest";
 import type {
   CreateSellerReturnDisputePayload,
-  SellerReturnDispute
+  SellerReturnDispute,
 } from "../../types/sellerReturnDispute";
 import {
   canSellerRaiseReturnDispute,
   formatReturnCurrency,
   getSellerItemsFromReturn,
-  getSellerNameFromReturn
+  getSellerNameFromReturn,
 } from "../../utils/sellerReturnWorkflowUtils";
+import "../../styles/sellerPortal.css";
 
 const normalizeStatus = (value?: string | null): string => {
   return value?.trim().toUpperCase() ?? "";
@@ -44,7 +45,7 @@ const statusMatchesFilter = (status: string, filter: string): boolean => {
     PENDING: ["PENDING", "QUALITY_CHECK_PENDING", "NOT_STARTED"],
     PROCESSING: ["PROCESSING", "IN_PROGRESS"],
     PICKED_UP: ["PICKED_UP", "COMPLETED"],
-    SCHEDULED: ["SCHEDULED", "PICKUP_SCHEDULED"]
+    SCHEDULED: ["SCHEDULED", "PICKUP_SCHEDULED"],
   };
 
   return aliases[filter]?.includes(status) ?? false;
@@ -91,7 +92,7 @@ const SellerReturnsPage: FC = () => {
 
       const [sellerReturns, sellerDisputes] = await Promise.all([
         sellerReturnDisputeService.getSellerReturnRequests(sellerId),
-        sellerReturnDisputeService.getDisputesBySellerId(sellerId)
+        sellerReturnDisputeService.getDisputesBySellerId(sellerId),
       ]);
 
       setReturns(sellerReturns ?? []);
@@ -142,8 +143,8 @@ const SellerReturnsPage: FC = () => {
           item.productId,
           item.name,
           item.brand ?? "",
-          item.category ?? ""
-        ])
+          item.category ?? "",
+        ]),
       ]
         .join(" ")
         .toLowerCase();
@@ -181,7 +182,7 @@ const SellerReturnsPage: FC = () => {
           request,
           productId: item.productId,
           sellerId,
-          disputes
+          disputes,
         })
       );
 
@@ -209,7 +210,7 @@ const SellerReturnsPage: FC = () => {
     refundFilter,
     pickupFilter,
     disputeFilter,
-    disputes
+    disputes,
   ]);
 
   const summary = useMemo(() => {
@@ -237,9 +238,12 @@ const SellerReturnsPage: FC = () => {
       const normalizedQcStatus = normalizeStatus(request.qualityCheckStatus);
 
       if (
-        ["PENDING", "NOT_STARTED", "IN_PROGRESS", "QUALITY_CHECK_PENDING"].includes(
-          normalizedQcStatus
-        )
+        [
+          "PENDING",
+          "NOT_STARTED",
+          "IN_PROGRESS",
+          "QUALITY_CHECK_PENDING",
+        ].includes(normalizedQcStatus)
       ) {
         qcPendingCount += 1;
       }
@@ -274,7 +278,7 @@ const SellerReturnsPage: FC = () => {
           request,
           productId: item.productId,
           sellerId,
-          disputes
+          disputes,
         });
 
         if (canDispute) {
@@ -291,7 +295,7 @@ const SellerReturnsPage: FC = () => {
       disputesRaisedCount,
       qcPendingCount,
       qcFailedCount,
-      restockReadyCount
+      restockReadyCount,
     };
   }, [returns, sellerId, disputes]);
 
@@ -355,42 +359,32 @@ const SellerReturnsPage: FC = () => {
   };
 
   if (isLoading) {
-    return (
-      <main className="seller-returns-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading seller returns..." />
-        </div>
-      </main>
-    );
+    return <Loader message="Loading seller returns..." />;
   }
 
   return (
-    <main className="seller-returns-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Seller Returns</h1>
-              <p className="text-muted mb-0">
-                View returned products, QC outcome, dispute eligibility, restock
-                readiness, and seller dispute status.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary align-self-lg-start"
-              onClick={() => void loadData()}
-              disabled={isLoading}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
+        <div>
+          <h1 className="myn-seller-title">Seller Returns</h1>
+          <p className="myn-seller-subtitle">
+            View returned products, QC outcome, dispute eligibility, restock
+            readiness, and seller dispute status.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadData()}
+          disabled={isLoading}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
+
+      <div className="myn-seller-stack">
         <SellerReturnDashboardSummary {...summary} />
 
         <SellerReturnDashboardFilters
@@ -409,21 +403,23 @@ const SellerReturnsPage: FC = () => {
         />
 
         {filteredReturns.length === 0 ? (
-          <EmptyState
-            title={
-              hasActiveFilters
-                ? "No seller returns match your filters"
-                : "No seller returns found"
-            }
-            message={
-              hasActiveFilters
-                ? "Try clearing filters or searching with another return, order, or product value."
-                : "No returned products are currently linked to this seller."
-            }
-            iconClassName="bi bi-arrow-return-left text-primary"
-          />
+          <div className="myn-seller-panel">
+            <EmptyState
+              title={
+                hasActiveFilters
+                  ? "No seller returns match your filters"
+                  : "No seller returns found"
+              }
+              message={
+                hasActiveFilters
+                  ? "Try clearing filters or searching with another return, order, or product value."
+                  : "No returned products are currently linked to this seller."
+              }
+              iconClassName="bi bi-arrow-return-left"
+            />
+          </div>
         ) : (
-          <div className="d-flex flex-column gap-3">
+          <div className="myn-seller-stack">
             {filteredReturns.map((request) => (
               <SellerReturnCard
                 request={request}
@@ -435,7 +431,7 @@ const SellerReturnsPage: FC = () => {
             ))}
           </div>
         )}
-      </section>
+      </div>
 
       {selectedRequest && selectedSellerItem ? (
         <SellerReturnDisputeModal
@@ -448,7 +444,7 @@ const SellerReturnsPage: FC = () => {
           onSubmit={handleSubmitDispute}
         />
       ) : null}
-    </main>
+    </div>
   );
 };
 

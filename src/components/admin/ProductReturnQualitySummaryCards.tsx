@@ -6,26 +6,29 @@ type ProductReturnQualitySummaryCardsProps = {
 };
 
 const ProductReturnQualitySummaryCards = ({
-  summary
+  summary,
 }: ProductReturnQualitySummaryCardsProps) => {
   const cards = [
     {
       label: "Products",
       value: summary.totalProducts,
       iconClassName: "bi bi-box-seam",
-      badgeClassName: "text-bg-primary"
+      bg: "#f5f5f6",
+      color: "#282c3f",
     },
     {
       label: "Monitored",
       value: summary.monitoredProducts,
       iconClassName: "bi bi-eye",
-      badgeClassName: "text-bg-info"
+      bg: "#f0f4ff",
+      color: "#282c3f",
     },
     {
       label: "Returns",
       value: summary.totalReturns,
       iconClassName: "bi bi-arrow-return-left",
-      badgeClassName: "text-bg-info"
+      bg: "#f0f4ff",
+      color: "#282c3f",
     },
     {
       label: "Refund Impact",
@@ -33,25 +36,29 @@ const ProductReturnQualitySummaryCards = ({
         summary.totalRefundAmount
       ),
       iconClassName: "bi bi-cash-stack",
-      badgeClassName: "text-bg-success"
+      bg: "#e6f7f4",
+      color: "#03a685",
     },
     {
       label: "QC Passed",
       value: summary.qcPassedCount,
       iconClassName: "bi bi-shield-check",
-      badgeClassName: "text-bg-success"
+      bg: "#e6f7f4",
+      color: "#03a685",
     },
     {
       label: "QC Failed",
       value: summary.qcFailedCount,
       iconClassName: "bi bi-shield-x",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Damaged Stock",
       value: summary.damagedInventoryCount,
       iconClassName: "bi bi-box2-heart",
-      badgeClassName: "text-bg-warning text-dark"
+      bg: "#fff9eb",
+      color: "#b77900",
     },
     {
       label: "Damage Value",
@@ -59,54 +66,73 @@ const ProductReturnQualitySummaryCards = ({
         summary.damagedInventoryValue
       ),
       iconClassName: "bi bi-exclamation-diamond",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "High Risk",
       value: summary.highRiskProducts + summary.criticalRiskProducts,
       iconClassName: "bi bi-exclamation-triangle",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Repeated Reasons",
       value: summary.productsWithRepeatedReasons,
       iconClassName: "bi bi-repeat",
-      badgeClassName: "text-bg-warning text-dark"
+      bg: "#fff9eb",
+      color: "#b77900",
     },
     {
       label: "High Refund Value",
       value: summary.productsWithHighRefundValue,
       iconClassName: "bi bi-wallet2",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Critical",
       value: summary.criticalRiskProducts,
       iconClassName: "bi bi-exclamation-octagon",
-      badgeClassName: "text-bg-danger"
-    }
+      bg: "#fff0f3",
+      color: "#ff3f6c",
+    },
   ];
 
   return (
-    <div className="row g-3 mb-4">
+    <div className="myn-admin-kpi-6-grid" style={{ marginBottom: 16 }}>
       {cards.map((card) => (
-        <div className="col-6 col-md-4 col-xl-2" key={card.label}>
-          <div className="bg-white border rounded-3 p-3 h-100 shadow-sm">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div className="overflow-hidden">
-                <span className="text-muted small d-block text-truncate">
-                  {card.label}
-                </span>
-                <strong className="fs-6 text-dark d-block text-truncate">
-                  {card.value}
-                </strong>
-              </div>
+        <div className="myn-admin-kpi-compact" key={card.label}>
+          <span
+            className="myn-admin-kpi-compact-icon"
+            style={{ background: card.bg, color: card.color }}
+          >
+            <i className={card.iconClassName} aria-hidden="true" />
+          </span>
 
-              <span
-                className={`badge slign-self-start rounded-pill ${card.badgeClassName} p-2 d-inline-flex align-items-center justify-content-center`}
-              >
-                <i className={`${card.iconClassName} fs-6`} />
-              </span>
+          <div style={{ minWidth: 0 }}>
+            <div
+              className="myn-admin-cell-sub"
+              style={{
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {card.label}
+            </div>
+            <div
+              style={{
+                fontSize: 18,
+                fontWeight: 700,
+                color: "#282c3f",
+                lineHeight: 1.25,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {card.value}
             </div>
           </div>
         </div>

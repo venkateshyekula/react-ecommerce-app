@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import ReturnQcDecisionPanel from "../../components/returns/ReturnQcDecisionPanel";
 import ReturnQcItemCard from "../../components/returns/ReturnQcItemCard";
 import ReturnStatusBadge from "../../components/returns/ReturnStatusBadge";
@@ -8,13 +9,13 @@ import { useAuth } from "../../context/useAuth";
 import { useToast } from "../../context/useToast";
 import { returnQcService } from "../../services/returnQcService";
 import { returnRequestService } from "../../services/returnRequestService";
-import type { ReturnRequest } from "../../types/returnRequest";
 import type {
   ReturnItemConditionGrade,
   ReturnQcChecklistResult,
   ReturnQcEvidenceFormState,
   ReturnQcInspection,
 } from "../../types/returnQc";
+import type { ReturnRequest } from "../../types/returnRequest";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import {
   getEvidenceMatchStatus,
@@ -32,6 +33,15 @@ type QcFilter =
 
 type ReturnRequestItem = ReturnRequest["items"][number];
 
+const qcFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "NOT_STARTED", label: "Not Started" },
+  { value: "PENDING", label: "Pending" },
+  { value: "IN_PROGRESS", label: "In Progress" },
+  { value: "PASSED", label: "Passed" },
+  { value: "FAILED", label: "Failed" },
+];
+
 const getReturnDisplayId = (request: ReturnRequest): string => {
   return request.returnRequestId ?? request.requestId;
 };
@@ -42,6 +52,7 @@ const getItemKey = (item: ReturnRequestItem, index: number): string => {
   );
 };
 
+// Normalizes barcode, serial, package weight, and photo fields for persistence
 const buildEvidencePayload = (evidence: ReturnQcEvidenceFormState) => {
   const expectedBarcode = evidence.expectedBarcode.trim() || null;
   const scannedBarcode = evidence.scannedBarcode.trim() || null;
@@ -62,7 +73,7 @@ const buildEvidencePayload = (evidence: ReturnQcEvidenceFormState) => {
       scannedValue: scannedSerialNumber,
     }),
     expectedPackageWeightKg: parseOptionalNumber(
-      evidence.expectedPackageWeightKg,
+      evidence.expectedPackageWeightKg
     ),
     packageWeightKg: parseOptionalNumber(evidence.packageWeightKg),
     packageWeightVarianceNote:
@@ -77,9 +88,9 @@ const ReturnWarehouseQcPage = () => {
   const { currentUser } = useAuth();
   const { showToast } = useToast();
 
+  // Only Admin and Warehouse Agents can execute pass/fail QC actions
   const canPerformWarehouseQc =
-    currentUser?.role === "ADMIN" ||
-    currentUser?.role === "WAREHOUSE_AGENT";
+    currentUser?.role === "ADMIN" || currentUser?.role === "WAREHOUSE_AGENT";
 
   const [requests, setRequests] = useState<ReturnRequest[]>([]);
   const [inspectionsByReturnId, setInspectionsByReturnId] = useState<
@@ -92,6 +103,10 @@ const ReturnWarehouseQcPage = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [updatingKey, setUpdatingKey] = useState<string>("");
 
+  /**
+   * Loads QC-eligible return requests and existing inspection records in parallel,
+   * grouping inspections by returnRequestId for fast lookup.
+   */
   const loadQcDashboard = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
@@ -102,7 +117,7 @@ const ReturnWarehouseQcPage = () => {
       ]);
 
       const qcEligibleReturns = returnRequests.filter(
-        isReturnEligibleForWarehouseQc,
+        isReturnEligibleForWarehouseQc
       );
 
       const groupedInspections = inspections.reduce<
@@ -130,7 +145,7 @@ const ReturnWarehouseQcPage = () => {
 
         const selectedStillExists = qcEligibleReturns.some(
           (request) =>
-            getReturnDisplayId(request) === previousSelectedReturnId,
+            getReturnDisplayId(request) === previousSelectedReturnId
         );
 
         if (!selectedStillExists && qcEligibleReturns.length > 0) {
@@ -143,7 +158,7 @@ const ReturnWarehouseQcPage = () => {
       showToast(
         "QC load failed",
         "Unable to load warehouse QC dashboard.",
-        "danger",
+        "danger"
       );
     } finally {
       setIsLoading(false);
@@ -154,6 +169,7 @@ const ReturnWarehouseQcPage = () => {
     void loadQcDashboard();
   }, [loadQcDashboard]);
 
+  // Filters returns by QC status and free-text query
   const filteredRequests = useMemo(() => {
     const query = searchText.trim().toLowerCase();
 
@@ -163,7 +179,7 @@ const ReturnWarehouseQcPage = () => {
 
       if (qcFilter !== "ALL") {
         const hasMatchingInspection = inspections.some(
-          (inspection) => inspection.qcStatus === qcFilter,
+          (inspection) => inspection.qcStatus === qcFilter
         );
 
         const requestMatchesFilter =
@@ -209,7 +225,7 @@ const ReturnWarehouseQcPage = () => {
 
     return (
       filteredRequests.find(
-        (request) => getReturnDisplayId(request) === selectedReturnId,
+        (request) => getReturnDisplayId(request) === selectedReturnId
       ) ?? filteredRequests[0]
     );
   }, [filteredRequests, selectedReturnId]);
@@ -235,7 +251,7 @@ const ReturnWarehouseQcPage = () => {
 
     return (
       selectedRequest.items.find(
-        (item, index) => getItemKey(item, index) === selectedItemKey,
+        (item, index) => getItemKey(item, index) === selectedItemKey
       ) ?? selectedRequest.items[0]
     );
   }, [selectedItemKey, selectedRequest]);
@@ -247,12 +263,12 @@ const ReturnWarehouseQcPage = () => {
 
     return (
       selectedInspections.find(
-        (inspection) => inspection.productId === selectedItem.productId,
+        (inspection) => inspection.productId === selectedItem.productId
       ) ?? null
     );
   }, [selectedInspections, selectedItem]);
 
-  // Keep item selection valid when selected return request changes
+  // Keep item selection valid when the selected return changes
   useEffect(() => {
     if (!selectedRequest || selectedRequest.items.length === 0) {
       setSelectedItemKey("");
@@ -260,7 +276,7 @@ const ReturnWarehouseQcPage = () => {
     }
 
     const selectedStillExists = selectedRequest.items.some(
-      (item, index) => getItemKey(item, index) === selectedItemKey,
+      (item, index) => getItemKey(item, index) === selectedItemKey
     );
 
     if (!selectedItemKey || !selectedStillExists) {
@@ -268,6 +284,7 @@ const ReturnWarehouseQcPage = () => {
     }
   }, [selectedItemKey, selectedRequest]);
 
+  // Summary KPI counters
   const summary = useMemo(() => {
     const allInspections = Object.values(inspectionsByReturnId).flat();
 
@@ -276,16 +293,16 @@ const ReturnWarehouseQcPage = () => {
       pending: requests.filter(
         (request) =>
           request.qualityCheckStatus === "PENDING" ||
-          request.qualityCheckStatus === "NOT_STARTED",
+          request.qualityCheckStatus === "NOT_STARTED"
       ).length,
       inProgress: allInspections.filter(
-        (inspection) => inspection.qcStatus === "IN_PROGRESS",
+        (inspection) => inspection.qcStatus === "IN_PROGRESS"
       ).length,
       passed: allInspections.filter(
-        (inspection) => inspection.qcStatus === "PASSED",
+        (inspection) => inspection.qcStatus === "PASSED"
       ).length,
       failed: allInspections.filter(
-        (inspection) => inspection.qcStatus === "FAILED",
+        (inspection) => inspection.qcStatus === "FAILED"
       ).length,
     };
   }, [inspectionsByReturnId, requests]);
@@ -296,7 +313,7 @@ const ReturnWarehouseQcPage = () => {
         previousState[inspection.returnRequestId] ?? [];
 
       const alreadyExists = currentInspections.some(
-        (currentInspection) => currentInspection.id === inspection.id,
+        (currentInspection) => currentInspection.id === inspection.id
       );
 
       return {
@@ -305,7 +322,7 @@ const ReturnWarehouseQcPage = () => {
           ? currentInspections.map((currentInspection) =>
               currentInspection.id === inspection.id
                 ? inspection
-                : currentInspection,
+                : currentInspection
             )
           : [inspection, ...currentInspections],
       };
@@ -315,8 +332,8 @@ const ReturnWarehouseQcPage = () => {
   const updateRequestInState = (updatedRequest: ReturnRequest): void => {
     setRequests((previousRequests) =>
       previousRequests.map((request) =>
-        request.id === updatedRequest.id ? updatedRequest : request,
-      ),
+        request.id === updatedRequest.id ? updatedRequest : request
+      )
     );
   };
 
@@ -360,6 +377,7 @@ const ReturnWarehouseQcPage = () => {
     };
   };
 
+  // Saves an IN_PROGRESS draft inspection without finalizing refund eligibility
   const handleSaveDraft = async ({
     conditionGrade,
     checklistResults,
@@ -387,7 +405,7 @@ const ReturnWarehouseQcPage = () => {
           qcRemarks,
           qcStatus: "IN_PROGRESS",
           evidence,
-        }),
+        })
       );
 
       const updatedRequest = await returnRequestService.updateRequest(
@@ -398,7 +416,7 @@ const ReturnWarehouseQcPage = () => {
           qualityCheckRemarks:
             qcRemarks ?? "Warehouse QC inspection is in progress.",
           updatedAt: new Date().toISOString(),
-        } as Partial<ReturnRequest>,
+        } as Partial<ReturnRequest>
       );
 
       upsertInspectionInState(inspection);
@@ -412,6 +430,7 @@ const ReturnWarehouseQcPage = () => {
     }
   };
 
+  // Marks QC as PASSED and triggers automatic refund request creation
   const handleQcPassed = async ({
     conditionGrade,
     checklistResults,
@@ -442,7 +461,7 @@ const ReturnWarehouseQcPage = () => {
           qcRemarks: finalRemarks,
           qcStatus: "PASSED",
           evidence,
-        }),
+        })
       );
 
       const updatedRequest =
@@ -457,7 +476,7 @@ const ReturnWarehouseQcPage = () => {
       showToast(
         "QC passed",
         "QC passed and refund request has been created.",
-        "success",
+        "success"
       );
     } catch {
       showToast("QC action failed", "Unable to mark QC passed.", "danger");
@@ -466,6 +485,7 @@ const ReturnWarehouseQcPage = () => {
     }
   };
 
+  // Marks QC as FAILED and blocks refund processing
   const handleQcFailed = async ({
     conditionGrade,
     checklistResults,
@@ -493,7 +513,7 @@ const ReturnWarehouseQcPage = () => {
           qcRemarks,
           qcStatus: "FAILED",
           evidence,
-        }),
+        })
       );
 
       const updatedRequest = await returnRequestService.failQualityCheck({
@@ -507,7 +527,7 @@ const ReturnWarehouseQcPage = () => {
       showToast(
         "QC failed",
         "QC failure recorded and refund blocked.",
-        "warning",
+        "warning"
       );
     } catch {
       showToast("QC action failed", "Unable to mark QC failed.", "danger");
@@ -522,261 +542,245 @@ const ReturnWarehouseQcPage = () => {
   };
 
   if (isLoading) {
-    return (
-      <main className="return-warehouse-qc-page bg-light">
-        <div className="container-fluid py-5">
-          <Loader message="Loading warehouse QC dashboard..." />
-        </div>
-      </main>
-    );
+    return <Loader message="Loading warehouse QC dashboard..." />;
   }
 
   return (
-    <main className="return-warehouse-qc-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Return Warehouse QC</h1>
-              <p className="text-muted mb-0">
-                Inspect returned items, grade condition, verify barcode or
-                serial number, capture evidence, and approve or reject refund
-                eligibility.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary support-agent-header-btn"
-              onClick={() => void loadQcDashboard()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
+    <div>
+      {/* Page Header */}
+      <div className="myn-sup-page-header">
+        <div>
+          <h1 className="myn-sup-page-title">Return Warehouse QC</h1>
+          <p className="myn-sup-page-subtitle">
+            Inspect returned items, grade condition, verify barcode or serial
+            number, capture evidence, and approve or reject refund eligibility.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <div className="row g-3 mb-4">
-          <div className="col-md">
-            <div className="return-qc-summary-card">
-              <span>Total Returns</span>
-              <strong>{summary.totalReturns}</strong>
-            </div>
-          </div>
+        <button
+          type="button"
+          className="myn-sup-btn"
+          onClick={() => void loadQcDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
 
-          <div className="col-md">
-            <div className="return-qc-summary-card">
-              <span>Pending</span>
-              <strong>{summary.pending}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="return-qc-summary-card">
-              <span>In Progress</span>
-              <strong>{summary.inProgress}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="return-qc-summary-card">
-              <span>Passed</span>
-              <strong>{summary.passed}</strong>
-            </div>
-          </div>
-
-          <div className="col-md">
-            <div className="return-qc-summary-card">
-              <span>Failed</span>
-              <strong>{summary.failed}</strong>
-            </div>
+      {/* 5-card QC KPI Summary Row */}
+      <div className="myn-sup-kpi-grid myn-sup-kpi-grid--5">
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Total Returns</span>
+            <span className="myn-sup-kpi-value">{summary.totalReturns}</span>
           </div>
         </div>
 
-        <div className="support-ticket-toolbar bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-6">
-              <label className="form-label small fw-semibold">
-                Search Returns
-              </label>
-
-              <input
-                className="form-control"
-                placeholder="Search return ID, order ID, customer, item, category..."
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-lg-3">
-              <label className="form-label small fw-semibold">QC Status</label>
-
-              <select
-                className="form-select"
-                value={qcFilter}
-                onChange={(event) =>
-                  setQcFilter(event.target.value as QcFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="NOT_STARTED">Not Started</option>
-                <option value="PENDING">Pending</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="PASSED">Passed</option>
-                <option value="FAILED">Failed</option>
-              </select>
-            </div>
-
-            <div className="col-lg-3">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                disabled={!searchText.trim() && qcFilter === "ALL"}
-                onClick={handleClearFilters}
-              >
-                Clear Filters
-              </button>
-            </div>
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Pending</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--amber">
+              {summary.pending}
+            </span>
           </div>
         </div>
 
-        {filteredRequests.length === 0 ? (
-          <EmptyState
-            title="No returns pending warehouse QC"
-            message="No return requests match the selected filters."
-            iconClassName="bi bi-clipboard-check text-primary"
-          />
-        ) : (
-          <div className="row g-3 align-items-start">
-            <div className="col-xl-4">
-              <div className="d-flex flex-column gap-3">
-                {filteredRequests.map((request) => {
-                  const returnId = getReturnDisplayId(request);
-                  const isSelected = selectedReturnDisplayId === returnId;
-                  const requestAmount =
-                    request.refundAmount ??
-                    request.items.reduce(
-                      (total, item) => total + item.price * item.quantity,
-                      0,
-                    );
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">In Progress</span>
+            <span className="myn-sup-kpi-value">{summary.inProgress}</span>
+          </div>
+        </div>
+
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Passed</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--teal">
+              {summary.passed}
+            </span>
+          </div>
+        </div>
+
+        <div className="myn-sup-kpi-card">
+          <div className="myn-sup-kpi-body">
+            <span className="myn-sup-kpi-label">Failed</span>
+            <span className="myn-sup-kpi-value myn-sup-kpi-value--pink">
+              {summary.failed}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Search & Status Filter Toolbar */}
+      <div className="myn-sup-toolbar">
+        <div className="myn-sup-filter-grid myn-sup-filter-grid--returns">
+          <div className="myn-sup-field">
+            <label htmlFor="qc-search" className="myn-sup-label">
+              Search Returns
+            </label>
+            <input
+              id="qc-search"
+              className="myn-sup-input"
+              placeholder="Search return ID, order ID, customer, item, category..."
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+
+          <div className="myn-sup-field">
+            <label className="myn-sup-label">QC Status</label>
+            <ResponsiveDropdown
+              options={qcFilterOptions}
+              value={qcFilter}
+              onChange={(val) => setQcFilter(val as QcFilter)}
+              placeholder="All"
+            />
+          </div>
+
+          <button
+            type="button"
+            className="myn-sup-btn myn-sup-btn--clear"
+            disabled={!searchText.trim() && qcFilter === "ALL"}
+            onClick={handleClearFilters}
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      {filteredRequests.length === 0 ? (
+        <EmptyState
+          title="No returns pending warehouse QC"
+          message="No return requests match the selected filters."
+          iconClassName="bi bi-clipboard-check"
+        />
+      ) : (
+        <div className="myn-sup-qc-split">
+          {/* Column 1: Return requests list */}
+          <div className="myn-sup-stack">
+            {filteredRequests.map((request) => {
+              const returnId = getReturnDisplayId(request);
+              const isSelected = selectedReturnDisplayId === returnId;
+              const requestAmount =
+                request.refundAmount ??
+                request.items.reduce(
+                  (total, item) => total + item.price * item.quantity,
+                  0
+                );
+
+              return (
+                <div
+                  className={`myn-sup-select-card ${
+                    isSelected ? "myn-sup-select-card--selected" : ""
+                  }`}
+                  key={request.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedReturnId(returnId)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedReturnId(returnId);
+                    }
+                  }}
+                >
+                  <div className="myn-sup-select-card-head">
+                    <span className="myn-sup-pill">{returnId}</span>
+                    <ReturnStatusBadge
+                      type="QC"
+                      status={request.qualityCheckStatus ?? "NOT_STARTED"}
+                    />
+                  </div>
+
+                  <h3 className="myn-sup-select-card-title">
+                    Return for order {request.orderId}
+                  </h3>
+
+                  <p className="myn-sup-select-card-meta">
+                    Customer:{" "}
+                    <strong>{request.userName ?? request.userId}</strong>
+                  </p>
+
+                  <p className="myn-sup-select-card-meta">
+                    Refund Amount:{" "}
+                    <strong>{formatCurrency(requestAmount)}</strong>
+                  </p>
+
+                  <div className="myn-sup-select-card-badges">
+                    <ReturnStatusBadge type="RETURN" status={request.status} />
+                    <ReturnStatusBadge
+                      type="PICKUP"
+                      status={request.pickupStatus ?? "NOT_SCHEDULED"}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Column 2: Returned items inside selected return */}
+          <div className="myn-sup-panel">
+            <div className="myn-sup-panel-head">
+              <h2 className="myn-sup-panel-title">Returned Items</h2>
+              {selectedRequest ? (
+                <span className="myn-sup-pill">
+                  {selectedRequest.items.length}
+                </span>
+              ) : null}
+            </div>
+
+            {selectedRequest ? (
+              <div className="myn-sup-stack">
+                {selectedRequest.items.map((item, index) => {
+                  const itemKey = getItemKey(item, index);
+                  const inspection =
+                    selectedInspections.find(
+                      (currentInspection) =>
+                        currentInspection.productId === item.productId
+                    ) ?? null;
 
                   return (
-                    <div
-                      className={`return-qc-request-card ${
-                        isSelected ? "return-qc-request-card--selected" : ""
-                      }`}
-                      key={request.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-selected={isSelected}
-                      onClick={() => setSelectedReturnId(returnId)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          setSelectedReturnId(returnId);
-                        }
-                      }}
-                    >
-                      <div className="d-flex justify-content-between gap-2 mb-2">
-                        <span className="badge text-bg-light border">
-                          {returnId}
-                        </span>
-
-                        <ReturnStatusBadge
-                          type="QC"
-                          status={request.qualityCheckStatus ?? "NOT_STARTED"}
-                        />
-                      </div>
-
-                      <h6 className="fw-bold mb-1">
-                        Return for order {request.orderId}
-                      </h6>
-
-                      <p className="text-muted small mb-1">
-                        Customer:{" "}
-                        <strong>{request.userName ?? request.userId}</strong>
-                      </p>
-
-                      <p className="text-muted small mb-2">
-                        Refund Amount:{" "}
-                        <strong>{formatCurrency(requestAmount)}</strong>
-                      </p>
-
-                      <div className="d-flex flex-wrap gap-2">
-                        <ReturnStatusBadge
-                          type="RETURN"
-                          status={request.status}
-                        />
-
-                        <ReturnStatusBadge
-                          type="PICKUP"
-                          status={request.pickupStatus ?? "NOT_SCHEDULED"}
-                        />
-                      </div>
-                    </div>
+                    <ReturnQcItemCard
+                      item={item}
+                      inspection={inspection}
+                      isSelected={selectedItemKey === itemKey}
+                      key={itemKey}
+                      onSelect={() => setSelectedItemKey(itemKey)}
+                    />
                   );
                 })}
               </div>
-            </div>
-
-            <div className="col-xl-3">
-              <div className="return-qc-item-list bg-white border rounded-4 p-3 shadow-sm">
-                <h6 className="fw-bold mb-3">Returned Items</h6>
-
-                {selectedRequest ? (
-                  <div className="d-flex flex-column gap-3">
-                    {selectedRequest.items.map((item, index) => {
-                      const itemKey = getItemKey(item, index);
-                      const inspection =
-                        selectedInspections.find(
-                          (currentInspection) =>
-                            currentInspection.productId === item.productId,
-                        ) ?? null;
-
-                      return (
-                        <ReturnQcItemCard
-                          item={item}
-                          inspection={inspection}
-                          isSelected={selectedItemKey === itemKey}
-                          key={itemKey}
-                          onSelect={() => setSelectedItemKey(itemKey)}
-                        />
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="text-muted small">
-                    Select a return request to view returned items.
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="col-xl-5">
-              {selectedRequest && selectedItem ? (
-                <ReturnQcDecisionPanel
-                  key={selectedItemKey}
-                  request={selectedRequest}
-                  item={selectedItem}
-                  inspection={selectedItemInspection}
-                  isUpdating={updatingKey === selectedItem.productId}
-                  onSaveDraft={handleSaveDraft}
-                  onQcPassed={handleQcPassed}
-                  onQcFailed={handleQcFailed}
-                  canPerformQc={canPerformWarehouseQc}
-                />
-              ) : (
-                <div className="bg-white border rounded-4 p-4 text-muted">
-                  Select a return item to start QC inspection.
-                </div>
-              )}
-            </div>
+            ) : (
+              <p className="myn-sup-select-card-meta">
+                Select a return request to view returned items.
+              </p>
+            )}
           </div>
-        )}
-      </section>
-    </main>
+
+          {/* Column 3: Active item QC decision & evidence form */}
+          <div>
+            {selectedRequest && selectedItem ? (
+              <ReturnQcDecisionPanel
+                key={selectedItemKey}
+                request={selectedRequest}
+                item={selectedItem}
+                inspection={selectedItemInspection}
+                isUpdating={updatingKey === selectedItem.productId}
+                onSaveDraft={handleSaveDraft}
+                onQcPassed={handleQcPassed}
+                onQcFailed={handleQcFailed}
+                canPerformQc={canPerformWarehouseQc}
+              />
+            ) : (
+              <div className="myn-sup-return-placeholder">
+                Select a return item to start QC inspection.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

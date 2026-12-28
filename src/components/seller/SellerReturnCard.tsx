@@ -7,9 +7,10 @@ import {
   formatReturnLabel,
   getRestockDecision,
   getReturnDisplayId,
-  getSellerItemsFromReturn
+  getSellerItemsFromReturn,
 } from "../../utils/sellerReturnWorkflowUtils";
 import SellerReturnQcSummary from "./SellerReturnQcSummary";
+import "../../styles/sellerPortal.css";
 
 type SellerReturnCardProps = {
   request: ReturnRequest;
@@ -18,7 +19,7 @@ type SellerReturnCardProps = {
   onRaiseDispute: (request: ReturnRequest, productId: string) => void;
 };
 
-const getStatusBadgeClassName = (status?: string | null): string => {
+const getStatusPillClass = (status?: string | null): string => {
   const normalizedStatus = status?.trim().toUpperCase() ?? "";
 
   if (
@@ -26,7 +27,7 @@ const getStatusBadgeClassName = (status?: string | null): string => {
       normalizedStatus
     )
   ) {
-    return "text-bg-success";
+    return "is-success";
   }
 
   if (
@@ -34,7 +35,7 @@ const getStatusBadgeClassName = (status?: string | null): string => {
       normalizedStatus
     )
   ) {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (
@@ -42,7 +43,7 @@ const getStatusBadgeClassName = (status?: string | null): string => {
       normalizedStatus
     )
   ) {
-    return "text-bg-warning";
+    return "is-warning";
   }
 
   if (
@@ -50,206 +51,185 @@ const getStatusBadgeClassName = (status?: string | null): string => {
       normalizedStatus
     )
   ) {
-    return "text-bg-info";
+    return "is-info";
   }
 
-  return "text-bg-secondary";
+  return "";
 };
 
 const SellerReturnCard: FC<SellerReturnCardProps> = ({
   request,
   sellerId,
   disputes,
-  onRaiseDispute
+  onRaiseDispute,
 }) => {
   const sellerItems = getSellerItemsFromReturn(request, sellerId);
 
   return (
-    <div className="card border-0 shadow-sm rounded-4 seller-return-card">
-      <div className="card-body p-4">
-        {/* Header Summary */}
-        <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-          <div>
-            <div className="d-flex flex-wrap gap-2 mb-2">
-              <span className="badge text-bg-light border">
-                {getReturnDisplayId(request)}
-              </span>
-
-              <span className="badge text-bg-light border">
-                Order {request.orderId}
-              </span>
-            </div>
-
-            <h5 className="fw-bold mb-1">
-              {sellerItems.length} seller item
-              {sellerItems.length === 1 ? "" : "s"} in return
-            </h5>
-
-            <p className="text-muted small mb-0">
-              Customer reason:{" "}
-              {request.returnReason ?? request.reason ?? "No reason provided"}
-            </p>
+    <article className="myn-ret-card">
+      <div className="myn-ret-card-top">
+        <div>
+          <div className="myn-ret-id-row">
+            <span className="myn-dispute-id">
+              {getReturnDisplayId(request)}
+            </span>
+            <span className="myn-dispute-id">Order {request.orderId}</span>
           </div>
 
-          <div className="d-flex flex-wrap gap-2 align-items-start">
-            <span className={`badge ${getStatusBadgeClassName(request.status)}`}>
-              Return: {formatReturnLabel(request.status)}
-            </span>
+          <h5 className="myn-dispute-product">
+            {sellerItems.length} seller item
+            {sellerItems.length === 1 ? "" : "s"} in return
+          </h5>
 
-            <span
-              className={`badge ${getStatusBadgeClassName(
-                request.pickupStatus
-              )}`}
-            >
-              Pickup: {formatReturnLabel(request.pickupStatus)}
-            </span>
-
-            <span
-              className={`badge ${getStatusBadgeClassName(
-                request.qualityCheckStatus
-              )}`}
-            >
-              QC: {formatReturnLabel(request.qualityCheckStatus)}
-            </span>
-
-            <span
-              className={`badge ${getStatusBadgeClassName(
-                request.refundStatus
-              )}`}
-            >
-              Refund: {formatReturnLabel(request.refundStatus)}
-            </span>
-          </div>
+          <p className="myn-seller-cell-meta">
+            Customer reason:{" "}
+            {request.returnReason ?? request.reason ?? "No reason provided"}
+          </p>
         </div>
 
-        {/* Quality Check Component */}
-        <SellerReturnQcSummary request={request} />
+        <div className="myn-ret-pill-row">
+          <span
+            className={`myn-seller-pill ${getStatusPillClass(request.status)}`}
+          >
+            Return: {formatReturnLabel(request.status)}
+          </span>
 
-        {/* Individual Seller Items */}
-        <div className="mt-3 d-flex flex-column gap-2">
-          {sellerItems.map((item) => {
-            const activeDispute = disputes.find(
-              (dispute) =>
-                dispute.returnRequestDbId === request.id &&
-                dispute.productId === item.productId &&
-                dispute.sellerId === sellerId &&
-                !["REJECTED", "CANCELLED"].includes(dispute.status)
-            );
+          <span
+            className={`myn-seller-pill ${getStatusPillClass(
+              request.pickupStatus
+            )}`}
+          >
+            Pickup: {formatReturnLabel(request.pickupStatus)}
+          </span>
 
-            const canDispute = canSellerRaiseReturnDispute({
-              request,
-              productId: item.productId,
-              sellerId,
-              disputes
-            });
+          <span
+            className={`myn-seller-pill ${getStatusPillClass(
+              request.qualityCheckStatus
+            )}`}
+          >
+            QC: {formatReturnLabel(request.qualityCheckStatus)}
+          </span>
 
-            const restockDecision = getRestockDecision({
-              qcStatus: request.qualityCheckStatus,
-              conditionGrade:
-                request.qualityCheckStatus === "PASSED" ? "A" : undefined,
-              hasPendingDispute: Boolean(activeDispute)
-            });
+          <span
+            className={`myn-seller-pill ${getStatusPillClass(
+              request.refundStatus
+            )}`}
+          >
+            Refund: {formatReturnLabel(request.refundStatus)}
+          </span>
+        </div>
+      </div>
 
-            return (
-              <div
-                className="border rounded-4 p-3 bg-white seller-return-item-row"
-                key={`${request.id}-${item.productId}`}
-              >
-                <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
-                  <div className="d-flex gap-3">
-                    {/* Fixed Product Image Markup */}
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="rounded border object-fit-cover flex-shrink-0"
-                        style={{
-                          width: 64,
-                          height: 64
-                        }}
-                      />
-                    ) : (
-                      <div
-                        className="rounded border bg-light text-muted d-flex align-items-center justify-content-center flex-shrink-0"
-                        style={{
-                          width: 64,
-                          height: 64
-                        }}
-                      >
-                        <i className="bi bi-box fs-4" />
-                      </div>
-                    )}
+      <SellerReturnQcSummary request={request} />
 
-                    <div className="min-w-0">
-                      <h6 className="fw-bold mb-1">{item.name}</h6>
+      <div className="myn-ret-items">
+        {sellerItems.map((item) => {
+          const activeDispute = disputes.find(
+            (dispute) =>
+              dispute.returnRequestDbId === request.id &&
+              dispute.productId === item.productId &&
+              dispute.sellerId === sellerId &&
+              !["REJECTED", "CANCELLED"].includes(dispute.status)
+          );
 
-                      <p className="text-muted small mb-1">
-                        Product ID: {item.productId}
-                      </p>
+          const canDispute = canSellerRaiseReturnDispute({
+            request,
+            productId: item.productId,
+            sellerId,
+            disputes,
+          });
 
-                      <p className="small mb-2">
-                        Qty: {item.quantity} · Value:{" "}
-                        <strong>
-                          {formatReturnCurrency(item.price * item.quantity)}
-                        </strong>
-                      </p>
+          const restockDecision = getRestockDecision({
+            qcStatus: request.qualityCheckStatus,
+            conditionGrade:
+              request.qualityCheckStatus === "PASSED" ? "A" : undefined,
+            hasPendingDispute: Boolean(activeDispute),
+          });
 
-                      <div className="d-flex flex-wrap gap-2">
-                        <span className="badge text-bg-light border text-dark">
-                          {restockDecision.label}
-                        </span>
-
-                        {activeDispute ? (
-                          <span className="badge text-bg-warning">
-                            Dispute Raised:{" "}
-                            {formatReturnLabel(activeDispute.status)}
-                          </span>
-                        ) : canDispute ? (
-                          <span className="badge text-bg-danger">
-                            Dispute Eligible
-                          </span>
-                        ) : (
-                          <span className="badge text-bg-light border text-dark">
-                            Dispute Not Eligible
-                          </span>
-                        )}
-                      </div>
-                    </div>
+          return (
+            <div
+              className="myn-ret-item"
+              key={`${request.id}-${item.productId}`}
+            >
+              <div className="myn-ret-item-left">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="myn-ret-item-img"
+                  />
+                ) : (
+                  <div className="myn-ret-item-placeholder" aria-hidden="true">
+                    <i className="bi bi-box" />
                   </div>
+                )}
 
-                  <div className="text-md-end align-self-md-center">
+                <div>
+                  <p className="myn-seller-cell-title">{item.name}</p>
+                  <p className="myn-seller-cell-meta">
+                    Product ID: {item.productId}
+                  </p>
+                  <p className="myn-seller-cell-meta">
+                    Qty: {item.quantity} · Value:{" "}
+                    <strong>
+                      {formatReturnCurrency(item.price * item.quantity)}
+                    </strong>
+                  </p>
+
+                  <div className="myn-ret-item-tags">
+                    <span className="myn-seller-pill">
+                      {restockDecision.label}
+                    </span>
+
                     {activeDispute ? (
-                      <div className="small text-muted">
-                        Dispute ID:
-                        <br />
-                        <strong>{activeDispute.disputeId}</strong>
-                      </div>
+                      <span className="myn-seller-pill is-warning">
+                        Dispute Raised:{" "}
+                        {formatReturnLabel(activeDispute.status)}
+                      </span>
                     ) : canDispute ? (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => onRaiseDispute(request, item.productId)}
-                      >
-                        <i className="bi bi-shield-exclamation me-2" />
-                        Raise Dispute
-                      </button>
+                      <span className="myn-seller-pill is-danger">
+                        Dispute Eligible
+                      </span>
                     ) : (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary"
-                        disabled
-                      >
-                        No Action
-                      </button>
+                      <span className="myn-seller-pill">
+                        Dispute Not Eligible
+                      </span>
                     )}
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+
+              <div className="myn-ret-item-right">
+                {activeDispute ? (
+                  <div className="myn-seller-cell-meta">
+                    Dispute ID:
+                    <br />
+                    <strong>{activeDispute.disputeId}</strong>
+                  </div>
+                ) : canDispute ? (
+                  <button
+                    type="button"
+                    className="myn-seller-btn-danger-outline"
+                    onClick={() => onRaiseDispute(request, item.productId)}
+                  >
+                    <i className="bi bi-shield-exclamation" aria-hidden="true" />
+                    Raise Dispute
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="myn-seller-btn-outline myn-seller-btn-sm"
+                    disabled
+                  >
+                    No Action
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </article>
   );
 };
 

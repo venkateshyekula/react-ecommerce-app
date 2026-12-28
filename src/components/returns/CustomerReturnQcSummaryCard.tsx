@@ -28,6 +28,7 @@ const formatStatusDisplay = (status: string): string => {
   switch (normalized) {
     case "APPROVED":
     case "PASSED":
+    case "COMPLETED":
       return "Passed";
     case "REJECTED":
     case "FAILED":
@@ -38,47 +39,37 @@ const formatStatusDisplay = (status: string): string => {
     case "PENDING":
       return "Pending";
     default:
-      return status.replace(/_/g, " ");
+      return status
+        .toLowerCase()
+        .split("_")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
   }
 };
 
-const getBadgeClassName = (status: string): string => {
+const getPillModifier = (status: string): string => {
   const normalized = status.toUpperCase();
 
   if (["APPROVED", "PASSED", "COMPLETED"].includes(normalized)) {
-    return "text-bg-success";
+    return "mr-pill--success";
   }
 
   if (["REJECTED", "FAILED"].includes(normalized)) {
-    return "text-bg-danger";
+    return "mr-pill--danger";
   }
 
   if (["IN_PROGRESS", "QC_IN_PROGRESS"].includes(normalized)) {
-    return "text-bg-info";
+    return "mr-pill--info";
   }
 
-  return "text-bg-warning";
-};
-
-const getAlertClassName = (status: string): string => {
-  const normalized = status.toUpperCase();
-
-  if (["APPROVED", "PASSED", "COMPLETED"].includes(normalized)) {
-    return "alert-success border-success-subtle";
-  }
-
-  if (["REJECTED", "FAILED"].includes(normalized)) {
-    return "alert-danger border-danger-subtle";
-  }
-
-  return "alert-light border";
+  return "mr-pill--warning";
 };
 
 const getCustomerFriendlyMessage = (status: string): string => {
   const normalized = status.toUpperCase();
 
   if (["APPROVED", "PASSED", "COMPLETED"].includes(normalized)) {
-    return "Product condition verified successfully. Refund is eligible.";
+    return "The returned item has been inspected at our warehouse.";
   }
 
   if (["REJECTED", "FAILED"].includes(normalized)) {
@@ -86,10 +77,10 @@ const getCustomerFriendlyMessage = (status: string): string => {
   }
 
   if (["IN_PROGRESS", "QC_IN_PROGRESS"].includes(normalized)) {
-    return "Warehouse team is currently checking the returned product.";
+    return "Our warehouse team is currently inspecting the returned item.";
   }
 
-  return "Quality check will start once the item reaches the warehouse.";
+  return "Quality check will begin once the item reaches our warehouse.";
 };
 
 const CustomerReturnQcSummaryCard = ({
@@ -101,52 +92,29 @@ const CustomerReturnQcSummaryCard = ({
     "warehouseQcStatus",
   ]);
 
-  const qcReason = getStringValue(
+  const qcRemarks = getStringValue(
     request,
     ["qcCustomerRemarks", "qcRemarks", "qualityCheckRemarks", "returnRemarks"],
-    getCustomerFriendlyMessage(qcStatus)
+    ""
   );
 
-  const normalizedStatus = qcStatus.toUpperCase();
-
-  const refundEligibility = ["APPROVED", "PASSED", "COMPLETED"].includes(
-    normalizedStatus
-  )
-    ? "Eligible"
-    : ["REJECTED", "FAILED"].includes(normalizedStatus)
-    ? "Not eligible"
-    : "Pending";
+  const description = getCustomerFriendlyMessage(qcStatus);
 
   return (
-    <div className="card border-0 shadow-sm h-100">
-      <div className="card-body">
-        <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <h5 className="fw-bold mb-1">Quality check summary</h5>
-            <p className="text-muted small mb-0">
-              Simplified warehouse QC result for your return.
-            </p>
-          </div>
+    <div className="mr-row-card">
+      <div className="mr-row-card__icon mr-row-card__icon--qc" aria-hidden="true">
+        <i className="bi bi-clipboard-check" />
+      </div>
 
-          <span
-            className={`badge align-self-start rounded-pill ${getBadgeClassName(qcStatus)}`}
-          >
+      <div className="mr-row-card__content">
+        <h5 className="mr-row-card__title">Warehouse Quality Check</h5>
+        <p className="mr-row-card__desc">{qcRemarks || description}</p>
+
+        <div className="mr-row-card__meta">
+          <span className="mr-row-card__metaLabel">Result:</span>
+          <span className={`mr-pill ${getPillModifier(qcStatus)}`}>
             {formatStatusDisplay(qcStatus)}
           </span>
-        </div>
-
-        <div className="customer-return-info-box mb-3">
-          <span className="text-muted small d-block">Refund eligibility</span>
-          <strong>{refundEligibility}</strong>
-        </div>
-
-        <div
-          className={`alert small mb-0 d-flex align-items-start gap-2 ${getAlertClassName(
-            qcStatus
-          )}`}
-        >
-          <i className="bi bi-info-circle-fill flex-shrink-0 mt-1" />
-          <div>{qcReason}</div>
         </div>
       </div>
     </div>

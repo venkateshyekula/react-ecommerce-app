@@ -3,20 +3,22 @@ import {
   useMemo,
   useState,
   type ChangeEvent,
-  type FormEvent
+  type FormEvent,
 } from "react";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveCalendar from "../../components/common/ResponsiveCalendar";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
 import { useAuth } from "../../context/useAuth";
 import { walletService } from "../../services/walletService";
 import type {
   WalletTransaction,
   WalletTransactionSource,
-  WalletTransactionType
+  WalletTransactionType,
 } from "../../types/wallet";
 import { formatCurrency } from "../../utils/currencyFormatter";
+import "../../styles/adminPortal.css";
 
 interface WalletCreditFormValues {
   userId: string;
@@ -35,18 +37,32 @@ const initialFormValues: WalletCreditFormValues = {
   amount: "",
   description: "",
   expiresAt: "",
-  adminRemarks: ""
+  adminRemarks: "",
 };
 
 const walletSources: WalletTransactionSource[] = [
   "PROMOTION",
   "STORE_CREDIT",
-  "ADMIN_ADJUSTMENT"
+  "ADMIN_ADJUSTMENT",
 ];
 
-const getTransactionBadgeClass = (type: WalletTransactionType): string => {
-  return type === "CREDIT" ? "bg-success" : "bg-danger";
-};
+const typeOptions = [
+  { value: "CREDIT", label: "Credit" },
+  { value: "DEBIT", label: "Debit" },
+];
+
+const sourceFormOptions = walletSources.map((source) => ({
+  value: source,
+  label: source.replace("_", " "),
+}));
+
+const sourceFilterOptions = [
+  { value: "", label: "All Sources" },
+  ...[...walletSources, "REFUND", "ORDER_PAYMENT"].map((source) => ({
+    value: source,
+    label: source.replace("_", " "),
+  })),
+];
 
 const AdminWalletCreditsPage = () => {
   const { currentUser } = useAuth();
@@ -55,8 +71,9 @@ const AdminWalletCreditsPage = () => {
   const [formValues, setFormValues] =
     useState<WalletCreditFormValues>(initialFormValues);
   const [searchText, setSearchText] = useState<string>("");
-  const [sourceFilter, setSourceFilter] =
-    useState<WalletTransactionSource | "">("");
+  const [sourceFilter, setSourceFilter] = useState<
+    WalletTransactionSource | ""
+  >("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -104,7 +121,7 @@ const AdminWalletCreditsPage = () => {
         transaction.description,
         transaction.adminRemarks,
         transaction.orderId,
-        transaction.refundId
+        transaction.refundId,
       ]
         .filter(Boolean)
         .join(" ")
@@ -119,11 +136,11 @@ const AdminWalletCreditsPage = () => {
     itemsPerPage,
     paginatedItems: paginatedTransactions,
     setCurrentPage,
-    setItemsPerPage
+    setItemsPerPage,
   } = useAdminTablePagination({
     items: filteredTransactions,
     defaultItemsPerPage: 10,
-    resetDependencies: [searchText, sourceFilter]
+    resetDependencies: [searchText, sourceFilter],
   });
 
   const totalCreditAmount = useMemo(() => {
@@ -139,13 +156,13 @@ const AdminWalletCreditsPage = () => {
   }, [transactions]);
 
   const handleChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ): void => {
     const { name, value } = event.target;
 
     setFormValues((previousValues) => ({
       ...previousValues,
-      [name]: value
+      [name]: value,
     }));
 
     setErrorMessage("");
@@ -195,12 +212,12 @@ const AdminWalletCreditsPage = () => {
         createdAt: new Date().toISOString(),
         expiresAt: formValues.expiresAt || undefined,
         createdBy: currentUser?.id,
-        adminRemarks: formValues.adminRemarks.trim() || undefined
+        adminRemarks: formValues.adminRemarks.trim() || undefined,
       });
 
       setTransactions((previousTransactions) => [
         createdTransaction,
-        ...previousTransactions
+        ...previousTransactions,
       ]);
 
       setFormValues(initialFormValues);
@@ -217,208 +234,215 @@ const AdminWalletCreditsPage = () => {
   }
 
   return (
-    <div className="admin-wallet-credits-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Wallet Credits</h1>
-          <p className="text-muted mb-0">
-            Issue promotional credits, store credits and manual wallet
+          <h1 className="myn-seller-title">Wallet Credits</h1>
+          <p className="myn-seller-subtitle">
+            Issue promotional credits, store credits, and manual wallet
             adjustments.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadTransactions()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadTransactions()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="row g-4 mb-4">
-        <div className="col-md-4">
-          <div className="wallet-admin-stat-card">
-            <span className="wallet-admin-stat-icon text-success bg-success-subtle">
-              <i className="bi bi-arrow-down-left" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">Total Credits</p>
-              <h4 className="fw-bold mb-0">
-                {formatCurrency(totalCreditAmount)}
-              </h4>
-            </div>
-          </div>
+      <section className="myn-admin-kpi-grid">
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Credits</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#03a685" }}
+          >
+            {formatCurrency(totalCreditAmount)}
+          </strong>
         </div>
 
-        <div className="col-md-4">
-          <div className="wallet-admin-stat-card">
-            <span className="wallet-admin-stat-icon text-danger bg-danger-subtle">
-              <i className="bi bi-arrow-up-right" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">Total Debits</p>
-              <h4 className="fw-bold mb-0">
-                {formatCurrency(totalDebitAmount)}
-              </h4>
-            </div>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Debits</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#ff3f6c" }}
+          >
+            {formatCurrency(totalDebitAmount)}
+          </strong>
         </div>
 
-        <div className="col-md-4">
-          <div className="wallet-admin-stat-card">
-            <span className="wallet-admin-stat-icon text-primary bg-primary-subtle">
-              <i className="bi bi-wallet2" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">Transactions</p>
-              <h4 className="fw-bold mb-0">{transactions.length}</h4>
-            </div>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Transactions</span>
+          <strong className="myn-admin-kpi-tile-val">
+            {transactions.length}
+          </strong>
         </div>
-      </div>
+      </section>
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">Create Wallet Adjustment</h5>
+      <section className="myn-seller-panel" style={{ marginBottom: 18 }}>
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Create Wallet Adjustment</h2>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">User ID</label>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">User ID</label>
               <input
                 name="userId"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.userId}
                 onChange={handleChange}
                 placeholder="user-001"
               />
             </div>
 
-            <div className="col-md-2">
-              <label className="form-label fw-semibold">Type</label>
-              <select
-                name="type"
-                className="form-select"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Type</label>
+              <ResponsiveDropdown
                 value={formValues.type}
-                onChange={handleChange}
-              >
-                <option value="CREDIT">Credit</option>
-                <option value="DEBIT">Debit</option>
-              </select>
+                options={typeOptions}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    type: nextValue as WalletTransactionType,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                ariaLabel="Wallet transaction type"
+              />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Source</label>
-              <select
-                name="source"
-                className="form-select"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Source</label>
+              <ResponsiveDropdown
                 value={formValues.source}
-                onChange={handleChange}
-              >
-                {walletSources.map((source) => (
-                  <option value={source} key={source}>
-                    {source.replace("_", " ")}
-                  </option>
-                ))}
-              </select>
+                options={sourceFormOptions}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    source: nextValue as WalletTransactionSource,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                ariaLabel="Wallet transaction source"
+              />
             </div>
 
-            <div className="col-md-2">
-              <label className="form-label fw-semibold">Amount</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Amount</label>
               <input
                 name="amount"
                 type="number"
                 min={1}
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.amount}
                 onChange={handleChange}
                 placeholder="500"
               />
             </div>
 
-            <div className="col-md-2">
-              <label className="form-label fw-semibold">Expiry</label>
-              <input
-                name="expiresAt"
-                type="date"
-                className="form-control"
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Expiry</label>
+              <ResponsiveCalendar
                 value={formValues.expiresAt}
-                onChange={handleChange}
+                onChange={(nextValue) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    expiresAt: nextValue,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+                placeholder="Optional expiry date"
+                ariaLabel="Wallet credit expiry date"
               />
             </div>
 
-            <div className="col-md-6">
-              <label className="form-label fw-semibold">Description</label>
+            <div className="myn-admin-field myn-admin-col-2">
+              <label className="myn-admin-label">Description</label>
               <input
                 name="description"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.description}
                 onChange={handleChange}
                 placeholder="Promotional wallet credit"
               />
             </div>
 
-            <div className="col-md-6">
-              <label className="form-label fw-semibold">Admin Remarks</label>
+            <div className="myn-admin-field">
+              <label className="myn-admin-label">Admin Remarks</label>
               <input
                 name="adminRemarks"
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.adminRemarks}
                 onChange={handleChange}
                 placeholder="Optional internal note"
               />
             </div>
+          </div>
 
-            <div className="col-12 d-flex justify-content-end">
-              <Button type="submit" variant="primary" isLoading={isSaving}>
-                <i className="bi bi-plus-circle me-2" />
-                Create Transaction
-              </Button>
-            </div>
+          <div
+            className="myn-admin-form-actions"
+            style={{ justifyContent: "flex-end" }}
+          >
+            <button
+              type="submit"
+              className="myn-seller-btn-primary"
+              disabled={isSaving}
+            >
+              <i className="bi bi-plus-circle" aria-hidden="true" />
+              {isSaving ? "Saving..." : "Create Transaction"}
+            </button>
           </div>
         </form>
-      </div>
+      </section>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Wallet Ledger</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Wallet Ledger</h2>
 
-          <div className="d-flex flex-column flex-md-row gap-2">
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <input
-              className="form-control admin-search-input"
+              className="myn-admin-input myn-admin-search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Search wallet transactions..."
             />
 
-            <select
-              className="form-select admin-status-filter"
-              value={sourceFilter}
-              onChange={(event) =>
-                setSourceFilter(event.target.value as WalletTransactionSource | "")
-              }
-            >
-              <option value="">All Sources</option>
-              {[...walletSources, "REFUND", "ORDER_PAYMENT"].map((source) => (
-                <option value={source} key={source}>
-                  {source.replace("_", " ")}
-                </option>
-              ))}
-            </select>
+            <div style={{ minWidth: 180 }}>
+              <ResponsiveDropdown
+                value={sourceFilter}
+                options={sourceFilterOptions}
+                onChange={(nextValue) =>
+                  setSourceFilter(nextValue as WalletTransactionSource | "")
+                }
+                ariaLabel="Filter wallet source"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Transaction</th>
@@ -434,11 +458,13 @@ const AdminWalletCreditsPage = () => {
               {paginatedTransactions.map((transaction) => (
                 <tr key={transaction.id}>
                   <td>
-                    <strong>{transaction.transactionId}</strong>
-                    <p className="small text-muted mb-0">
+                    <p className="myn-seller-cell-title">
+                      {transaction.transactionId}
+                    </p>
+                    <p className="myn-seller-cell-meta">
                       {transaction.description}
                     </p>
-                    <p className="small text-muted mb-0">
+                    <p className="myn-seller-cell-meta">
                       {new Date(transaction.createdAt).toLocaleString("en-IN")}
                     </p>
                   </td>
@@ -447,9 +473,11 @@ const AdminWalletCreditsPage = () => {
 
                   <td>
                     <span
-                      className={`badge ${getTransactionBadgeClass(
-                        transaction.type
-                      )}`}
+                      className={`myn-seller-pill ${
+                        transaction.type === "CREDIT"
+                          ? "is-success"
+                          : "is-danger"
+                      }`}
                     >
                       {transaction.type}
                     </span>
@@ -458,23 +486,35 @@ const AdminWalletCreditsPage = () => {
                   <td>{transaction.source.replace("_", " ")}</td>
 
                   <td>
-                    <strong>{formatCurrency(transaction.amount)}</strong>
+                    <strong
+                      style={{
+                        color:
+                          transaction.type === "CREDIT"
+                            ? "#03a685"
+                            : "#d92d55",
+                      }}
+                    >
+                      {transaction.type === "CREDIT" ? "+" : "-"}
+                      {formatCurrency(transaction.amount)}
+                    </strong>
                   </td>
 
-                  <td>
-                    {transaction.expiresAt ? (
-                      new Date(transaction.expiresAt).toLocaleDateString("en-IN")
-                    ) : (
-                      <span className="text-muted small">No expiry</span>
-                    )}
+                  <td className="myn-seller-cell-meta">
+                    {transaction.expiresAt
+                      ? new Date(transaction.expiresAt).toLocaleDateString(
+                          "en-IN"
+                        )
+                      : "No expiry"}
                   </td>
                 </tr>
               ))}
 
               {filteredTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No wallet transactions found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">
+                      No wallet transactions found.
+                    </p>
                   </td>
                 </tr>
               ) : null}
@@ -490,7 +530,7 @@ const AdminWalletCreditsPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="transactions"
         />
-      </div>
+      </section>
     </div>
   );
 };

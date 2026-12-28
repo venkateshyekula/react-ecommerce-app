@@ -1,9 +1,11 @@
 import { useState } from "react";
-import type { ReturnPickupProof } from "../../types/returnPackageTracking";
+import type {
+  ReturnPickupProof,
+  ReturnPickupProofVerificationStatus,
+} from "../../types/returnPackageTracking";
 import {
   formatPickupProofVerificationStatus,
-  getPickupProofStatusBadgeClass,
-  isPickupProofActionable
+  isPickupProofActionable,
 } from "../../utils/returnPackageTrackingUtils";
 
 interface ReturnPickupProofVerificationPanelProps {
@@ -13,29 +15,42 @@ interface ReturnPickupProofVerificationPanelProps {
   onVerifyProof: (proof: ReturnPickupProof) => Promise<void>;
   onRejectProof: (
     proof: ReturnPickupProof,
-    rejectionReason: string
+    rejectionReason: string,
   ) => Promise<void>;
 }
+
+// Map pickup proof verification status to flat Myntra pill modifier
+const getProofPillClass = (
+  status: ReturnPickupProofVerificationStatus,
+): string => {
+  switch (status) {
+    case "VERIFIED":
+      return "is-success";
+    case "REJECTED":
+      return "is-danger";
+    case "PENDING_VERIFICATION":
+    default:
+      return "is-warning";
+  }
+};
 
 const ReturnPickupProofVerificationPanel = ({
   proofs,
   canVerifyProof = false,
   isUpdating = false,
   onVerifyProof,
-  onRejectProof
+  onRejectProof,
 }: ReturnPickupProofVerificationPanelProps) => {
   const [rejectionReasonByProofId, setRejectionReasonByProofId] = useState<
     Record<string, string>
   >({});
-  
+
   // Track which specific proof card is currently processing an action
   const [actioningProofId, setActioningProofId] = useState<string>("");
 
   if (proofs.length === 0) {
     return (
-      <div className="alert alert-light border small mb-0">
-        No pickup proof uploaded yet.
-      </div>
+      <div className="myn-sup-ev-empty">No pickup proof uploaded yet.</div>
     );
   }
 
@@ -52,7 +67,7 @@ const ReturnPickupProofVerificationPanel = ({
     setActioningProofId(proof.id);
     try {
       await onRejectProof(proof, reason);
-      // Clean up local state upon successful rejection submit
+      // Clean up local rejection note upon successful submit
       setRejectionReasonByProofId((prev) => {
         const copy = { ...prev };
         delete copy[proof.id];
@@ -64,25 +79,25 @@ const ReturnPickupProofVerificationPanel = ({
   };
 
   return (
-    <div className="return-pickup-proof-list d-flex flex-column gap-3">
+    <div className="myn-sup-proof-list">
       {proofs.map((proof) => {
         const rejectionReason = rejectionReasonByProofId[proof.id] ?? "";
         const canTakeAction = canVerifyProof && isPickupProofActionable(proof);
-        const isCurrentCardProcessing = isUpdating && actioningProofId === proof.id;
+        const isCurrentCardProcessing =
+          isUpdating && actioningProofId === proof.id;
 
         return (
-          <div className="return-pickup-proof-card border rounded-4 p-3 bg-white shadow-sm" key={proof.id}>
-            <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+          <div className="myn-sup-proof-card" key={proof.id}>
+            {/* Proof header: ID pill, condition, uploader timestamp, verification badge */}
+            <div className="myn-sup-proof-head">
               <div>
-                <span className="badge text-bg-light border mb-2">
-                  {proof.proofId}
-                </span>
+                <span className="myn-sup-pill is-neutral">{proof.proofId}</span>
 
-                <h6 className="fw-bold mb-1">
+                <h6 className="myn-sup-proof-title">
                   Pickup Proof · {proof.packageCondition}
                 </h6>
 
-                <p className="text-muted small mb-0">
+                <p className="myn-sup-proof-sub">
                   Uploaded by {proof.uploadedByName ?? "Pickup Agent"} on{" "}
                   {new Date(proof.uploadedAt).toLocaleString("en-IN", {
                     dateStyle: "medium",
@@ -92,140 +107,158 @@ const ReturnPickupProofVerificationPanel = ({
               </div>
 
               <span
-                className={`badge align-self-start ${getPickupProofStatusBadgeClass(
-                  proof.verificationStatus
+                className={`myn-sup-pill ${getProofPillClass(
+                  proof.verificationStatus,
                 )}`}
               >
                 {formatPickupProofVerificationStatus(proof.verificationStatus)}
               </span>
             </div>
 
-            {/* FIXED: Wrapped data URL in a semantic img tag to display the image instead of printing plain text codes */}
+            {/* Uploaded pickup proof image preview */}
             {proof.packagePhotoDataUrl ? (
-              <div className="return-pickup-proof-image-wrap mb-3 border rounded overflow-hidden bg-light text-center" style={{ maxHeight: "250px" }}>
-                <img 
-                  src={proof.packagePhotoDataUrl} 
+              <div className="myn-sup-proof-img-wrap">
+                <img
+                  src={proof.packagePhotoDataUrl}
                   alt={`Condition verification proof for ${proof.proofId}`}
-                  className="img-fluid object-fit-contain" 
-                  style={{ maxHeight: "250px", width: "100%" }}
+                  className="myn-sup-proof-img"
                 />
               </div>
             ) : null}
 
-            <div className="row g-3 small mb-2">
-              <div className="col-md-6">
-                <div className="return-proof-info-box border rounded p-2 bg-light-subtle">
-                  <span className="text-muted d-block small">OTP Verified</span>
-                  <strong className="text-dark">{proof.otpVerified ? "Yes" : "No"}</strong>
-                </div>
+            {/* Verification metadata grid */}
+            <div className="myn-sup-proof-info-grid">
+              <div className="myn-sup-proof-info-box">
+                <span className="myn-sup-proof-info-label">OTP Verified</span>
+                <span className="myn-sup-proof-info-value">
+                  {proof.otpVerified ? "Yes" : "No"}
+                </span>
               </div>
 
-              <div className="col-md-6">
-                <div className="return-proof-info-box border rounded p-2 bg-light-subtle">
-                  <span className="text-muted d-block small">Signature Captured</span>
-                  <strong className="text-dark">
-                    {proof.customerSignatureCaptured ? "Yes" : "No"}
-                  </strong>
-                </div>
+              <div className="myn-sup-proof-info-box">
+                <span className="myn-sup-proof-info-label">
+                  Signature Captured
+                </span>
+                <span className="myn-sup-proof-info-value">
+                  {proof.customerSignatureCaptured ? "Yes" : "No"}
+                </span>
               </div>
 
-              <div className="col-md-6">
-                <div className="return-proof-info-box border rounded p-2 bg-light-subtle">
-                  <span className="text-muted d-block small">Pickup Agent</span>
-                  <strong className="text-dark">{proof.pickupAgentName ?? "-"}</strong>
-                </div>
+              <div className="myn-sup-proof-info-box">
+                <span className="myn-sup-proof-info-label">Pickup Agent</span>
+                <span className="myn-sup-proof-info-value">
+                  {proof.pickupAgentName ?? "-"}
+                </span>
               </div>
 
-              <div className="col-md-6">
-                <div className="return-proof-info-box border rounded p-2 bg-light-subtle">
-                  <span className="text-muted d-block small">Pickup Location</span>
-                  <strong className="text-dark">{proof.pickupLocation ?? "-"}</strong>
-                </div>
+              <div className="myn-sup-proof-info-box">
+                <span className="myn-sup-proof-info-label">
+                  Pickup Location
+                </span>
+                <span className="myn-sup-proof-info-value">
+                  {proof.pickupLocation ?? "-"}
+                </span>
               </div>
             </div>
 
+            {/* Customer / Agent remarks */}
             {proof.customerRemarks || proof.agentRemarks ? (
-              <div className="return-proof-remarks mt-3 border-start border-3 ps-2 py-1 bg-light-subtle small rounded-end">
+              <div className="myn-sup-proof-remarks">
                 {proof.customerRemarks ? (
-                  <p className="mb-1">
+                  <p>
                     <strong>Customer Remarks:</strong> {proof.customerRemarks}
                   </p>
                 ) : null}
 
                 {proof.agentRemarks ? (
-                  <p className="mb-0">
+                  <p>
                     <strong>Agent Remarks:</strong> {proof.agentRemarks}
                   </p>
                 ) : null}
               </div>
             ) : null}
 
+            {/* Rejection / Verification status notices */}
             {proof.rejectionReason ? (
-              <div className="alert alert-danger small mt-3 mb-0">
+              <div className="myn-sup-proof-notice is-danger">
                 <strong>Rejected:</strong> {proof.rejectionReason}
               </div>
             ) : null}
 
             {proof.verificationStatus === "VERIFIED" ? (
-              <div className="alert alert-success small mt-3 mb-0">
+              <div className="myn-sup-proof-notice is-success">
                 Verified by <strong>{proof.verifiedByName}</strong> on{" "}
                 {proof.verifiedAt
-                  ? new Date(proof.verifiedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                  ? new Date(proof.verifiedAt).toLocaleString("en-IN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
                   : "-"}
               </div>
             ) : null}
 
+            {/* Actionable verify / reject controls */}
             {canTakeAction ? (
-              <div className="border-top pt-3 mt-3">
-                <label
-                  htmlFor={`rejectionReason-${proof.id}`}
-                  className="form-label small fw-semibold text-secondary"
-                >
-                  Rejection Reason
-                </label>
+              <div className="myn-sup-proof-actions-block">
+                <div className="myn-sup-field">
+                  <label
+                    htmlFor={`rejectionReason-${proof.id}`}
+                    className="myn-sup-field-label"
+                  >
+                    Rejection Reason
+                  </label>
 
-                <textarea
-                  id={`rejectionReason-${proof.id}`}
-                  className="form-control form-control-sm"
-                  rows={2}
-                  placeholder="Enter reason details only if rejecting this proof submission..."
-                  value={rejectionReason}
-                  disabled={isUpdating}
-                  onChange={(event) =>
-                    setRejectionReasonByProofId((previousValues) => ({
-                      ...previousValues,
-                      [proof.id]: event.target.value
-                    }))
-                  }
-                />
+                  <textarea
+                    id={`rejectionReason-${proof.id}`}
+                    className="myn-sup-textarea"
+                    rows={2}
+                    placeholder="Enter reason details only if rejecting this proof submission..."
+                    value={rejectionReason}
+                    disabled={isUpdating}
+                    onChange={(event) =>
+                      setRejectionReasonByProofId((previousValues) => ({
+                        ...previousValues,
+                        [proof.id]: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
 
-                <div className="d-flex flex-wrap gap-2 mt-3">
+                <div className="myn-sup-proof-btn-row">
                   <button
                     type="button"
-                    className="btn btn-sm btn-success d-inline-flex align-items-center"
+                    className="myn-sup-btn is-sm is-success"
                     disabled={isUpdating}
                     onClick={() => void handleVerify(proof)}
                   >
                     {isCurrentCardProcessing ? (
-                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
+                      <span
+                        className="myn-sup-spinner"
+                        role="status"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <i className="bi bi-check2-circle me-1" />
+                      <i className="bi bi-check2-circle" />
                     )}
                     Verify Proof
                   </button>
 
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-danger d-inline-flex align-items-center"
+                    className="myn-sup-btn is-sm is-danger-outline"
                     disabled={isUpdating || rejectionReason.trim().length === 0}
                     onClick={() =>
                       void handleReject(proof, rejectionReason.trim())
                     }
                   >
                     {isCurrentCardProcessing ? (
-                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
+                      <span
+                        className="myn-sup-spinner"
+                        role="status"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <i className="bi bi-x-circle me-1" />
+                      <i className="bi bi-x-circle" />
                     )}
                     Reject Proof
                   </button>

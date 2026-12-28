@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../components/common/EmptyState";
 import CartItem from "../components/cart/CartItem";
 import { useCart } from "../context/useCart";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { useWishlist } from "../context/useWishlist";
 import { productService } from "../services/productService";
 import {
@@ -21,7 +21,7 @@ const CartPage = () => {
     removeFromCart,
   } = useCart();
   const { addToWishlist } = useWishlist();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(
     () => new Set(cartItems.map((item) => item.cartItemId)),
   );

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminReturnDisputeReviewPanel from "../../components/admin/AdminReturnDisputeReviewPanel";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAuth } from "../../context/useAuth";
 import { useToast } from "../../context/useToast";
 import { sellerReturnDisputeService } from "../../services/sellerReturnDisputeService";
 import type { SellerReturnDispute } from "../../types/sellerReturnDispute";
+import "../../styles/adminPortal.css";
 
 type AdminDisputeStatusFilter =
   | "ALL"
@@ -13,6 +15,17 @@ type AdminDisputeStatusFilter =
   | "NEEDS_MORE_EVIDENCE"
   | "APPROVED"
   | "REJECTED";
+
+const statusFilterOptions: Array<{
+  value: AdminDisputeStatusFilter;
+  label: string;
+}> = [
+  { value: "ALL", label: "All" },
+  { value: "PENDING_REVIEW", label: "Pending Review" },
+  { value: "NEEDS_MORE_EVIDENCE", label: "Needs More Evidence" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+];
 
 const AdminReturnDisputesPage = () => {
   const { currentUser } = useAuth();
@@ -55,13 +68,13 @@ const AdminReturnDisputesPage = () => {
     void loadDisputes();
   }, [loadDisputes]);
 
-  // Filter disputes by both status and search term
   const filteredDisputes = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
     return disputes.filter((dispute) => {
       const matchesStatus =
         statusFilter === "ALL" || dispute.status === statusFilter;
 
-      const query = searchTerm.trim().toLowerCase();
       const matchesSearch =
         !query ||
         dispute.disputeId?.toLowerCase().includes(query) ||
@@ -84,7 +97,7 @@ const AdminReturnDisputesPage = () => {
       approved: disputes.filter((dispute) => dispute.status === "APPROVED")
         .length,
       rejected: disputes.filter((dispute) => dispute.status === "REJECTED")
-        .length
+        .length,
     };
   }, [disputes]);
 
@@ -92,7 +105,7 @@ const AdminReturnDisputesPage = () => {
     dispute,
     status,
     adminDecision,
-    remarks
+    remarks,
   }: {
     dispute: SellerReturnDispute;
     status: SellerReturnDispute["status"];
@@ -118,7 +131,7 @@ const AdminReturnDisputesPage = () => {
           adminDecision,
           adminRemarks: remarks,
           reviewedByUserId: currentUser.id,
-          reviewedByName: currentUser.name
+          reviewedByName: currentUser.name,
         });
 
       setDisputes((previousDisputes) =>
@@ -146,199 +159,183 @@ const AdminReturnDisputesPage = () => {
   };
 
   if (isLoading) {
-    return (
-      <main className="admin-return-disputes-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading return disputes..." />
-        </div>
-      </main>
-    );
+    return <Loader message="Loading return disputes..." />;
   }
 
   return (
-    <main className="admin-return-disputes-page bg-light min-vh-100">
-      {/* Header Section */}
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <span className="badge rounded-pill text-bg-primary mb-2">
-                Phase 12N.3.1
-              </span>
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
+        <div>
+          <h1 className="myn-seller-title">Admin Return Disputes</h1>
+          <p className="myn-seller-subtitle">
+            Review seller evidence, decision history, and return dispute
+            re-review requests.
+          </p>
+        </div>
 
-              <h1 className="fw-bold mb-1">Admin Return Disputes</h1>
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          disabled={isRefreshing}
+          onClick={() => void loadDisputes(true)}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          {isRefreshing ? "Refreshing..." : "Refresh"}
+        </button>
+      </header>
 
-              <p className="text-muted mb-0">
-                Review seller evidence, decision history, and return dispute
-                re-review requests.
-              </p>
-            </div>
+      <section className="myn-admin-kpi-grid">
+        <div
+          className={`myn-admin-kpi-tile is-clickable ${statusFilter === "ALL" ? "is-selected" : ""}`}
+          onClick={() => setStatusFilter("ALL")}
+          role="button"
+          tabIndex={0}
+        >
+          <span className="myn-admin-kpi-tile-label">Total</span>
+          <strong className="myn-admin-kpi-tile-val">{summary.total}</strong>
+        </div>
 
-            <button
-              type="button"
-              className="btn btn-outline-secondary align-self-lg-start"
-              disabled={isRefreshing}
-              onClick={() => void loadDisputes(true)}
-            >
-              <i
-                className={`bi ${
-                  isRefreshing ? "bi-arrow-repeat spin" : "bi-arrow-clockwise"
-                } me-2`}
-              />
-              {isRefreshing ? "Refreshing..." : "Refresh"}
-            </button>
-          </div>
+        <div
+          className={`myn-admin-kpi-tile is-clickable ${statusFilter === "PENDING_REVIEW" ? "is-selected" : ""}`}
+          onClick={() => setStatusFilter("PENDING_REVIEW")}
+          role="button"
+          tabIndex={0}
+        >
+          <span className="myn-admin-kpi-tile-label">Pending</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#b77900" }}
+          >
+            {summary.pending}
+          </strong>
+        </div>
+
+        <div
+          className={`myn-admin-kpi-tile is-clickable ${statusFilter === "NEEDS_MORE_EVIDENCE" ? "is-selected" : ""}`}
+          onClick={() => setStatusFilter("NEEDS_MORE_EVIDENCE")}
+          role="button"
+          tabIndex={0}
+        >
+          <span className="myn-admin-kpi-tile-label">Needs Evidence</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#ff3f6c" }}
+          >
+            {summary.needsEvidence}
+          </strong>
+        </div>
+
+        <div
+          className={`myn-admin-kpi-tile is-clickable ${statusFilter === "APPROVED" ? "is-selected" : ""}`}
+          onClick={() => setStatusFilter("APPROVED")}
+          role="button"
+          tabIndex={0}
+        >
+          <span className="myn-admin-kpi-tile-label">Approved</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#03a685" }}
+          >
+            {summary.approved}
+          </strong>
+        </div>
+
+        <div
+          className={`myn-admin-kpi-tile is-clickable ${statusFilter === "REJECTED" ? "is-selected" : ""}`}
+          onClick={() => setStatusFilter("REJECTED")}
+          role="button"
+          tabIndex={0}
+        >
+          <span className="myn-admin-kpi-tile-label">Rejected</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#d92d55" }}
+          >
+            {summary.rejected}
+          </strong>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
-        {/* Metric Summary Cards */}
-        <div className="row g-3 mb-4">
-          <div className="col-6 col-md">
-            <div
-              className={`bg-white border rounded-4 p-3 shadow-sm role-button cursor-pointer ${
-                statusFilter === "ALL" ? "border-primary" : ""
-              }`}
-              onClick={() => setStatusFilter("ALL")}
-            >
-              <span className="text-muted small">Total</span>
-              <strong className="d-block fs-5">{summary.total}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div
-              className={`bg-white border rounded-4 p-3 shadow-sm cursor-pointer ${
-                statusFilter === "PENDING_REVIEW" ? "border-warning" : ""
-              }`}
-              onClick={() => setStatusFilter("PENDING_REVIEW")}
-            >
-              <span className="text-muted small">Pending</span>
-              <strong className="d-block fs-5">{summary.pending}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div
-              className={`bg-white border rounded-4 p-3 shadow-sm cursor-pointer ${
-                statusFilter === "NEEDS_MORE_EVIDENCE" ? "border-info" : ""
-              }`}
-              onClick={() => setStatusFilter("NEEDS_MORE_EVIDENCE")}
-            >
-              <span className="text-muted small">Needs Evidence</span>
-              <strong className="d-block fs-5">{summary.needsEvidence}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div
-              className={`bg-white border rounded-4 p-3 shadow-sm cursor-pointer ${
-                statusFilter === "APPROVED" ? "border-success" : ""
-              }`}
-              onClick={() => setStatusFilter("APPROVED")}
-            >
-              <span className="text-muted small">Approved</span>
-              <strong className="d-block fs-5">{summary.approved}</strong>
-            </div>
-          </div>
-
-          <div className="col-6 col-md">
-            <div
-              className={`bg-white border rounded-4 p-3 shadow-sm cursor-pointer ${
-                statusFilter === "REJECTED" ? "border-danger" : ""
-              }`}
-              onClick={() => setStatusFilter("REJECTED")}
-            >
-              <span className="text-muted small">Rejected</span>
-              <strong className="d-block fs-5">{summary.rejected}</strong>
-            </div>
-          </div>
-        </div>
-
-        {/* Filter Toolbar */}
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">Status Filter</label>
-              <select
-                className="form-select"
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(
-                    event.target.value as AdminDisputeStatusFilter
-                  )
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="PENDING_REVIEW">Pending Review</option>
-                <option value="NEEDS_MORE_EVIDENCE">Needs More Evidence</option>
-                <option value="APPROVED">Approved</option>
-                <option value="REJECTED">Rejected</option>
-              </select>
-            </div>
-
-            <div className="col-md-5">
-              <label className="form-label fw-semibold">Search Disputes</label>
-              <div className="input-group">
-                <span className="input-group-text bg-white">
-                  <i className="bi bi-search text-muted" />
-                </span>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Search by Dispute ID, Order ID, Seller or Product..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Dispute List or Empty State */}
-        {filteredDisputes.length === 0 ? (
-          <EmptyState
-            title="No seller disputes"
-            message="No seller return disputes match the selected filter or search term."
-            iconClassName="bi bi-shield-check text-primary"
+      <section className="myn-admin-filter-bar">
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Search Disputes</label>
+          <input
+            type="text"
+            className="myn-admin-input"
+            placeholder="Search by Dispute ID, Order ID, Seller or Product..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
           />
-        ) : (
-          <div className="d-flex flex-column gap-3">
-            {filteredDisputes.map((dispute) => (
-              <AdminReturnDisputeReviewPanel
-                dispute={dispute}
-                isSaving={savingDisputeId === dispute.id}
-                onApprove={(remarks) =>
-                  updateDisputeDecision({
-                    dispute,
-                    status: "APPROVED",
-                    adminDecision: "SELLER_APPROVED",
-                    remarks
-                  })
-                }
-                onReject={(remarks) =>
-                  updateDisputeDecision({
-                    dispute,
-                    status: "REJECTED",
-                    adminDecision: "SELLER_REJECTED",
-                    remarks
-                  })
-                }
-                onNeedEvidence={(remarks) =>
-                  updateDisputeDecision({
-                    dispute,
-                    status: "NEEDS_MORE_EVIDENCE",
-                    adminDecision: "MORE_EVIDENCE",
-                    remarks
-                  })
-                }
-                key={dispute.id}
-              />
-            ))}
-          </div>
-        )}
+        </div>
+
+        <div className="myn-admin-field">
+          <label className="myn-admin-label">Status Filter</label>
+          <ResponsiveDropdown
+            value={statusFilter}
+            options={statusFilterOptions}
+            onChange={(nextValue) =>
+              setStatusFilter(nextValue as AdminDisputeStatusFilter)
+            }
+            ariaLabel="Filter disputes by status"
+          />
+        </div>
+
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          disabled={!searchTerm && statusFilter === "ALL"}
+          onClick={() => {
+            setSearchTerm("");
+            setStatusFilter("ALL");
+          }}
+        >
+          <i className="bi bi-x-circle" aria-hidden="true" />
+          Clear
+        </button>
       </section>
-    </main>
+
+      {filteredDisputes.length === 0 ? (
+        <EmptyState
+          title="No seller disputes"
+          message="No seller return disputes match the selected filter or search term."
+          iconClassName="bi bi-shield-check text-primary"
+        />
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {filteredDisputes.map((dispute) => (
+            <AdminReturnDisputeReviewPanel
+              key={dispute.id}
+              dispute={dispute}
+              isSaving={savingDisputeId === dispute.id}
+              onApprove={(remarks) =>
+                updateDisputeDecision({
+                  dispute,
+                  status: "APPROVED",
+                  adminDecision: "SELLER_APPROVED",
+                  remarks,
+                })
+              }
+              onReject={(remarks) =>
+                updateDisputeDecision({
+                  dispute,
+                  status: "REJECTED",
+                  adminDecision: "SELLER_REJECTED",
+                  remarks,
+                })
+              }
+              onNeedEvidence={(remarks) =>
+                updateDisputeDecision({
+                  dispute,
+                  status: "NEEDS_MORE_EVIDENCE",
+                  adminDecision: "MORE_EVIDENCE",
+                  remarks,
+                })
+              }
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 

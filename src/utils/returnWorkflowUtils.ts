@@ -5,6 +5,15 @@ import type {
   ReturnRequestStatus
 } from "../types/returnRequest";
 
+export type ReturnBadgeTone =
+  | "success"
+  | "info"
+  | "primary"
+  | "danger"
+  | "warning"
+  | "secondary"
+  | "neutral";
+
 export const returnReasonOptions = [
   "Size issue",
   "Wrong item delivered",
@@ -25,62 +34,20 @@ export const returnStatusOptions: Array<{
   value: ReturnRequestStatus;
   label: string;
 }> = [
-  {
-    value: "REQUESTED",
-    label: "Requested"
-  },
-  {
-    value: "APPROVED",
-    label: "Approved"
-  },
-  {
-    value: "REJECTED",
-    label: "Rejected"
-  },
-  {
-    value: "PICKUP_SCHEDULED",
-    label: "Pickup Scheduled"
-  },
-  {
-    value: "PICKED_UP",
-    label: "Picked Up"
-  },
-  {
-    value: "RECEIVED_AT_WAREHOUSE",
-    label: "Received At Warehouse"
-  },
-  {
-    value: "QUALITY_CHECK_PENDING",
-    label: "Quality Check Pending"
-  },
-  {
-    value: "QUALITY_CHECK_PASSED",
-    label: "Quality Check Passed"
-  },
-  {
-    value: "QUALITY_CHECK_FAILED",
-    label: "Quality Check Failed"
-  },
-  {
-    value: "REFUND_INITIATED",
-    label: "Refund Initiated"
-  },
-  {
-    value: "REFUNDED",
-    label: "Refunded"
-  },
-  {
-    value: "REFUND_COMPLETED",
-    label: "Refund Completed"
-  },
-  {
-    value: "CANCELLED",
-    label: "Cancelled"
-  },
-  {
-    value: "CLOSED",
-    label: "Closed"
-  }
+  { value: "REQUESTED", label: "Requested" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "PICKUP_SCHEDULED", label: "Pickup Scheduled" },
+  { value: "PICKED_UP", label: "Picked Up" },
+  { value: "RECEIVED_AT_WAREHOUSE", label: "Received At Warehouse" },
+  { value: "QUALITY_CHECK_PENDING", label: "Quality Check Pending" },
+  { value: "QUALITY_CHECK_PASSED", label: "Quality Check Passed" },
+  { value: "QUALITY_CHECK_FAILED", label: "Quality Check Failed" },
+  { value: "REFUND_INITIATED", label: "Refund Initiated" },
+  { value: "REFUNDED", label: "Refunded" },
+  { value: "REFUND_COMPLETED", label: "Refund Completed" },
+  { value: "CANCELLED", label: "Cancelled" },
+  { value: "CLOSED", label: "Closed" }
 ];
 
 export const formatReturnLabel = (value?: string | null): string => {
@@ -93,6 +60,100 @@ export const formatReturnLabel = (value?: string | null): string => {
     .toLowerCase()
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
+
+/* ---------- Custom Myntra-styled tone helpers (zero Bootstrap) ---------- */
+
+export const getReturnStatusBadgeTone = (
+  status: ReturnRequestStatus
+): ReturnBadgeTone => {
+  switch (status) {
+    case "REQUESTED":
+      return "warning";
+
+    case "APPROVED":
+    case "PICKUP_SCHEDULED":
+    case "PICKED_UP":
+    case "PICKUP_COMPLETED":
+    case "RECEIVED_AT_WAREHOUSE":
+    case "QUALITY_CHECK_PENDING":
+      return "info";
+
+    case "QUALITY_CHECK_PASSED":
+    case "REFUND_INITIATED":
+      return "primary";
+
+    case "REFUNDED":
+    case "REFUND_COMPLETED":
+    case "CLOSED":
+      return "success";
+
+    case "REJECTED":
+    case "QUALITY_CHECK_FAILED":
+      return "danger";
+
+    case "CANCELLED":
+      return "secondary";
+
+    default:
+      return "neutral";
+  }
+};
+
+export const getPickupStatusBadgeTone = (
+  status?: ReturnPickupStatus
+): ReturnBadgeTone => {
+  switch (status) {
+    case "SCHEDULED":
+    case "OUT_FOR_PICKUP":
+      return "info";
+
+    case "PICKED_UP":
+      return "success";
+
+    case "FAILED_ATTEMPT":
+      return "warning";
+
+    case "CANCELLED":
+      return "secondary";
+
+    case "NOT_SCHEDULED":
+    default:
+      return "neutral";
+  }
+};
+
+export const getQualityCheckBadgeTone = (
+  status?: ReturnQualityCheckStatus
+): ReturnBadgeTone => {
+  switch (status) {
+    case "PENDING":
+      return "warning";
+
+    case "PASSED":
+      return "success";
+
+    case "FAILED":
+      return "danger";
+
+    case "NOT_STARTED":
+    default:
+      return "neutral";
+  }
+};
+
+export const getReturnStatusCustomBadgeClass = (
+  status: ReturnRequestStatus
+): string => `mr-badge--${getReturnStatusBadgeTone(status)}`;
+
+export const getPickupStatusCustomBadgeClass = (
+  status?: ReturnPickupStatus
+): string => `mr-badge--${getPickupStatusBadgeTone(status)}`;
+
+export const getQualityCheckCustomBadgeClass = (
+  status?: ReturnQualityCheckStatus
+): string => `mr-badge--${getQualityCheckBadgeTone(status)}`;
+
+/* ---------- Legacy Bootstrap helpers kept for unmigrated pages ---------- */
 
 export const getReturnStatusBadgeClass = (
   status: ReturnRequestStatus

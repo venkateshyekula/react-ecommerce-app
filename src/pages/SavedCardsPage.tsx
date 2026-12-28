@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import AccountLayout from "../components/layout/AccountLayout";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 
 interface SavedCard {
   id: string;
@@ -24,7 +24,7 @@ const loadCards = (userId: string): SavedCard[] => {
 
 const SavedCardsPage = () => {
   const { currentUser } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const userId = currentUser?.id ?? "guest";
   const [cards, setCards] = useState<SavedCard[]>(() => loadCards(userId));

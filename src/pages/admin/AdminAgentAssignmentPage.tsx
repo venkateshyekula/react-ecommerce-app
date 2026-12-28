@@ -3,17 +3,31 @@ import AdminAgentAssignmentCard from "../../components/admin/AdminAgentAssignmen
 import AgentWorkloadSummary from "../../components/admin/AgentWorkloadSummary";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAuth } from "../../context/useAuth";
 import { useToast } from "../../context/useToast";
 import { agentAssignmentService } from "../../services/agentAssignmentService";
 import type {
   AgentAssignment,
   AgentProfile,
-  AgentTaskType
+  AgentTaskType,
 } from "../../types/agentAssignment";
+import "../../styles/adminPortal.css";
 
 type AssignmentFilter = "ALL" | "UNASSIGNED" | "ASSIGNED";
 type TaskTypeFilter = "ALL" | AgentTaskType;
+
+const assignmentFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "UNASSIGNED", label: "Unassigned" },
+  { value: "ASSIGNED", label: "Assigned" },
+];
+
+const taskTypeFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "RETURN_PICKUP", label: "Return Pickup" },
+  { value: "ORDER_DELIVERY", label: "Order Delivery" },
+];
 
 const AdminAgentAssignmentPage = () => {
   const { currentUser } = useAuth();
@@ -40,7 +54,7 @@ const AdminAgentAssignmentPage = () => {
 
         const [agentData, assignmentData] = await Promise.all([
           agentAssignmentService.getActiveAgents(),
-          agentAssignmentService.syncAssignmentCandidates()
+          agentAssignmentService.syncAssignmentCandidates(),
         ]);
 
         setAgents(agentData);
@@ -50,21 +64,21 @@ const AdminAgentAssignmentPage = () => {
           showToast(
             "Sync complete",
             "Tasks and available agents have been synchronized.",
-            "success"
+            "success",
           );
         }
       } catch {
         showToast(
           "Agent assignment load failed",
           "Unable to load delivery and pickup assignment dashboard.",
-          "danger"
+          "danger",
         );
       } finally {
         setIsLoading(false);
         setIsSyncing(false);
       }
     },
-    [showToast]
+    [showToast],
   );
 
   useEffect(() => {
@@ -86,7 +100,7 @@ const AdminAgentAssignmentPage = () => {
         assignment.address,
         assignment.pincode ?? "",
         assignment.agentName ?? "",
-        assignment.status
+        assignment.status,
       ]
         .join(" ")
         .toLowerCase();
@@ -113,7 +127,7 @@ const AdminAgentAssignmentPage = () => {
     agent,
     scheduledDate,
     scheduledSlot,
-    remarks
+    remarks,
   }: {
     assignment: AgentAssignment;
     agent: AgentProfile;
@@ -125,7 +139,7 @@ const AdminAgentAssignmentPage = () => {
       showToast(
         "Login required",
         "Please login as admin to assign agents.",
-        "warning"
+        "warning",
       );
       return;
     }
@@ -148,16 +162,16 @@ const AdminAgentAssignmentPage = () => {
           assignedByName: currentUser.name,
           scheduledDate,
           scheduledSlot,
-          remarks
-        }
+          remarks,
+        },
       });
 
       setAssignments((previousAssignments) =>
         previousAssignments.map((currentAssignment) =>
           currentAssignment.id === updatedAssignment.id
             ? updatedAssignment
-            : currentAssignment
-        )
+            : currentAssignment,
+        ),
       );
 
       showToast(
@@ -165,7 +179,7 @@ const AdminAgentAssignmentPage = () => {
         `${agent.name} has been ${
           isReassignment ? "reassigned to" : "assigned to"
         } task ${assignment.taskId}.`,
-        "success"
+        "success",
       );
     } catch (error) {
       const message =
@@ -181,148 +195,130 @@ const AdminAgentAssignmentPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-agent-assignment-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading agent assignments..." />
-        </div>
-      </main>
+      <div className="myn-admin-page">
+        <Loader message="Loading agent assignments..." />
+      </div>
     );
   }
 
   return (
-    <main className="admin-agent-assignment-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <span className="badge rounded-pill text-bg-primary mb-2">
-                Phase 12O.1.1
-              </span>
-
-              <h1 className="fw-bold mb-1">
-                Delivery + Pickup Agent Assignment
-              </h1>
-
-              <p className="text-muted mb-0">
-                Assign return pickups and forward deliveries with max daily task
-                validation.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary align-self-lg-start support-agent-header-btn"
-              disabled={isSyncing}
-              onClick={() => void loadData(true)}
-            >
-              {isSyncing ? (
-                <>
-                  <span className="spinner-border spinner-border-sm me-2" />
-                  Syncing...
-                </>
-              ) : (
-                <>
-                  <i className="bi bi-arrow-clockwise me-2" />
-                  Sync Tasks
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        <AgentWorkloadSummary agents={agents} assignments={assignments} />
-
-        <div className="bg-white border rounded-4 p-3 shadow-sm mb-4">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-5">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search task, order, return, customer, pincode, agent..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Assignment</label>
-              <select
-                className="form-select"
-                value={assignmentFilter}
-                onChange={(event) =>
-                  setAssignmentFilter(event.target.value as AssignmentFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="UNASSIGNED">Unassigned</option>
-                <option value="ASSIGNED">Assigned</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Task Type</label>
-              <select
-                className="form-select"
-                value={taskTypeFilter}
-                onChange={(event) =>
-                  setTaskTypeFilter(event.target.value as TaskTypeFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="RETURN_PICKUP">Return Pickup</option>
-                <option value="ORDER_DELIVERY">Order Delivery</option>
-              </select>
-            </div>
-
-            <div className="col-lg-1 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100 w-lg-auto"
-                title="Clear Filters"
-                disabled={
-                  !searchText &&
-                  assignmentFilter === "ALL" &&
-                  taskTypeFilter === "ALL"
-                }
-                onClick={() => {
-                  setSearchText("");
-                  setAssignmentFilter("ALL");
-                  setTaskTypeFilter("ALL");
-                }}
-              >
-                <i className="bi bi-x-circle me-1 d-lg-none" />
-                <span className="d-lg-none">Clear</span>
-                <i className="bi bi-x-circle d-none d-lg-inline" />
-              </button>
-            </div>
-          </div>
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Delivery + Pickup Agent Assignment
+          </h1>
+          <p className="myn-admin-page-sub">
+            Assign return pickups and forward deliveries with max daily task
+            validation.
+          </p>
         </div>
 
-        {filteredAssignments.length === 0 ? (
-          <EmptyState
-            title="No assignment tasks found"
-            message="No delivery or pickup assignment tasks match the selected filters."
-            iconClassName="bi bi-truck text-primary"
-          />
-        ) : (
-          <div className="row g-3">
-            {filteredAssignments.map((assignment) => (
-              <div className="col-12 col-xl-6" key={assignment.id}>
-                <AdminAgentAssignmentCard
-                  assignment={assignment}
-                  agents={agents}
-                  assignments={assignments}
-                  isSaving={savingAssignmentId === assignment.id}
-                  onAssign={handleAssignAgent}
-                />
-              </div>
-            ))}
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isSyncing}
+          onClick={() => void loadData(true)}
+        >
+          {isSyncing ? (
+            <>
+              <span className="myn-admin-spin" />
+              Syncing...
+            </>
+          ) : (
+            <>
+              <i className="bi bi-arrow-clockwise" />
+              Sync Tasks
+            </>
+          )}
+        </button>
+      </div>
+
+      <AgentWorkloadSummary agents={agents} assignments={assignments} />
+
+      <div className="myn-admin-panel">
+        <div className="myn-admin-filter-grid">
+          <div>
+            <label className="myn-admin-label" htmlFor="agentAssignSearch">
+              Search
+            </label>
+            <input
+              id="agentAssignSearch"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search task, order, return, customer, pincode, agent..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
-        )}
-      </section>
-    </main>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="agentAssignStatus">
+              Assignment
+            </label>
+            <ResponsiveDropdown
+              id="agentAssignStatus"
+              value={assignmentFilter}
+              options={assignmentFilterOptions}
+              onChange={(value) =>
+                setAssignmentFilter(value as AssignmentFilter)
+              }
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="agentAssignTaskType">
+              Task Type
+            </label>
+            <ResponsiveDropdown
+              id="agentAssignTaskType"
+              value={taskTypeFilter}
+              options={taskTypeFilterOptions}
+              onChange={(value) => setTaskTypeFilter(value as TaskTypeFilter)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-secondary"
+            title="Clear Filters"
+            disabled={
+              !searchText &&
+              assignmentFilter === "ALL" &&
+              taskTypeFilter === "ALL"
+            }
+            onClick={() => {
+              setSearchText("");
+              setAssignmentFilter("ALL");
+              setTaskTypeFilter("ALL");
+            }}
+          >
+            <i className="bi bi-x-circle" />
+            Clear
+          </button>
+        </div>
+      </div>
+
+      {filteredAssignments.length === 0 ? (
+        <EmptyState
+          title="No assignment tasks found"
+          message="No delivery or pickup assignment tasks match the selected filters."
+          iconClassName="bi bi-truck"
+        />
+      ) : (
+        <div className="myn-admin-card-grid">
+          {filteredAssignments.map((assignment) => (
+            <AdminAgentAssignmentCard
+              key={assignment.id}
+              assignment={assignment}
+              agents={agents}
+              assignments={assignments}
+              isSaving={savingAssignmentId === assignment.id}
+              onAssign={handleAssignAgent}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 

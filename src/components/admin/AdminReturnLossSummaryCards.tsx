@@ -5,29 +5,32 @@ type AdminReturnLossSummaryCardsProps = {
   summary: ReturnLossDashboardSummary;
 };
 
-const getSeverityClassName = (severity: string): string => {
+const getSeverityIconTone = (severity: string): { bg: string; color: string } => {
   switch (severity) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return { bg: "#fff0f3", color: "#ff3f6c" };
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return { bg: "#fff9eb", color: "#b77900" };
     case "MEDIUM":
-      return "text-bg-info text-dark";
+      return { bg: "#f0f4ff", color: "#282c3f" };
     case "LOW":
     default:
-      return "text-bg-success";
+      return { bg: "#e6f7f4", color: "#03a685" };
   }
 };
 
 const AdminReturnLossSummaryCards = ({
-  summary
+  summary,
 }: AdminReturnLossSummaryCardsProps) => {
+  const severityTone = getSeverityIconTone(summary.lossSeverity);
+
   const cards = [
     {
       label: "Total Returns",
       value: String(summary.totalReturns ?? 0),
       iconClassName: "bi bi-arrow-return-left",
-      badgeClassName: "text-bg-primary"
+      bg: "#f5f5f6",
+      color: "#282c3f",
     },
     {
       label: "Returned Value",
@@ -35,7 +38,8 @@ const AdminReturnLossSummaryCards = ({
         summary.totalReturnedValue ?? 0
       ),
       iconClassName: "bi bi-cash-stack",
-      badgeClassName: "text-bg-info text-dark"
+      bg: "#f0f4ff",
+      color: "#282c3f",
     },
     {
       label: "Refunded Amount",
@@ -43,7 +47,8 @@ const AdminReturnLossSummaryCards = ({
         summary.totalRefundedAmount ?? 0
       ),
       iconClassName: "bi bi-credit-card",
-      badgeClassName: "text-bg-warning text-dark"
+      bg: "#fff9eb",
+      color: "#b77900",
     },
     {
       label: "Recovered Value",
@@ -51,7 +56,8 @@ const AdminReturnLossSummaryCards = ({
         summary.recoveryValue ?? 0
       ),
       iconClassName: "bi bi-box-arrow-in-down",
-      badgeClassName: "text-bg-success"
+      bg: "#e6f7f4",
+      color: "#03a685",
     },
     {
       label: "Damaged Loss",
@@ -59,7 +65,8 @@ const AdminReturnLossSummaryCards = ({
         summary.totalDamagedLoss ?? 0
       ),
       iconClassName: "bi bi-exclamation-triangle",
-      badgeClassName: "text-bg-danger"
+      bg: "#fff0f3",
+      color: "#ff3f6c",
     },
     {
       label: "Disputed Value",
@@ -67,7 +74,8 @@ const AdminReturnLossSummaryCards = ({
         summary.totalDisputedValue ?? 0
       ),
       iconClassName: "bi bi-shield-exclamation",
-      badgeClassName: "text-bg-secondary"
+      bg: "#f5f5f6",
+      color: "#535766",
     },
     {
       label: "Estimated Net Loss",
@@ -75,35 +83,43 @@ const AdminReturnLossSummaryCards = ({
         summary.estimatedNetLoss ?? 0
       ),
       iconClassName: "bi bi-graph-down-arrow",
-      badgeClassName: getSeverityClassName(summary.lossSeverity)
+      bg: severityTone.bg,
+      color: severityTone.color,
     },
     {
       label: "Loss Severity",
       value: summary.lossSeverity ?? "LOW",
       iconClassName: "bi bi-speedometer2",
-      badgeClassName: getSeverityClassName(summary.lossSeverity)
-    }
+      bg: severityTone.bg,
+      color: severityTone.color,
+    },
   ];
 
   return (
-    <div className="row g-3 mb-4">
+    <div className="myn-admin-kpi-grid" style={{ marginBottom: 16 }}>
       {cards.map((card) => (
-        <div className="col-6 col-lg-3" key={card.label}>
-          <div className="bg-white border rounded-4 p-3 h-100 shadow-sm d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <span className="text-muted small d-block mb-1">{card.label}</span>
-                <strong className="fs-5 text-dark text-break">{card.value}</strong>
-              </div>
-
-              <span
-                className={`badge rounded-circle p-2 d-inline-flex align-items-center justify-content-center ${card.badgeClassName}`}
-                style={{ width: "36px", height: "36px" }}
-              >
-                <i className={`${card.iconClassName} fs-6`} aria-hidden="true" />
-              </span>
+        <div className="myn-admin-kpi" key={card.label}>
+          <div style={{ minWidth: 0 }}>
+            <div className="myn-admin-cell-sub">{card.label}</div>
+            <div
+              style={{
+                fontSize: 20,
+                fontWeight: 700,
+                color: "#282c3f",
+                marginTop: 4,
+                wordBreak: "break-word",
+              }}
+            >
+              {card.value}
             </div>
           </div>
+
+          <span
+            className="myn-admin-kpi-icon"
+            style={{ background: card.bg, color: card.color }}
+          >
+            <i className={card.iconClassName} aria-hidden="true" />
+          </span>
         </div>
       ))}
     </div>

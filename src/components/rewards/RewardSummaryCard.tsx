@@ -17,40 +17,40 @@ const RewardSummaryCard = ({ transactions }: RewardSummaryCardProps) => {
     .reduce((sum, transaction) => sum + transaction.points, 0);
 
   return (
-    <div className="reward-summary-card card border">
-      <div className="card-body">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
-          <div>
-            <p className="text-muted mb-1">Available Reward Points</p>
-            <h2 className="fw-bold mb-0 text-primary">{availablePoints}</h2>
-          </div>
-
-          <div className="reward-summary-icon bg-primary-subtle text-primary">
-            <i className="bi bi-stars" />
-          </div>
+    <div className="se-benefit-card">
+      <div className="se-summary-top">
+        <div>
+          <p className="se-summary-eyebrow">Available Reward Points</p>
+          <h2 className="se-summary-value">
+            {availablePoints.toLocaleString("en-IN")}
+          </h2>
         </div>
 
-        <div className="row g-3 mt-3">
-          <div className="col-md-4">
-            <div className="border rounded-4 p-3 bg-light">
-              <span className="text-muted small fw-semibold">Earned</span>
-              <h6 className="fw-bold mb-0">{earnedPoints}</h6>
-            </div>
-          </div>
+        <div className="se-icon-circle" aria-hidden="true">
+          <i className="bi bi-stars" />
+        </div>
+      </div>
 
-          <div className="col-md-4">
-            <div className="border rounded-4 p-3 bg-light">
-              <span className="text-muted small fw-semibold">Redeemed</span>
-              <h6 className="fw-bold mb-0">{redeemedPoints}</h6>
-            </div>
-          </div>
+      <hr className="se-card-divider" />
 
-          <div className="col-md-4">
-            <div className="border rounded-4 p-3 bg-light">
-              <span className="text-muted small fw-semibold">Transactions</span>
-              <h6 className="fw-bold mb-0">{transactions.length}</h6>
-            </div>
-          </div>
+      <div className="se-stat-grid se-stat-grid-3">
+        <div className="se-stat-tile">
+          <span className="se-stat-label">Earned</span>
+          <p className="se-stat-value">
+            {earnedPoints.toLocaleString("en-IN")}
+          </p>
+        </div>
+
+        <div className="se-stat-tile">
+          <span className="se-stat-label">Redeemed</span>
+          <p className="se-stat-value">
+            {redeemedPoints.toLocaleString("en-IN")}
+          </p>
+        </div>
+
+        <div className="se-stat-tile">
+          <span className="se-stat-label">Transactions</span>
+          <p className="se-stat-value">{transactions.length}</p>
         </div>
       </div>
     </div>

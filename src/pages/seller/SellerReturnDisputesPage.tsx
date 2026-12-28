@@ -4,7 +4,7 @@ import {
   useMemo,
   useState,
   type ChangeEvent,
-  type FormEvent
+  type FormEvent,
 } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
@@ -13,9 +13,10 @@ import { useToast } from "../../context/useToast";
 import { sellerReturnDisputeService } from "../../services/sellerReturnDisputeService";
 import type {
   SellerReturnDispute,
-  SellerReturnDisputeEvidence
+  SellerReturnDisputeEvidence,
 } from "../../types/sellerReturnDispute";
 import { formatReturnLabel } from "../../utils/sellerReturnWorkflowUtils";
+import "../../styles/sellerPortal.css";
 
 const MIN_EVIDENCE_REMARKS_LENGTH = 10;
 const MAX_EVIDENCE_FILES = 3;
@@ -27,22 +28,22 @@ const ALLOWED_EVIDENCE_FILE_TYPES = [
   "image/jpg",
   "image/webp",
   "application/pdf",
-  "text/plain"
+  "text/plain",
 ];
 
-const getDisputeBadgeClass = (status?: string | null): string => {
+const getDisputePillClass = (status?: string | null): string => {
   const normalizedStatus = status?.trim().toUpperCase() ?? "";
 
   if (["APPROVED", "RESOLVED", "ACCEPTED"].includes(normalizedStatus)) {
-    return "text-bg-success";
+    return "is-success";
   }
 
   if (["REJECTED", "DECLINED", "CANCELLED"].includes(normalizedStatus)) {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (normalizedStatus === "NEEDS_MORE_EVIDENCE") {
-    return "text-bg-info";
+    return "is-info";
   }
 
   if (
@@ -50,10 +51,10 @@ const getDisputeBadgeClass = (status?: string | null): string => {
       normalizedStatus
     )
   ) {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
-  return "text-bg-secondary";
+  return "";
 };
 
 const generateEvidenceId = (): string => {
@@ -115,7 +116,7 @@ const convertFileToEvidence = (
         fileName: file.name,
         fileUrl: String(reader.result),
         fileType: file.type || "FILE",
-        uploadedAt: new Date().toISOString()
+        uploadedAt: new Date().toISOString(),
       });
     };
 
@@ -160,9 +161,8 @@ const SellerReturnDisputesPage = () => {
     try {
       setIsLoading(true);
 
-      const data = await sellerReturnDisputeService.getDisputesBySellerId(
-        sellerId
-      );
+      const data =
+        await sellerReturnDisputeService.getDisputesBySellerId(sellerId);
 
       setDisputes(data ?? []);
     } catch {
@@ -230,7 +230,7 @@ const SellerReturnDisputesPage = () => {
 
       setPendingEvidence((previousEvidence) => [
         ...previousEvidence,
-        ...convertedEvidence
+        ...convertedEvidence,
       ]);
     } catch (error) {
       const message =
@@ -252,7 +252,7 @@ const SellerReturnDisputesPage = () => {
 
   const handleDeleteExistingEvidence = async ({
     dispute,
-    evidenceId
+    evidenceId,
   }: {
     dispute: SellerReturnDispute;
     evidenceId: string;
@@ -267,7 +267,7 @@ const SellerReturnDisputesPage = () => {
       const updatedDispute = await sellerReturnDisputeService.updateDispute(
         dispute.id,
         {
-          sellerEvidence: updatedEvidence
+          sellerEvidence: updatedEvidence,
         }
       );
 
@@ -336,8 +336,8 @@ const SellerReturnDisputesPage = () => {
               `seller-evidence-${selectedDispute.disputeId}`,
             fileUrl: normalizedEvidenceUrl,
             fileType: "URL",
-            uploadedAt: new Date().toISOString()
-          }
+            uploadedAt: new Date().toISOString(),
+          },
         ]
       : [];
 
@@ -350,7 +350,7 @@ const SellerReturnDisputesPage = () => {
         await sellerReturnDisputeService.submitAdditionalEvidence({
           dispute: selectedDispute,
           sellerAdditionalRemarks: normalizedRemarks,
-          sellerEvidence: nextEvidence
+          sellerEvidence: nextEvidence,
         });
 
       setDisputes((previousDisputes) =>
@@ -380,7 +380,7 @@ const SellerReturnDisputesPage = () => {
   const renderEvidenceList = ({
     dispute,
     evidenceList,
-    allowDelete
+    allowDelete,
   }: {
     dispute: SellerReturnDispute;
     evidenceList: SellerReturnDisputeEvidence[];
@@ -391,56 +391,50 @@ const SellerReturnDisputesPage = () => {
     }
 
     return (
-      <div className="border rounded-4 p-3 mb-3">
-        <h6 className="fw-bold mb-2">Seller Evidence</h6>
+      <div className="myn-evidence-box">
+        <h6 className="myn-evidence-heading">Seller Evidence</h6>
 
-        <div className="d-flex flex-column gap-3">
+        <div className="myn-evidence-list">
           {evidenceList.map((evidence) => (
-            <div className="border rounded-3 p-2 bg-light" key={evidence.id}>
-              <div className="d-flex justify-content-between align-items-start gap-2 small">
-                <div className="min-w-0">
-                  <div className="fw-semibold text-truncate">
-                    {evidence.fileName}
-                  </div>
-                  <div className="text-muted">
+            <div className="myn-evidence-item" key={evidence.id}>
+              <div className="myn-evidence-row">
+                <div>
+                  <div className="myn-evidence-name">{evidence.fileName}</div>
+                  <div className="myn-evidence-meta">
                     {evidence.fileType ?? "Evidence"} ·{" "}
                     {new Date(evidence.uploadedAt).toLocaleString("en-IN")}
                   </div>
                 </div>
 
-                <div className="d-flex flex-wrap gap-2">
+                <div className="myn-evidence-actions">
                   {evidence.fileUrl ? (
                     <a
                       href={evidence.fileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-decoration-none"
+                      className="myn-evidence-link"
                     >
-                      View
-                      <i className="bi bi-box-arrow-up-right ms-1" />
+                      View <i className="bi bi-box-arrow-up-right" />
                     </a>
                   ) : null}
 
                   {allowDelete ? (
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-danger"
+                      className="myn-seller-btn-danger-outline"
                       disabled={deletingEvidenceId === evidence.id}
                       onClick={() =>
                         void handleDeleteExistingEvidence({
                           dispute,
-                          evidenceId: evidence.id
+                          evidenceId: evidence.id,
                         })
                       }
                     >
                       {deletingEvidenceId === evidence.id ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-1" />
-                          Deleting
-                        </>
+                        "Deleting..."
                       ) : (
                         <>
-                          <i className="bi bi-trash me-1" />
+                          <i className="bi bi-trash" aria-hidden="true" />
                           Delete
                         </>
                       )}
@@ -450,18 +444,11 @@ const SellerReturnDisputesPage = () => {
               </div>
 
               {evidence.fileUrl && isImageEvidence(evidence) ? (
-                <div className="mt-2">
-                  <img
-                    src={evidence.fileUrl}
-                    alt={evidence.fileName}
-                    className="img-thumbnail"
-                    style={{
-                      maxWidth: 220,
-                      maxHeight: 160,
-                      objectFit: "cover"
-                    }}
-                  />
-                </div>
+                <img
+                  src={evidence.fileUrl}
+                  alt={evidence.fileName}
+                  className="myn-evidence-img"
+                />
               ) : null}
             </div>
           ))}
@@ -471,349 +458,311 @@ const SellerReturnDisputesPage = () => {
   };
 
   if (isLoading) {
-    return (
-      <main className="seller-return-disputes-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading seller disputes..." />
-        </div>
-      </main>
-    );
+    return <Loader message="Loading seller disputes..." />;
   }
 
   return (
-    <main className="seller-return-disputes-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Seller Return Disputes</h1>
-              <p className="text-muted mb-0">
-                Track dispute review status, admin decisions, and evidence
-                requests.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary align-self-md-start"
-              onClick={() => void loadDisputes()}
-              disabled={isLoading}
-            >
-              <i className="bi bi-arrow-clockwise me-2" />
-              Refresh
-            </button>
-          </div>
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
+        <div>
+          <h1 className="myn-seller-title">Seller Return Disputes</h1>
+          <p className="myn-seller-subtitle">
+            Track dispute review status, admin decisions, and evidence requests.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        {disputes.length === 0 ? (
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadDisputes()}
+          disabled={isLoading}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
+
+      {disputes.length === 0 ? (
+        <div className="myn-seller-panel">
           <EmptyState
             title="No return disputes"
             message="You have not raised any seller return disputes yet."
-            iconClassName="bi bi-shield-exclamation text-primary"
+            iconClassName="bi bi-shield-exclamation"
           />
-        ) : (
-          <div className="row g-3">
-            {disputes.map((dispute) => (
-              <div className="col-xl-6" key={dispute.id}>
-                <div className="card border-0 shadow-sm rounded-4 h-100">
-                  <div className="card-body p-4">
-                    <div className="d-flex justify-content-between gap-3 mb-3">
-                      <div>
-                        <span className="badge text-bg-light border mb-2">
-                          {dispute.disputeId}
-                        </span>
-
-                        <h5 className="fw-bold mb-1">
-                          {dispute.productName}
-                        </h5>
-
-                        <p className="text-muted small mb-0">
-                          Return {dispute.returnRequestId} · Order{" "}
-                          {dispute.orderId}
-                        </p>
-                      </div>
-
-                      <span
-                        className={`badge align-self-start ${getDisputeBadgeClass(
-                          dispute.status
-                        )}`}
-                      >
-                        {formatReturnLabel(dispute.status)}
-                      </span>
-                    </div>
-
-                    <p className="small mb-2">
-                      <strong>Reason:</strong>{" "}
-                      {formatReturnLabel(dispute.disputeReason)}
-                    </p>
-
-                    <p className="text-muted small mb-3">
-                      {dispute.disputeDescription}
-                    </p>
-
-                    {dispute.adminRemarks ? (
-                      <div className="alert alert-info small mb-3">
-                        <strong>Admin Remarks:</strong>{" "}
-                        {dispute.adminRemarks}
-                      </div>
-                    ) : (
-                      <div className="alert alert-light border small mb-3">
-                        Awaiting admin review.
-                      </div>
-                    )}
-
-                    {dispute.sellerAdditionalRemarks ? (
-                      <div className="alert alert-success small mb-3">
-                        <strong>Latest Seller Response:</strong>{" "}
-                        {dispute.sellerAdditionalRemarks}
-                      </div>
-                    ) : null}
-
-                    {renderEvidenceList({
-                      dispute,
-                      evidenceList: dispute.sellerEvidence ?? [],
-                      allowDelete: dispute.status === "NEEDS_MORE_EVIDENCE"
-                    })}
-
-                    <div className="d-flex flex-wrap justify-content-end gap-2">
-                      {dispute.status === "NEEDS_MORE_EVIDENCE" ? (
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-primary"
-                          onClick={() => handleOpenEvidenceModal(dispute)}
-                        >
-                          <i className="bi bi-upload me-2" />
-                          Provide More Evidence
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
+        </div>
+      ) : (
+        <div className="myn-dispute-grid">
+          {disputes.map((dispute) => (
+            <article className="myn-dispute-card" key={dispute.id}>
+              <div className="myn-dispute-top">
+                <div>
+                  <span className="myn-dispute-id">{dispute.disputeId}</span>
+                  <h2 className="myn-dispute-product">{dispute.productName}</h2>
+                  <p className="myn-seller-cell-meta">
+                    Return {dispute.returnRequestId} · Order {dispute.orderId}
+                  </p>
                 </div>
+
+                <span
+                  className={`myn-seller-pill ${getDisputePillClass(
+                    dispute.status
+                  )}`}
+                >
+                  {formatReturnLabel(dispute.status)}
+                </span>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+
+              <p className="myn-dispute-reason">
+                <strong>Reason:</strong>{" "}
+                {formatReturnLabel(dispute.disputeReason)}
+              </p>
+
+              <p className="myn-dispute-desc">{dispute.disputeDescription}</p>
+
+              {dispute.adminRemarks ? (
+                <div className="myn-dispute-note is-info">
+                  <strong>Admin Remarks:</strong> {dispute.adminRemarks}
+                </div>
+              ) : (
+                <div className="myn-dispute-note">Awaiting admin review.</div>
+              )}
+
+              {dispute.sellerAdditionalRemarks ? (
+                <div className="myn-dispute-note is-success">
+                  <strong>Latest Seller Response:</strong>{" "}
+                  {dispute.sellerAdditionalRemarks}
+                </div>
+              ) : null}
+
+              {renderEvidenceList({
+                dispute,
+                evidenceList: dispute.sellerEvidence ?? [],
+                allowDelete: dispute.status === "NEEDS_MORE_EVIDENCE",
+              })}
+
+              {dispute.status === "NEEDS_MORE_EVIDENCE" ? (
+                <div className="myn-dispute-footer">
+                  <button
+                    type="button"
+                    className="myn-seller-btn-primary myn-seller-btn-sm"
+                    onClick={() => handleOpenEvidenceModal(dispute)}
+                  >
+                    <i className="bi bi-upload" aria-hidden="true" />
+                    Provide More Evidence
+                  </button>
+                </div>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      )}
 
       {selectedDispute ? (
         <>
           <div
-            className="modal d-block"
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="modal-dialog modal-lg modal-dialog-centered">
-              <div className="modal-content border-0 shadow-lg rounded-4">
-                <form onSubmit={handleSubmitAdditionalEvidence}>
-                  <div className="modal-header">
-                    <div>
-                      <h5 className="modal-title fw-bold">
-                        Provide More Evidence
-                      </h5>
-                      <p className="text-muted small mb-0">
-                        {selectedDispute.disputeId} ·{" "}
-                        {selectedDispute.productName}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="btn-close"
-                      onClick={handleCloseEvidenceModal}
-                      disabled={isSavingEvidence}
-                      aria-label="Close"
-                    />
-                  </div>
-
-                  <div className="modal-body">
-                    {selectedDispute.adminRemarks ? (
-                      <div className="alert alert-info small">
-                        <strong>Admin requested:</strong>{" "}
-                        {selectedDispute.adminRemarks}
-                      </div>
-                    ) : null}
-
-                    {selectedDisputeExistingEvidence.length > 0 ? (
-                      <div className="mb-3">
-                        {renderEvidenceList({
-                          dispute: selectedDispute,
-                          evidenceList: selectedDisputeExistingEvidence,
-                          allowDelete: true
-                        })}
-                      </div>
-                    ) : null}
-
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold">
-                        Additional Remarks
-                      </label>
-                      <textarea
-                        className="form-control"
-                        rows={5}
-                        value={sellerRemarks}
-                        disabled={isSavingEvidence}
-                        onChange={(event) =>
-                          setSellerRemarks(event.target.value)
-                        }
-                        placeholder="Add serial proof, dispatch evidence, packaging details, or explanation requested by admin..."
-                      />
-                      <div className="form-text">
-                        Minimum {MIN_EVIDENCE_REMARKS_LENGTH} characters
-                        recommended.
-                      </div>
-                    </div>
-
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="form-label fw-semibold">
-                          Evidence File Name
-                        </label>
-                        <input
-                          className="form-control"
-                          value={evidenceFileName}
-                          disabled={isSavingEvidence}
-                          onChange={(event) =>
-                            setEvidenceFileName(event.target.value)
-                          }
-                          placeholder="Example: Dispatch proof photo"
-                        />
-                      </div>
-
-                      <div className="col-md-6">
-                        <label className="form-label fw-semibold">
-                          Evidence URL
-                        </label>
-                        <input
-                          className="form-control"
-                          value={evidenceUrl}
-                          disabled={isSavingEvidence}
-                          onChange={(event) => setEvidenceUrl(event.target.value)}
-                          placeholder="Paste image/document URL"
-                        />
-                      </div>
-
-                      <div className="col-12">
-                        <label className="form-label fw-semibold">
-                          Upload Evidence Files
-                        </label>
-                        <input
-                          type="file"
-                          className="form-control"
-                          multiple
-                          disabled={isSavingEvidence}
-                          accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain"
-                          onChange={(event) =>
-                            void handleEvidenceFileChange(event)
-                          }
-                        />
-                        <div className="form-text">
-                          Upload up to {MAX_EVIDENCE_FILES} files. Supported:
-                          PNG, JPG, WEBP, PDF, TXT. Max{" "}
-                          {formatFileSize(MAX_EVIDENCE_FILE_SIZE_BYTES)} each.
-                        </div>
-                      </div>
-                    </div>
-
-                    {pendingEvidence.length > 0 ? (
-                      <div className="border rounded-4 p-3 mt-3">
-                        <h6 className="fw-bold mb-2">Pending Evidence</h6>
-
-                        <div className="d-flex flex-column gap-3">
-                          {pendingEvidence.map((evidence) => (
-                            <div
-                              className="border rounded-3 p-2 bg-light"
-                              key={evidence.id}
-                            >
-                              <div className="d-flex justify-content-between align-items-start gap-2 small">
-                                <div className="min-w-0">
-                                  <div className="fw-semibold text-truncate">
-                                    {evidence.fileName}
-                                  </div>
-                                  <div className="text-muted">
-                                    {evidence.fileType ?? "Evidence"}
-                                  </div>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-outline-danger"
-                                  disabled={isSavingEvidence}
-                                  onClick={() =>
-                                    handleRemovePendingEvidence(evidence.id)
-                                  }
-                                >
-                                  <i className="bi bi-x-circle me-1" />
-                                  Remove
-                                </button>
-                              </div>
-
-                              {evidence.fileUrl && isImageEvidence(evidence) ? (
-                                <div className="mt-2">
-                                  <img
-                                    src={evidence.fileUrl}
-                                    alt={evidence.fileName}
-                                    className="img-thumbnail"
-                                    style={{
-                                      maxWidth: 220,
-                                      maxHeight: 160,
-                                      objectFit: "cover"
-                                    }}
-                                  />
-                                </div>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="modal-footer">
-                    <button
-                      type="button"
-                      className="btn btn-outline-secondary"
-                      onClick={handleCloseEvidenceModal}
-                      disabled={isSavingEvidence}
-                    >
-                      Cancel
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      disabled={
-                        isSavingEvidence ||
-                        (sellerRemarks.trim().length <
-                          MIN_EVIDENCE_REMARKS_LENGTH &&
-                          evidenceUrl.trim().length === 0 &&
-                          pendingEvidence.length === 0)
-                      }
-                    >
-                      {isSavingEvidence ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" />
-                          Submitting...
-                        </>
-                      ) : (
-                        "Submit Evidence"
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className="modal-backdrop show"
+            className="myn-seller-modal-backdrop"
             onClick={handleCloseEvidenceModal}
           />
+
+          <div
+            className="myn-seller-modal-shell"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="evidence-modal-title"
+          >
+            <div className="myn-seller-modal">
+              <form onSubmit={(event) => void handleSubmitAdditionalEvidence(event)}>
+                <div className="myn-seller-modal-header">
+                  <div>
+                    <h2
+                      id="evidence-modal-title"
+                      className="myn-seller-modal-title"
+                    >
+                      Provide More Evidence
+                    </h2>
+                    <p className="myn-seller-cell-meta">
+                      {selectedDispute.disputeId} ·{" "}
+                      {selectedDispute.productName}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="myn-seller-modal-close"
+                    onClick={handleCloseEvidenceModal}
+                    disabled={isSavingEvidence}
+                    aria-label="Close"
+                  >
+                    <i className="bi bi-x-lg" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="myn-seller-modal-body">
+                  {selectedDispute.adminRemarks ? (
+                    <div className="myn-dispute-note is-info">
+                      <strong>Admin requested:</strong>{" "}
+                      {selectedDispute.adminRemarks}
+                    </div>
+                  ) : null}
+
+                  {selectedDisputeExistingEvidence.length > 0
+                    ? renderEvidenceList({
+                        dispute: selectedDispute,
+                        evidenceList: selectedDisputeExistingEvidence,
+                        allowDelete: true,
+                      })
+                    : null}
+
+                  <div>
+                    <label className="myn-seller-label" htmlFor="ev-remarks">
+                      Additional Remarks
+                    </label>
+                    <textarea
+                      id="ev-remarks"
+                      className="myn-seller-textarea"
+                      rows={4}
+                      value={sellerRemarks}
+                      disabled={isSavingEvidence}
+                      onChange={(event) => setSellerRemarks(event.target.value)}
+                      placeholder="Add serial proof, dispatch evidence, packaging details, or explanation requested by admin..."
+                    />
+                    <div className="myn-seller-help">
+                      Minimum {MIN_EVIDENCE_REMARKS_LENGTH} characters
+                      recommended.
+                    </div>
+                  </div>
+
+                  <div className="myn-seller-modal-grid">
+                    <div>
+                      <label className="myn-seller-label" htmlFor="ev-filename">
+                        Evidence File Name
+                      </label>
+                      <input
+                        id="ev-filename"
+                        className="myn-seller-input"
+                        value={evidenceFileName}
+                        disabled={isSavingEvidence}
+                        onChange={(event) =>
+                          setEvidenceFileName(event.target.value)
+                        }
+                        placeholder="Example: Dispatch proof photo"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="myn-seller-label" htmlFor="ev-url">
+                        Evidence URL
+                      </label>
+                      <input
+                        id="ev-url"
+                        className="myn-seller-input"
+                        value={evidenceUrl}
+                        disabled={isSavingEvidence}
+                        onChange={(event) => setEvidenceUrl(event.target.value)}
+                        placeholder="Paste image/document URL"
+                      />
+                    </div>
+
+                    <div className="myn-seller-modal-full">
+                      <label className="myn-seller-label" htmlFor="ev-files">
+                        Upload Evidence Files
+                      </label>
+                      <input
+                        id="ev-files"
+                        type="file"
+                        className="myn-seller-input"
+                        multiple
+                        disabled={isSavingEvidence}
+                        accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf,text/plain"
+                        onChange={(event) =>
+                          void handleEvidenceFileChange(event)
+                        }
+                      />
+                      <div className="myn-seller-help">
+                        Upload up to {MAX_EVIDENCE_FILES} files. Supported: PNG,
+                        JPG, WEBP, PDF, TXT. Max{" "}
+                        {formatFileSize(MAX_EVIDENCE_FILE_SIZE_BYTES)} each.
+                      </div>
+                    </div>
+                  </div>
+
+                  {pendingEvidence.length > 0 ? (
+                    <div className="myn-evidence-box">
+                      <h6 className="myn-evidence-heading">Pending Evidence</h6>
+
+                      <div className="myn-evidence-list">
+                        {pendingEvidence.map((evidence) => (
+                          <div className="myn-evidence-item" key={evidence.id}>
+                            <div className="myn-evidence-row">
+                              <div>
+                                <div className="myn-evidence-name">
+                                  {evidence.fileName}
+                                </div>
+                                <div className="myn-evidence-meta">
+                                  {evidence.fileType ?? "Evidence"}
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="myn-seller-btn-danger-outline"
+                                disabled={isSavingEvidence}
+                                onClick={() =>
+                                  handleRemovePendingEvidence(evidence.id)
+                                }
+                              >
+                                <i
+                                  className="bi bi-x-circle"
+                                  aria-hidden="true"
+                                />
+                                Remove
+                              </button>
+                            </div>
+
+                            {evidence.fileUrl && isImageEvidence(evidence) ? (
+                              <img
+                                src={evidence.fileUrl}
+                                alt={evidence.fileName}
+                                className="myn-evidence-img"
+                              />
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="myn-seller-modal-footer">
+                  <button
+                    type="button"
+                    className="myn-seller-btn-outline"
+                    onClick={handleCloseEvidenceModal}
+                    disabled={isSavingEvidence}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="myn-seller-btn-primary"
+                    disabled={
+                      isSavingEvidence ||
+                      (sellerRemarks.trim().length <
+                        MIN_EVIDENCE_REMARKS_LENGTH &&
+                        evidenceUrl.trim().length === 0 &&
+                        pendingEvidence.length === 0)
+                    }
+                  >
+                    {isSavingEvidence ? "Submitting..." : "Submit Evidence"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
         </>
       ) : null}
-    </main>
+    </div>
   );
 };
 

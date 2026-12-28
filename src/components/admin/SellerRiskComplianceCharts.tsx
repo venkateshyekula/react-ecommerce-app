@@ -11,17 +11,17 @@ type SellerRiskComplianceChartsProps = {
   reasonMetrics: SellerReturnReasonMetric[];
 };
 
-const getRiskBadgeClass = (riskLevel: SellerComplianceRiskLevel): string => {
+const getRiskPillClass = (riskLevel: SellerComplianceRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "text-bg-danger";
+      return "is-danger";
     case "HIGH":
-      return "text-bg-warning text-dark";
+      return "is-warning";
     case "MEDIUM":
-      return "text-bg-info";
+      return "is-info";
     case "LOW":
     default:
-      return "text-bg-success";
+      return "is-success";
   }
 };
 
@@ -47,87 +47,85 @@ const SellerRiskComplianceCharts = ({
   );
 
   return (
-    <div className="row g-3 mb-4">
-      {/* Seller Risk Distribution Card */}
-      <div className="col-12 col-xl-5">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Seller Risk Distribution</h5>
-            <p className="small text-muted mb-3">
+    <section className="myn-admin-charts-split">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">Seller Risk Distribution</h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Sellers grouped by risk level based on returns, QC failures,
               disputes, and refund liability.
             </p>
-
-            <div className="row g-2">
-              {riskCards.map((risk) => (
-                <div className="col-6" key={risk.label}>
-                  <div className="border rounded-3 p-3 bg-light h-100">
-                    <span className={`badge align-self-start ${getRiskBadgeClass(risk.label)}`}>
-                      {risk.label}
-                    </span>
-                    <strong className="d-block fs-4 mt-2">{risk.count}</strong>
-                    <span className="text-muted small">Sellers</span>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
+        </div>
+
+        <div className="myn-admin-risk-grid">
+          {riskCards.map((risk) => (
+            <div className="myn-admin-risk-card" key={risk.label}>
+              <span className={`myn-admin-pill ${getRiskPillClass(risk.label)}`}>
+                {risk.label}
+              </span>
+              <strong className="myn-admin-risk-value">{risk.count}</strong>
+              <span className="myn-admin-risk-sub">Sellers</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Return Reasons Impacting Sellers Card */}
-      <div className="col-12 col-xl-7">
-        <div className="card border-0 shadow-sm rounded-3 h-100">
-          <div className="card-body p-4">
-            <h5 className="fw-bold mb-1">Return Reasons Impacting Sellers</h5>
-            <p className="small text-muted mb-3">
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <div>
+            <h2 className="myn-admin-panel-title">
+              Return Reasons Impacting Sellers
+            </h2>
+            <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
               Most common return reasons contributing to seller compliance risk.
             </p>
-
-            {topReasons.length === 0 ? (
-              <div className="alert alert-light border mb-0">
-                No seller return reason metrics available.
-              </div>
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {topReasons.map((reason) => {
-                  const percentage = Math.round((reason.count / maxCount) * 100);
-                  const width = Math.max(percentage, 8);
-
-                  return (
-                    <div key={reason.reason}>
-                      <div className="d-flex justify-content-between gap-2 mb-1">
-                        <div className="small fw-semibold text-truncate">
-                          {reason.reason}
-                        </div>
-                        <div className="small text-muted text-nowrap">
-                          {reason.count} ·{" "}
-                          {sellerRiskComplianceService.formatCurrency(
-                            reason.refundAmount
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="progress" style={{ height: 10 }}>
-                        <div
-                          className="progress-bar bg-primary"
-                          role="progressbar"
-                          style={{ width: `${width}%` }}
-                          aria-valuenow={percentage}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label={`Impact percentage for ${reason.reason}`}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
+
+        {topReasons.length === 0 ? (
+          <div className="myn-admin-empty-box">
+            No seller return reason metrics available.
+          </div>
+        ) : (
+          <div className="myn-admin-bar-list">
+            {topReasons.map((reason) => {
+              const percentage = Math.round((reason.count / maxCount) * 100);
+              const width = Math.max(percentage, 8);
+
+              return (
+                <div key={reason.reason}>
+                  <div className="myn-admin-bar-head">
+                    <span className="myn-admin-bar-label">{reason.reason}</span>
+                    <span className="myn-admin-bar-meta">
+                      {reason.count} ·{" "}
+                      {sellerRiskComplianceService.formatCurrency(
+                        reason.refundAmount
+                      )}
+                    </span>
+                  </div>
+
+                  <div
+                    className="myn-admin-bar-track"
+                    role="progressbar"
+                    aria-valuenow={percentage}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Impact percentage for ${reason.reason}`}
+                  >
+                    <div
+                      className="myn-admin-bar-fill is-charcoal"
+                      style={{ width: `${width}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };
 

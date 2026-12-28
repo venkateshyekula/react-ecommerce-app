@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type MouseEvent,
 } from "react";
@@ -9,12 +10,14 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import Loader from "../components/common/Loader";
 import Pagination from "../components/common/Pagination";
+/*import PersonalizedRecommendationsSection from "../components/products/PersonalizedRecommendationsSection";*/
 import ProductAppliedFilters from "../components/products/ProductAppliedFilters";
 import ProductCard from "../components/products/ProductCard";
 import ProductFilter from "../components/products/ProductFilter";
 import ProductListingToolbar from "../components/products/ProductListingToolbar";
 
 import { usePagination } from "../hooks/usePagination";
+import { useStickyBottomSidebar } from "../hooks/useStickyBottomSidebar";
 
 import { productService } from "../services/productService";
 
@@ -34,24 +37,41 @@ import "../styles/products.css";
    Constants
    ========================================================================== */
 
-const DEFAULT_ITEMS_PER_PAGE = 12;
+const DEFAULT_ITEMS_PER_PAGE = 36;
 const DEFAULT_MAXIMUM_PRICE = 100000;
+const BASE_PAGE_SIZE_STEPS = [36, 48, 60, 100];
 
-/* Prioritized facet order matching products_1.txt & products.txt */
+/* Initial ATSA facets shown on load & direct navbar category navigation */
+const BASE_ATSA_FACET_ORDER = ["Bundles", "Country of Origin", "Size"];
+
+const BASE_ATSA_FACET_KEYS = new Set(
+  BASE_ATSA_FACET_ORDER.map((label) => label.toLowerCase()),
+);
+
+/* Prioritized facet order once a user selects a Category, Subcategory, or Brand in filters */
 const PREFERRED_FACET_ORDER = [
   "Bundles",
   "Country of Origin",
   "Size",
   "Add-Ons",
+  "Character",
+  "Closure",
   "Collar",
   "Craft",
   "Fabrics",
   "Fabric",
   "Fashion Trends",
+  "Features",
   "Fit",
-  "Pattern",
-  "Sleeve Length",
+  "Length",
+  "Multipack Set",
+  "Neck",
   "Occasion",
+  "Pattern",
+  "Pockets",
+  "Sleeve",
+  "Sleeve Length",
+  "Wash Care",
   "Material",
   "Ideal For",
 ];
@@ -99,6 +119,12 @@ const EXCLUDED_FACET_KEYS = new Set(["color", "colour"]);
 /* ==========================================================================
    Product Helpers
    ========================================================================== */
+
+const normalizeSearchToken = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .replace(/s$/, "");
 
 const getProductSearchableText = (product: Product): string => {
   const subcategory = product.subcategory ?? "";
@@ -202,6 +228,8 @@ const createInitialFilters = (searchText = ""): ProductFilters => {
 
 const ProductListPage = () => {
   const [searchParams] = useSearchParams();
+  const stickyFilterRef = useRef<HTMLDivElement | null>(null);
+  const stickyFilterTop = useStickyBottomSidebar(stickyFilterRef, 72);
 
   const [products, setProducts] = useState<Product[]>([]);
 
@@ -213,6 +241,10 @@ const ProductListPage = () => {
       createInitialFilters(globalSearch),
     );
   });
+
+  // Tracks whether the user actively picked Category, Subcategory, or Brand in the filter sidebar
+  const [hasUserSelectedCategoryOrBrand, setHasUserSelectedCategoryOrBrand] =
+    useState<boolean>(false);
 
   const [selectedAttributes, setSelectedAttributes] = useState<
     Record<string, string[]>
@@ -235,6 +267,8 @@ const ProductListPage = () => {
         createInitialFilters(globalSearch),
       ),
     );
+    // Reset to base ATSA toolbar (Bundles, Country of Origin, Size) on navbar/URL navigation
+    setHasUserSelectedCategoryOrBrand(false);
   }, [searchParams]);
 
   /* ---------------- Load Products ---------------- */
@@ -308,16 +342,21 @@ const ProductListPage = () => {
   /* ---------------- Base Filtered Products (Before Attribute Facets) ---------------- */
   const baseFilteredProducts = useMemo<Product[]>(() => {
     const normalizedSearchText = filters.searchText.trim().toLowerCase();
+    const normalizedQueryToken = normalizeSearchToken(normalizedSearchText);
 
     return products.filter((product) => {
       const sellingPrice = getProductSellingPrice(product);
+      const searchableText = getProductSearchableText(product);
 
       const matchesSearch =
         !normalizedSearchText ||
-        getProductSearchableText(product).includes(normalizedSearchText);
+        searchableText.includes(normalizedSearchText) ||
+        normalizeSearchToken(searchableText).includes(normalizedQueryToken);
 
       const matchesGender =
-        !filters.gender || getProductGender(product) === filters.gender;
+        !filters.gender ||
+        getProductGender(product).toLowerCase() ===
+          filters.gender.toLowerCase();
 
       const matchesCategory =
         !filters.category || product.category === filters.category;
@@ -361,24 +400,46 @@ const ProductListPage = () => {
     });
   }, [filters, products]);
 
-  /* ---------------- Show ATSA Attributes Only When a Category Is Selected ---------------- */
-  const hasSelectedCategory = Boolean(filters.category);
+  /* ---------------- Myntra ATSA Mode: Base on Load/Navbar Click, Expanded on Sidebar Category/Subcategory/Brand Pick ---------------- */
+  const isExpandedAtsaMode =
+    hasUserSelectedCategoryOrBrand &&
+    Boolean(filters.category || filters.brand || filters.searchText);
 
-  /* Clear stale attribute selections when category changes or is cleared */
+  /* Preserve base ATSA selections; prune extra attribute selections when exiting expanded mode */
   useEffect(() => {
-    setSelectedAttributes({});
-  }, [filters.category]);
+    if (!isExpandedAtsaMode) {
+      setSelectedAttributes((previous) => {
+        const next: Record<string, string[]> = {};
+        let changed = false;
+
+        Object.entries(previous).forEach(([key, values]) => {
+          if (BASE_ATSA_FACET_KEYS.has(key.toLowerCase())) {
+            next[key] = values;
+          } else {
+            changed = true;
+          }
+        });
+
+        return changed ? next : previous;
+      });
+    }
+  }, [isExpandedAtsaMode]);
 
   /* ---------------- Dynamic ATSA Attribute Facets ---------------- */
   const attributeFacets = useMemo<ProductAttributeFacet[]>(() => {
-    if (!hasSelectedCategory) return [];
-
     const facetMap = new Map<string, Map<string, number>>();
 
     baseFilteredProducts.forEach((product) => {
       const attrs = getProductAttributeValues(product);
 
       Object.entries(attrs).forEach(([key, attrValues]) => {
+        if (
+          !isExpandedAtsaMode &&
+          !BASE_ATSA_FACET_KEYS.has(key.toLowerCase())
+        ) {
+          return;
+        }
+
         if (!facetMap.has(key)) {
           facetMap.set(key, new Map<string, number>());
         }
@@ -403,11 +464,15 @@ const ProductListPage = () => {
       }))
       .filter((facet) => facet.options.length > 0);
 
+    const activeOrder = isExpandedAtsaMode
+      ? PREFERRED_FACET_ORDER
+      : BASE_ATSA_FACET_ORDER;
+
     facets.sort((a, b) => {
-      const indexA = PREFERRED_FACET_ORDER.findIndex(
+      const indexA = activeOrder.findIndex(
         (name) => name.toLowerCase() === a.label.toLowerCase(),
       );
-      const indexB = PREFERRED_FACET_ORDER.findIndex(
+      const indexB = activeOrder.findIndex(
         (name) => name.toLowerCase() === b.label.toLowerCase(),
       );
 
@@ -418,15 +483,15 @@ const ProductListPage = () => {
     });
 
     return facets;
-  }, [hasSelectedCategory, baseFilteredProducts]);
+  }, [isExpandedAtsaMode, baseFilteredProducts]);
 
   /* ---------------- Filtered & Sorted Products ---------------- */
   const filteredProducts = useMemo<Product[]>(() => {
-    const activeEntries = hasSelectedCategory
-      ? Object.entries(selectedAttributes).filter(
-          ([, values]) => values.length > 0,
-        )
-      : [];
+    const activeEntries = Object.entries(selectedAttributes).filter(
+      ([key, values]) =>
+        values.length > 0 &&
+        (isExpandedAtsaMode || BASE_ATSA_FACET_KEYS.has(key.toLowerCase())),
+    );
 
     const filtered =
       activeEntries.length === 0
@@ -463,7 +528,25 @@ const ProductListPage = () => {
           return 0;
       }
     });
-  }, [hasSelectedCategory, baseFilteredProducts, selectedAttributes, filters.sortBy]);
+  }, [
+    isExpandedAtsaMode,
+    baseFilteredProducts,
+    selectedAttributes,
+    filters.sortBy,
+  ]);
+
+  /* ---------------- Dynamic Items Per Page Options ---------------- */
+  const itemsPerPageOptions = useMemo<number[]>(() => {
+    const total = filteredProducts.length;
+    if (total === 0) return [DEFAULT_ITEMS_PER_PAGE];
+
+    const steps = BASE_PAGE_SIZE_STEPS.filter((step) => step < total);
+    if (steps.length === 0) {
+      return [total];
+    }
+
+    return [...steps, total];
+  }, [filteredProducts.length]);
 
   /* ---------------- Pagination ---------------- */
   const {
@@ -479,9 +562,30 @@ const ProductListPage = () => {
     itemsPerPage,
   });
 
+  useEffect(() => {
+    if (!itemsPerPageOptions.includes(itemsPerPage)) {
+      const nextSize =
+        itemsPerPageOptions.find((opt) => opt >= itemsPerPage) ??
+        itemsPerPageOptions[itemsPerPageOptions.length - 1];
+
+      if (nextSize && nextSize !== itemsPerPage) {
+        setItemsPerPage(nextSize);
+        resetPage();
+      }
+    }
+  }, [itemsPerPageOptions, itemsPerPage, resetPage]);
+
   /* ---------------- Handlers ---------------- */
   const handleFilterChange = useCallback(
     <K extends keyof ProductFilters>(key: K, value: ProductFilters[K]): void => {
+      // Expand ATSA facets when user actively selects a Category, Subcategory (searchText), or Brand in filters
+      if (
+        (key === "category" || key === "brand" || key === "searchText") &&
+        value
+      ) {
+        setHasUserSelectedCategoryOrBrand(true);
+      }
+
       setFilters((previousFilters) => {
         const nextFilters: ProductFilters = {
           ...previousFilters,
@@ -548,6 +652,7 @@ const ProductListPage = () => {
   const handleClearFilters = useCallback((): void => {
     const globalSearch = searchParams.get("search") ?? "";
     setFilters(createInitialFilters(globalSearch));
+    setHasUserSelectedCategoryOrBrand(false);
     setSelectedAttributes({});
     resetPage();
   }, [searchParams, resetPage]);
@@ -566,15 +671,20 @@ const ProductListPage = () => {
   };
 
   const selectedAttributeChips = useMemo(() => {
-    if (!hasSelectedCategory) return [];
     const chips: Array<{ key: string; value: string }> = [];
     Object.entries(selectedAttributes).forEach(([key, values]) => {
+      if (
+        !isExpandedAtsaMode &&
+        !BASE_ATSA_FACET_KEYS.has(key.toLowerCase())
+      ) {
+        return;
+      }
       values.forEach((value) => {
         chips.push({ key, value });
       });
     });
     return chips;
-  }, [hasSelectedCategory, selectedAttributes]);
+  }, [isExpandedAtsaMode, selectedAttributes]);
 
   const pageTitle = filters.category || filters.searchText || "All Products";
 
@@ -651,7 +761,11 @@ const ProductListPage = () => {
           <div className="row-base search-page-row">
             {/* Desktop Left Filter Sidebar */}
             <div className="search-leftContainer column-base">
-              <div className="search-stickyFilters">
+              <div
+                ref={stickyFilterRef}
+                className="search-stickyFilters"
+                style={{ top: `${stickyFilterTop}px` }}
+              >
                 <ProductFilter
                   filters={filters}
                   categories={categories}
@@ -679,6 +793,7 @@ const ProductListPage = () => {
                 selectedAttributes={selectedAttributes}
                 onToggleAttribute={handleToggleAttribute}
                 onClearAttributeFacet={handleClearAttributeFacet}
+                isExpandedMode={isExpandedAtsaMode}
               />
 
               <ProductAppliedFilters
@@ -760,7 +875,7 @@ const ProductListPage = () => {
                       startItem={startItem}
                       endItem={endItem}
                       itemsPerPage={itemsPerPage}
-                      itemsPerPageOptions={[12, 24, 36, 48]}
+                      itemsPerPageOptions={itemsPerPageOptions}
                       onPageChange={setCurrentPage}
                       onItemsPerPageChange={handleItemsPerPageChange}
                     />
@@ -771,6 +886,17 @@ const ProductListPage = () => {
           </div>
         ) : null}
       </div>
+
+      {/* Personalized Recommendations 
+      {!isLoading && !errorMessage ? (
+        <section className="recommendations-sectionWrap">
+          <PersonalizedRecommendationsSection
+            title="More Picks for You"
+            subtitle="Based on your browsing and shopping activity."
+            limit={4}
+          />
+        </section>
+      ) : null}*/}
 
       {/* Mobile Filters Drawer */}
       {isMobileFilterOpen ? (

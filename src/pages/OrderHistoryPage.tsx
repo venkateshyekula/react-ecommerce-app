@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AccountLayout from "../components/layout/AccountLayout";
 import EmptyState from "../components/common/EmptyState";
 import Loader from "../components/common/Loader";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import { orderService } from "../services/orderService";
 import { productService } from "../services/productService";
 import type { Order, OrderStatus } from "../types/order";
@@ -62,42 +62,6 @@ const formatRupees = (amount: number): string =>
     maximumFractionDigits: 2,
   })}`;
 
-const getStatusVisual = (status: OrderStatus) => {
-  if (status === "Delivered") {
-    return {
-      icon: "bi-box-seam",
-      boxClass: "CustomStatusIcon-box is-delivered",
-      titleClass: "ItemStatus-title is-delivered",
-    };
-  }
-  if (status === "Cancelled") {
-    return {
-      icon: "bi-x-circle",
-      boxClass: "CustomStatusIcon-box is-cancelled",
-      titleClass: "ItemStatus-title is-cancelled",
-    };
-  }
-  if (status === "Return Requested" || status === "Returned") {
-    return {
-      icon: "bi-arrow-counterclockwise",
-      boxClass: "CustomStatusIcon-box is-return",
-      titleClass: "ItemStatus-title is-return",
-    };
-  }
-  if (status === "Shipped" || status === "Out for Delivery") {
-    return {
-      icon: "bi-truck",
-      boxClass: "CustomStatusIcon-box",
-      titleClass: "ItemStatus-title",
-    };
-  }
-  return {
-    icon: "bi-bag-check",
-    boxClass: "CustomStatusIcon-box",
-    titleClass: "ItemStatus-title",
-  };
-};
-
 const canCancelOrder = (status: OrderStatus): boolean =>
   status === "Order Placed" || status === "Packed";
 
@@ -106,7 +70,7 @@ const canReturnOrder = (status: OrderStatus): boolean => status === "Delivered";
 const OrderHistoryPage = () => {
   const { currentUser } = useAuth();
   const { addToCart } = useCart();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState<Order[]>([]);
@@ -116,7 +80,6 @@ const OrderHistoryPage = () => {
   const [updatingOrderId, setUpdatingOrderId] = useState<string>("");
   const [activeFilter, setActiveFilter] = useState<OrderFilter>("ALL");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("ANYTIME");
-  const [isFilterOpen, setIsFilterOpen] = useState<boolean>(false);
   const [searchText, setSearchText] = useState<string>("");
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -229,6 +192,41 @@ const OrderHistoryPage = () => {
     setCurrentPage(1);
   }, [activeFilter, timeFilter, searchText]);
 
+  const [isTimeDropdownOpen, setIsTimeDropdownOpen] = useState<boolean>(false);
+  const timeDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleOutside = (event: MouseEvent): void => {
+      if (
+        timeDropdownRef.current &&
+        !timeDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsTimeDropdownOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setIsTimeDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
+
+  const getStatusPillClass = (status: OrderStatus): string => {
+    if (status === "Delivered") return "oh-pill oh-pill--success";
+    if (status === "Cancelled") return "oh-pill oh-pill--danger";
+    if (status === "Returned" || status === "Return Requested") {
+      return "oh-pill oh-pill--return";
+    }
+    if (status === "Shipped" || status === "Out for Delivery") {
+      return "oh-pill oh-pill--info";
+    }
+    return "oh-pill oh-pill--warning";
+  };
+
   const activeTimeLabel =
     TIME_FILTERS.find((item) => item.value === timeFilter)?.label ?? "Anytime";
 
@@ -337,105 +335,134 @@ const OrderHistoryPage = () => {
 
   return (
     <AccountLayout>
-      <div className="orders-page">
-        <div className="ordersFilter-searchWrapper">
-          <div className="search-mainBox">
-            <div className="search-label">
-              <h1 className="app-headerLabel">All orders</h1>
-              <p className="app-subHeaderLabel">
-                from {activeTimeLabel.toLowerCase()}
-              </p>
-            </div>
+      <div className="oh-page">
+        <header className="oh-header">
+          <h1 className="oh-title">Order History</h1>
+          <p className="oh-subtitle">
+            View and track all your orders in one place.
+          </p>
+        </header>
 
-            <div className="search-controls">
-              <div className="search-searchContainer">
-                <button
-                  className="search-transparentButton"
-                  type="button"
-                  aria-label="Search orders"
-                >
-                  <i className="bi bi-search" aria-hidden="true" />
-                </button>
-                <input
-                  id="orders-search"
-                  className="search-searchBox"
-                  type="search"
-                  autoComplete="off"
-                  placeholder="Search in orders"
-                  value={searchText}
-                  onChange={(event) => setSearchText(event.target.value)}
-                />
-              </div>
-
-              <button
-                type="button"
-                className={`search-filterButton${isFilterOpen ? " is-active" : ""}`}
-                onClick={() => setIsFilterOpen((prev) => !prev)}
-                aria-expanded={isFilterOpen}
-              >
-                <i className="bi bi-sliders" aria-hidden="true" />
-                <span>Filters</span>
-              </button>
+        <section className="oh-stats" aria-label="Order summary">
+          <div className="oh-stat">
+            <span className="oh-stat__icon oh-stat__icon--total" aria-hidden="true">
+              <i className="bi bi-box-seam" />
+            </span>
+            <div className="oh-stat__body">
+              <span className="oh-stat__label">Total Orders</span>
+              <strong className="oh-stat__value">{orderSummary.total}</strong>
             </div>
           </div>
 
-          {isFilterOpen ? (
-            <div className="orders-filterDrawer">
-              <div className="orders-filterGroup">
-                <div className="orders-filterGroupTitle">Status</div>
-                <div className="orders-filterPills">
-                  {STATUS_FILTERS.map((filter) => (
-                    <button
-                      key={filter.value}
-                      type="button"
-                      className={`orders-filterPill${
-                        activeFilter === filter.value ? " is-active" : ""
-                      }`}
-                      onClick={() => setActiveFilter(filter.value)}
-                    >
-                      {filter.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="orders-filterGroup">
-                <div className="orders-filterGroupTitle">Time</div>
-                <div className="orders-filterPills">
-                  {TIME_FILTERS.map((filter) => (
-                    <button
-                      key={filter.value}
-                      type="button"
-                      className={`orders-filterPill${
-                        timeFilter === filter.value ? " is-active" : ""
-                      }`}
-                      onClick={() => setTimeFilter(filter.value)}
-                    >
-                      {filter.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+          <div className="oh-stat">
+            <span className="oh-stat__icon oh-stat__icon--active" aria-hidden="true">
+              <i className="bi bi-arrow-repeat" />
+            </span>
+            <div className="oh-stat__body">
+              <span className="oh-stat__label">Active</span>
+              <strong className="oh-stat__value">{orderSummary.active}</strong>
             </div>
-          ) : null}
+          </div>
+
+          <div className="oh-stat">
+            <span className="oh-stat__icon oh-stat__icon--delivered" aria-hidden="true">
+              <i className="bi bi-check-lg" />
+            </span>
+            <div className="oh-stat__body">
+              <span className="oh-stat__label">Delivered</span>
+              <strong className="oh-stat__value">{orderSummary.delivered}</strong>
+            </div>
+          </div>
+
+          <div className="oh-stat">
+            <span className="oh-stat__icon oh-stat__icon--returns" aria-hidden="true">
+              <i className="bi bi-arrow-return-left" />
+            </span>
+            <div className="oh-stat__body">
+              <span className="oh-stat__label">Returns</span>
+              <strong className="oh-stat__value">{orderSummary.returns}</strong>
+            </div>
+          </div>
+        </section>
+
+        <div className="oh-pills" role="tablist" aria-label="Filter orders by status">
+          {STATUS_FILTERS.map((filter) => {
+            const isActive = activeFilter === filter.value;
+            return (
+              <button
+                key={filter.value}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`oh-filterPill${isActive ? " is-active" : ""}`}
+                onClick={() => setActiveFilter(filter.value)}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="orders-summaryGrid">
-          <div className="orders-summaryTile">
-            <span>Total Orders</span>
-            <strong>{orderSummary.total}</strong>
+        <div className="oh-toolbar">
+          <div className="oh-searchBox">
+            <i className="bi bi-search oh-searchIcon" aria-hidden="true" />
+            <input
+              id="orders-search"
+              className="oh-searchInput"
+              type="search"
+              autoComplete="off"
+              placeholder="Search orders"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
           </div>
-          <div className="orders-summaryTile">
-            <span>Active</span>
-            <strong>{orderSummary.active}</strong>
-          </div>
-          <div className="orders-summaryTile">
-            <span>Delivered</span>
-            <strong>{orderSummary.delivered}</strong>
-          </div>
-          <div className="orders-summaryTile">
-            <span>Returns</span>
-            <strong>{orderSummary.returns}</strong>
+
+          <div className="oh-dropdown" ref={timeDropdownRef}>
+            <button
+              type="button"
+              className={`oh-dropdown__trigger${isTimeDropdownOpen ? " is-open" : ""}`}
+              onClick={() => setIsTimeDropdownOpen((prev) => !prev)}
+              aria-haspopup="listbox"
+              aria-expanded={isTimeDropdownOpen}
+            >
+              <span className="oh-dropdown__left">
+                <i className="bi bi-calendar3" aria-hidden="true" />
+                <span>{activeTimeLabel}</span>
+              </span>
+              <i
+                className={`bi bi-chevron-down oh-dropdown__chevron${
+                  isTimeDropdownOpen ? " is-open" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {isTimeDropdownOpen ? (
+              <ul className="oh-dropdown__menu" role="listbox" aria-label="Filter orders by time">
+                {TIME_FILTERS.map((filter) => {
+                  const isSelected = timeFilter === filter.value;
+                  return (
+                    <li key={filter.value} role="none">
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        className={`oh-dropdown__option${isSelected ? " is-selected" : ""}`}
+                        onClick={() => {
+                          setTimeFilter(filter.value);
+                          setIsTimeDropdownOpen(false);
+                        }}
+                      >
+                        <span>{filter.label}</span>
+                        {isSelected ? (
+                          <i className="bi bi-check2" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </div>
         </div>
 
@@ -447,7 +474,7 @@ const OrderHistoryPage = () => {
             <p>{errorMessage}</p>
             <button
               type="button"
-              className="acct-btn acct-btn-dark acct-btn-sm"
+              className="oh-btn oh-btn--primary"
               onClick={() => void loadOrders()}
             >
               Retry Connection
@@ -456,7 +483,7 @@ const OrderHistoryPage = () => {
         ) : null}
 
         {!isLoading && !errorMessage && filteredOrders.length === 0 ? (
-          <div className="account-panel">
+          <div className="oh-emptyCard">
             <EmptyState
               title="No Orders Found"
               message={
@@ -466,7 +493,7 @@ const OrderHistoryPage = () => {
               }
               iconClassName="bi bi-receipt"
               action={
-                <Link to="/products" className="acct-btn acct-btn-primary">
+                <Link to="/products" className="oh-btn oh-btn--primary">
                   Browse Products
                 </Link>
               }
@@ -475,89 +502,78 @@ const OrderHistoryPage = () => {
         ) : null}
 
         {!isLoading && !errorMessage && filteredOrders.length > 0 ? (
-          <div className="page-listBackground">
+          <div className="oh-listBackdrop">
             {paginatedOrders.map((order) => {
-              const statusVisual = getStatusVisual(order.orderStatus);
               const isActionOpen = actionDraft?.orderId === order.id;
               const isExpanded = expandedOrderId === order.id;
               const isBusy =
                 updatingOrderId === order.id || reorderingOrderId === order.id;
-
               const hasTrackingEvents =
                 order.trackingEvents && order.trackingEvents.length > 0;
+              const primaryItem = order.items[0];
+              const extraCount = order.items.length > 1 ? order.items.length - 1 : 0;
 
               return (
-                <article key={order.id} className="ItemList-itemView">
-                  <div className="ItemStatus-itemStatus">
-                    <div className="ItemStatus-listingStatusIconRow">
-                      <div className={statusVisual.boxClass} aria-hidden="true">
-                        <i className={`bi ${statusVisual.icon}`} />
-                      </div>
-                      <div>
-                        <p className={statusVisual.titleClass}>
-                          {order.orderStatus}
-                        </p>
-                        <p className="ItemStatus-subtitle">
-                          On {formatOrderDate(order.orderDate)}
-                        </p>
+                <article key={order.id} className="oh-card">
+                  <div className="oh-card__header">
+                    <div className="oh-card__thumb">
+                      {primaryItem?.image ? (
+                        <img src={primaryItem.image} alt={primaryItem.name} />
+                      ) : (
+                        <i className="bi bi-box-seam" aria-hidden="true" />
+                      )}
+                    </div>
+
+                    <div className="oh-card__info">
+                      <h2 className="oh-card__title">
+                        {primaryItem ? primaryItem.name : "Order"}
+                        {extraCount > 0 ? (
+                          <span className="oh-card__extra"> +{extraCount} more</span>
+                        ) : null}
+                      </h2>
+                      <p className="oh-card__meta">Order #{order.orderId}</p>
+                      <p className="oh-card__meta">
+                        Placed on {formatOrderDate(order.orderDate)}
+                      </p>
+                      <div className="oh-card__price">
+                        {formatRupees(order.totalAmount)}
                       </div>
                     </div>
 
-                    <div className="ItemStatus-orderMeta">
-                      <div className="ItemStatus-orderId">
-                        Order #{order.orderId}
-                      </div>
-                      <div>{formatRupees(order.totalAmount)}</div>
-                    </div>
-                  </div>
-
-                  <div className="ProductList-stack">
-                    {order.items.map((item) => (
+                    <div className="oh-card__right">
+                      <span className={getStatusPillClass(order.orderStatus)}>
+                        {order.orderStatus}
+                      </span>
                       <button
-                        key={item.id}
                         type="button"
-                        className="ProductList-itemInfo ProductList-itemInfoBtn"
+                        className="oh-card__chevronBtn"
                         onClick={() => handleToggleOrderDetails(order.id)}
                         aria-expanded={isExpanded}
+                        aria-label={
+                          isExpanded ? "Hide order details" : "Show order details"
+                        }
                       >
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="ProductList-thumbnail"
-                        />
-                        <div className="ProductList-details">
-                          <div className="ProductList-bold">{item.brand}</div>
-                          <div className="ProductList-productName">
-                            {item.name}
-                          </div>
-                          <div className="ProductList-size">
-                            {item.selectedSize
-                              ? `Size: ${item.selectedSize} · `
-                              : ""}
-                            Qty: {item.quantity} · {formatRupees(item.subtotal)}
-                          </div>
-                        </div>
                         <i
                           className={`bi ${
                             isExpanded ? "bi-chevron-up" : "bi-chevron-down"
-                          } ProductList-arrowIcon`}
+                          }`}
                           aria-hidden="true"
                         />
                       </button>
-                    ))}
+                    </div>
                   </div>
 
                   {isExpanded ? (
-                    <div className="orders-detailsDrawer">
-                      <div className="orders-detailsSection">
-                        <h2 className="orders-detailsHeading">
+                    <div className="oh-drawer">
+                      <div className="oh-drawer__timelineCard">
+                        <h3 className="oh-drawer__heading">
                           <i className="bi bi-truck" aria-hidden="true" />
                           <span>Order Tracking</span>
-                        </h2>
+                        </h3>
 
-                        <ul className="orders-timeline">
+                        <ul className="oh-vtimeline">
                           {hasTrackingEvents
-                            ? order.trackingEvents!.map((evt) => {
+                            ? order.trackingEvents!.map((evt, idx) => {
                                 const stateClass =
                                   evt.status === "Cancelled" && evt.isCompleted
                                     ? " is-cancelled"
@@ -569,35 +585,45 @@ const OrderHistoryPage = () => {
                                         ? " is-done"
                                         : "";
                                 return (
-                                <li
-                                  key={evt.id}
-                                  className={`orders-timelineItem${stateClass}`}
-                                >
-                                  <span
-                                    className="orders-timelineDot"
-                                    aria-hidden="true"
+                                  <li
+                                    key={evt.id}
+                                    className={`oh-vtimeline__item${stateClass}${
+                                      idx === order.trackingEvents!.length - 1
+                                        ? " is-last"
+                                        : ""
+                                    }`}
                                   >
-                                    <i
-                                      className={`bi ${getTimelineIcon(
-                                        evt.status,
-                                        evt.title,
-                                      )}`}
-                                    />
-                                  </span>
-                                  <div className="orders-timelineTitle">
-                                    {evt.title || evt.status}
-                                  </div>
-                                  <div className="orders-timelineMeta">
-                                    {evt.description}
-                                    {evt.location ? ` · ${evt.location}` : ""}
-                                    {evt.timestamp
-                                      ? ` · ${formatOrderDate(evt.timestamp)}`
-                                      : ""}
-                                  </div>
-                                </li>
+                                    <span
+                                      className="oh-vtimeline__dot"
+                                      aria-hidden="true"
+                                    >
+                                      <i
+                                        className={`bi ${getTimelineIcon(
+                                          evt.status,
+                                          evt.title,
+                                        )}`}
+                                      />
+                                    </span>
+                                    <div className="oh-vtimeline__body">
+                                      <div className="oh-vtimeline__title">
+                                        {evt.title || evt.status}
+                                      </div>
+                                      <div className="oh-vtimeline__meta">
+                                        {[
+                                          evt.description,
+                                          evt.location,
+                                          evt.timestamp
+                                            ? formatOrderDate(evt.timestamp)
+                                            : "",
+                                        ]
+                                          .filter(Boolean)
+                                          .join(" · ")}
+                                      </div>
+                                    </div>
+                                  </li>
                                 );
                               })
-                            : order.trackingSteps.map((step) => {
+                            : order.trackingSteps.map((step, idx) => {
                                 const stateClass =
                                   step.label === "Cancelled" && step.isCompleted
                                     ? " is-cancelled"
@@ -609,62 +635,132 @@ const OrderHistoryPage = () => {
                                         ? " is-done"
                                         : "";
                                 return (
-                                <li
-                                  key={step.label}
-                                  className={`orders-timelineItem${stateClass}`}
-                                >
-                                  <span
-                                    className="orders-timelineDot"
-                                    aria-hidden="true"
+                                  <li
+                                    key={step.label}
+                                    className={`oh-vtimeline__item${stateClass}${
+                                      idx === order.trackingSteps.length - 1
+                                        ? " is-last"
+                                        : ""
+                                    }`}
                                   >
-                                    <i
-                                      className={`bi ${getTimelineIcon(step.label)}`}
-                                    />
-                                  </span>
-                                  <div className="orders-timelineTitle">
-                                    {step.label}
-                                  </div>
-                                  {step.subSteps && step.subSteps.length > 0 ? (
-                                    <div className="orders-timelineMeta">
-                                      {step.subSteps[0].title} ·{" "}
-                                      {step.subSteps[0].location} ·{" "}
-                                      {formatOrderDate(
-                                        step.subSteps[0].timestamp,
-                                      )}
+                                    <span
+                                      className="oh-vtimeline__dot"
+                                      aria-hidden="true"
+                                    >
+                                      <i
+                                        className={`bi ${getTimelineIcon(step.label)}`}
+                                      />
+                                    </span>
+                                    <div className="oh-vtimeline__body">
+                                      <div className="oh-vtimeline__title">
+                                        {step.label}
+                                      </div>
+                                      {step.subSteps && step.subSteps.length > 0 ? (
+                                        <div className="oh-vtimeline__meta">
+                                          {[
+                                            step.subSteps[0].title,
+                                            step.subSteps[0].location,
+                                            formatOrderDate(
+                                              step.subSteps[0].timestamp,
+                                            ),
+                                          ]
+                                            .filter(Boolean)
+                                            .join(" · ")}
+                                        </div>
+                                      ) : null}
                                     </div>
-                                  ) : null}
-                                </li>
+                                  </li>
                                 );
                               })}
                         </ul>
                       </div>
 
-                      <div className="orders-detailsSection">
-                        <div className="orders-infoBlock">
-                          <h2 className="orders-detailsHeading">
-                            <i className="bi bi-geo-alt" aria-hidden="true" />
-                            <span>Delivery Address</span>
-                          </h2>
-                          <p className="orders-addressText">
-                            <strong>{order.deliveryAddress.fullName}</strong>
-                            <br />
-                            {order.deliveryAddress.addressLine},{" "}
-                            {order.deliveryAddress.city},{" "}
-                            {order.deliveryAddress.state} -{" "}
-                            {order.deliveryAddress.pincode}
-                            <br />
-                            Mobile: {order.deliveryAddress.mobile}
-                          </p>
+                      <div className="oh-drawer__infoCol">
+                        <div className="oh-infoBox">
+                          <div className="oh-infoBox__item">
+                            <span
+                              className="oh-infoBox__icon oh-infoBox__icon--tracking"
+                              aria-hidden="true"
+                            >
+                              <i className="bi bi-truck" />
+                            </span>
+                            <div className="oh-infoBox__text">
+                              <div className="oh-infoBox__title">
+                                Tracking Details
+                              </div>
+                              <p className="oh-infoBox__line">
+                                Order ID: <strong>{order.orderId}</strong>
+                              </p>
+                              <p className="oh-infoBox__line">
+                                Payment: <strong>{order.paymentMethod}</strong>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="oh-infoBox__divider" aria-hidden="true" />
+
+                          <div className="oh-infoBox__item">
+                            <span
+                              className="oh-infoBox__icon oh-infoBox__icon--address"
+                              aria-hidden="true"
+                            >
+                              <i className="bi bi-geo-alt" />
+                            </span>
+                            <div className="oh-infoBox__text">
+                              <div className="oh-infoBox__title">
+                                Delivery Address
+                              </div>
+                              <p className="oh-infoBox__line">
+                                <strong>{order.deliveryAddress.fullName}</strong>
+                              </p>
+                              <p className="oh-infoBox__line">
+                                {order.deliveryAddress.addressLine},{" "}
+                                {order.deliveryAddress.city},{" "}
+                                {order.deliveryAddress.state} –{" "}
+                                {order.deliveryAddress.pincode}
+                              </p>
+                              <p className="oh-infoBox__line">
+                                Mobile: {order.deliveryAddress.mobile}
+                              </p>
+                            </div>
+                          </div>
                         </div>
 
-                        <div className="orders-infoBlock">
-                          <h2 className="orders-detailsHeading">
-                            <i
-                              className="bi bi-credit-card"
-                              aria-hidden="true"
-                            />
+                        {order.items.length > 1 ? (
+                          <div className="oh-itemsSummary">
+                            <h3 className="oh-drawer__heading">
+                              <i className="bi bi-bag" aria-hidden="true" />
+                              <span>Items in this order ({order.items.length})</span>
+                            </h3>
+                            <div className="oh-itemsList">
+                              {order.items.map((item) => (
+                                <div key={item.id} className="oh-itemRow">
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="oh-itemRow__thumb"
+                                  />
+                                  <div className="oh-itemRow__body">
+                                    <strong>{item.brand}</strong> {item.name}
+                                    <div className="oh-itemRow__meta">
+                                      {item.selectedSize
+                                        ? `Size: ${item.selectedSize} · `
+                                        : ""}
+                                      Qty: {item.quantity} ·{" "}
+                                      {formatRupees(item.subtotal)}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
+
+                        <div className="oh-paymentCard">
+                          <h3 className="oh-drawer__heading">
+                            <i className="bi bi-credit-card" aria-hidden="true" />
                             <span>Payment Summary</span>
-                          </h2>
+                          </h3>
                           <table className="orders-paymentTable">
                             <tbody>
                               <tr>
@@ -728,7 +824,7 @@ const OrderHistoryPage = () => {
 
                   {order.orderStatus === "Returned" ||
                   order.orderStatus === "Return Requested" ? (
-                    <div className="ActionMessage-row">
+                    <div className="oh-noteRow">
                       <i className="bi bi-arrow-repeat" aria-hidden="true" />
                       <span>
                         {order.returnReason
@@ -740,91 +836,61 @@ const OrderHistoryPage = () => {
 
                   {order.orderStatus === "Cancelled" &&
                   order.cancellationReason ? (
-                    <div className="ActionMessage-row">
+                    <div className="oh-noteRow oh-noteRow--danger">
                       <i className="bi bi-x-circle" aria-hidden="true" />
                       <span>Cancelled: {order.cancellationReason}</span>
                     </div>
                   ) : null}
 
-                  <div className="orders-cardActions">
-                    <span className="orders-paymentMeta">
-                      Paid via {order.paymentMethod}
-                    </span>
+                  <div className="oh-card__actions">
+                    <button
+                      type="button"
+                      className="oh-btn oh-btn--primary"
+                      onClick={() => handleToggleOrderDetails(order.id)}
+                    >
+                      {isExpanded ? "Hide Details" : "View Details"}
+                    </button>
 
-                    <div className="orders-cardButtons">
-                      <button
-                        type="button"
-                        className="acct-btn acct-btn-outline acct-btn-sm"
-                        onClick={() => handleToggleOrderDetails(order.id)}
-                      >
-                        <i
-                          className={`bi ${
-                            isExpanded ? "bi-chevron-up" : "bi-truck"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span>{isExpanded ? "Hide Details" : "Track Order"}</span>
-                      </button>
+                    <button
+                      type="button"
+                      className="oh-btn oh-btn--outline"
+                      disabled={isBusy}
+                      onClick={() => void handleReorder(order)}
+                    >
+                      {reorderingOrderId === order.id ? "Adding..." : "Buy Again"}
+                    </button>
 
+                    {canReturnOrder(order.orderStatus) ? (
                       <Link
-                        to={`/invoice/${order.orderId}`}
-                        className="acct-btn acct-btn-outline acct-btn-sm"
+                        to={`/returns/request/${order.orderId}`}
+                        className="oh-btn oh-btn--outline"
                       >
-                        <i className="bi bi-receipt" aria-hidden="true" />
-                        <span>Invoice</span>
+                        Return Order
                       </Link>
-
+                    ) : canCancelOrder(order.orderStatus) ? (
                       <button
                         type="button"
-                        className="acct-btn acct-btn-outline acct-btn-sm"
+                        className="oh-btn oh-btn--outline"
                         disabled={isBusy}
-                        onClick={() => void handleReorder(order)}
+                        onClick={() =>
+                          setActionDraft({
+                            orderId: order.id,
+                            mode: "CANCEL",
+                            reason: "",
+                          })
+                        }
                       >
-                        <i
-                          className="bi bi-arrow-clockwise"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {reorderingOrderId === order.id
-                            ? "Adding..."
-                            : "Reorder"}
-                        </span>
+                        Cancel Order
                       </button>
+                    ) : null}
 
-                      {canCancelOrder(order.orderStatus) ? (
-                        <button
-                          type="button"
-                          className="acct-btn acct-btn-outline-accent acct-btn-sm"
-                          disabled={isBusy}
-                          onClick={() =>
-                            setActionDraft({
-                              orderId: order.id,
-                              mode: "CANCEL",
-                              reason: "",
-                            })
-                          }
-                        >
-                          Cancel Order
-                        </button>
-                      ) : null}
-
-                      {canReturnOrder(order.orderStatus) ? (
-                        <button
-                          type="button"
-                          className="acct-btn acct-btn-outline acct-btn-sm"
-                          disabled={isBusy}
-                          onClick={() =>
-                            setActionDraft({
-                              orderId: order.id,
-                              mode: "RETURN",
-                              reason: "",
-                            })
-                          }
-                        >
-                          Request Return
-                        </button>
-                      ) : null}
-                    </div>
+                    <Link
+                      to={`/invoice/${order.orderId}`}
+                      className="oh-invoiceLink"
+                    >
+                      <i className="bi bi-receipt" aria-hidden="true" />
+                      <span>Invoice</span>
+                    </Link>
                   </div>
 
                   {isActionOpen && actionDraft ? (
@@ -857,14 +923,14 @@ const OrderHistoryPage = () => {
                       <div className="acct-actions-row">
                         <button
                           type="button"
-                          className="acct-btn acct-btn-outline acct-btn-sm"
+                          className="oh-btn oh-btn--ghost"
                           onClick={() => setActionDraft(null)}
                         >
                           Close
                         </button>
                         <button
                           type="button"
-                          className="acct-btn acct-btn-danger acct-btn-sm"
+                          className="oh-btn oh-btn--primary"
                           disabled={updatingOrderId === order.id}
                           onClick={() => void handleSubmitOrderAction(order)}
                         >

@@ -1534,7 +1534,7 @@
 
 .addr-modal {
   width: 100%;
-  max-width: 460px;
+  max-width: 560px;
   max-height: 92vh;
   background: #ffffff;
   border-radius: 4px;
@@ -2851,439 +2851,6 @@
 }
 
 /* ==========================================================================
-   My Returns Page — Myntra UI (Pure Custom CSS, Bootstrap Icons Only)
-   ========================================================================== */
-
-.myReturns-page {
-  min-height: calc(100vh - 80px);
-  background: #f5f5f6;
-  color: #282c3f;
-  padding: 28px 16px 56px;
-}
-
-.myReturns-inner {
-  max-width: 980px;
-  margin: 0 auto;
-}
-
-.myReturns-loaderWrap {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 80px 16px;
-}
-
-/* Header */
-.myReturns-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: #ffffff;
-  border: 1px solid #eaeaec;
-  border-radius: 4px;
-  padding: 22px 24px;
-  margin-bottom: 16px;
-}
-
-.myReturns-headerCopy {
-  min-width: 0;
-}
-
-.myReturns-title {
-  margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 800;
-  color: #282c3f;
-  letter-spacing: 0.2px;
-}
-
-.myReturns-subtitle {
-  margin: 0;
-  font-size: 13px;
-  color: #696b79;
-  line-height: 1.5;
-}
-
-.myReturns-stats {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.myReturns-statBox {
-  min-width: 112px;
-  padding: 10px 16px;
-  border: 1px solid #eaeaec;
-  border-radius: 4px;
-  background: #fafafb;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-}
-
-.myReturns-statBox--accent {
-  border-color: #ffd0dc;
-  background: #fff5f7;
-}
-
-.myReturns-statLabel {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #7e818c;
-}
-
-.myReturns-statBox--accent .myReturns-statLabel {
-  color: #ff3f6c;
-}
-
-.myReturns-statValue {
-  font-size: 22px;
-  font-weight: 800;
-  color: #282c3f;
-  line-height: 1.15;
-}
-
-/* Search & filter toolbar */
-.myReturns-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-.myReturns-searchBox {
-  position: relative;
-  flex: 1 1 280px;
-  max-width: 380px;
-}
-
-.myReturns-searchIcon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #94969f;
-  font-size: 13px;
-  pointer-events: none;
-}
-
-.myReturns-searchInput {
-  width: 100%;
-  height: 38px;
-  padding: 0 34px 0 34px;
-  border: 1px solid #d4d5d9;
-  border-radius: 4px;
-  background: #ffffff;
-  color: #282c3f;
-  font-size: 13px;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease;
-}
-
-.myReturns-searchInput:focus {
-  border-color: #282c3f;
-}
-
-.myReturns-searchInput::placeholder {
-  color: #94969f;
-}
-
-.myReturns-clearBtn {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 0;
-  background: transparent;
-  color: #696b79;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 2px;
-}
-
-.myReturns-clearBtn:hover {
-  color: #282c3f;
-}
-
-.myReturns-filterPills {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.myReturns-filterPill {
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid #d4d5d9;
-  border-radius: 20px;
-  background: #ffffff;
-  color: #535766;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-
-.myReturns-filterPill:hover {
-  border-color: #282c3f;
-  color: #282c3f;
-}
-
-.myReturns-filterPill.is-active {
-  border-color: #ff3f6c;
-  background: #fff5f7;
-  color: #ff3f6c;
-}
-
-/* Return cards list */
-.myReturns-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.myReturns-card {
-  background: #ffffff;
-  border: 1px solid #eaeaec;
-  border-radius: 4px;
-  overflow: hidden;
-  transition: box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.myReturns-card:hover {
-  border-color: #d4d5d9;
-  box-shadow: 0 2px 10px rgba(40, 44, 63, 0.06);
-}
-
-.myReturns-cardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  background: #fafafb;
-  border-bottom: 1px solid #eaeaec;
-}
-
-.myReturns-statusGroup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.myReturns-statusDot {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.myReturns-statusDot--success {
-  background: #e6f7f3;
-  color: #03a685;
-}
-
-.myReturns-statusDot--danger {
-  background: #ffedf1;
-  color: #ff3f6c;
-}
-
-.myReturns-statusDot--info {
-  background: #ebf3ff;
-  color: #2563eb;
-}
-
-.myReturns-statusDot--primary {
-  background: #eef0ff;
-  color: #4f46e5;
-}
-
-.myReturns-statusDot--warning {
-  background: #fff3eb;
-  color: #d97706;
-}
-
-.myReturns-statusCopy {
-  min-width: 0;
-}
-
-.myReturns-statusTop {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 2px;
-}
-
-.myReturns-statusLabel {
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.1px;
-}
-
-.myReturns-statusLabel--success {
-  color: #03a685;
-}
-
-.myReturns-statusLabel--danger {
-  color: #ff3f6c;
-}
-
-.myReturns-statusLabel--info {
-  color: #2563eb;
-}
-
-.myReturns-statusLabel--primary {
-  color: #4f46e5;
-}
-
-.myReturns-statusLabel--warning {
-  color: #d97706;
-}
-
-.myReturns-returnId {
-  font-size: 12px;
-  font-weight: 700;
-  color: #535766;
-  padding: 2px 8px;
-  border-radius: 2px;
-  background: #f0f0f2;
-}
-
-.myReturns-orderMeta {
-  margin: 0;
-  font-size: 12px;
-  color: #696b79;
-}
-
-.myReturns-orderValue {
-  font-weight: 700;
-  color: #282c3f;
-}
-
-.myReturns-toggleBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid #d4d5d9;
-  border-radius: 4px;
-  background: #ffffff;
-  color: #282c3f;
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-
-.myReturns-toggleBtn:hover {
-  border-color: #282c3f;
-}
-
-.myReturns-toggleBtn.is-expanded {
-  border-color: #ff3f6c;
-  color: #ff3f6c;
-  background: #fff5f7;
-}
-
-.myReturns-cardBody {
-  padding: 18px 20px;
-}
-
-.myReturns-expandedArea {
-  border-top: 1px solid #eaeaec;
-  background: #f5f5f6;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.myReturns-expandedFull {
-  width: 100%;
-}
-
-.myReturns-summaryGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.myReturns-summaryCell {
-  min-width: 0;
-}
-
-/* Empty & no-match states */
-.myReturns-emptyCard {
-  background: #ffffff;
-  border: 1px solid #eaeaec;
-  border-radius: 4px;
-  padding: 48px 24px;
-  text-align: center;
-}
-
-.myReturns-emptyIconWrap {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #f5f5f6;
-  color: #94969f;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  margin-bottom: 14px;
-}
-
-.myReturns-emptyTitle {
-  margin: 0 0 6px;
-  font-size: 16px;
-  font-weight: 800;
-  color: #282c3f;
-}
-
-.myReturns-emptyText {
-  margin: 0 0 18px;
-  font-size: 13px;
-  color: #696b79;
-}
-
-.myReturns-resetBtn {
-  height: 40px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 4px;
-  background: #ff3f6c;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  cursor: pointer;
-}
-
-.myReturns-resetBtn:hover {
-  background: #e6345d;
-}
-
-/* ==========================================================================
    Custom Toast Notifications (Pure Custom CSS, Zero Bootstrap)
    ========================================================================== */
 
@@ -3421,55 +2988,7 @@
   }
 }
 
-@media (max-width: 991.98px) {
-  .myReturns-summaryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 767.98px) {
-  .myReturns-page {
-    padding: 16px 12px 44px;
-  }
-
-  .myReturns-header {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px;
-  }
-
-  .myReturns-stats {
-    width: 100%;
-  }
-
-  .myReturns-statBox {
-    flex: 1 1 0;
-  }
-
-  .myReturns-searchBox {
-    max-width: none;
-  }
-
-  .myReturns-cardHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 14px 16px;
-  }
-
-  .myReturns-toggleBtn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .myReturns-cardBody,
-  .myReturns-expandedArea {
-    padding: 14px 16px;
-  }
-
-  .myReturns-summaryGrid {
-    grid-template-columns: 1fr;
-  }
-
   .se-toast-viewport {
     top: auto;
     bottom: 16px;
@@ -3479,97 +2998,1076 @@
   }
 }
 
-/* ---------------- My Returns Pagination ---------------- */
-.myReturns-resultsMeta {
-  font-size: 12px;
-  color: #696b79;
-  margin-bottom: 12px;
+/* ==========================================================================
+   ORDER HISTORY REDESIGN (image_308c71.png) + RESPONSIVE VERTICAL TIMELINE
+   Zero Bootstrap, pure custom ShopEase / Myntra aesthetic
+   ========================================================================== */
+.oh-page {
+  font-family: var(--font-figtree, "Figtree", sans-serif);
+  color: #1f2430;
 }
 
-.myReturns-resultsMeta strong {
-  color: #282c3f;
+.oh-header {
+  margin-bottom: 16px;
+}
+
+.oh-title {
+  margin: 0 0 4px;
+  font-size: 26px;
   font-weight: 700;
+  color: #151822;
+  letter-spacing: -0.02em;
 }
 
-.myReturns-pagination {
-  margin-top: 22px;
-  padding: 14px 16px;
+.oh-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #535766;
+}
+
+/* 4-Column Stat Strip */
+.oh-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
   background: #ffffff;
-  border: 1px solid #eaeaec;
-  border-radius: 4px;
+  border: 1px solid #e2e4e8;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.oh-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+
+.oh-stat + .oh-stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: #eceef2;
+}
+
+.oh-stat__icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.oh-stat__icon--total { background: #f2f1f8; color: #36394a; }
+.oh-stat__icon--active { background: #eaf2ff; color: #1a4ea1; }
+.oh-stat__icon--delivered { background: #eaf7ee; color: #1a7a3a; }
+.oh-stat__icon--returns { background: #fff0f4; color: #e63560; }
+
+.oh-stat__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.oh-stat__label {
+  font-size: 12.5px;
+  color: #535766;
+  white-space: nowrap;
+}
+
+.oh-stat__value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #151822;
+  line-height: 1.2;
+}
+
+/* Status Filter Pills */
+.oh-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.oh-filterPill {
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid #d4d5d9;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #282c3f;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.oh-filterPill:hover {
+  border-color: #94969f;
+}
+
+.oh-filterPill.is-active {
+  background: #ff3f6c;
+  border-color: #ff3f6c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Search + Custom Time Dropdown Toolbar */
+.oh-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.oh-searchBox {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  background: #ffffff;
+  border: 1px solid #d4d5d9;
+  border-radius: 6px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.oh-searchBox:focus-within {
+  border-color: #282c3f;
+  box-shadow: 0 0 0 2px rgba(40, 44, 63, 0.08);
+}
+
+.oh-searchIcon {
+  padding: 0 8px 0 12px;
+  color: #535766;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.oh-searchInput {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0 12px 0 2px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #282c3f;
+}
+
+.oh-dropdown {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 170px;
+}
+
+.oh-dropdown__trigger {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #d4d5d9;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #282c3f;
+  cursor: pointer;
+}
+
+.oh-dropdown__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oh-dropdown__chevron {
+  font-size: 12px;
+  color: #535766;
+  transition: transform 0.18s ease;
+}
+
+.oh-dropdown__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.oh-dropdown__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e4e8;
+  border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(40, 44, 63, 0.12);
+}
+
+.oh-dropdown__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #282c3f;
+  cursor: pointer;
+}
+
+.oh-dropdown__option:hover { background: #f5f5f6; }
+.oh-dropdown__option.is-selected { background: #fff0f4; color: #ff3f6c; font-weight: 600; }
+
+/* Soft Gray Backdrop & Cards */
+.oh-listBackdrop {
+  background: #f5f5f6;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.oh-emptyCard {
+  background: #ffffff;
+  border: 1px solid #e2e4e8;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.oh-card {
+  background: #ffffff;
+  border: 1px solid #e2e4e8;
+  padding: 18px 20px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.oh-card:hover {
+  border-color: #d4d5d9;
+  box-shadow: 0 4px 16px rgba(40, 44, 63, 0.05);
+}
+
+.oh-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.oh-card__thumb {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #f3f4f6;
+  border: 1px solid #eceef2;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  color: #94969f;
+  font-size: 26px;
 }
 
-.myReturns-pageNumbers {
+.oh-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.oh-card__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.oh-card__title {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #151822;
+  line-height: 1.3;
+}
+
+.oh-card__extra {
+  font-size: 13px;
+  font-weight: 500;
+  color: #7e818c;
+}
+
+.oh-card__meta {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #535766;
+}
+
+.oh-card__price {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #151822;
+}
+
+.oh-card__right {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.myReturns-pageBtn {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid #d4d5d9;
-  border-radius: 4px;
-  background: #ffffff;
-  color: #282c3f;
-  font-size: 13px;
-  font-weight: 700;
+.oh-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.oh-pill--success { background: #e3f5e7; color: #1a7a3a; }
+.oh-pill--info { background: #e3efff; color: #1a56b0; }
+.oh-pill--warning { background: #fff4e0; color: #a66200; }
+.oh-pill--danger { background: #fdecec; color: #c62828; }
+.oh-pill--return { background: #fff0f4; color: #e63560; }
+
+.oh-card__chevronBtn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #535766;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
-.myReturns-pageBtn:hover:not(:disabled) {
-  border-color: #282c3f;
+.oh-card__chevronBtn:hover {
+  background: #f5f5f6;
+  color: #151822;
 }
 
-.myReturns-pageBtn.is-active {
-  border-color: #ff3f6c;
-  background: #ff3f6c;
+/* Expanded Drawer — Responsive Vertical Timeline + Info Boxes */
+.oh-drawer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #eceef2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.oh-drawer__heading {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #151822;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oh-drawer__timelineCard {
+  background: #fafafa;
+  border: 1px solid #eceef2;
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.oh-vtimeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.oh-vtimeline__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.oh-vtimeline__item.is-last {
+  padding-bottom: 0;
+}
+
+.oh-vtimeline__item::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: #d9dde3;
+}
+
+.oh-vtimeline__item.is-last::before {
+  display: none;
+}
+
+.oh-vtimeline__item.is-done::before {
+  background: #03a685;
+}
+
+.oh-vtimeline__dot {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #c8cdd6;
+  color: #7e818c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.oh-vtimeline__item.is-done .oh-vtimeline__dot {
+  background: #03a685;
+  border-color: #03a685;
   color: #ffffff;
 }
 
-.myReturns-pageBtn:disabled {
-  opacity: 0.45;
+.oh-vtimeline__item.is-cancelled .oh-vtimeline__dot {
+  background: #d31f47;
+  border-color: #d31f47;
+  color: #ffffff;
+}
+
+.oh-vtimeline__item.is-return .oh-vtimeline__dot {
+  background: #ff3f6c;
+  border-color: #ff3f6c;
+  color: #ffffff;
+}
+
+.oh-vtimeline__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.oh-vtimeline__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #151822;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.oh-vtimeline__meta {
+  font-size: 12px;
+  color: #535766;
+  line-height: 1.45;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+/* Info Box (Tracking Details + Delivery Address) */
+.oh-drawer__infoCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.oh-infoBox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 8px;
+}
+
+.oh-infoBox__divider {
+  background: #eceef2;
+}
+
+.oh-infoBox__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.oh-infoBox__icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.oh-infoBox__icon--tracking { background: #eaf7ee; color: #1a7a3a; }
+.oh-infoBox__icon--address { background: #eaf2ff; color: #1a4ea1; }
+
+.oh-infoBox__text {
+  min-width: 0;
+}
+
+.oh-infoBox__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #151822;
+  margin-bottom: 4px;
+}
+
+.oh-infoBox__line {
+  margin: 2px 0;
+  font-size: 12px;
+  color: #535766;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.oh-itemsSummary,
+.oh-paymentCard {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.oh-itemsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oh-itemRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oh-itemRow__thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #eceef2;
+  flex-shrink: 0;
+}
+
+.oh-itemRow__body {
+  font-size: 12.5px;
+  color: #151822;
+  min-width: 0;
+}
+
+.oh-itemRow__meta {
+  font-size: 11.5px;
+  color: #535766;
+  margin-top: 2px;
+}
+
+.oh-noteRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff4e0;
+  color: #8a5200;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.oh-noteRow--danger {
+  background: #fdecec;
+  color: #c62828;
+}
+
+/* Action Buttons Row */
+.oh-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #eceef2;
+}
+
+.oh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.oh-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-.myReturns-pageBtn--nav {
-  padding: 0 14px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+.oh-btn--primary {
+  background: #ff3f6c;
+  border: 1px solid #ff3f6c;
+  color: #ffffff;
 }
 
-.myReturns-pageEllipsis {
-  min-width: 24px;
-  text-align: center;
-  color: #94969f;
-  font-weight: 700;
-  user-select: none;
+.oh-btn--primary:hover:not(:disabled) {
+  background: #e63560;
+  border-color: #e63560;
 }
 
-@media (max-width: 767.98px) {
-  .myReturns-pagination {
-    padding: 12px;
-    gap: 6px;
+.oh-btn--outline {
+  background: #ffffff;
+  border: 1px solid #ff3f6c;
+  color: #ff3f6c;
+}
+
+.oh-btn--outline:hover:not(:disabled) {
+  background: #fff0f4;
+  color: #e63560;
+}
+
+.oh-btn--ghost {
+  background: #ffffff;
+  border: 1px solid #d4d5d9;
+  color: #282c3f;
+}
+
+.oh-invoiceLink {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #535766;
+  text-decoration: none;
+}
+
+.oh-invoiceLink:hover {
+  color: #ff3f6c;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .oh-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .myReturns-pageBtn--nav span {
+  .oh-stat:nth-child(3)::before {
     display: none;
   }
 
-  .myReturns-pageBtn--nav {
-    padding: 0 10px;
+  .oh-stat:nth-child(3),
+  .oh-stat:nth-child(4) {
+    border-top: 1px solid #eceef2;
+  }
+
+  .oh-drawer {
+    grid-template-columns: 1fr;
+  }
+
+  .oh-infoBox {
+    grid-template-columns: 1fr;
+  }
+
+  .oh-infoBox__divider {
+    height: 1px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .oh-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .oh-dropdown {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .oh-listBackdrop {
+    padding: 10px;
+  }
+
+  .oh-card {
+    padding: 14px;
+  }
+
+  .oh-card__header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .oh-card__thumb {
+    width: 66px;
+    height: 66px;
+  }
+
+  .oh-card__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .oh-card__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .oh-invoiceLink {
+    margin-left: 0;
+    justify-content: center;
+    padding-top: 4px;
+  }
+}
+
+/* =========================================================
+   Batch 2 — Account Benefits & Redemption Cards
+   ========================================================= */
+
+.se-account-page-header {
+  margin-bottom: 20px;
+}
+
+.se-account-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.se-account-page-subtitle {
+  font-size: 14px;
+  color: #7e818c;
+  margin: 0;
+}
+
+/* Shared card shell */
+.se-benefit-card {
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(40, 44, 63, 0.04);
+}
+
+.se-benefit-card.is-disabled {
+  background: #fafbfc;
+  opacity: 0.9;
+}
+
+/* Summary header */
+.se-summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.se-summary-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin: 0 0 8px;
+}
+
+.se-summary-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ff3f6c;
+  line-height: 1.1;
+  margin: 0 0 10px;
+}
+
+.se-summary-desc {
+  font-size: 14px;
+  color: #535766;
+  margin: 0;
+}
+
+.se-icon-circle {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff0f3;
+  border: 1px solid #ffc6d3;
+  color: #ff3f6c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.se-card-divider {
+  border: 0;
+  border-top: 1px solid #eaeaec;
+  margin: 20px 0;
+}
+
+/* Stat tiles */
+.se-stat-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.se-stat-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.se-stat-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.se-stat-tile {
+  background: #f5f5f7;
+  border: 1px solid #eaeaec;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.se-stat-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7e818c;
+  margin-bottom: 4px;
+}
+
+.se-stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0;
+}
+
+/* Redemption cards */
+.se-redeem-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.se-redeem-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.se-redeem-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 0 0 4px;
+}
+
+.se-redeem-available {
+  font-size: 13px;
+  color: #535766;
+  margin: 0;
+}
+
+.se-max-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff0f3;
+  border: 1px solid #ffc6d3;
+  color: #ff3f6c;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.se-redeem-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.se-redeem-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #282c3f;
+  background: #ffffff;
+  border: 1px solid #d4d5d9;
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.se-redeem-input::placeholder {
+  color: #94969f;
+}
+
+.se-redeem-input:focus {
+  border-color: #ff3f6c;
+}
+
+.se-redeem-apply-btn {
+  height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  background: #ff3f6c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.se-redeem-apply-btn:hover {
+  background: #e63562;
+}
+
+.se-use-max-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ff3f6c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.se-use-max-btn:hover {
+  text-decoration: underline;
+}
+
+.se-redeem-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.se-redeem-applied-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.se-redeem-applied-sub {
+  font-size: 12px;
+  color: #065f46;
+  margin: 0;
+}
+
+.se-redeem-remove-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #a7f3d0;
+  background: #ffffff;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.se-redeem-remove-btn:hover {
+  background: #d1fae5;
+}
+
+.se-redeem-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d32f2f;
+}
+
+.se-redeem-footnote {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #7e818c;
+}
+
+@media (max-width: 991px) {
+  .se-stat-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .se-benefit-card {
+    padding: 18px;
+  }
+
+  .se-stat-grid-4,
+  .se-stat-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .se-redeem-top {
+    flex-direction: column;
   }
 }

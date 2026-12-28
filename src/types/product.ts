@@ -120,8 +120,6 @@ export type ProductSortOption =
   | "DISCOUNT_HIGH_TO_LOW"
   | "STOCK_HIGH_TO_LOW";
 
-export type ProductViewMode = "grid" | "list";
-
 export interface ProductAttributeFacetOption {
   value: string;
   count: number;

@@ -7,8 +7,8 @@ import {
 } from "react";
 import AdminTableActions from "../../components/admin/AdminTableActions";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
 import { returnPolicyService } from "../../services/returnPolicyService";
 import type { ProductCategory } from "../../types/product";
@@ -36,6 +36,14 @@ const productCategories: ProductCategory[] = [
   "Kids",
   "Home",
   "Beauty"
+];
+
+const categoryDropdownOptions = [
+  { value: "", label: "Select Category" },
+  ...productCategories.map((category) => ({
+    value: category,
+    label: category
+  }))
 ];
 
 const initialFormValues: ReturnRuleFormValues = {
@@ -98,17 +106,14 @@ const AdminReturnPolicyRulesPage = () => {
     resetDependencies: [searchText]
   });
 
-  const handleChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ): void => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { name, value, type } = event.target;
 
-    const nextValue =
-      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
+    const nextValue = type === "checkbox" ? event.target.checked : value;
 
     setFormValues((previousValues) => ({
       ...previousValues,
-      [name]:nextValue
+      [name]: nextValue
     }));
 
     setErrorMessage("");
@@ -262,160 +267,176 @@ const AdminReturnPolicyRulesPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading return policy rules..." />;
+    return (
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel myn-admin-empty-panel">
+          <Loader message="Loading return policy rules..." />
+        </div>
+      </main>
+    );
   }
 
   return (
-    <div className="admin-return-policy-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <main className="myn-admin-page">
+      <header className="myn-admin-page-head">
         <div>
-          <h1 className="fw-bold mb-1">Return Policy Rules</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-admin-page-title">Return Policy Rules</h1>
+          <p className="myn-admin-page-sub">
             Configure category-wise return windows and replacement eligibility.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadRules()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadRules()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-admin-notice is-error" role="alert">
+          <i className="bi bi-exclamation-circle" aria-hidden="true" />
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-notice is-success" role="alert">
+          <i className="bi bi-check-circle" aria-hidden="true" />
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">
-          {editingRule ? "Edit Return Policy" : "Create Return Policy"}
-        </h5>
+      <section className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">
+            {editingRule ? "Edit Return Policy" : "Create Return Policy"}
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-4">
-              <label className="form-label fw-semibold">Category</label>
-              <select
-                name="category"
-                className="form-select"
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-4">
+              <label className="myn-admin-label">Category</label>
+              <ResponsiveDropdown
                 value={formValues.category}
-                onChange={handleChange}
-              >
-                <option value="">Select Category</option>
-                {productCategories.map((category) => (
-                  <option value={category} key={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+                options={categoryDropdownOptions}
+                placeholder="Select Category"
+                ariaLabel="Select product category"
+                onChange={(value) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    category: value as ProductCategory | ""
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+              />
             </div>
 
-            <div className="col-md-2">
-              <label className="form-label fw-semibold">Return Days</label>
+            <div className="myn-admin-col-2">
+              <label htmlFor="returnWindowDays" className="myn-admin-label">
+                Return Days
+              </label>
               <input
+                id="returnWindowDays"
                 name="returnWindowDays"
                 type="number"
                 min={0}
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.returnWindowDays}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-md-2 d-flex align-items-end">
-              <div className="form-check">
-                <input
-                  id="returnable"
-                  name="returnable"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={formValues.returnable}
-                  onChange={handleChange}
-                />
-                <label htmlFor="returnable" className="form-check-label">
-                  Returnable
+            <div className="myn-admin-col-6">
+              <div className="myn-admin-check-row" style={{ height: "100%", alignItems: "flex-end", paddingBottom: 8 }}>
+                <label className="myn-admin-check" htmlFor="returnable">
+                  <input
+                    id="returnable"
+                    name="returnable"
+                    type="checkbox"
+                    checked={formValues.returnable}
+                    onChange={handleChange}
+                  />
+                  <span>Returnable</span>
+                </label>
+
+                <label className="myn-admin-check" htmlFor="replacementAllowed">
+                  <input
+                    id="replacementAllowed"
+                    name="replacementAllowed"
+                    type="checkbox"
+                    checked={formValues.replacementAllowed}
+                    onChange={handleChange}
+                  />
+                  <span>Replacement</span>
+                </label>
+
+                <label className="myn-admin-check" htmlFor="returnRuleActive">
+                  <input
+                    id="returnRuleActive"
+                    name="active"
+                    type="checkbox"
+                    checked={formValues.active}
+                    onChange={handleChange}
+                  />
+                  <span>Active</span>
                 </label>
               </div>
-            </div>
-
-            <div className="col-md-2 d-flex align-items-end">
-              <div className="form-check">
-                <input
-                  id="replacementAllowed"
-                  name="replacementAllowed"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={formValues.replacementAllowed}
-                  onChange={handleChange}
-                />
-                <label
-                  htmlFor="replacementAllowed"
-                  className="form-check-label"
-                >
-                  Replacement
-                </label>
-              </div>
-            </div>
-
-            <div className="col-md-2 d-flex align-items-end">
-              <div className="form-check">
-                <input
-                  id="returnRuleActive"
-                  name="active"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={formValues.active}
-                  onChange={handleChange}
-                />
-                <label
-                  htmlFor="returnRuleActive"
-                  className="form-check-label"
-                >
-                  Active
-                </label>
-              </div>
-            </div>
-
-            <div className="col-12 d-flex justify-content-end gap-2">
-              <Button type="submit" variant="primary" isLoading={isSaving}>
-                {editingRule ? "Update Rule" : "Create Rule"}
-              </Button>
-
-              {editingRule ? (
-                <Button
-                  type="button"
-                  variant="outline-secondary"
-                  onClick={resetForm}
-                >
-                  Cancel
-                </Button>
-              ) : null}
             </div>
           </div>
-        </form>
-      </div>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Return Policy Rules</h5>
+          <div className="myn-admin-form-actions">
+            {editingRule ? (
+              <button
+                type="button"
+                className="myn-admin-btn myn-admin-btn-secondary"
+                onClick={resetForm}
+              >
+                Cancel
+              </button>
+            ) : null}
+
+            <button
+              type="submit"
+              className="myn-admin-btn myn-admin-btn-primary"
+              disabled={isSaving}
+            >
+              <i
+                className={`bi ${
+                  isSaving ? "bi-arrow-repeat myn-admin-spin" : "bi-check2-circle"
+                }`}
+                aria-hidden="true"
+              />
+              {isSaving
+                ? "Saving..."
+                : editingRule
+                  ? "Update Rule"
+                  : "Create Rule"}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Return Policy Rules</h2>
 
           <input
-            className="form-control admin-search-input"
+            type="text"
+            className="myn-admin-search"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
             placeholder="Search category..."
           />
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-admin-table-wrap">
+          <table className="myn-admin-table">
             <thead>
               <tr>
                 <th>Category</th>
@@ -431,15 +452,15 @@ const AdminReturnPolicyRulesPage = () => {
               {paginatedRules.map((rule) => (
                 <tr key={rule.id}>
                   <td>
-                    <strong>{rule.category}</strong>
+                    <span className="myn-admin-cell-main">{rule.category}</span>
                   </td>
 
                   <td>{rule.returnWindowDays} Days</td>
 
                   <td>
                     <span
-                      className={`badge ${
-                        rule.returnable ? "bg-success" : "bg-secondary"
+                      className={`myn-admin-pill ${
+                        rule.returnable ? "is-success" : "is-muted"
                       }`}
                     >
                       {rule.returnable ? "Yes" : "No"}
@@ -448,10 +469,8 @@ const AdminReturnPolicyRulesPage = () => {
 
                   <td>
                     <span
-                      className={`badge ${
-                        rule.replacementAllowed
-                          ? "bg-success"
-                          : "bg-secondary"
+                      className={`myn-admin-pill ${
+                        rule.replacementAllowed ? "is-success" : "is-muted"
                       }`}
                     >
                       {rule.replacementAllowed ? "Yes" : "No"}
@@ -460,8 +479,8 @@ const AdminReturnPolicyRulesPage = () => {
 
                   <td>
                     <span
-                      className={`badge ${
-                        rule.active ? "bg-success" : "bg-secondary"
+                      className={`myn-admin-pill ${
+                        rule.active ? "is-success" : "is-muted"
                       }`}
                     >
                       {rule.active ? "Active" : "Inactive"}
@@ -483,7 +502,7 @@ const AdminReturnPolicyRulesPage = () => {
 
               {filteredRules.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
+                  <td colSpan={6} className="myn-admin-empty-cell">
                     No return policy rules found.
                   </td>
                 </tr>
@@ -500,8 +519,8 @@ const AdminReturnPolicyRulesPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="rules"
         />
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 

@@ -34,6 +34,7 @@ const SIDEBAR_SEGMENTS: SidebarSegment[] = [
       { label: "Coupons", to: "/coupon-history" },
       { label: "ShopEase Credit", to: "/wallet" },
       { label: "ShopEase Cash", to: "/rewards" },
+      { label: "Savings Summary", to: "/savings" },
     ],
   },
   {
@@ -44,7 +45,6 @@ const SIDEBAR_SEGMENTS: SidebarSegment[] = [
       { label: "Saved UPI", to: "/saved-upi" },
       { label: "Saved Wallets/BNPL", to: "/saved-wallets" },
       { label: "Addresses", to: "/addresses" },
-      { label: "ShopEase Insider", to: "/savings" },
       { label: "Delete Account", to: "/delete-account" },
     ],
   },

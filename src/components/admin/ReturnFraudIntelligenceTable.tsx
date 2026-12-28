@@ -41,35 +41,35 @@ const formatDateTime = (value?: string): string => {
   });
 };
 
-const getRiskBadgeClass = (riskLevel: ReturnFraudRiskLevel): string => {
+const getRiskPillClass = (riskLevel: ReturnFraudRiskLevel): string => {
   switch (riskLevel) {
     case "CRITICAL":
-      return "badge text-bg-danger";
+      return "myn-admin-pill is-danger";
     case "HIGH":
-      return "badge text-bg-warning";
+      return "myn-admin-pill is-warning";
     case "MEDIUM":
-      return "badge text-bg-info text-dark";
+      return "myn-admin-pill is-info";
     case "LOW":
     default:
-      return "badge text-bg-success";
+      return "myn-admin-pill is-success";
   }
 };
 
-const getStatusBadgeClass = (
+const getStatusPillClass = (
   status: ReturnFraudInvestigationStatus
 ): string => {
   switch (status) {
     case "ESCALATED":
-      return "badge text-bg-danger";
+      return "myn-admin-pill is-danger";
     case "ACTION_REQUIRED":
-      return "badge text-bg-warning text-dark";
+      return "myn-admin-pill is-warning";
     case "UNDER_REVIEW":
-      return "badge text-bg-primary";
+      return "myn-admin-pill is-info";
     case "CLEARED":
-      return "badge text-bg-success";
+      return "myn-admin-pill is-success";
     case "AUTO_FLAGGED":
     default:
-      return "badge text-bg-secondary";
+      return "myn-admin-pill is-muted";
   }
 };
 
@@ -86,135 +86,177 @@ const ReturnFraudIntelligenceTable: React.FC<
   onViewPattern,
 }) => {
   return (
-    <div className="card border-0 shadow-sm">
-      <div className="card-header bg-white border-bottom py-3">
-        <h5 className="fw-bold mb-1">Fraud Pattern Records</h5>
-        <p className="text-muted mb-0 small">
-          Showing {totalItems} detected fraud pattern records
-        </p>
+    <div className="myn-admin-panel">
+      <div className="myn-admin-panel-head">
+        <div>
+          <h3 className="myn-admin-panel-title">Fraud Pattern Records</h3>
+          <p className="myn-admin-cell-sub" style={{ marginTop: 2 }}>
+            Showing {totalItems} detected fraud pattern records
+          </p>
+        </div>
       </div>
 
-      <div className="table-responsive">
-        <table className="table table-hover align-middle mb-0">
-          <thead className="table-light text-secondary small text-uppercase">
+      <div className="myn-admin-table-wrap">
+        <table className="myn-admin-table">
+          <thead>
             <tr>
-              <th style={{ minWidth: "180px" }}>Customer</th>
+              <th style={{ minWidth: 180 }}>Customer</th>
               <th>Returns</th>
               <th>Refund Exposure</th>
-              <th style={{ minWidth: "180px" }}>Pattern Types</th>
+              <th style={{ minWidth: 180 }}>Pattern Types</th>
               <th>Risk</th>
               <th>Status</th>
-              <th style={{ maxWidth: "150px" }}>Linked Seller</th>
-              <th style={{ maxWidth: "150px" }}>Product</th>
+              <th style={{ maxWidth: 150 }}>Linked Seller</th>
+              <th style={{ maxWidth: 150 }}>Product</th>
               <th>Last Return</th>
-              <th className="text-end">Action</th>
+              <th style={{ textAlign: "right" }}>Action</th>
             </tr>
           </thead>
 
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={10} className="text-center text-muted py-5">
-                  <div className="spinner-border spinner-border-sm text-primary me-2" role="status" />
+                <td colSpan={10} className="myn-admin-empty-cell">
+                  <i
+                    className="bi bi-arrow-clockwise myn-admin-spin"
+                    style={{ marginRight: 8 }}
+                  />
                   Loading return fraud pattern intelligence...
                 </td>
               </tr>
             ) : records.length === 0 ? (
               <tr>
-                <td colSpan={10} className="text-center text-muted py-5">
+                <td colSpan={10} className="myn-admin-empty-cell">
                   No return fraud patterns found.
                 </td>
               </tr>
             ) : (
               records.map((item) => (
                 <tr key={item.id}>
-                  {/* Customer Info */}
                   <td>
-                    <div className="fw-semibold text-truncate" style={{ maxWidth: "180px" }}>
+                    <div
+                      className="myn-admin-cell-main"
+                      style={{
+                        maxWidth: 180,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
                       {item.customerName}
                     </div>
-                    <small className="text-muted d-block text-truncate" style={{ maxWidth: "180px" }}>
+                    <div
+                      className="myn-admin-cell-sub"
+                      style={{
+                        maxWidth: 180,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
                       {item.customerEmail || item.customerId}
-                    </small>
+                    </div>
                   </td>
 
-                  {/* Return counts */}
                   <td>
-                    <div className="fw-semibold">{item.totalReturns}</div>
-                    <small className="text-muted">
+                    <div className="myn-admin-cell-main">{item.totalReturns}</div>
+                    <div className="myn-admin-cell-sub">
                       Orders: {item.totalOrders}
-                    </small>
+                    </div>
                   </td>
 
-                  {/* Refund Exposure */}
-                  <td className="fw-semibold">
-                    {formatCurrency(item.totalRefundAmount)}
-                  </td>
-
-                  {/* Pattern Types */}
                   <td>
-                    <div className="d-flex flex-column gap-1">
+                    <span className="myn-admin-cell-main">
+                      {formatCurrency(item.totalRefundAmount)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 4,
+                        alignItems: "flex-start",
+                      }}
+                    >
                       {item.patternTypes.slice(0, 2).map((type) => (
                         <span
                           key={type}
-                          className="badge rounded-pill text-bg-light border text-start text-truncate"
-                          style={{ maxWidth: "180px" }}
+                          className="myn-admin-pill is-muted"
+                          style={{
+                            maxWidth: 180,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
                         >
-                          {returnFraudPatternTypeLabels[type] || type.replace(/_/g, " ")}
+                          {returnFraudPatternTypeLabels[type] ||
+                            type.replace(/_/g, " ")}
                         </span>
                       ))}
 
                       {item.patternTypes.length > 2 && (
-                        <small className="text-muted">
+                        <span className="myn-admin-cell-sub">
                           +{item.patternTypes.length - 2} more
-                        </small>
+                        </span>
                       )}
                     </div>
                   </td>
 
-                  {/* Risk Level */}
                   <td>
-                    <span className={getRiskBadgeClass(item.riskLevel)}>
+                    <span className={getRiskPillClass(item.riskLevel)}>
                       {item.riskLevel}
                     </span>
-                    <div>
-                      <small className="text-muted">
-                        Score {item.fraudScore}
-                      </small>
+                    <div className="myn-admin-cell-sub" style={{ marginTop: 4 }}>
+                      Score {item.fraudScore}
                     </div>
                   </td>
 
-                  {/* Investigation Status */}
                   <td>
-                    <span className={getStatusBadgeClass(item.investigationStatus)}>
+                    <span
+                      className={getStatusPillClass(item.investigationStatus)}
+                    >
                       {item.investigationStatus.replace(/_/g, " ")}
                     </span>
                   </td>
 
-                  {/* Linked Seller */}
                   <td>
-                    <div className="text-truncate" style={{ maxWidth: "140px" }} title={item.sellerName}>
+                    <div
+                      style={{
+                        maxWidth: 140,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                      title={item.sellerName}
+                    >
                       {item.sellerName || "N/A"}
                     </div>
                   </td>
 
-                  {/* Product */}
                   <td>
-                    <div className="text-truncate" style={{ maxWidth: "140px" }} title={item.productName}>
+                    <div
+                      style={{
+                        maxWidth: 140,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                      title={item.productName}
+                    >
                       {item.productName || "N/A"}
                     </div>
                   </td>
 
-                  {/* Last Return Date */}
-                  <td className="small text-nowrap">
+                  <td style={{ whiteSpace: "nowrap", fontSize: 12.5 }}>
                     {formatDateTime(item.lastReturnDate)}
                   </td>
 
-                  {/* Action */}
-                  <td className="text-end">
+                  <td style={{ textAlign: "right" }}>
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-primary"
+                      className="myn-admin-action-btn is-charcoal"
                       onClick={() => onViewPattern(item)}
                     >
                       View
@@ -227,7 +269,7 @@ const ReturnFraudIntelligenceTable: React.FC<
         </table>
       </div>
 
-      <div className="card-footer bg-white border-top-0 py-3">
+      <div className="myn-admin-panel-foot">
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}

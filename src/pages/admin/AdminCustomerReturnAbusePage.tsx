@@ -4,15 +4,24 @@ import CustomerReturnAbuseSummaryCards from "../../components/admin/CustomerRetu
 import CustomerReturnAbuseTable from "../../components/admin/CustomerReturnAbuseTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { customerReturnAbuseService } from "../../services/customerReturnAbuseService";
 import type {
   CustomerAbuseRiskLevel,
   CustomerReturnAbuseDashboardData,
-  CustomerReturnAbuseRow
+  CustomerReturnAbuseRow,
 } from "../../types/customerReturnAbuse";
 
 type RiskFilter = "ALL" | CustomerAbuseRiskLevel;
+
+const riskFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" },
+];
 
 const AdminCustomerReturnAbusePage = () => {
   const { showToast } = useToast();
@@ -26,9 +35,7 @@ const AdminCustomerReturnAbusePage = () => {
   const loadDashboard = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
-
       const data = await customerReturnAbuseService.getDashboardData();
-
       setDashboardData(data);
     } catch {
       showToast(
@@ -63,7 +70,7 @@ const AdminCustomerReturnAbusePage = () => {
         row.customerPhone,
         row.topReturnReason,
         row.riskLevel,
-        ...row.repeatedReasons
+        ...row.repeatedReasons,
       ];
 
       return fieldsToSearch.some((field) =>
@@ -79,8 +86,8 @@ const AdminCustomerReturnAbusePage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-customer-return-abuse-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel" style={{ padding: "48px 16px" }}>
           <Loader message="Loading customer return abuse dashboard..." />
         </div>
       </main>
@@ -89,120 +96,99 @@ const AdminCustomerReturnAbusePage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-customer-return-abuse-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-empty-panel">
           <EmptyState
             title="Customer abuse dashboard unavailable"
             message="Customer return abuse dashboard could not be loaded."
-            iconClassName="bi bi-person-exclamation text-primary"
+            iconClassName="bi bi-person-exclamation"
           />
-        </section>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-customer-return-abuse-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12P.1
-            </span>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Customer Return Abuse Detection
-              </h1>
-
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1"
-                disabled={isLoading}
-                onClick={() => void loadDashboard()}
-              >
-                <i className="bi bi-arrow-clockwise me-2" />
-                Refresh
-              </button>
-            </div>
-
-            <p className="text-muted mb-0">
-              Detect suspicious return patterns using return frequency, refund
-              value, repeated reasons, QC failures, failed pickup attempts, and
-              rejected proof records.
-            </p>
-          </div>
+    <main className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Customer Return Abuse Detection
+          </h1>
+          <p className="myn-admin-page-sub">
+            Detect suspicious return patterns using return frequency, refund
+            value, repeated reasons, QC failures, failed pickup attempts, and
+            rejected proof records.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <CustomerReturnAbuseSummaryCards summary={dashboardData.summary} />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isLoading}
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </div>
 
-        <CustomerReturnAbuseRiskCharts
-          summary={dashboardData.summary}
-          reasonMetrics={dashboardData.reasonMetrics}
-        />
+      <CustomerReturnAbuseSummaryCards summary={dashboardData.summary} />
 
-        <div className="bg-white border rounded-4 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-7">
-              <label
-                htmlFor="abuse-search-input"
-                className="form-label fw-semibold"
-              >
+      <CustomerReturnAbuseRiskCharts
+        summary={dashboardData.summary}
+        reasonMetrics={dashboardData.reasonMetrics}
+      />
+
+      <div className="myn-admin-panel" style={{ marginBottom: 16 }}>
+        <div style={{ padding: 16 }}>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-7" style={{ gridColumn: "span 7" }}>
+              <label htmlFor="abuse-search-input" className="myn-admin-label">
                 Search
               </label>
+              <div className="myn-admin-search">
+                <i className="bi bi-search" />
+                <input
+                  id="abuse-search-input"
+                  type="search"
+                  className="myn-admin-input"
+                  value={searchText}
+                  placeholder="Search customer name, email, phone, reason, risk..."
+                  onChange={(event) => setSearchText(event.target.value)}
+                />
+              </div>
+            </div>
 
-              <input
-                id="abuse-search-input"
-                type="search"
-                className="form-control"
-                value={searchText}
-                placeholder="Search customer name, email, phone, reason, risk..."
-                onChange={(event) => setSearchText(event.target.value)}
+            <div className="myn-admin-col-3">
+              <label className="myn-admin-label">Risk Level</label>
+              <ResponsiveDropdown
+                value={riskFilter}
+                options={riskFilterOptions}
+                onChange={(value) => setRiskFilter(value as RiskFilter)}
               />
             </div>
 
-            <div className="col-md-6 col-lg-3">
-              <label
-                htmlFor="abuse-risk-filter"
-                className="form-label fw-semibold"
-              >
-                Risk Level
-              </label>
-
-              <select
-                id="abuse-risk-filter"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2 d-flex justify-content-lg-end">
+            <div
+              className="myn-admin-col-2"
+              style={{ display: "flex", alignItems: "flex-end" }}
+            >
               <button
                 type="button"
-                className="btn btn-outline-secondary w-100"
+                className="myn-admin-btn myn-admin-btn-outline"
+                style={{ width: "100%", justifyContent: "center" }}
                 disabled={!searchText && riskFilter === "ALL"}
                 onClick={handleClearFilters}
               >
-                <i className="bi bi-x-circle me-2" />
+                <i className="bi bi-x-circle" />
                 Clear
               </button>
             </div>
           </div>
         </div>
+      </div>
 
-        <CustomerReturnAbuseTable rows={filteredRows} />
-      </section>
+      <CustomerReturnAbuseTable rows={filteredRows} />
     </main>
   );
 };

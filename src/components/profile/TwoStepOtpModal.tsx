@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useToast } from "../../context/useToast";
+import { useCustomToast } from "../../context/useCustomToast";
 
 export type OtpTargetField = "mobile" | "email";
 
@@ -47,7 +47,7 @@ const TwoStepOtpModal = ({
   onClose,
   onVerified,
 }: TwoStepOtpModalProps) => {
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const isEmailFlow = targetField === "email";
 
   // Mobile 2-step channels

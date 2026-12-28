@@ -5,8 +5,8 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { deliverySlaService } from "../../services/deliverySlaService";
 import type {
   CreateDeliverySlaRuleInput,
@@ -16,6 +16,7 @@ import type { ProductCategory } from "../../types/product";
 import AdminTableActions from "../../components/admin/AdminTableActions";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
+import "../../styles/adminPortal.css";
 
 interface SlaFormValues {
   category: ProductCategory | "";
@@ -36,6 +37,14 @@ const productCategories: ProductCategory[] = [
   "Kids",
   "Home",
   "Beauty",
+];
+
+const categoryOptions = [
+  { value: "", label: "Select Category" },
+  ...productCategories.map((category) => ({
+    value: category,
+    label: category,
+  })),
 ];
 
 const initialFormValues: SlaFormValues = {
@@ -108,17 +117,22 @@ const AdminDeliverySlaRulesPage = () => {
     resetDependencies: [searchText],
   });
 
-  const handleChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ): void => {
-    const { name, value, type } = event.target;
-
-    const nextValue =
-      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
+  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { name, value, type, checked } = event.target;
 
     setFormValues((previousValues) => ({
       ...previousValues,
-      [name]: nextValue,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setErrorMessage("");
+    setSuccessMessage("");
+  };
+
+  const handleCategoryChange = (value: string): void => {
+    setFormValues((previousValues) => ({
+      ...previousValues,
+      category: value as ProductCategory | "",
     }));
 
     setErrorMessage("");
@@ -310,72 +324,62 @@ const AdminDeliverySlaRulesPage = () => {
   }
 
   return (
-    <div className="admin-delivery-sla-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
         <div>
-          <h1 className="fw-bold mb-1">Delivery SLA Rules</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-admin-page-title">Delivery SLA Rules</h1>
+          <p className="myn-admin-page-sub">
             Configure category-based delivery speed and handling rules.
           </p>
         </div>
 
-        <Button
-          variant="outline-primary"
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
           onClick={() => void loadRules()}
           disabled={isSaving || Boolean(updatingId)}
         >
-          <i className="bi bi-arrow-repeat me-2" />
+          <i className="bi bi-arrow-repeat" />
           Refresh
-        </Button>
+        </button>
       </div>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-admin-notice is-error" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-notice is-success" role="alert">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card mb-4">
-        <h5 className="fw-bold mb-3">
+      <div className="myn-admin-panel">
+        <h2 className="myn-admin-panel-title">
           {editingRule ? "Edit SLA Rule" : "Create SLA Rule"}
-        </h5>
+        </h2>
 
         <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-4">
-              <label className="form-label fw-semibold" htmlFor="slaCategory">
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-4">
+              <label className="myn-admin-label" htmlFor="slaCategory">
                 Product Category
               </label>
 
-              <select
+              <ResponsiveDropdown
                 id="slaCategory"
-                name="category"
-                className="form-select"
                 value={formValues.category}
-                onChange={handleChange}
+                options={categoryOptions}
+                onChange={handleCategoryChange}
+                placeholder="Select Category"
                 disabled={isSaving}
-              >
-                <option value="">Select Category</option>
-
-                {productCategories.map((category) => (
-                  <option value={category} key={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
-            <div className="col-md-2">
-              <label
-                className="form-label fw-semibold"
-                htmlFor="slaHandlingDays"
-              >
+            <div className="myn-admin-col-2">
+              <label className="myn-admin-label" htmlFor="slaHandlingDays">
                 Handling Days
               </label>
 
@@ -384,18 +388,15 @@ const AdminDeliverySlaRulesPage = () => {
                 name="handlingDays"
                 type="number"
                 min={0}
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.handlingDays}
                 onChange={handleChange}
                 disabled={isSaving}
               />
             </div>
 
-            <div className="col-md-2">
-              <label
-                className="form-label fw-semibold"
-                htmlFor="slaAdditionalDays"
-              >
+            <div className="myn-admin-col-2">
+              <label className="myn-admin-label" htmlFor="slaAdditionalDays">
                 Extra Days
               </label>
 
@@ -404,15 +405,15 @@ const AdminDeliverySlaRulesPage = () => {
                 name="additionalDays"
                 type="number"
                 min={0}
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.additionalDays}
                 onChange={handleChange}
                 disabled={isSaving}
               />
             </div>
 
-            <div className="col-md-2">
-              <label className="form-label fw-semibold" htmlFor="slaPriority">
+            <div className="myn-admin-col-2">
+              <label className="myn-admin-label" htmlFor="slaPriority">
                 Priority
               </label>
 
@@ -421,68 +422,69 @@ const AdminDeliverySlaRulesPage = () => {
                 name="priority"
                 type="number"
                 min={1}
-                className="form-control"
+                className="myn-admin-input"
                 value={formValues.priority}
                 onChange={handleChange}
                 disabled={isSaving}
               />
             </div>
 
-            <div className="col-md-2 d-flex align-items-end">
-              <div className="form-check">
+            <div className="myn-admin-col-2 myn-admin-check-row">
+              <label htmlFor="slaRuleActive" className="myn-admin-check">
                 <input
                   id="slaRuleActive"
                   name="active"
                   type="checkbox"
-                  className="form-check-input"
                   checked={formValues.active}
                   onChange={handleChange}
                   disabled={isSaving}
                 />
-
-                <label
-                  htmlFor="slaRuleActive"
-                  className="form-check-label fw-semibold"
-                >
-                  Active
-                </label>
-              </div>
+                Active
+              </label>
             </div>
 
-            <div className="col-12 d-flex justify-content-end gap-2">
-              <Button type="submit" variant="primary" isLoading={isSaving}>
-                {editingRule ? "Update Rule" : "Create Rule"}
-              </Button>
-
+            <div className="myn-admin-col-12 myn-admin-form-actions">
               {editingRule ? (
-                <Button
+                <button
                   type="button"
-                  variant="outline-secondary"
+                  className="myn-admin-btn myn-admin-btn-secondary"
                   onClick={resetForm}
                   disabled={isSaving}
                 >
                   Cancel
-                </Button>
+                </button>
               ) : null}
+
+              <button
+                type="submit"
+                className="myn-admin-btn myn-admin-btn-primary"
+                disabled={isSaving}
+              >
+                {isSaving
+                  ? "Saving..."
+                  : editingRule
+                    ? "Update Rule"
+                    : "Create Rule"}
+              </button>
             </div>
           </div>
         </form>
       </div>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">SLA Rules</h5>
+      <div className="myn-admin-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">SLA Rules</h2>
 
           <input
-            className="form-control admin-search-input"
+            className="myn-admin-input myn-admin-search"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
             placeholder="Search category..."
           />
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-admin-table-wrap">
+          <table className="myn-admin-table">
             <thead>
               <tr>
                 <th>Category</th>
@@ -512,8 +514,8 @@ const AdminDeliverySlaRulesPage = () => {
 
                   <td>
                     <span
-                      className={`badge ${
-                        rule.active ? "bg-success" : "bg-secondary"
+                      className={`myn-admin-pill ${
+                        rule.active ? "is-success" : "is-muted"
                       }`}
                     >
                       {rule.active ? "Active" : "Inactive"}
@@ -535,7 +537,7 @@ const AdminDeliverySlaRulesPage = () => {
 
               {filteredRules.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center text-muted py-4">
+                  <td colSpan={7} className="myn-admin-empty-cell">
                     No SLA rules found.
                   </td>
                 </tr>
@@ -543,6 +545,7 @@ const AdminDeliverySlaRulesPage = () => {
             </tbody>
           </table>
         </div>
+
         <AdminTablePagination
           totalItems={filteredRules.length}
           currentPage={currentPage}

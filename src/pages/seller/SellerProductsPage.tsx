@@ -1,27 +1,28 @@
 import {
-    useCallback,
+  useCallback,
   useEffect,
   useMemo,
   useState,
   type ChangeEvent,
-  type FormEvent
+  type FormEvent,
 } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
 import { useAuth } from "../../context/useAuth";
 import {
   sellerService,
-  type SellerProductPayload
+  type SellerProductPayload,
 } from "../../services/sellerService";
 import type { Product, ProductCategory } from "../../types/product";
 import { formatCurrency } from "../../utils/currencyFormatter";
+import "../../styles/sellerPortal.css";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 
 const categories: ProductCategory[] = [
   "Electronics",
   "Clothing",
   "Books",
   "Footwear",
-  "Accessories"
+  "Accessories",
 ];
 
 interface ProductFormValues {
@@ -47,7 +48,7 @@ const initialFormValues: ProductFormValues = {
   image: "",
   stock: "",
   discount: "",
-  specifications: "{\n  \"Feature\": \"Value\"\n}"
+  specifications: '{\n  "Feature": "Value"\n}',
 };
 
 const SellerProductsPage = () => {
@@ -64,26 +65,28 @@ const SellerProductsPage = () => {
   const [successMessage, setSuccessMessage] = useState<string>("");
 
   const loadProducts = useCallback(async (): Promise<void> => {
-  if (!currentUser) {
-    return;
-  }
+    if (!currentUser) {
+      return;
+    }
 
-  try {
-    setIsLoading(true);
-    setErrorMessage("");
+    try {
+      setIsLoading(true);
+      setErrorMessage("");
 
-    const productList = await sellerService.getSellerProducts(currentUser.id);
-    setProducts(productList);
-  } catch {
-    setErrorMessage("Unable to load seller products. Please make sure JSON Server is running.");
-  } finally {
-    setIsLoading(false);
-  }
-}, [currentUser]); // Now loadProducts only changes if currentUser changes
+      const productList = await sellerService.getSellerProducts(currentUser.id);
+      setProducts(productList);
+    } catch {
+      setErrorMessage(
+        "Unable to load seller products. Please make sure JSON Server is running."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentUser]);
 
-useEffect(() => {
-  void loadProducts();
-}, [loadProducts]); // ESLint is happy because loadProducts is now stable
+  useEffect(() => {
+    void loadProducts();
+  }, [loadProducts]);
 
   const filteredProducts = useMemo(() => {
     const query = searchText.trim().toLowerCase();
@@ -110,7 +113,7 @@ useEffect(() => {
 
     setFormValues((previousValues) => ({
       ...previousValues,
-      [fieldName]: value
+      [fieldName]: value,
     }));
 
     setErrorMessage("");
@@ -133,7 +136,7 @@ useEffect(() => {
         image: formValues.image.trim(),
         stock: Number(formValues.stock),
         discount: Number(formValues.discount),
-        specifications
+        specifications,
       };
     } catch {
       setErrorMessage("Specifications must be valid JSON.");
@@ -142,7 +145,12 @@ useEffect(() => {
   };
 
   const validatePayload = (payload: SellerProductPayload): boolean => {
-    if (!payload.name || !payload.description || !payload.brand || !payload.image) {
+    if (
+      !payload.name ||
+      !payload.description ||
+      !payload.brand ||
+      !payload.image
+    ) {
       setErrorMessage("Name, description, brand, and image are required.");
       return false;
     }
@@ -152,7 +160,11 @@ useEffect(() => {
       return false;
     }
 
-    if (Number.isNaN(payload.rating) || payload.rating < 0 || payload.rating > 5) {
+    if (
+      Number.isNaN(payload.rating) ||
+      payload.rating < 0 ||
+      payload.rating > 5
+    ) {
       setErrorMessage("Rating must be between 0 and 5.");
       return false;
     }
@@ -214,7 +226,7 @@ useEffect(() => {
 
         setProducts((previousProducts) => [
           createdProduct,
-          ...previousProducts
+          ...previousProducts,
         ]);
 
         setSuccessMessage("Product added successfully.");
@@ -247,12 +259,12 @@ useEffect(() => {
       image: product.image,
       stock: String(product.stock),
       discount: String(product.discount),
-      specifications: JSON.stringify(product.specifications, null, 2)
+      specifications: JSON.stringify(product.specifications, null, 2),
     });
 
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
   };
 
@@ -299,142 +311,177 @@ useEffect(() => {
   }
 
   return (
-    <div>
-      <div className="mb-4">
-        <h1 className="fw-bold mb-1">My Products</h1>
-        <p className="text-muted mb-0">
-          Add, update, delete, and manage products owned by your seller account.
-        </p>
-      </div>
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
+        <div>
+          <h1 className="myn-seller-title">My Products</h1>
+          <p className="myn-seller-subtitle">
+            Add, update, delete, and manage products owned by your seller
+            account.
+          </p>
+        </div>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-seller-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="seller-panel-card mb-4">
-        <h5 className="fw-bold mb-3">
+      <section className="myn-seller-panel">
+        <h2 className="myn-seller-panel-title">
           {editingProductId ? "Edit Product" : "Add Product"}
-        </h5>
+        </h2>
 
-        <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <label className="form-label fw-semibold">Product Name</label>
+        <form onSubmit={(event) => void handleSubmit(event)}>
+          <div className="myn-seller-form-grid">
+            <div className="myn-seller-col-2">
+              <label className="myn-seller-label" htmlFor="sp-name">
+                Product Name
+              </label>
               <input
+                id="sp-name"
                 name="name"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.name}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Category</label>
-              <select
-                name="category"
-                className="form-select"
+            <div>
+              <label className="myn-seller-label" htmlFor="sp-category">
+                Category
+              </label>
+              <ResponsiveDropdown
+                id="sp-category"
+                label="Category"
                 value={formValues.category}
-                onChange={handleChange}
-              >
-                {categories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+                options={categories.map((category) => ({
+                  value: category,
+                  label: category,
+                }))}
+                onChange={(category) => {
+                  setFormValues((previousValues) => ({
+                    ...previousValues,
+                    category,
+                  }));
+                  setErrorMessage("");
+                  setSuccessMessage("");
+                }}
+              />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Brand</label>
+            <div>
+              <label className="myn-seller-label" htmlFor="sp-brand">
+                Brand
+              </label>
               <input
+                id="sp-brand"
                 name="brand"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.brand}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Price</label>
+            <div>
+              <label className="myn-seller-label" htmlFor="sp-price">
+                Price
+              </label>
               <input
+                id="sp-price"
                 name="price"
                 type="number"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.price}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Rating</label>
+            <div>
+              <label className="myn-seller-label" htmlFor="sp-rating">
+                Rating
+              </label>
               <input
+                id="sp-rating"
                 name="rating"
                 type="number"
                 step="0.1"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.rating}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Stock</label>
+            <div>
+              <label className="myn-seller-label" htmlFor="sp-stock">
+                Stock
+              </label>
               <input
+                id="sp-stock"
                 name="stock"
                 type="number"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.stock}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Discount %</label>
+            <div>
+              <label className="myn-seller-label" htmlFor="sp-discount">
+                Discount %
+              </label>
               <input
+                id="sp-discount"
                 name="discount"
                 type="number"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.discount}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">Image URL</label>
+            <div className="myn-seller-col-4">
+              <label className="myn-seller-label" htmlFor="sp-image">
+                Image URL
+              </label>
               <input
+                id="sp-image"
                 name="image"
-                className="form-control"
+                className="myn-seller-input"
                 value={formValues.image}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">Description</label>
+            <div className="myn-seller-col-4">
+              <label className="myn-seller-label" htmlFor="sp-desc">
+                Description
+              </label>
               <textarea
+                id="sp-desc"
                 name="description"
-                className="form-control"
+                className="myn-seller-textarea"
                 rows={3}
                 value={formValues.description}
                 onChange={handleChange}
               />
             </div>
 
-            <div className="col-12">
-              <label className="form-label fw-semibold">
+            <div className="myn-seller-col-4">
+              <label className="myn-seller-label" htmlFor="sp-specs">
                 Specifications JSON
               </label>
               <textarea
+                id="sp-specs"
                 name="specifications"
-                className="form-control seller-code-textarea"
+                className="myn-seller-textarea myn-seller-code"
                 rows={5}
                 value={formValues.specifications}
                 onChange={handleChange}
@@ -442,38 +489,48 @@ useEffect(() => {
             </div>
           </div>
 
-          <div className="d-flex gap-2 mt-4">
-            <Button type="submit" variant="primary" isLoading={isSaving}>
-              {editingProductId ? "Update Product" : "Add Product"}
-            </Button>
+          <div className="myn-seller-form-actions">
+            <button
+              type="submit"
+              className="myn-seller-btn-primary"
+              disabled={isSaving}
+            >
+              {isSaving
+                ? "Saving..."
+                : editingProductId
+                  ? "Update Product"
+                  : "Add Product"}
+            </button>
 
             {editingProductId ? (
-              <Button
+              <button
                 type="button"
-                variant="outline-secondary"
+                className="myn-seller-btn-outline"
                 onClick={handleCancelEdit}
               >
                 Cancel
-              </Button>
+              </button>
             ) : null}
           </div>
         </form>
-      </div>
+      </section>
 
-      <div className="seller-panel-card">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">My Products</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-seller-toolbar">
+          <h2 className="myn-seller-toolbar-title">
+            Catalog ({filteredProducts.length})
+          </h2>
 
           <input
-            className="form-control seller-search-input"
+            className="myn-seller-input myn-seller-search"
             placeholder="Search my products..."
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
           />
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Product</th>
@@ -489,15 +546,15 @@ useEffect(() => {
               {filteredProducts.map((product) => (
                 <tr key={product.id}>
                   <td>
-                    <div className="d-flex align-items-center gap-3">
+                    <div className="myn-seller-product-cell">
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="seller-product-thumb"
+                        className="myn-seller-thumb"
                       />
                       <div>
-                        <h6 className="fw-semibold mb-1">{product.name}</h6>
-                        <p className="small text-muted mb-0">
+                        <p className="myn-seller-cell-title">{product.name}</p>
+                        <p className="myn-seller-cell-meta">
                           Rating: {product.rating}
                         </p>
                       </div>
@@ -506,15 +563,17 @@ useEffect(() => {
 
                   <td>{product.category}</td>
                   <td>{product.brand}</td>
-                  <td>{formatCurrency(product.price)}</td>
+                  <td>
+                    <strong>{formatCurrency(product.price)}</strong>
+                  </td>
                   <td>
                     <span
-                      className={`badge ${
+                      className={`myn-seller-pill ${
                         product.stock <= 0
-                          ? "bg-danger"
+                          ? "is-danger"
                           : product.stock < 10
-                            ? "bg-warning text-dark"
-                            : "bg-success"
+                            ? "is-warning"
+                            : "is-success"
                       }`}
                     >
                       {product.stock}
@@ -522,22 +581,22 @@ useEffect(() => {
                   </td>
 
                   <td>
-                    <div className="d-flex gap-2">
-                      <Button
-                        variant="outline-primary"
-                        className="btn-sm"
+                    <div className="myn-seller-row-actions">
+                      <button
+                        type="button"
+                        className="myn-seller-btn-outline myn-seller-btn-sm"
                         onClick={() => handleEdit(product)}
                       >
                         Edit
-                      </Button>
+                      </button>
 
-                      <Button
-                        variant="outline-danger"
-                        className="btn-sm"
+                      <button
+                        type="button"
+                        className="myn-seller-btn-danger-outline"
                         onClick={() => void handleDelete(product.id)}
                       >
                         Delete
-                      </Button>
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -545,15 +604,17 @@ useEffect(() => {
 
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No seller products found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">
+                      No seller products found.
+                    </p>
                   </td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

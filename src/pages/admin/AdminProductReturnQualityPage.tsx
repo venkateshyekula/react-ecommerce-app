@@ -4,15 +4,24 @@ import ProductReturnQualitySummaryCards from "../../components/admin/ProductRetu
 import ProductReturnQualityTable from "../../components/admin/ProductReturnQualityTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { productReturnQualityService } from "../../services/productReturnQualityService";
 import type {
   ProductQualityRiskLevel,
   ProductReturnQualityDashboardData,
-  ProductReturnQualityRow
+  ProductReturnQualityRow,
 } from "../../types/productReturnQuality";
 
 type RiskFilter = "ALL" | ProductQualityRiskLevel;
+
+const riskFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "CRITICAL", label: "Critical" },
+];
 
 const AdminProductReturnQualityPage = () => {
   const { showToast } = useToast();
@@ -26,9 +35,7 @@ const AdminProductReturnQualityPage = () => {
   const loadDashboard = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
-
       const data = await productReturnQualityService.getDashboardData();
-
       setDashboardData(data);
     } catch {
       showToast(
@@ -66,7 +73,7 @@ const AdminProductReturnQualityPage = () => {
         row.topReturnReason,
         row.riskLevel,
         ...row.repeatedReasons,
-        ...row.qualitySignals
+        ...row.qualitySignals,
       ];
 
       return fieldsToSearch.some((field) =>
@@ -82,8 +89,8 @@ const AdminProductReturnQualityPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-product-return-quality-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-panel" style={{ padding: "48px 16px" }}>
           <Loader message="Loading product return quality dashboard..." />
         </div>
       </main>
@@ -92,119 +99,98 @@ const AdminProductReturnQualityPage = () => {
 
   if (!dashboardData) {
     return (
-      <main className="admin-product-return-quality-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
+      <main className="myn-admin-page">
+        <div className="myn-admin-empty-panel">
           <EmptyState
             title="Product return quality unavailable"
             message="Product return quality intelligence dashboard could not be loaded."
-            iconClassName="bi bi-box-seam text-primary"
+            iconClassName="bi bi-box-seam"
           />
-        </section>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="admin-product-return-quality-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div>
-            <span className="badge rounded-pill text-bg-primary mb-2">
-              Phase 12P.2
-            </span>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h1 className="fw-bold mb-1">
-                Product Return Quality Intelligence
-              </h1>
-
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm mb-1"
-                disabled={isLoading}
-                onClick={() => void loadDashboard()}
-              >
-                <i className="bi bi-arrow-clockwise me-2" />
-                Refresh
-              </button>
-            </div>
-
-            <p className="text-muted mb-0">
-              Detect high-return products, repeated quality complaints, QC
-              failures, damaged inventory impact, and product-level risk.
-            </p>
-          </div>
+    <main className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">
+            Product Return Quality Intelligence
+          </h1>
+          <p className="myn-admin-page-sub">
+            Detect high-return products, repeated quality complaints, QC
+            failures, damaged inventory impact, and product-level risk.
+          </p>
         </div>
-      </section>
 
-      <section className="container-fluid py-4">
-        <ProductReturnQualitySummaryCards summary={dashboardData.summary} />
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          disabled={isLoading}
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" />
+          Refresh
+        </button>
+      </div>
 
-        <ProductReturnQualityCharts
-          summary={dashboardData.summary}
-          reasonMetrics={dashboardData.reasonMetrics}
-        />
+      <ProductReturnQualitySummaryCards summary={dashboardData.summary} />
 
-        <div className="bg-white border rounded-3 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-7">
-              <label
-                htmlFor="product-search-input"
-                className="form-label fw-semibold"
-              >
+      <ProductReturnQualityCharts
+        summary={dashboardData.summary}
+        reasonMetrics={dashboardData.reasonMetrics}
+      />
+
+      <div className="myn-admin-panel" style={{ marginBottom: 16 }}>
+        <div style={{ padding: 16 }}>
+          <div className="myn-admin-form-grid">
+            <div className="myn-admin-col-7" style={{ gridColumn: "span 7" }}>
+              <label htmlFor="product-search-input" className="myn-admin-label">
                 Search
               </label>
+              <div className="myn-admin-search">
+                <i className="bi bi-search" />
+                <input
+                  id="product-search-input"
+                  type="search"
+                  className="myn-admin-input"
+                  value={searchText}
+                  placeholder="Search product, brand, category, seller, reason, signal, risk..."
+                  onChange={(event) => setSearchText(event.target.value)}
+                />
+              </div>
+            </div>
 
-              <input
-                id="product-search-input"
-                type="search"
-                className="form-control"
-                value={searchText}
-                placeholder="Search product, brand, category, seller, reason, signal, risk..."
-                onChange={(event) => setSearchText(event.target.value)}
+            <div className="myn-admin-col-3">
+              <label className="myn-admin-label">Risk Level</label>
+              <ResponsiveDropdown
+                value={riskFilter}
+                options={riskFilterOptions}
+                onChange={(value) => setRiskFilter(value as RiskFilter)}
               />
             </div>
 
-            <div className="col-md-6 col-lg-3">
-              <label
-                htmlFor="product-risk-filter"
-                className="form-label fw-semibold"
-              >
-                Risk Level
-              </label>
-
-              <select
-                id="product-risk-filter"
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-2 d-flex justify-content-lg-end">
+            <div
+              className="myn-admin-col-2"
+              style={{ display: "flex", alignItems: "flex-end" }}
+            >
               <button
                 type="button"
-                className="btn btn-outline-secondary w-100"
+                className="myn-admin-btn myn-admin-btn-outline"
+                style={{ width: "100%", justifyContent: "center" }}
                 disabled={!searchText && riskFilter === "ALL"}
                 onClick={handleClearFilters}
               >
-                <i className="bi bi-x-circle me-2" />
+                <i className="bi bi-x-circle" />
                 Clear
               </button>
             </div>
           </div>
         </div>
+      </div>
 
-        <ProductReturnQualityTable rows={filteredRows} />
-      </section>
+      <ProductReturnQualityTable rows={filteredRows} />
     </main>
   );
 };

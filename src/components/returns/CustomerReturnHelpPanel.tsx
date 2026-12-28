@@ -32,7 +32,7 @@ const getStringValue = (
 const buildSupportQuery = ({
   orderId,
   returnId,
-  issueType
+  issueType,
 }: {
   orderId: string;
   returnId: string;
@@ -66,35 +66,38 @@ const buildSupportQuery = ({
   return params.toString();
 };
 
-const CustomerReturnHelpPanel = ({ request }: CustomerReturnHelpPanelProps) => {
+const CustomerReturnHelpPanel = ({
+  request,
+  onContactSupport,
+  onRaiseIssue,
+}: CustomerReturnHelpPanelProps) => {
   const returnId = getStringValue(request, ["returnRequestId", "requestId", "id"]);
   const orderId = getStringValue(request, ["orderId", "orderNumber"]);
   const returnStatus = getStringValue(request, [
     "status",
     "returnStatus",
-    "requestStatus"
+    "requestStatus",
   ]);
   const rawRefundAmount = getStringValue(request, [
     "refundAmount",
     "settlementAmount",
-    "amount"
+    "amount",
   ]);
 
-  // Format refund amount nicely if it's numeric
   const refundAmount =
-    !isNaN(Number(rawRefundAmount)) && rawRefundAmount !== "Not available"
+    !Number.isNaN(Number(rawRefundAmount)) && rawRefundAmount !== "Not available"
       ? `₹${Number(rawRefundAmount).toLocaleString("en-IN")}`
       : rawRefundAmount;
 
   const contactSupportQuery = buildSupportQuery({
     orderId,
-    returnId
+    returnId,
   });
 
   const raiseIssueQuery = buildSupportQuery({
     orderId,
     returnId,
-    issueType: "RAISE_RETURN_ISSUE"
+    issueType: "RAISE_RETURN_ISSUE",
   });
 
   const myTicketsQuery = new URLSearchParams();
@@ -122,16 +125,16 @@ const CustomerReturnHelpPanel = ({ request }: CustomerReturnHelpPanelProps) => {
       `Order ID      : ${orderId}`,
       `Status        : ${returnStatus}`,
       `Refund Amount : ${refundAmount}`,
-      `Generated At  : ${new Date().toLocaleString()}`,
+      `Generated At  : ${new Date().toLocaleString("en-IN")}`,
       "",
       "----------------------------------------",
       "Need help? Contact our support team with",
       "your Return ID for faster resolution.",
-      "----------------------------------------"
+      "----------------------------------------",
     ];
 
     const blob = new Blob([summaryLines.join("\n")], {
-      type: "text/plain;charset=utf-8"
+      type: "text/plain;charset=utf-8",
     });
 
     const url = URL.createObjectURL(blob);
@@ -148,53 +151,56 @@ const CustomerReturnHelpPanel = ({ request }: CustomerReturnHelpPanelProps) => {
   };
 
   return (
-    <div className="card border-0 shadow-sm">
-      <div className="card-body p-4">
-        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-          <div>
-            <h5 className="fw-bold mb-1">Need help with this return?</h5>
-            <p className="text-muted small mb-0">
-              You can contact support, raise an issue, view related tickets, or
-              download your return summary.
-            </p>
-          </div>
+    <div className="mr-row-card">
+      <div
+        className="mr-row-card__icon mr-row-card__icon--help"
+        aria-hidden="true"
+      >
+        <i className="bi bi-headset" />
+      </div>
 
-          <div className="d-flex flex-wrap gap-3">
-            <Link
-              to={`/contact-support?${contactSupportQuery}`}
-              className="btn btn-outline-primary btn-sm d-inline-flex align-items-center"
-              target="_blank"
-            >
-              <i className="bi bi-headset me-2" />
-              <span>Contact support</span>
-            </Link>
+      <div className="mr-row-card__content">
+        <h5 className="mr-row-card__title">Need help?</h5>
+        <p className="mr-row-card__desc">
+          If you have any questions about your return or refund, we&apos;re here to
+          help.
+        </p>
 
-            <Link
-              to={`/contact-support?${raiseIssueQuery}`}
-              className="btn btn-outline-warning btn-sm d-inline-flex align-items-center customer-raise-issue-btn"
-              target="_blank"
-            >
-              <i className="bi bi-exclamation-circle me-2" />
-              <span>Raise issue</span>
-            </Link>
+        <div className="mr-help-actions">
+          <Link
+            to={`/contact-support?${contactSupportQuery}`}
+            className="mr-btn mr-btn--primary"
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => onContactSupport?.()}
+          >
+            Contact Support
+          </Link>
 
-            <Link
-              to={`/support-tickets?${myTicketsQuery.toString()}`}
-              className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center"
-            >
-              <i className="bi bi-ticket-detailed me-2" />
-              <span>View tickets</span>
-            </Link>
+          <Link
+            to={`/contact-support?${raiseIssueQuery}`}
+            className="mr-btn mr-btn--outline-primary"
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => onRaiseIssue?.()}
+          >
+            Raise Issue
+          </Link>
 
-            <button
-              type="button"
-              className="btn btn-primary btn-sm d-inline-flex align-items-center"
-              onClick={handleDownloadSummary}
-            >
-              <i className="bi bi-download me-2" />
-              <span>Download summary</span>
-            </button>
-          </div>
+          <Link
+            to={`/support-tickets?${myTicketsQuery.toString()}`}
+            className="mr-help-textLink"
+          >
+            View Tickets
+          </Link>
+
+          <button
+            type="button"
+            className="mr-help-textLink"
+            onClick={handleDownloadSummary}
+          >
+            Download Summary
+          </button>
         </div>
       </div>
     </div>

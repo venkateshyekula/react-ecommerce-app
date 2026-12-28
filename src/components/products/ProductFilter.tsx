@@ -146,6 +146,56 @@ const discountOptions: Array<{
   { label: "90% and above", value: "ABOVE_90" },
 ];
 
+const PRODUCT_SUBCATEGORY_KEYWORDS: Array<{
+  pattern: RegExp;
+  label: string;
+}> = [
+  { pattern: /\bt-?shirts?\b|\btees?\b/i, label: "T-Shirts" },
+  { pattern: /\bshirts?\b/i, label: "Shirts" },
+  { pattern: /\bjeans\b|\bdenim\b/i, label: "Jeans" },
+  { pattern: /\bhoodies?\b/i, label: "Hoodies" },
+  { pattern: /\bsweatshirts?\b/i, label: "Sweatshirts" },
+  { pattern: /\bsweaters?\b|\bpullovers?\b/i, label: "Sweaters" },
+  { pattern: /\bjackets?\b/i, label: "Jackets" },
+  { pattern: /\bblazers?\b/i, label: "Blazers" },
+  { pattern: /\bkurta sets?\b/i, label: "Kurta Sets" },
+  { pattern: /\bkurtas?\b|\bkurtis?\b/i, label: "Kurtas" },
+  { pattern: /\bsarees?\b/i, label: "Sarees" },
+  { pattern: /\bdresses?\b/i, label: "Dresses" },
+  { pattern: /\bjumpsuits?\b/i, label: "Jumpsuits" },
+  { pattern: /\bjoggers?\b|\btrack pants?\b/i, label: "Track Pants" },
+  { pattern: /\btrousers?\b|\bpants?\b|\bchinos?\b/i, label: "Trousers" },
+  { pattern: /\bshorts?\b/i, label: "Shorts" },
+  { pattern: /\btops?\b/i, label: "Tops" },
+  { pattern: /\bskirts?\b/i, label: "Skirts" },
+  { pattern: /\bpalazzos?\b/i, label: "Palazzos" },
+  { pattern: /\brunning shoes?\b|\bsports shoes?\b/i, label: "Sports Shoes" },
+  { pattern: /\bsneakers?\b|\bhigh-tops?\b/i, label: "Sneakers" },
+  { pattern: /\bloafers?\b|\bformal shoes?\b/i, label: "Formal Shoes" },
+  { pattern: /\bheels?\b/i, label: "Heels" },
+  { pattern: /\bboots?\b/i, label: "Boots" },
+  { pattern: /\bsandals?\b|\bclogs?\b/i, label: "Sandals" },
+  { pattern: /\bslides?\b|\bflip flops?\b/i, label: "Flip Flops" },
+  { pattern: /\bjuttis?\b/i, label: "Ethnic Footwear" },
+  { pattern: /\bwallets?\b/i, label: "Wallets" },
+  { pattern: /\bbackpacks?\b/i, label: "Backpacks" },
+  { pattern: /\bhandbags?\b|\btote\b/i, label: "Handbags" },
+  { pattern: /\bclutches?\b/i, label: "Clutches" },
+  { pattern: /\bwatches?\b|\bsmartwatch/i, label: "Watches" },
+  { pattern: /\bsunglasses?\b/i, label: "Sunglasses" },
+  { pattern: /\bbelts?\b/i, label: "Belts" },
+  { pattern: /\bscarves?\b|\bscarf\b/i, label: "Scarves" },
+  { pattern: /\bsocks?\b/i, label: "Socks" },
+  { pattern: /\bnecklace\b|\bjewellery\b|\bearrings?\b/i, label: "Jewellery" },
+  { pattern: /\bheadphones?\b|\bearbuds?\b|\bairdopes?\b/i, label: "Headphones" },
+  { pattern: /\bspeakers?\b/i, label: "Speakers" },
+  { pattern: /\blaptops?\b/i, label: "Laptops" },
+  { pattern: /\btablets?\b|\btab\b/i, label: "Tablets" },
+  { pattern: /\bmouse\b|\bkeyboard\b/i, label: "Computer Accessories" },
+  { pattern: /\bphone\b|\bgalaxy\b|\biphone\b|\boneplus\b/i, label: "Smartphones" },
+  { pattern: /\bbooks?\b|\bnovel\b|\bguide\b/i, label: "Books" },
+];
+
 const SearchIcon = () => (
   <svg
     width="14"
@@ -201,8 +251,38 @@ const getProductColor = (product: Product): string =>
 const getProductSubcategory = (product: Product): string | undefined =>
   (product as Product & { subcategory?: string }).subcategory;
 
-const getCategoryLabel = (product: Product): string =>
-  getProductSubcategory(product) ?? product.category;
+const getCleanSubcategoryLabel = (
+  product: Product,
+  parentCategory?: string,
+): string => {
+  const raw = (getProductSubcategory(product) ?? "").trim();
+  const leaf = raw.includes(">") ? (raw.split(">").pop() ?? "").trim() : raw;
+  const cleaned = leaf
+    .replace(/\s+(under|above|below|over|from)\s*₹?\s*[\d,]+.*$/i, "")
+    .trim();
+
+  const normalizedParent = (parentCategory ?? product.category ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (
+    cleaned &&
+    cleaned.toLowerCase() !== normalizedParent &&
+    cleaned.toLowerCase() !== "unisex" &&
+    cleaned.toLowerCase() !== "clothing"
+  ) {
+    return cleaned;
+  }
+
+  const inferred = PRODUCT_SUBCATEGORY_KEYWORDS.find((entry) =>
+    entry.pattern.test(product.name),
+  );
+  if (inferred) {
+    return inferred.label;
+  }
+
+  return cleaned || product.category;
+};
 
 const getCountByPredicate = (
   products: Product[] | undefined,
@@ -220,9 +300,13 @@ const groupItemsByAlphabet = (
   return alphabetOptions
     .map((alphabet) => ({
       alphabet,
-      items: items.filter(
-        (item) => getAlphabetForLabel(item.label) === alphabet,
-      ),
+      items: items
+        .filter((item) => getAlphabetForLabel(item.label) === alphabet)
+        .sort(
+          (first, second) =>
+            second.count - first.count ||
+            first.label.localeCompare(second.label),
+        ),
     }))
     .filter((group) => group.items.length > 0);
 };
@@ -284,6 +368,32 @@ const ProductFilter = ({
     };
   }, [moreFilterType]);
 
+  const contextScopedProducts = useMemo<Product[]>(() => {
+    if (!products?.length) return [];
+
+    return products.filter((product) => {
+      if (
+        filters.category &&
+        product.category.toLowerCase() !== filters.category.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        filters.gender &&
+        getProductGender(product).toLowerCase() !== filters.gender.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        filters.brand &&
+        product.brand.toLowerCase() !== filters.brand.toLowerCase()
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [products, filters.category, filters.gender, filters.brand]);
+
   const derivedCategoryLabels = useMemo<FilterModalItem[]>(() => {
     if (!products?.length) {
       return categories.map((category) => ({
@@ -293,29 +403,56 @@ const ProductFilter = ({
       }));
     }
 
-    const categoryMap = new Map<string, number>();
-    products.forEach((product) => {
-      const label = getCategoryLabel(product);
-      categoryMap.set(label, (categoryMap.get(label) ?? 0) + 1);
+    const sourceProducts =
+      contextScopedProducts.length > 0 ? contextScopedProducts : products;
+    const categoryMap = new Map<string, { label: string; count: number }>();
+
+    sourceProducts.forEach((product) => {
+      const label = getCleanSubcategoryLabel(product, filters.category);
+      const key = label.toLowerCase();
+      const existing = categoryMap.get(key);
+
+      if (existing) {
+        existing.count += 1;
+        const existingCaps = (existing.label.match(/[A-Z]/g) ?? []).length;
+        const candidateCaps = (label.match(/[A-Z]/g) ?? []).length;
+        if (candidateCaps > existingCaps) {
+          existing.label = label;
+        }
+      } else {
+        categoryMap.set(key, { label, count: 1 });
+      }
     });
 
-    return Array.from(categoryMap.entries())
-      .map(([label, count]) => ({ label, value: label, count }))
-      .sort((first, second) => second.count - first.count);
-  }, [products, categories]);
+    return Array.from(categoryMap.values())
+      .map(({ label, count }) => ({ label, value: label, count }))
+      .sort(
+        (first, second) =>
+          second.count - first.count || first.label.localeCompare(second.label),
+      );
+  }, [products, contextScopedProducts, categories, filters.category]);
 
   const brandItems = useMemo<FilterModalItem[]>(() => {
+    const sourceProducts =
+      filters.category || filters.gender ? contextScopedProducts : products;
+
     return brands
       .map((brand) => ({
         label: brand,
         value: brand,
         count: getCountByPredicate(
-          products,
+          sourceProducts,
           (product) => product.brand === brand,
         ),
       }))
-      .sort((first, second) => second.count - first.count);
-  }, [brands, products]);
+      .filter((item) =>
+        filters.category || filters.gender ? item.count > 0 : true,
+      )
+      .sort(
+        (first, second) =>
+          second.count - first.count || first.label.localeCompare(second.label),
+      );
+  }, [brands, products, contextScopedProducts, filters.category, filters.gender]);
 
   const filteredCategoryLabels = useMemo(() => {
     const query = categorySearch.trim().toLowerCase();
@@ -347,24 +484,31 @@ const ProductFilter = ({
     0,
   );
 
+  const moreFilterSourceItems = useMemo<FilterModalItem[]>(() => {
+    return moreFilterType === "categories" ? derivedCategoryLabels : brandItems;
+  }, [moreFilterType, derivedCategoryLabels, brandItems]);
+
+  const availableAlphabets = useMemo<Set<string>>(() => {
+    const query = moreFilterSearch.trim().toLowerCase();
+    const letters = new Set<string>();
+    moreFilterSourceItems.forEach((item) => {
+      if (!query || item.label.toLowerCase().includes(query)) {
+        letters.add(getAlphabetForLabel(item.label));
+      }
+    });
+    return letters;
+  }, [moreFilterSourceItems, moreFilterSearch]);
+
   const moreFilterItems = useMemo<FilterModalItem[]>(() => {
-    const sourceItems =
-      moreFilterType === "categories" ? derivedCategoryLabels : brandItems;
     const query = moreFilterSearch.trim().toLowerCase();
 
-    return sourceItems.filter((item) => {
+    return moreFilterSourceItems.filter((item) => {
       const matchesSearch = !query || item.label.toLowerCase().includes(query);
       const matchesAlphabet =
         !activeAlphabet || getAlphabetForLabel(item.label) === activeAlphabet;
       return matchesSearch && matchesAlphabet;
     });
-  }, [
-    moreFilterType,
-    derivedCategoryLabels,
-    brandItems,
-    moreFilterSearch,
-    activeAlphabet,
-  ]);
+  }, [moreFilterSourceItems, moreFilterSearch, activeAlphabet]);
 
   const groupedMoreFilterItems = useMemo(
     () => groupItemsByAlphabet(moreFilterItems),
@@ -384,25 +528,28 @@ const ProductFilter = ({
     Boolean(filters.availability);
 
   const handleGenderChange = (gender: ProductGenderFilter): void => {
-    onFilterChange("gender", filters.gender === gender ? "" : gender);
+    onFilterChange(
+      "gender",
+      filters.gender.toLowerCase() === gender.toLowerCase() ? "" : gender,
+    );
   };
 
   const handleCategoryChange = (categoryLabel: string): void => {
-    const matchedCategory = categories.find(
-      (cat) => cat.toLowerCase() === categoryLabel.toLowerCase(),
-    );
-
-    if (matchedCategory) {
-      onFilterChange(
-        "category",
-        filters.category === matchedCategory ? "" : matchedCategory,
+    if (!filters.category) {
+      const matchedCategory = categories.find(
+        (cat) => cat.toLowerCase() === categoryLabel.toLowerCase(),
       );
-      return;
+      if (matchedCategory) {
+        onFilterChange("category", matchedCategory);
+        return;
+      }
     }
 
     onFilterChange(
       "searchText",
-      filters.searchText === categoryLabel ? "" : categoryLabel,
+      filters.searchText.toLowerCase() === categoryLabel.toLowerCase()
+        ? ""
+        : categoryLabel,
     );
   };
 
@@ -439,9 +586,19 @@ const ProductFilter = ({
     setActiveAlphabet("");
   };
 
+  const isCategoryItemActive = (label: string): boolean => {
+    if (filters.category) {
+      return filters.searchText.toLowerCase() === label.toLowerCase();
+    }
+    return (
+      filters.category.toLowerCase() === label.toLowerCase() ||
+      filters.searchText.toLowerCase() === label.toLowerCase()
+    );
+  };
+
   const isMoreFilterItemActive = (item: FilterModalItem): boolean => {
     if (moreFilterType === "brands") return filters.brand === item.value;
-    return filters.category === item.value || filters.searchText === item.label;
+    return isCategoryItemActive(item.label);
   };
 
   const handleMoreFilterItemChange = (item: FilterModalItem): void => {
@@ -490,20 +647,24 @@ const ProductFilter = ({
             />
 
             <div className="alphabet-row">
-              {alphabetOptions.map((alphabet) => (
-                <button
-                  type="button"
-                  className={activeAlphabet === alphabet ? "active" : ""}
-                  key={alphabet}
-                  onClick={() =>
-                    setActiveAlphabet(
-                      activeAlphabet === alphabet ? "" : alphabet,
-                    )
-                  }
-                >
-                  {alphabet}
-                </button>
-              ))}
+              {alphabetOptions.map((alphabet) => {
+                const hasItems = availableAlphabets.has(alphabet);
+                return (
+                  <button
+                    type="button"
+                    disabled={!hasItems}
+                    className={activeAlphabet === alphabet ? "active" : ""}
+                    key={alphabet}
+                    onClick={() =>
+                      setActiveAlphabet(
+                        activeAlphabet === alphabet ? "" : alphabet,
+                      )
+                    }
+                  >
+                    {alphabet}
+                  </button>
+                );
+              })}
             </div>
 
             <button
@@ -520,34 +681,34 @@ const ProductFilter = ({
             {groupedMoreFilterItems.length === 0 ? (
               <div className="more-filter-empty">No items found.</div>
             ) : (
-              <div className="more-filter-columns">
-                {groupedMoreFilterItems.map((group) => (
-                  <div className="more-filter-group" key={group.alphabet}>
-                    <h6 className="more-filter-groupTitle">{group.alphabet}</h6>
+              <div className="more-filter-flow">
+                {groupedMoreFilterItems.flatMap((group) => [
+                  <div
+                    className="more-filter-letter"
+                    key={`letter-${group.alphabet}`}
+                  >
+                    {group.alphabet}
+                  </div>,
+                  ...group.items.map((item) => {
+                    const isActive = isMoreFilterItemActive(item);
 
-                    {group.items.map((item) => {
-                      const isActive = isMoreFilterItemActive(item);
-
-                      return (
-                        <label
-                          className="common-customCheckbox more-filter-option"
-                          key={`${group.alphabet}-${item.label}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isActive}
-                            onChange={() => handleMoreFilterItemChange(item)}
-                          />
-                          <span className="common-checkboxIndicator" />
-                          <span className="vertical-filters-labelText">
-                            {item.label}
-                          </span>
-                          <span className="brand-num">({item.count})</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ))}
+                    return (
+                      <label
+                        className="more-filter-option"
+                        key={`${group.alphabet}-${item.label}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isActive}
+                          onChange={() => handleMoreFilterItemChange(item)}
+                        />
+                        <span className="checkbox-ui" />
+                        <span className="option-label">{item.label}</span>
+                        <span className="option-count">({item.count})</span>
+                      </label>
+                    );
+                  }),
+                ])}
               </div>
             )}
           </div>
@@ -557,159 +718,66 @@ const ProductFilter = ({
   };
 
   return (
-    <>
-      <aside className="condition-render-verticalFilters condition-render-boundary-top">
-        <div className="header-container">
-          <span className="header-title">Filters</span>
-          <button
-            type="button"
-            className="header-clearAllBtn"
-            disabled={!hasAnyFilter}
-            onClick={() => {
-              onClearFilters();
-              handleClearFilterUI();
-            }}
-          >
-            Clear All
-          </button>
-        </div>
+    <aside className="condition-render-verticalFilters condition-render-boundary-top">
+      <div className="header-container">
+        <span className="header-title">Filters</span>
+        <button
+          type="button"
+          className="header-clearAllBtn"
+          disabled={!hasAnyFilter}
+          onClick={() => {
+            onClearFilters();
+            handleClearFilterUI();
+          }}
+        >
+          Clear All
+        </button>
+      </div>
 
-        {/* Gender Filter */}
-        <section className="vertical-filters-filters">
-          <ul className="gender-list">
-            {genderOptions.map((gender) => {
-              const count = getCountByPredicate(
-                products,
-                (product) => getProductGender(product) === gender,
-              );
-
-              return (
-                <li key={gender}>
-                  <label className="common-customRadio vertical-filters-label vertical-filters-label--strong">
-                    <input
-                      type="radio"
-                      name="gender"
-                      checked={filters.gender === gender}
-                      onChange={() => handleGenderChange(gender)}
-                    />
-                    <span className="common-radioIndicator" />
-                    <span className="vertical-filters-labelText">{gender}</span>
-                    {products ? (
-                      <span className="brand-num">({count})</span>
-                    ) : null}
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Categories Filter */}
-        {showCategoryFilter ? (
-          <section
-            className={`vertical-filters-filters ${
-              moreFilterType === "categories"
-                ? "vertical-filters-filters--active"
-                : ""
-            }`.trim()}
-          >
-            <div className="vertical-filters-headerRow">
-              {!isCategorySearchOpen ? (
-                <h6 className="vertical-filters-header">Categories</h6>
-              ) : null}
-
-              <div className="filter-search-filterSearchBox">
-                {isCategorySearchOpen ? (
-                  <input
-                    type="text"
-                    className="filter-search-inputBox"
-                    value={categorySearch}
-                    onChange={(event) => setCategorySearch(event.target.value)}
-                    placeholder="Search for Categories"
-                    autoFocus
-                  />
-                ) : null}
-
-                <button
-                  type="button"
-                  className={`filter-search-iconBtn ${
-                    isCategorySearchOpen ? "filter-search-iconBtn--inside" : ""
-                  }`.trim()}
-                  onClick={() => {
-                    setIsCategorySearchOpen((prev) => !prev);
-                    if (isCategorySearchOpen) setCategorySearch("");
-                  }}
-                  aria-label={
-                    isCategorySearchOpen
-                      ? "Close category search"
-                      : "Search categories"
+      {/* Gender Filter */}
+      <section className="vertical-filters-filters">
+        <ul className="gender-list">
+          {genderOptions.map((gender) => (
+            <li key={gender}>
+              <label className="common-customRadio vertical-filters-label vertical-filters-label--strong">
+                <input
+                  type="radio"
+                  name="gender"
+                  checked={
+                    filters.gender.toLowerCase() === gender.toLowerCase()
                   }
-                >
-                  {isCategorySearchOpen ? <CloseIcon /> : <SearchIcon />}
-                </button>
-              </div>
-            </div>
+                  onChange={() => handleGenderChange(gender)}
+                />
+                <span className="common-radioIndicator" />
+                <span className="vertical-filters-labelText">{gender}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-            <ul className="categories-list">
-              {filteredCategoryLabels.slice(0, 8).map((category) => {
-                const isActive =
-                  filters.category === category.value ||
-                  filters.searchText === category.label;
-
-                return (
-                  <li key={category.label}>
-                    <label className="common-customCheckbox vertical-filters-label">
-                      <input
-                        type="checkbox"
-                        checked={isActive}
-                        onChange={() => handleCategoryChange(category.label)}
-                      />
-                      <span className="common-checkboxIndicator" />
-                      <span className="vertical-filters-labelText">
-                        {category.label}
-                      </span>
-                      <span className="categories-num">({category.count})</span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {filteredCategoryLabels.length > 8 ? (
-              <button
-                type="button"
-                className="categories-more"
-                onClick={() => handleOpenMoreFilter("categories")}
-              >
-                + {filteredCategoryLabels.length - 8} more
-              </button>
-            ) : null}
-
-            {renderMoreFilterPanel("categories")}
-          </section>
-        ) : null}
-
-        {/* Brand Filter */}
+      {/* Categories Filter */}
+      {showCategoryFilter ? (
         <section
-          className={`vertical-filters-filters brand-container ${
-            moreFilterType === "brands"
+          className={`vertical-filters-filters more-filter-anchor ${
+            moreFilterType === "categories"
               ? "vertical-filters-filters--active"
               : ""
           }`.trim()}
         >
           <div className="vertical-filters-headerRow">
-            {!isBrandSearchOpen ? (
-              <h6 className="vertical-filters-header">Brand</h6>
+            {!isCategorySearchOpen ? (
+              <h6 className="vertical-filters-header">Categories</h6>
             ) : null}
 
             <div className="filter-search-filterSearchBox">
-              {isBrandSearchOpen ? (
+              {isCategorySearchOpen ? (
                 <input
                   type="text"
                   className="filter-search-inputBox"
-                  value={brandSearch}
-                  onChange={(event) => setBrandSearch(event.target.value)}
-                  placeholder="Search for Brand"
+                  value={categorySearch}
+                  onChange={(event) => setCategorySearch(event.target.value)}
+                  placeholder="Search for Categories"
                   autoFocus
                 />
               ) : null}
@@ -717,225 +785,305 @@ const ProductFilter = ({
               <button
                 type="button"
                 className={`filter-search-iconBtn ${
-                  isBrandSearchOpen ? "filter-search-iconBtn--inside" : ""
+                  isCategorySearchOpen ? "filter-search-iconBtn--inside" : ""
                 }`.trim()}
                 onClick={() => {
-                  setIsBrandSearchOpen((prev) => !prev);
-                  if (isBrandSearchOpen) setBrandSearch("");
+                  setIsCategorySearchOpen((prev) => !prev);
+                  if (isCategorySearchOpen) setCategorySearch("");
                 }}
                 aria-label={
-                  isBrandSearchOpen ? "Close brand search" : "Search brands"
+                  isCategorySearchOpen
+                    ? "Close category search"
+                    : "Search categories"
                 }
               >
-                {isBrandSearchOpen ? <CloseIcon /> : <SearchIcon />}
+                {isCategorySearchOpen ? <CloseIcon /> : <SearchIcon />}
               </button>
             </div>
           </div>
 
-          <ul className="brand-list">
-            {filteredBrands.slice(0, 8).map((brand) => (
-              <li key={brand.label}>
-                <label className="common-customCheckbox vertical-filters-label">
-                  <input
-                    type="checkbox"
-                    checked={filters.brand === brand.label}
-                    onChange={() => handleBrandChange(brand.label)}
-                  />
-                  <span className="common-checkboxIndicator" />
-                  <span className="vertical-filters-labelText">
-                    {brand.label}
-                  </span>
-                  <span className="brand-num">({brand.count})</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-
-          {filteredBrands.length > 8 ? (
-            <button
-              type="button"
-              className="brand-more"
-              onClick={() => handleOpenMoreFilter("brands")}
-            >
-              + {filteredBrands.length - 8} more
-            </button>
-          ) : null}
-
-          {renderMoreFilterPanel("brands")}
-        </section>
-
-        {/* Price Filter */}
-        <section className="vertical-filters-filters">
-          <div className="vertical-filters-headerRow">
-            <h6 className="vertical-filters-header">Price</h6>
-          </div>
-
-          <div className="slider-sliderContainer">
-            <div className="slider-root">
-              <div className="slider-rootRail">
-                <div
-                  className="slider-rootRailRange"
-                  style={{
-                    left: `${(filters.priceMin / MAX_PRICE) * 100}%`,
-                    right: `${100 - (filters.priceMax / MAX_PRICE) * 100}%`,
-                  }}
-                />
-              </div>
-
-              <input
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={PRICE_STEP}
-                value={filters.priceMin}
-                onChange={(event) =>
-                  handleMinPriceChange(Number(event.target.value))
-                }
-                className="slider-rangeInput slider-rootRailThumbLeft"
-                aria-label="Minimum price"
-              />
-
-              <input
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={PRICE_STEP}
-                value={filters.priceMax}
-                onChange={(event) =>
-                  handleMaxPriceChange(Number(event.target.value))
-                }
-                className="slider-rangeInput slider-rootRailThumbRight"
-                aria-label="Maximum price"
-              />
-            </div>
-
-            <div className="slider-dotContainer">
-              {formatPriceRangeLabel(filters.priceMin, filters.priceMax)}
-            </div>
-          </div>
-        </section>
-
-        {/* Color Filter */}
-        <section className="vertical-filters-filters">
-          <div className="vertical-filters-headerRow">
-            {!isColorSearchOpen ? (
-              <h6 className="vertical-filters-header">Color</h6>
-            ) : null}
-
-            <div className="filter-search-filterSearchBox">
-              {isColorSearchOpen ? (
-                <input
-                  type="text"
-                  className="filter-search-inputBox"
-                  value={colorSearch}
-                  onChange={(event) => {
-                    setColorSearch(event.target.value);
-                    setIsColorExpanded(true);
-                  }}
-                  placeholder="Search for Color"
-                  autoFocus
-                />
-              ) : null}
-
-              <button
-                type="button"
-                className={`filter-search-iconBtn ${
-                  isColorSearchOpen ? "filter-search-iconBtn--inside" : ""
-                }`.trim()}
-                onClick={() => {
-                  setIsColorSearchOpen((prev) => !prev);
-                  if (isColorSearchOpen) {
-                    setColorSearch("");
-                    setIsColorExpanded(false);
-                  }
-                }}
-                aria-label={
-                  isColorSearchOpen ? "Close color search" : "Search colors"
-                }
-              >
-                {isColorSearchOpen ? <CloseIcon /> : <SearchIcon />}
-              </button>
-            </div>
-          </div>
-
-          <ul className="colour-list">
-            {visibleColors.map((color) => {
-              const count = getCountByPredicate(
-                products,
-                (product) =>
-                  getProductColor(product).toLowerCase() ===
-                  color.label.toLowerCase(),
-              );
+          <ul className="categories-list">
+            {filteredCategoryLabels.slice(0, 8).map((category) => {
+              const isActive = isCategoryItemActive(category.label);
 
               return (
-                <li className="colour-listItem" key={color.label}>
+                <li key={category.label}>
                   <label className="common-customCheckbox vertical-filters-label">
                     <input
                       type="checkbox"
-                      checked={filters.color === color.label}
-                      onChange={() => handleColorChange(color.label)}
+                      checked={isActive}
+                      onChange={() => handleCategoryChange(category.label)}
                     />
                     <span className="common-checkboxIndicator" />
-                    <span
-                      className="colour-colorDisplay"
-                      style={{ backgroundColor: color.hex }}
-                    />
                     <span className="vertical-filters-labelText">
-                      {color.label}
+                      {category.label}
                     </span>
-                    {products ? (
-                      <span className="colour-num">({count})</span>
-                    ) : null}
+                    <span className="categories-num">({category.count})</span>
                   </label>
                 </li>
               );
             })}
           </ul>
 
-          {filteredColors.length > 7 ? (
+          {filteredCategoryLabels.length > 8 ? (
             <button
               type="button"
-              className="colour-more"
-              onClick={() => setIsColorExpanded((prev) => !prev)}
+              className="categories-more"
+              onClick={() => handleOpenMoreFilter("categories")}
             >
-              {isColorExpanded ? "Show Less" : `+ ${hiddenColorCount} more`}
+              + {filteredCategoryLabels.length - 8} more
             </button>
           ) : null}
-        </section>
 
-        {/* Discount Range Filter */}
-        <section className="vertical-filters-filters">
-          <div className="vertical-filters-headerRow">
-            <h6 className="vertical-filters-header">Discount Range</h6>
+          {renderMoreFilterPanel("categories")}
+        </section>
+      ) : null}
+
+      {/* Brand Filter */}
+      <section
+        className={`vertical-filters-filters brand-container more-filter-anchor ${
+          moreFilterType === "brands" ? "vertical-filters-filters--active" : ""
+        }`.trim()}
+      >
+        <div className="vertical-filters-headerRow">
+          {!isBrandSearchOpen ? (
+            <h6 className="vertical-filters-header">Brand</h6>
+          ) : null}
+
+          <div className="filter-search-filterSearchBox">
+            {isBrandSearchOpen ? (
+              <input
+                type="text"
+                className="filter-search-inputBox"
+                value={brandSearch}
+                onChange={(event) => setBrandSearch(event.target.value)}
+                placeholder="Search for Brand"
+                autoFocus
+              />
+            ) : null}
+
+            <button
+              type="button"
+              className={`filter-search-iconBtn ${
+                isBrandSearchOpen ? "filter-search-iconBtn--inside" : ""
+              }`.trim()}
+              onClick={() => {
+                setIsBrandSearchOpen((prev) => !prev);
+                if (isBrandSearchOpen) setBrandSearch("");
+              }}
+              aria-label={
+                isBrandSearchOpen ? "Close brand search" : "Search brands"
+              }
+            >
+              {isBrandSearchOpen ? <CloseIcon /> : <SearchIcon />}
+            </button>
+          </div>
+        </div>
+
+        <ul className="brand-list">
+          {filteredBrands.slice(0, 8).map((brand) => (
+            <li key={brand.label}>
+              <label className="common-customCheckbox vertical-filters-label">
+                <input
+                  type="checkbox"
+                  checked={filters.brand === brand.label}
+                  onChange={() => handleBrandChange(brand.label)}
+                />
+                <span className="common-checkboxIndicator" />
+                <span className="vertical-filters-labelText">
+                  {brand.label}
+                </span>
+                <span className="brand-num">({brand.count})</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+
+        {filteredBrands.length > 8 ? (
+          <button
+            type="button"
+            className="brand-more"
+            onClick={() => handleOpenMoreFilter("brands")}
+          >
+            + {filteredBrands.length - 8} more
+          </button>
+        ) : null}
+
+        {renderMoreFilterPanel("brands")}
+      </section>
+
+      {/* Price Filter */}
+      <section className="vertical-filters-filters">
+        <div className="vertical-filters-headerRow">
+          <h6 className="vertical-filters-header">Price</h6>
+        </div>
+
+        <div className="slider-sliderContainer">
+          <div className="slider-root">
+            <div className="slider-rootRail">
+              <div
+                className="slider-rootRailRange"
+                style={{
+                  left: `${(filters.priceMin / MAX_PRICE) * 100}%`,
+                  right: `${100 - (filters.priceMax / MAX_PRICE) * 100}%`,
+                }}
+              />
+            </div>
+
+            <input
+              type="range"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={PRICE_STEP}
+              value={filters.priceMin}
+              onChange={(event) =>
+                handleMinPriceChange(Number(event.target.value))
+              }
+              className="slider-rangeInput slider-rootRailThumbLeft"
+              aria-label="Minimum price"
+            />
+
+            <input
+              type="range"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={PRICE_STEP}
+              value={filters.priceMax}
+              onChange={(event) =>
+                handleMaxPriceChange(Number(event.target.value))
+              }
+              className="slider-rangeInput slider-rootRailThumbRight"
+              aria-label="Maximum price"
+            />
           </div>
 
-          <ul className="discount-list">
-            {discountOptions.map((option) => (
-              <li key={option.value}>
-                <label className="common-customRadio vertical-filters-label">
+          <div className="slider-dotContainer">
+            {formatPriceRangeLabel(filters.priceMin, filters.priceMax)}
+          </div>
+        </div>
+      </section>
+
+      {/* Color Filter */}
+      <section className="vertical-filters-filters">
+        <div className="vertical-filters-headerRow">
+          {!isColorSearchOpen ? (
+            <h6 className="vertical-filters-header">Color</h6>
+          ) : null}
+
+          <div className="filter-search-filterSearchBox">
+            {isColorSearchOpen ? (
+              <input
+                type="text"
+                className="filter-search-inputBox"
+                value={colorSearch}
+                onChange={(event) => {
+                  setColorSearch(event.target.value);
+                  setIsColorExpanded(true);
+                }}
+                placeholder="Search for Color"
+                autoFocus
+              />
+            ) : null}
+
+            <button
+              type="button"
+              className={`filter-search-iconBtn ${
+                isColorSearchOpen ? "filter-search-iconBtn--inside" : ""
+              }`.trim()}
+              onClick={() => {
+                setIsColorSearchOpen((prev) => !prev);
+                if (isColorSearchOpen) {
+                  setColorSearch("");
+                  setIsColorExpanded(false);
+                }
+              }}
+              aria-label={
+                isColorSearchOpen ? "Close color search" : "Search colors"
+              }
+            >
+              {isColorSearchOpen ? <CloseIcon /> : <SearchIcon />}
+            </button>
+          </div>
+        </div>
+
+        <ul className="colour-list">
+          {visibleColors.map((color) => {
+            const count = getCountByPredicate(
+              contextScopedProducts.length > 0
+                ? contextScopedProducts
+                : products,
+              (product) =>
+                getProductColor(product).toLowerCase() ===
+                color.label.toLowerCase(),
+            );
+
+            return (
+              <li className="colour-listItem" key={color.label}>
+                <label className="common-customCheckbox vertical-filters-label">
                   <input
-                    type="radio"
-                    name="discount"
-                    checked={filters.discount === option.value}
-                    onChange={() =>
-                      onFilterChange(
-                        "discount",
-                        filters.discount === option.value ? "" : option.value,
-                      )
-                    }
+                    type="checkbox"
+                    checked={filters.color === color.label}
+                    onChange={() => handleColorChange(color.label)}
                   />
-                  <span className="common-radioIndicator" />
+                  <span className="common-checkboxIndicator" />
+                  <span
+                    className="colour-colorDisplay"
+                    style={{ backgroundColor: color.hex }}
+                  />
                   <span className="vertical-filters-labelText">
-                    {option.label}
+                    {color.label}
                   </span>
+                  {products ? (
+                    <span className="colour-num">({count})</span>
+                  ) : null}
                 </label>
               </li>
-            ))}
-          </ul>
-        </section>
-      </aside>
+            );
+          })}
+        </ul>
 
-    </>
+        {filteredColors.length > 7 ? (
+          <button
+            type="button"
+            className="colour-more"
+            onClick={() => setIsColorExpanded((prev) => !prev)}
+          >
+            {isColorExpanded ? "Show Less" : `+ ${hiddenColorCount} more`}
+          </button>
+        ) : null}
+      </section>
+
+      {/* Discount Range Filter */}
+      <section className="vertical-filters-filters">
+        <div className="vertical-filters-headerRow">
+          <h6 className="vertical-filters-header">Discount Range</h6>
+        </div>
+
+        <ul className="discount-list">
+          {discountOptions.map((option) => (
+            <li key={option.value}>
+              <label className="common-customRadio vertical-filters-label">
+                <input
+                  type="radio"
+                  name="discount"
+                  checked={filters.discount === option.value}
+                  onChange={() =>
+                    onFilterChange(
+                      "discount",
+                      filters.discount === option.value ? "" : option.value,
+                    )
+                  }
+                />
+                <span className="common-radioIndicator" />
+                <span className="vertical-filters-labelText">
+                  {option.label}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
   );
 };
 

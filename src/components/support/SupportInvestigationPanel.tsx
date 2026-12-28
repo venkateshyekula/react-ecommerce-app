@@ -6,6 +6,7 @@ import type { RewardTransaction } from "../../types/rewards";
 import type { WalletTransaction } from "../../types/wallet";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import { buildSupportInvestigation } from "../../utils/supportInvestigationUtils";
+import "./SupportLayout.css";
 
 interface SupportInvestigationPanelProps {
   ticket: CustomerSupportTicket;
@@ -17,39 +18,34 @@ interface SupportInvestigationPanelProps {
   isLoading?: boolean;
 }
 
-const getSeverityBadgeClass = (severity: string): string => {
+// Maps investigation finding severity to a flat Myntra pill modifier class.
+const getSeverityPillClass = (severity: string): string => {
   switch (severity) {
     case "SUCCESS":
-      return "text-bg-success";
-
+      return "is-success";
     case "DANGER":
-      return "text-bg-danger";
-
+      return "is-danger";
     case "WARNING":
-      return "text-bg-warning";
-
+      return "is-warning";
     case "INFO":
     default:
-      return "text-bg-info";
+      return "is-info";
   }
 };
 
-const getPaymentStatusClass = (status: string): string => {
+// Maps payment transaction status to a flat Myntra pill modifier class.
+const getPaymentStatusPillClass = (status: string): string => {
   switch (status) {
     case "SUCCESS":
-      return "text-bg-success";
-
+      return "is-success";
     case "FAILED":
-      return "text-bg-danger";
-
+      return "is-danger";
     case "PENDING":
-      return "text-bg-warning";
-
+      return "is-warning";
     case "REFUNDED":
-      return "text-bg-info";
-
+      return "is-info";
     default:
-      return "text-bg-secondary";
+      return "is-neutral";
   }
 };
 
@@ -62,6 +58,7 @@ const SupportInvestigationPanel = ({
   couponRedemptions,
   isLoading = false
 }: SupportInvestigationPanelProps) => {
+  // Computes diagnostic findings and recommended next action across order/payment/benefit records.
   const investigation = buildSupportInvestigation({
     ticket,
     relatedOrder,
@@ -73,76 +70,65 @@ const SupportInvestigationPanel = ({
 
   if (isLoading) {
     return (
-      <div className="support-investigation-panel border rounded-4 p-3 mb-3">
-        <div className="d-flex align-items-center gap-2">
-          <span className="spinner-border spinner-border-sm" />
-          <span className="text-muted">Loading investigation details...</span>
+      <div className="myn-sup-inv-panel">
+        <div className="myn-sup-loading-inline">
+          <span className="myn-sup-spinner" />
+          <span>Loading investigation details...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="support-investigation-panel border rounded-4 p-3 mb-3">
-      <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+    <div className="myn-sup-inv-panel">
+      {/* Workspace header with detected issue label and ticket ID */}
+      <div className="myn-sup-inv-head">
         <div>
-          <h6 className="fw-bold mb-1">Investigation Workspace</h6>
-          <p className="text-muted small mb-0">{investigation.issueLabel}</p>
+          <h6 className="myn-sup-inv-title">Investigation Workspace</h6>
+          <p className="myn-sup-inv-subtitle">{investigation.issueLabel}</p>
         </div>
 
-        <span className="badge text-bg-light border align-self-start">
-          {ticket.ticketId}
-        </span>
+        <span className="myn-sup-pill is-neutral">{ticket.ticketId}</span>
       </div>
 
-      <div className="row g-3 mb-3">
-        <div className="col-md-6">
-          <div className="support-investigation-mini-card">
-            <span>Customer</span>
-            <strong>{ticket.userName}</strong>
-            <small>{ticket.userEmail}</small>
-          </div>
+      {/* Customer & order reference summary cards */}
+      <div className="myn-sup-inv-mini-grid">
+        <div className="myn-sup-inv-mini-card">
+          <span>Customer</span>
+          <strong>{ticket.userName}</strong>
+          <small>{ticket.userEmail}</small>
         </div>
 
-        <div className="col-md-6">
-          <div className="support-investigation-mini-card">
-            <span>Order Reference</span>
-            <strong>{ticket.orderId ?? "Not provided"}</strong>
-            <small>{ticket.category}</small>
-          </div>
+        <div className="myn-sup-inv-mini-card">
+          <span>Order Reference</span>
+          <strong>{ticket.orderId ?? "Not provided"}</strong>
+          <small>{ticket.category}</small>
         </div>
       </div>
 
+      {/* Order snapshot (rendered only when a matching order is linked) */}
       {relatedOrder ? (
-        <div className="support-investigation-order-card bg-light rounded-4 p-3 mb-3">
-          <h6 className="fw-bold mb-2">Order Snapshot</h6>
+        <div className="myn-sup-inv-section">
+          <h6 className="myn-sup-inv-section-title">Order Snapshot</h6>
 
-          <div className="row g-2 small">
-            <div className="col-md-6">
+          <div className="myn-sup-inv-kv-grid">
+            <div>
               Order ID: <strong>{relatedOrder.orderId}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               Order Status: <strong>{relatedOrder.orderStatus}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               Fulfillment:{" "}
-              <strong>
-                {relatedOrder.fulfillmentStatus ?? "Not assigned"}
-              </strong>
+              <strong>{relatedOrder.fulfillmentStatus ?? "Not assigned"}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               Payment: <strong>{relatedOrder.paymentMethod}</strong>
             </div>
-
-            <div className="col-md-6">
-              Amount:{" "}
-              <strong>{formatCurrency(relatedOrder.totalAmount)}</strong>
+            <div>
+              Amount: <strong>{formatCurrency(relatedOrder.totalAmount)}</strong>
             </div>
-
-            <div className="col-md-6">
+            <div>
               Tracking Events:{" "}
               <strong>{relatedOrder.trackingEvents?.length ?? 0}</strong>
             </div>
@@ -150,41 +136,38 @@ const SupportInvestigationPanel = ({
         </div>
       ) : null}
 
+      {/* Payment transactions list */}
       {paymentTransactions.length > 0 ? (
-        <div className="support-investigation-payment-card border rounded-4 p-3 mb-3">
-          <h6 className="fw-bold mb-2">Payment Transactions</h6>
+        <div className="myn-sup-inv-section is-white">
+          <h6 className="myn-sup-inv-section-title">Payment Transactions</h6>
 
-          <div className="d-flex flex-column gap-2">
+          <div className="myn-sup-inv-pay-list">
             {paymentTransactions.map((transaction) => (
-              <div
-                className="support-investigation-payment-row"
-                key={transaction.id}
-              >
+              <div className="myn-sup-inv-pay-row" key={transaction.id}>
                 <div>
-                  <strong>{transaction.paymentId}</strong>
-
-                  <p className="small text-muted mb-0">
+                  <strong className="myn-sup-inv-pay-id">
+                    {transaction.paymentId}
+                  </strong>
+                  <p className="myn-sup-inv-pay-meta">
                     {transaction.gatewayReferenceId ?? "No gateway reference"} ·{" "}
                     {transaction.paymentMethod}
                   </p>
-
                   {transaction.issueFlag ? (
-                    <p className="small text-danger fw-semibold mb-0 mt-1">
+                    <p className="myn-sup-inv-pay-issue">
                       Issue: {transaction.issueFlag}
                     </p>
                   ) : null}
                 </div>
 
-                <div className="text-end">
+                <div className="myn-sup-inv-pay-right">
                   <span
-                    className={`badge ${getPaymentStatusClass(
+                    className={`myn-sup-pill ${getPaymentStatusPillClass(
                       transaction.status
                     )}`}
                   >
                     {transaction.status}
                   </span>
-
-                  <p className="small fw-semibold mb-0 mt-1">
+                  <p className="myn-sup-inv-pay-amount">
                     {formatCurrency(transaction.amount)}
                   </p>
                 </div>
@@ -194,32 +177,32 @@ const SupportInvestigationPanel = ({
         </div>
       ) : null}
 
-      <div className="support-investigation-findings d-flex flex-column gap-2">
+      {/* Automated diagnostic findings */}
+      <div className="myn-sup-inv-findings">
         {investigation.findings.map((finding) => (
-          <div
-            className="support-investigation-finding border rounded-4 p-3"
-            key={finding.id}
-          >
-            <div className="d-flex justify-content-between gap-2 mb-1">
+          <div className="myn-sup-inv-finding" key={finding.id}>
+            <div className="myn-sup-inv-finding-head">
               <strong>{finding.title}</strong>
-
               <span
-                className={`badge align-self-start ${getSeverityBadgeClass(finding.severity)}`}
+                className={`myn-sup-pill ${getSeverityPillClass(
+                  finding.severity
+                )}`}
               >
                 {finding.severity}
               </span>
             </div>
-
-            <p className="small text-muted mb-0">{finding.description}</p>
+            <p>{finding.description}</p>
           </div>
         ))}
       </div>
 
-      <div className="alert alert-primary mt-3 mb-0" role="alert">
+      {/* Recommended support action banner */}
+      <div className="myn-sup-alert is-primary" role="alert">
         <strong>Recommended Action:</strong> {investigation.recommendedAction}
       </div>
 
-      <div className="support-investigation-extra-row mt-3">
+      {/* Linked benefit/ledger activity counts */}
+      <div className="myn-sup-inv-extra-row">
         <span>Wallet: {walletTransactions.length}</span>
         <span>Rewards: {rewardTransactions.length}</span>
         <span>Coupons: {couponRedemptions.length}</span>

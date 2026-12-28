@@ -12,7 +12,7 @@ import Button from "../common/Button";
 import Loader from "../common/Loader";
 
 import { useAuth } from "../../context/useAuth";
-import { useToast } from "../../context/useToast";
+import { useCustomToast } from "../../context/useCustomToast";
 
 import { reviewService } from "../../services/reviewService";
 
@@ -155,7 +155,7 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
   const reviewFormRef = useRef<HTMLDivElement | null>(null);
 
   const { currentUser, isAuthenticated } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
 
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [formValues, setFormValues] =

@@ -162,23 +162,23 @@ const ReturnRequestCard = ({
   };
 
   return (
-    <div className="return-request-card bg-white border rounded-4 p-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+    <div className="mr-req-card">
       <div>
-        <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-          <div className="min-w-0">
-            <span className="badge text-bg-light border mb-2">
+        <div className="mr-req-header">
+          <div className="mr-req-header__left">
+            <span className="mr-badge mr-badge--neutral">
               {requestDisplayId}
             </span>
 
-            <h5 className="fw-bold mb-1">
+            <h5 className="mr-req-title">
               Return for order {request.orderId}
             </h5>
 
-            <p className="text-muted small mb-0">
+            <p className="mr-req-meta">
               Customer: <strong>{request.userName ?? request.userId}</strong>
             </p>
 
-            <p className="text-muted small mb-0">
+            <p className="mr-req-meta">
               Requested:{" "}
               <strong>
                 {formatDateTime(request.createdAt ?? request.requestedAt)}
@@ -186,7 +186,7 @@ const ReturnRequestCard = ({
             </p>
           </div>
 
-          <div className="d-flex flex-wrap gap-2 align-items-start justify-content-lg-end">
+          <div className="mr-req-badges">
             <ReturnStatusBadge type="RETURN" status={request.status} />
 
             <ReturnStatusBadge
@@ -203,139 +203,143 @@ const ReturnRequestCard = ({
 
         {request.pickupPartnerName &&
         request.pickupStatus !== "NOT_SCHEDULED" ? (
-          <div className="alert alert-light border small mb-3">
-            Assigned Partner: <strong>{request.pickupPartnerName}</strong>
-            {request.pickupPartnerPhone ? (
-              <>
-                {" "}
-                · Phone: <strong>{request.pickupPartnerPhone}</strong>
-              </>
-            ) : null}
+          <div className="mr-alert mr-alert--neutral mr-alert--mb">
+            <i className="bi bi-person-badge" />
+            <div>
+              Assigned Partner: <strong>{request.pickupPartnerName}</strong>
+              {request.pickupPartnerPhone ? (
+                <>
+                  {" "}
+                  · Phone: <strong>{request.pickupPartnerPhone}</strong>
+                </>
+              ) : null}
+            </div>
           </div>
         ) : null}
 
-        <div className="return-request-items mb-3 d-flex flex-column gap-2">
+        <div className="mr-items">
           {request.items.map((item, index) => (
             <div
-              className="return-request-item d-flex align-items-center gap-3 p-2 border rounded-3 bg-light-subtle"
+              className="mr-item"
               key={`${item.productId}-${item.selectedSize ?? "no-size"}-${index}`}
             >
               {item.image ? (
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="rounded border flex-shrink-0"
-                  style={{ width: "45px", height: "45px", objectFit: "cover" }}
+                  className="mr-item__img"
                 />
               ) : (
-                <div
-                  className="return-request-item-placeholder rounded border flex-shrink-0 d-flex align-items-center justify-content-center bg-light text-muted"
-                  style={{ width: "45px", height: "45px" }}
-                >
+                <div className="mr-item__placeholder">
                   <i className="bi bi-box" />
                 </div>
               )}
 
-              <div className="flex-grow-1 min-w-0">
-                <strong className="d-block text-truncate small">
-                  {item.name}
-                </strong>
+              <div className="mr-item__body">
+                <strong className="mr-item__name">{item.name}</strong>
 
-                <p className="text-muted mb-0" style={{ fontSize: "0.75rem" }}>
+                <p className="mr-item__sub">
                   Qty {item.quantity}
                   {item.selectedSize ? ` · Size ${item.selectedSize}` : ""}
                   {item.category ? ` · ${item.category}` : ""}
                 </p>
 
-                <p className="mb-0" style={{ fontSize: "0.75rem" }}>
+                <p className="mr-item__sub">
                   Reason:{" "}
-                  <span className="fw-semibold text-secondary">
+                  <span className="mr-item__reason">
                     {formatReturnLabel(request.returnReason ?? request.reason)}
                   </span>
                 </p>
               </div>
 
-              <strong className="small flex-shrink-0">
+              <strong className="mr-item__price">
                 {formatCurrency(item.price * item.quantity)}
               </strong>
             </div>
           ))}
         </div>
 
-        <div className="return-request-meta-grid mb-3">
-          <div>
+        <div className="mr-req-meta-grid">
+          <div className="mr-req-meta-cell">
             <span>Total Items</span>
             <strong>{totalItems}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Refund Amount</span>
             <strong>{formatCurrency(refundAmount)}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Refund Preference</span>
             <strong>{formatReturnLabel(request.refundPreference)}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Refund Status</span>
             <strong>{formatReturnLabel(request.refundStatus)}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Pickup Summary</span>
             <strong>{pickupSummary}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Refund Transaction ID</span>
             <strong>{request.refundId ?? "Not created"}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Order DB ID</span>
-            <strong className="return-request-long-value">
-              {request.orderDbId}
-            </strong>
+            <strong>{request.orderDbId}</strong>
           </div>
 
-          <div>
+          <div className="mr-req-meta-cell">
             <span>Status Label</span>
             <strong>{formatReturnLabel(request.status)}</strong>
           </div>
         </div>
 
-        <div className="alert alert-light border small mb-3">
-          <strong>Return Reason Summary:</strong>{" "}
-          {request.returnReason ?? request.reason}
+        <div className="mr-alert mr-alert--neutral mr-alert--mb">
+          <i className="bi bi-card-text" />
+          <div>
+            <strong>Return Reason Summary:</strong>{" "}
+            {request.returnReason ?? request.reason}
 
-          {request.customerComment ?? request.comments ? (
-            <>
-              <br />
-              <strong>Customer Comment:</strong>{" "}
-              {request.customerComment ?? request.comments}
-            </>
-          ) : null}
+            {request.customerComment ?? request.comments ? (
+              <>
+                <br />
+                <strong>Customer Comment:</strong>{" "}
+                {request.customerComment ?? request.comments}
+              </>
+            ) : null}
 
-          {request.pickupAddress ? (
-            <>
-              <br />
-              <strong>Pickup Full Address:</strong> {request.pickupAddress}
-            </>
-          ) : null}
+            {request.pickupAddress ? (
+              <>
+                <br />
+                <strong>Pickup Full Address:</strong> {request.pickupAddress}
+              </>
+            ) : null}
+          </div>
         </div>
 
         {request.adminRemarks ? (
-          <div className="alert alert-info small mb-3 shadow-sm">
-            <strong>Admin Remarks Log:</strong> {request.adminRemarks}
+          <div className="mr-alert mr-alert--info mr-alert--mb">
+            <i className="bi bi-info-circle-fill" />
+            <div>
+              <strong>Admin Remarks Log:</strong> {request.adminRemarks}
+            </div>
           </div>
         ) : null}
 
         {request.qualityCheckRemarks ? (
-          <div className="alert alert-warning small mb-3 shadow-sm">
-            <strong>Quality Inspection Remarks:</strong>{" "}
-            {request.qualityCheckRemarks}
+          <div className="mr-alert mr-alert--warning mr-alert--mb">
+            <i className="bi bi-exclamation-triangle-fill" />
+            <div>
+              <strong>Quality Inspection Remarks:</strong>{" "}
+              {request.qualityCheckRemarks}
+            </div>
           </div>
         ) : null}
 
@@ -344,17 +348,17 @@ const ReturnRequestCard = ({
 
       <div>
         {mode === "SUPPORT" ? (
-          <div className="return-management-actions mt-3 pt-3 border-top">
+          <div className="mr-req-actions">
             <label
               htmlFor={`return-remarks-${request.id}`}
-              className="form-label fw-semibold small"
+              className="mr-form-label"
             >
               Admin / QC / Refund Action Remarks
             </label>
 
             <textarea
               id={`return-remarks-${request.id}`}
-              className="form-control mb-3"
+              className="mr-form-control"
               rows={2}
               value={remarks}
               disabled={isUpdating}
@@ -362,11 +366,11 @@ const ReturnRequestCard = ({
               onChange={(event) => setRemarks(event.target.value)}
             />
 
-            <div className="d-flex flex-wrap gap-2">
+            <div className="mr-req-btn-row">
               {canApproveReturn(request) && onApprove ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-primary px-3"
+                  className="mr-btn mr-btn--primary"
                   disabled={isUpdating}
                   onClick={() => void onApprove(request, getCleanRemarks())}
                 >
@@ -377,7 +381,7 @@ const ReturnRequestCard = ({
               {canRejectReturn(request) && onReject ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-danger"
+                  className="mr-btn mr-btn--outline-danger"
                   disabled={isUpdating || remarks.trim().length === 0}
                   onClick={() => void onReject(request, getRequiredRemarks())}
                 >
@@ -389,7 +393,7 @@ const ReturnRequestCard = ({
               onReceivedAtWarehouse ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-primary"
+                  className="mr-btn mr-btn--outline-primary"
                   disabled={isUpdating}
                   onClick={() =>
                     void onReceivedAtWarehouse(request, getCleanRemarks())
@@ -402,7 +406,7 @@ const ReturnRequestCard = ({
               {canStartQualityCheck(request) && onStartQualityCheck ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-primary"
+                  className="mr-btn mr-btn--outline-primary"
                   disabled={isUpdating}
                   onClick={() =>
                     void onStartQualityCheck(request, getCleanRemarks())
@@ -415,7 +419,7 @@ const ReturnRequestCard = ({
               {canPassQualityCheck(request) && onQualityCheckPassed ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-success"
+                  className="mr-btn mr-btn--success"
                   disabled={isUpdating}
                   onClick={() =>
                     void onQualityCheckPassed(request, getCleanRemarks())
@@ -428,7 +432,7 @@ const ReturnRequestCard = ({
               {canFailQualityCheck(request) && onQualityCheckFailed ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-danger"
+                  className="mr-btn mr-btn--outline-danger"
                   disabled={isUpdating || remarks.trim().length === 0}
                   onClick={() =>
                     void onQualityCheckFailed(request, getRequiredRemarks())
@@ -441,7 +445,7 @@ const ReturnRequestCard = ({
               {isRefundCompletionAllowed(request) && onRefundCompleted ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-success"
+                  className="mr-btn mr-btn--success"
                   disabled={isUpdating}
                   onClick={() =>
                     void onRefundCompleted(request, getCleanRemarks())
@@ -454,7 +458,7 @@ const ReturnRequestCard = ({
               {isCloseAllowed(request) && onClose ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-secondary"
+                  className="mr-btn mr-btn--outline-secondary"
                   disabled={isUpdating}
                   onClick={() => void onClose(request, getCleanRemarks())}
                 >
@@ -465,7 +469,7 @@ const ReturnRequestCard = ({
               {onCancel && canCancelReturn(request) ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-dark"
+                  className="mr-btn mr-btn--outline-secondary"
                   disabled={isUpdating || remarks.trim().length === 0}
                   onClick={() => void onCancel(request, getRequiredRemarks())}
                 >
@@ -477,14 +481,16 @@ const ReturnRequestCard = ({
         ) : null}
 
         {mode === "CUSTOMER" && canCancelReturn(request) ? (
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-danger w-100 mt-3"
-            disabled={isUpdating}
-            onClick={() => void onCancel?.(request, "Cancelled by customer.")}
-          >
-            Cancel Return Request
-          </button>
+          <div className="mr-req-cancel-wrap">
+            <button
+              type="button"
+              className="mr-btn mr-btn--outline-danger mr-btn--full"
+              disabled={isUpdating}
+              onClick={() => void onCancel?.(request, "Cancelled by customer.")}
+            >
+              Cancel Return Request
+            </button>
+          </div>
         ) : null}
       </div>
     </div>

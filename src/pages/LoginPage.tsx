@@ -1,12 +1,22 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
-import { useToast } from "../context/useToast";
+import { useCustomToast } from "../context/useCustomToast";
 import type { LoginPayload } from "../types/auth";
 import { validateLoginForm, type ValidationErrors } from "../utils/validation";
 import "../styles/auth.css";
 
 type LoginErrorKey = "email" | "password";
+
+type RoleGroupKey =
+  | "customer"
+  | "admin"
+  | "seller"
+  | "support"
+  | "pickup-agent"
+  | "delivery-agent"
+  | "logistics-agent"
+  | "warehouse-agent";
 
 interface RouteLocationState {
   from?: {
@@ -16,47 +26,337 @@ interface RouteLocationState {
   };
 }
 
-interface DemoAccount {
+interface DemoUser {
   id: string;
-  role: string;
+  name: string;
   email: string;
   password: string;
-  icon: string;
-  iconVariant: "customer" | "admin" | "seller" | "support";
+  tag?: string;
 }
 
-const DEMO_ACCOUNTS: DemoAccount[] = [
+interface RoleGroup {
+  key: RoleGroupKey;
+  label: string;
+  icon: string;
+  variant: "customer" | "admin" | "seller" | "support";
+  users: DemoUser[];
+}
+
+const ROLE_GROUPS: RoleGroup[] = [
   {
-    id: "customer",
-    role: "Customer",
-    email: "test@example.com",
-    password: "password123",
+    key: "customer",
+    label: "Customer",
     icon: "bi-person",
-    iconVariant: "customer",
+    variant: "customer",
+    users: [
+      {
+        id: "user-001",
+        name: "Test User",
+        email: "test@example.com",
+        password: "password123",
+      },
+      {
+        id: "user-01",
+        name: "Arjun Sharma",
+        email: "arjun.sharma@mail.com",
+        password: "password123",
+      },
+      {
+        id: "user-02",
+        name: "Priya Nair",
+        email: "priya.nair@mail.com",
+        password: "password123",
+      },
+    ],
   },
   {
-    id: "admin",
-    role: "Admin",
-    email: "admin@shopease.com",
-    password: "Admin123",
+    key: "admin",
+    label: "Admin",
     icon: "bi-speedometer2",
-    iconVariant: "admin",
+    variant: "admin",
+    users: [
+      {
+        id: "admin-001",
+        name: "Administrator",
+        email: "admin@shopease.com",
+        password: "Admin123",
+      },
+    ],
   },
   {
-    id: "seller",
-    role: "Seller",
-    email: "seller@samsung.com",
-    password: "Seller123",
+    key: "seller",
+    label: "Seller",
     icon: "bi-shop",
-    iconVariant: "seller",
+    variant: "seller",
+    users: [
+      {
+        id: "seller-001",
+        name: "Samsung Store",
+        email: "seller@samsung.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-002",
+        name: "Apple Authorized Store",
+        email: "seller@apple.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-003",
+        name: "Sony Electronics Store",
+        email: "seller@sony.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-004",
+        name: "Dell Official Store",
+        email: "seller@dell.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-005",
+        name: "HP Laptop Store",
+        email: "seller@hp.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-006",
+        name: "Levi's Fashion Store",
+        email: "seller@levis.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-007",
+        name: "Nike Sports Store",
+        email: "seller@nike.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-008",
+        name: "Adidas Official Store",
+        email: "seller@adidas.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-009",
+        name: "Puma Sports Store",
+        email: "seller@puma.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-010",
+        name: "Penguin Books Store",
+        email: "seller@penguin.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-011",
+        name: "Jaico Books Store",
+        email: "seller@jaico.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-012",
+        name: "Pearson Books Store",
+        email: "seller@pearson.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-013",
+        name: "Random House Books Store",
+        email: "seller@randomhouse.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-014",
+        name: "Bata Footwear Store",
+        email: "seller@bata.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-015",
+        name: "Fastrack Accessories Store",
+        email: "seller@fastrack.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-016",
+        name: "Boat Lifestyle Store",
+        email: "seller@boat.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-017",
+        name: "JBL Audio Store",
+        email: "seller@jbl.com",
+        password: "Seller123",
+      },
+      {
+        id: "seller-999",
+        name: "ShopEase Default Seller",
+        email: "seller@shopease.com",
+        password: "Seller123",
+      },
+    ],
   },
   {
-    id: "support",
-    role: "Support",
-    email: "support@shopease.com",
-    password: "Support123",
+    key: "support",
+    label: "Support",
     icon: "bi-headset",
-    iconVariant: "support",
+    variant: "support",
+    users: [
+      {
+        id: "support-001",
+        name: "Support Agent",
+        email: "support@shopease.com",
+        password: "Support123",
+        tag: "GENERAL",
+      },
+      {
+        id: "support-payment-001",
+        name: "Payment Analyst",
+        email: "payment.analyst@shopease.local",
+        password: "Support@123",
+        tag: "PAYMENT_FINANCE",
+      },
+      {
+        id: "support-refund-001",
+        name: "Refund Specialist",
+        email: "refund.specialist@shopease.local",
+        password: "Support@123",
+        tag: "REFUND_TEAM",
+      },
+      {
+        id: "support-delivery-001",
+        name: "Delivery Coordinator",
+        email: "delivery.coordinator@shopease.local",
+        password: "Support@123",
+        tag: "DELIVERY_TEAM",
+      },
+      {
+        id: "support-fulfillment-001",
+        name: "Fulfillment Coordinator",
+        email: "fulfillment.coordinator@shopease.local",
+        password: "Support@123",
+        tag: "SELLER_FULFILLMENT",
+      },
+      {
+        id: "support-wallet-001",
+        name: "Wallet Rewards Analyst",
+        email: "wallet.rewards@shopease.local",
+        password: "Support@123",
+        tag: "WALLET_REWARDS",
+      },
+      {
+        id: "support-coupon-001",
+        name: "Promotion Analyst",
+        email: "promotion.analyst@shopease.local",
+        password: "Support@123",
+        tag: "COUPON_PROMOTIONS",
+      },
+      {
+        id: "support-tech-001",
+        name: "Tech Support Analyst",
+        email: "tech.support@shopease.local",
+        password: "Support@123",
+        tag: "TECH_SUPPORT",
+      },
+      {
+        id: "support-operations-001",
+        name: "Customer Operations Analyst",
+        email: "customer.operations@shopease.local",
+        password: "Support@123",
+        tag: "CUSTOMER_OPERATIONS",
+      },
+    ],
+  },
+  {
+    key: "pickup-agent",
+    label: "Pickup Agent",
+    icon: "bi-box-arrow-up",
+    variant: "support",
+    users: [
+      {
+        id: "pickup-agent-user-001",
+        name: "Naveen Pickup Services",
+        email: "pickup.agent1@shopease.demo",
+        password: "Pickup@123",
+        tag: "RPP-001",
+      },
+      {
+        id: "pickup-agent-user-002",
+        name: "QuickReturn Logistics",
+        email: "pickup.agent2@shopease.demo",
+        password: "Pickup@123",
+        tag: "RPP-002",
+      },
+      {
+        id: "pickup-agent-user-003",
+        name: "Metro Reverse Pickup",
+        email: "pickup.agent3@shopease.demo",
+        password: "Pickup@123",
+        tag: "RPP-003",
+      },
+    ],
+  },
+  {
+    key: "delivery-agent",
+    label: "Delivery Agent",
+    icon: "bi-truck",
+    variant: "customer",
+    users: [
+      {
+        id: "delivery-agent-user-001",
+        name: "FastShip Delivery Partner",
+        email: "delivery.agent1@shopease.demo",
+        password: "Delivery@123",
+        tag: "DLA-001",
+      },
+      {
+        id: "delivery-agent-user-002",
+        name: "QuickDrop Logistics",
+        email: "delivery.agent2@shopease.demo",
+        password: "Delivery@123",
+        tag: "DLA-002",
+      },
+    ],
+  },
+  {
+    key: "logistics-agent",
+    label: "Logistics Agent",
+    icon: "bi-diagram-3",
+    variant: "seller",
+    users: [
+      {
+        id: "user-logistics-001",
+        name: "Logistics Agent",
+        email: "logistics@shopease.com",
+        password: "Logistics123",
+        tag: "logistics-001",
+      },
+    ],
+  },
+  {
+    key: "warehouse-agent",
+    label: "Warehouse Agent",
+    icon: "bi-buildings",
+    variant: "admin",
+    users: [
+      {
+        id: "warehouse-agent-user-001",
+        name: "Return Warehouse QC Agent",
+        email: "warehouse.agent1@shopease.demo",
+        password: "Warehouse@123",
+        tag: "RETURN_QC",
+      },
+      {
+        id: "warehouse-agent-user-002",
+        name: "Warehouse Inventory Agent",
+        email: "warehouse.agent2@shopease.demo",
+        password: "Warehouse@123",
+        tag: "INVENTORY",
+      },
+    ],
   },
 ];
 
@@ -86,7 +386,7 @@ const getSafeRedirectPath = (
 
 const LoginPage = () => {
   const { login } = useAuth();
-  const { showToast } = useToast();
+  const { showToast } = useCustomToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -95,9 +395,14 @@ const LoginPage = () => {
   const [serverError, setServerError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [selectedRole, setSelectedRole] = useState<RoleGroupKey>("customer");
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
 
   const locationState = location.state as RouteLocationState | null;
   const redirectPath = getSafeRedirectPath(locationState?.from);
+
+  const activeGroup =
+    ROLE_GROUPS.find((group) => group.key === selectedRole) ?? ROLE_GROUPS[0];
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = event.target;
@@ -114,23 +419,32 @@ const LoginPage = () => {
       return nextErrors;
     });
 
+    setSelectedUserId("");
     setServerError("");
   };
 
-  const handleDemoLogin = (email: string, password: string): void => {
+  const handleSelectUser = (user: DemoUser): void => {
+    setSelectedUserId(user.id);
     setValues({
-      email,
-      password,
+      email: user.email,
+      password: user.password,
     });
-
     setErrors({});
     setServerError("");
 
     showToast(
       "Demo credentials filled",
-      "Click Login to continue.",
+      `${user.name} selected. Click Login to continue.`,
       "info",
     );
+  };
+
+  const handleSelectRole = (group: RoleGroup): void => {
+    setSelectedRole(group.key);
+    const firstUser = group.users[0];
+    if (firstUser) {
+      handleSelectUser(firstUser);
+    }
   };
 
   const handleSubmit = async (
@@ -352,38 +666,78 @@ const LoginPage = () => {
                   Demo Logins
                 </h2>
                 <p className="demo-login-subtitle">
-                  Select any role below to autofill login credentials.
+                  Pick a role card, then select an account to autofill.
                 </p>
               </div>
               <span className="demo-rbac-badge">RBAC</span>
             </div>
 
-            <div className="demo-login-list">
-              {DEMO_ACCOUNTS.map((account) => (
-                <button
-                  key={account.id}
-                  type="button"
-                  className="demo-login-item"
-                  onClick={() => handleDemoLogin(account.email, account.password)}
-                >
-                  <span
-                    className={`demo-login-icon demo-login-icon--${account.iconVariant}`}
-                    aria-hidden="true"
+            <div className="demo-role-grid" role="tablist" aria-label="Demo login roles">
+              {ROLE_GROUPS.map((group) => {
+                const isActive = group.key === activeGroup.key;
+                return (
+                  <button
+                    key={group.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`demo-role-card ${isActive ? "demo-role-card--active" : ""}`}
+                    onClick={() => handleSelectRole(group)}
                   >
-                    <i className={`bi ${account.icon}`} />
-                  </span>
-
-                  <span className="demo-login-meta">
-                    <span className="demo-login-role">{account.role}</span>
-                    <span className="demo-login-creds">
-                      {account.email} / {account.password}
+                    <span
+                      className={`demo-login-icon demo-login-icon--${group.variant}`}
+                      aria-hidden="true"
+                    >
+                      <i className={`bi ${group.icon}`} />
                     </span>
-                  </span>
-
-                  <span className="demo-login-action">Use</span>
-                </button>
-              ))}
+                    <span className="demo-role-card-meta">
+                      <span className="demo-role-card-name">{group.label}</span>
+                      <span className="demo-role-card-count">
+                        {group.users.length}{" "}
+                        {group.users.length === 1 ? "user" : "users"}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+
+            <fieldset className="demo-radio-section">
+              <legend className="demo-radio-legend">
+                {activeGroup.label} Accounts ({activeGroup.users.length})
+              </legend>
+
+              <div className="demo-radio-list">
+                {activeGroup.users.map((user) => {
+                  const isChecked = selectedUserId === user.id;
+                  return (
+                    <label
+                      key={user.id}
+                      className={`demo-radio-item ${isChecked ? "demo-radio-item--active" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="demo-user-select"
+                        className="demo-radio-input"
+                        checked={isChecked}
+                        onChange={() => handleSelectUser(user)}
+                      />
+                      <span className="demo-radio-content">
+                        <span className="demo-radio-top">
+                          <span className="demo-radio-name">{user.name}</span>
+                          {user.tag ? (
+                            <span className="demo-radio-tag">{user.tag}</span>
+                          ) : null}
+                        </span>
+                        <span className="demo-radio-creds">
+                          {user.email} / {user.password}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
 
             <div className="demo-login-note">
               <i className="bi bi-info-circle" aria-hidden="true" />

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
 import { orderService } from "../../services/orderService";
 import type { FulfillmentStatus, Order } from "../../types/order";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import { formatDeliveryPromiseDate } from "../../utils/deliveryEstimate";
+import "../../styles/adminPortal.css";
 
 const fulfillmentStatuses: FulfillmentStatus[] = [
   "PENDING",
@@ -15,7 +16,7 @@ const fulfillmentStatuses: FulfillmentStatus[] = [
   "SHIPPED",
   "OUT_FOR_DELIVERY",
   "DELIVERED",
-  "FAILED"
+  "FAILED",
 ];
 
 const statusLabels: Record<FulfillmentStatus, string> = {
@@ -25,28 +26,37 @@ const statusLabels: Record<FulfillmentStatus, string> = {
   SHIPPED: "Shipped",
   OUT_FOR_DELIVERY: "Out for Delivery",
   DELIVERED: "Delivered",
-  FAILED: "Failed"
+  FAILED: "Failed",
 };
 
-const getStatusBadgeClass = (status?: FulfillmentStatus): string => {
+const statusFilterOptions = [
+  { value: "", label: "All Statuses" },
+  ...fulfillmentStatuses.map((status) => ({
+    value: status,
+    label: statusLabels[status],
+  })),
+];
+
+const rowStatusOptions = fulfillmentStatuses.map((status) => ({
+  value: status,
+  label: statusLabels[status],
+}));
+
+const getStatusPillClass = (status?: FulfillmentStatus): string => {
   switch (status) {
     case "DELIVERED":
-      return "bg-success";
-
+      return "is-success";
     case "FAILED":
-      return "bg-danger";
-
+      return "is-danger";
     case "SHIPPED":
     case "OUT_FOR_DELIVERY":
-      return "bg-primary";
-
+      return "is-pink";
     case "ALLOCATED":
     case "PACKED":
-      return "bg-info";
-
+      return "is-warning";
     case "PENDING":
     default:
-      return "bg-secondary";
+      return "is-info";
   }
 };
 
@@ -91,9 +101,7 @@ const AdminOrderFulfillmentPage = () => {
 
     return orders.filter((order) => {
       const fulfillmentStatus = order.fulfillmentStatus ?? "PENDING";
-
-      const matchesStatus =
-        !statusFilter || fulfillmentStatus === statusFilter;
+      const matchesStatus = !statusFilter || fulfillmentStatus === statusFilter;
 
       const searchableText = [
         order.orderId,
@@ -105,15 +113,13 @@ const AdminOrderFulfillmentPage = () => {
         order.deliveryPromise?.warehouseName,
         order.deliveryPromise?.sellerName,
         order.orderStatus,
-        fulfillmentStatus
+        fulfillmentStatus,
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
 
-      const matchesSearch = !query || searchableText.includes(query);
-
-      return matchesStatus && matchesSearch;
+      return matchesStatus && (!query || searchableText.includes(query));
     });
   }, [orders, searchText, statusFilter]);
 
@@ -122,31 +128,34 @@ const AdminOrderFulfillmentPage = () => {
     itemsPerPage,
     paginatedItems: paginatedOrders,
     setCurrentPage,
-    setItemsPerPage
+    setItemsPerPage,
   } = useAdminTablePagination({
     items: filteredOrders,
     defaultItemsPerPage: 10,
-    resetDependencies: [searchText, statusFilter]
+    resetDependencies: [searchText, statusFilter],
   });
 
-  const totalOrders = orders.length;
+  const pendingOrders = useMemo(
+    () =>
+      orders.filter(
+        (order) => (order.fulfillmentStatus ?? "PENDING") === "PENDING"
+      ).length,
+    [orders]
+  );
 
-  const pendingOrders = useMemo(() => {
-    return orders.filter(
-      (order) => (order.fulfillmentStatus ?? "PENDING") === "PENDING"
-    ).length;
-  }, [orders]);
+  const shippedOrders = useMemo(
+    () =>
+      orders.filter((order) =>
+        ["SHIPPED", "OUT_FOR_DELIVERY"].includes(order.fulfillmentStatus ?? "")
+      ).length,
+    [orders]
+  );
 
-  const shippedOrders = useMemo(() => {
-    return orders.filter((order) =>
-      ["SHIPPED", "OUT_FOR_DELIVERY"].includes(order.fulfillmentStatus ?? "")
-    ).length;
-  }, [orders]);
-
-  const deliveredOrders = useMemo(() => {
-    return orders.filter((order) => order.fulfillmentStatus === "DELIVERED")
-      .length;
-  }, [orders]);
+  const deliveredOrders = useMemo(
+    () =>
+      orders.filter((order) => order.fulfillmentStatus === "DELIVERED").length,
+    [orders]
+  );
 
   const updateFulfillmentStatus = async (
     order: Order,
@@ -158,7 +167,7 @@ const AdminOrderFulfillmentPage = () => {
       setSuccessMessage("");
 
       const updatedOrder = await orderService.updateOrder(order.id, {
-        fulfillmentStatus
+        fulfillmentStatus,
       });
 
       setOrders((previousOrders) =>
@@ -182,115 +191,102 @@ const AdminOrderFulfillmentPage = () => {
   }
 
   return (
-    <div className="admin-order-fulfillment-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Order Fulfillment</h1>
-          <p className="text-muted mb-0">
-            Track delivery promises, warehouse allocation and fulfillment
+          <h1 className="myn-seller-title">Order Fulfillment</h1>
+          <p className="myn-seller-subtitle">
+            Track delivery promises, warehouse allocation, and fulfillment
             progress.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadOrders()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadOrders()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="row g-4 mb-4">
-        <div className="col-md-6 col-xl-3">
-          <div className="fulfillment-stat-card">
-            <span className="fulfillment-stat-icon bg-primary-subtle text-primary">
-              <i className="bi bi-box-seam" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">Total Orders</p>
-              <h3 className="fw-bold mb-0">{totalOrders}</h3>
-            </div>
-          </div>
+      <section className="myn-admin-kpi-grid">
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Orders</span>
+          <strong className="myn-admin-kpi-tile-val">{orders.length}</strong>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="fulfillment-stat-card">
-            <span className="fulfillment-stat-icon bg-warning-subtle text-warning">
-              <i className="bi bi-hourglass-split" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">Pending</p>
-              <h3 className="fw-bold mb-0">{pendingOrders}</h3>
-            </div>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Pending</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#b77900" }}
+          >
+            {pendingOrders}
+          </strong>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="fulfillment-stat-card">
-            <span className="fulfillment-stat-icon bg-info-subtle text-info">
-              <i className="bi bi-truck" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">In Transit</p>
-              <h3 className="fw-bold mb-0">{shippedOrders}</h3>
-            </div>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">In Transit</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#ff3f6c" }}
+          >
+            {shippedOrders}
+          </strong>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="fulfillment-stat-card">
-            <span className="fulfillment-stat-icon bg-success-sub-subtle text-success">
-              <i className="bi bi-check2-circle" />
-            </span>
-            <div>
-              <p className="text-muted mb-1">Delivered</p>
-              <h3 className="fw-bold mb-0">{deliveredOrders}</h3>
-            </div>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Delivered</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#03a685" }}
+          >
+            {deliveredOrders}
+          </strong>
         </div>
-      </div>
+      </section>
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Fulfillment Queue</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Fulfillment Queue</h2>
 
-          <div className="d-flex flex-column flex-md-row gap-2">
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <input
-              className="form-control admin-search-input"
+              className="myn-admin-input myn-admin-search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Search order, pincode, zone..."
             />
 
-            <select
-              className="form-select admin-status-filter"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as FulfillmentStatus | "")
-              }
-            >
-              <option value="">All Statuses</option>
-              {fulfillmentStatuses.map((status) => (
-                <option value={status} key={status}>
-                  {statusLabels[status]}
-                </option>
-              ))}
-            </select>
+            <div style={{ minWidth: 180 }}>
+              <ResponsiveDropdown
+                value={statusFilter}
+                options={statusFilterOptions}
+                onChange={(nextValue) =>
+                  setStatusFilter(nextValue as FulfillmentStatus | "")
+                }
+                ariaLabel="Filter fulfillment status"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Order</th>
@@ -305,24 +301,23 @@ const AdminOrderFulfillmentPage = () => {
 
             <tbody>
               {paginatedOrders.map((order) => {
-                const fulfillmentStatus =
-                  order.fulfillmentStatus ?? "PENDING";
+                const fulfillmentStatus = order.fulfillmentStatus ?? "PENDING";
 
                 return (
                   <tr key={order.id}>
                     <td>
-                      <strong>{order.orderId}</strong>
-                      <p className="small text-muted mb-0">
+                      <p className="myn-seller-cell-title">{order.orderId}</p>
+                      <p className="myn-seller-cell-meta">
                         {new Date(order.orderDate).toLocaleString("en-IN")}
                       </p>
                     </td>
 
                     <td>
-                      <strong>{order.deliveryAddress.fullName}</strong>
-                      <p className="small text-muted mb-0">
-                        {order.deliveryAddress.mobile}
+                      <p className="myn-seller-cell-title">
+                        {order.deliveryAddress.fullName}
                       </p>
-                      <p className="small text-muted mb-0">
+                      <p className="myn-seller-cell-meta">
+                        {order.deliveryAddress.mobile} &middot;{" "}
                         {order.deliveryAddress.pincode}
                       </p>
                     </td>
@@ -330,20 +325,18 @@ const AdminOrderFulfillmentPage = () => {
                     <td>
                       {order.deliveryPromise ? (
                         <>
-                          <strong>
+                          <p className="myn-seller-cell-title">
                             {formatDeliveryPromiseDate(
                               order.deliveryPromise.estimatedDeliveryDate
                             )}
-                          </strong>
-                          <p className="small text-muted mb-0">
-                            {order.deliveryPromise.zoneName}
                           </p>
-                          <p className="small text-muted mb-0">
+                          <p className="myn-seller-cell-meta">
+                            {order.deliveryPromise.zoneName} &middot;{" "}
                             {order.deliveryPromise.finalDeliveryDays} days
                           </p>
                         </>
                       ) : (
-                        <span className="text-muted small">
+                        <span className="myn-seller-cell-meta">
                           No promise snapshot
                         </span>
                       )}
@@ -352,27 +345,33 @@ const AdminOrderFulfillmentPage = () => {
                     <td>
                       {order.deliveryPromise?.warehouseName ? (
                         <>
-                          <strong>{order.deliveryPromise.warehouseName}</strong>
-                          <p className="small text-muted mb-0">
+                          <p className="myn-seller-cell-title">
+                            {order.deliveryPromise.warehouseName}
+                          </p>
+                          <p className="myn-seller-cell-meta">
                             {order.deliveryPromise.sellerName ??
                               "ShopEase Seller"}
                           </p>
                         </>
                       ) : (
-                        <span className="text-muted small">Not assigned</span>
+                        <span className="myn-seller-cell-meta">
+                          Not assigned
+                        </span>
                       )}
                     </td>
 
                     <td>
-                      <strong>{formatCurrency(order.totalAmount)}</strong>
-                      <p className="small text-muted mb-0">
+                      <p className="myn-seller-cell-title">
+                        {formatCurrency(order.totalAmount)}
+                      </p>
+                      <p className="myn-seller-cell-meta">
                         {order.paymentMethod}
                       </p>
                     </td>
 
                     <td>
                       <span
-                        className={`badge ${getStatusBadgeClass(
+                        className={`myn-seller-pill ${getStatusPillClass(
                           fulfillmentStatus
                         )}`}
                       >
@@ -381,23 +380,20 @@ const AdminOrderFulfillmentPage = () => {
                     </td>
 
                     <td>
-                      <select
-                        className="form-select form-select-sm fulfillment-status-select"
-                        value={fulfillmentStatus}
-                        disabled={updatingOrderId === order.id}
-                        onChange={(event) =>
-                          void updateFulfillmentStatus(
-                            order,
-                            event.target.value as FulfillmentStatus
-                          )
-                        }
-                      >
-                        {fulfillmentStatuses.map((status) => (
-                          <option value={status} key={status}>
-                            {statusLabels[status]}
-                          </option>
-                        ))}
-                      </select>
+                      <div style={{ minWidth: 165 }}>
+                        <ResponsiveDropdown
+                          value={fulfillmentStatus}
+                          disabled={updatingOrderId === order.id}
+                          options={rowStatusOptions}
+                          onChange={(nextValue) =>
+                            void updateFulfillmentStatus(
+                              order,
+                              nextValue as FulfillmentStatus
+                            )
+                          }
+                          ariaLabel={`Update fulfillment status for ${order.orderId}`}
+                        />
+                      </div>
                     </td>
                   </tr>
                 );
@@ -405,8 +401,10 @@ const AdminOrderFulfillmentPage = () => {
 
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center text-muted py-4">
-                    No fulfillment orders found.
+                  <td colSpan={7}>
+                    <p className="myn-seller-empty">
+                      No fulfillment orders found.
+                    </p>
                   </td>
                 </tr>
               ) : null}
@@ -422,7 +420,7 @@ const AdminOrderFulfillmentPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="orders"
         />
-      </div>
+      </section>
     </div>
   );
 };

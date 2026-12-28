@@ -1,38 +1,39 @@
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type {
   AgentSlaSeverity,
-  AgentWorkloadRow
+  AgentWorkloadRow,
 } from "../../types/agentSla";
 import Pagination from "../common/Pagination";
+import "../../styles/adminPortal.css";
+
 type AgentWorkloadByAgentTableProps = {
   agents: AgentWorkloadRow[];
   initialPageSize?: number;
 };
 
-const getRiskBadgeClass = (riskLevel: AgentSlaSeverity): string => {
+const getRiskPillClass = (riskLevel: AgentSlaSeverity): string => {
   if (riskLevel === "CRITICAL") {
-    return "text-bg-danger";
+    return "is-danger";
   }
 
   if (riskLevel === "HIGH") {
-    return "text-bg-warning text-dark";
+    return "is-warning";
   }
 
   if (riskLevel === "MEDIUM") {
-    return "text-bg-info";
+    return "is-info";
   }
 
-  return "text-bg-success";
+  return "is-success";
 };
 
 const AgentWorkloadByAgentTable = ({
   agents,
-  initialPageSize = 10
+  initialPageSize = 10,
 }: AgentWorkloadByAgentTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
 
-  // Reset pagination whenever the agents input data changes
   useEffect(() => {
     setCurrentPage(1);
   }, [agents]);
@@ -40,7 +41,6 @@ const AgentWorkloadByAgentTable = ({
   const totalAgents = agents.length;
   const totalPages = Math.ceil(totalAgents / pageSize) || 1;
 
-  // Slice agents array for current page view
   const paginatedAgents = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     return agents.slice(startIndex, startIndex + pageSize);
@@ -52,46 +52,55 @@ const AgentWorkloadByAgentTable = ({
   };
 
   return (
-    <div className="card border-0 shadow-sm rounded-4 mb-4">
-      <div className="card-body p-4">
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
-          <div>
-            <h5 className="fw-bold mb-1">Agent Workload</h5>
-            <p className="text-muted small mb-0">
-              Agent-wise pickup and delivery workload, capacity, SLA breaches,
-              and risk level.
-            </p>
-          </div>
+    <div className="myn-admin-panel">
+      <div style={{ marginBottom: 14 }}>
+        <h2 className="myn-admin-panel-title" style={{ marginBottom: 4 }}>
+          Agent Workload
+        </h2>
+        <p className="myn-admin-page-sub">
+          Agent-wise pickup and delivery workload, capacity, SLA breaches, and
+          risk level.
+        </p>
+      </div>
+
+      {totalAgents === 0 ? (
+        <div className="myn-admin-empty-box">
+          No agent workload data available.
         </div>
+      ) : (
+        <>
+          <div className="myn-admin-table-wrap">
+            <table className="myn-admin-table">
+              <thead>
+                <tr>
+                  <th>Agent</th>
+                  <th>Total</th>
+                  <th>Pickup</th>
+                  <th>Delivery</th>
+                  <th>Completed</th>
+                  <th>At Risk</th>
+                  <th>Breached</th>
+                  <th>Capacity</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
 
-        {totalAgents === 0 ? (
-          <div className="alert alert-light border mb-0">
-            No agent workload data available.
-          </div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Agent</th>
-                    <th>Total</th>
-                    <th>Pickup</th>
-                    <th>Delivery</th>
-                    <th>Completed</th>
-                    <th>At Risk</th>
-                    <th>Breached</th>
-                    <th>Capacity</th>
-                    <th>Risk</th>
-                  </tr>
-                </thead>
+              <tbody>
+                {paginatedAgents.map((agent) => {
+                  const barTone =
+                    agent.utilizationPercent >= 100
+                      ? "is-danger"
+                      : agent.utilizationPercent >= 80
+                        ? "is-amber"
+                        : "is-teal";
 
-                <tbody>
-                  {paginatedAgents.map((agent) => (
+                  return (
                     <tr key={agent.agentId}>
                       <td>
-                        <div className="fw-semibold">{agent.agentName}</div>
-                        <div className="small text-muted">
+                        <div className="myn-admin-cell-main">
+                          {agent.agentName}
+                        </div>
+                        <div className="myn-admin-cell-sub">
                           {agent.agentId}
                           {agent.agentPhone ? ` · ${agent.agentPhone}` : ""}
                         </div>
@@ -104,69 +113,67 @@ const AgentWorkloadByAgentTable = ({
                       <td>{agent.atRiskTasks}</td>
                       <td>{agent.breachedTasks}</td>
 
-                      <td>
+                      <td style={{ minWidth: 130 }}>
                         {agent.maxDailyTasks && agent.maxDailyTasks > 0 ? (
                           <>
-                            <div className="small fw-semibold">
+                            <div
+                              className="myn-admin-cell-main"
+                              style={{ fontSize: 12, marginBottom: 5 }}
+                            >
                               {agent.assignedTasks}/{agent.maxDailyTasks}
                             </div>
                             <div
-                              className="progress mt-1"
-                              style={{ height: 6 }}
+                              className="myn-admin-bar-track"
                               role="progressbar"
                               aria-label="Agent capacity utilization"
                               aria-valuenow={agent.utilizationPercent}
                               aria-valuemin={0}
                               aria-valuemax={100}
                             >
-                              <div
-                                className={`progress-bar ${
-                                  agent.utilizationPercent >= 100
-                                    ? "bg-danger"
-                                    : agent.utilizationPercent >= 80
-                                      ? "bg-warning"
-                                      : "bg-success"
-                                }`}
+                              <span
+                                className={`myn-admin-bar-fill ${barTone}`}
                                 style={{
-                                  width: `${Math.min(agent.utilizationPercent, 100)}%`
+                                  width: `${Math.min(
+                                    agent.utilizationPercent,
+                                    100,
+                                  )}%`,
                                 }}
                               />
                             </div>
                           </>
                         ) : (
-                          <span className="text-muted small">Unlimited</span>
+                          <span className="myn-admin-cell-sub">Unlimited</span>
                         )}
                       </td>
 
                       <td>
                         <span
-                          className={`badge ${getRiskBadgeClass(
-                            agent.riskLevel
+                          className={`myn-admin-pill ${getRiskPillClass(
+                            agent.riskLevel,
                           )}`}
                         >
                           {agent.riskLevel}
                         </span>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-            {/* Reusable Pagination Component */}
-            <div className="mt-3 pt-3 border-top">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={totalAgents}
-                itemsPerPage={pageSize}
-                onPageChange={setCurrentPage}
-                onItemsPerPageChange={handlePageSizeChange}
-              />
-            </div>
-          </>
-        )}
-      </div>
+          <div className="myn-admin-pagination-wrap">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalAgents}
+              itemsPerPage={pageSize}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={handlePageSizeChange}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

@@ -5,6 +5,7 @@ import {
   type AdminAnalytics,
 } from "../../services/analyticsService";
 import { formatCurrency } from "../../utils/currencyFormatter";
+import "../../styles/adminPortal.css";
 
 const getBarWidth = (value: number, maxValue: number): string => {
   if (maxValue <= 0) {
@@ -29,7 +30,7 @@ const AdminAnalyticsPage = () => {
         setAnalytics(result);
       } catch {
         setErrorMessage(
-          "Unable to load analytics dashboard. Please make sure JSON Server is running.",
+          "Unable to load analytics dashboard. Please make sure JSON Server is running."
         );
       } finally {
         setIsLoading(false);
@@ -40,24 +41,18 @@ const AdminAnalyticsPage = () => {
   }, []);
 
   const maxMonthlyRevenue = useMemo(() => {
-    if (!analytics) {
-      return 0;
-    }
-
+    if (!analytics) return 0;
     return Math.max(
       ...analytics.monthlySales.map((metric) => metric.revenue),
-      0,
+      0
     );
   }, [analytics]);
 
   const maxCategoryRevenue = useMemo(() => {
-    if (!analytics) {
-      return 0;
-    }
-
+    if (!analytics) return 0;
     return Math.max(
       ...analytics.categoryRevenue.map((metric) => metric.revenue),
-      0,
+      0
     );
   }, [analytics]);
 
@@ -67,288 +62,267 @@ const AdminAnalyticsPage = () => {
 
   if (errorMessage || !analytics) {
     return (
-      <div className="alert alert-danger" role="alert">
-        {errorMessage}
+      <div className="myn-seller-alert" role="alert">
+        {errorMessage || "Unable to load analytics dashboard."}
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Analytics Dashboard</h1>
-          <p className="text-muted mb-0">
+          <h1 className="myn-seller-title">Analytics Dashboard</h1>
+          <p className="myn-seller-subtitle">
             Sales performance, inventory insights, top products, and customer
             metrics.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="row g-4 mb-4">
-        <div className="col-md-6 col-xl-3">
-          <div className="analytics-stat-card">
-            <div className="analytics-stat-icon bg-primary-subtle text-primary">
-              <i className="bi bi-currency-rupee" />
-            </div>
-            <p className="text-muted mb-1">Total Revenue</p>
-            <h3 className="fw-bold mb-0">
-              {formatCurrency(analytics.totalRevenue)}
-            </h3>
-          </div>
+      <section className="myn-admin-kpi-grid">
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Revenue</span>
+          <strong
+            className="myn-admin-kpi-tile-val"
+            style={{ color: "#03a685" }}
+          >
+            {formatCurrency(analytics.totalRevenue)}
+          </strong>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="analytics-stat-card">
-            <div className="analytics-stat-icon bg-success-subtle text-success">
-              <i className="bi bi-receipt" />
-            </div>
-            <p className="text-muted mb-1">Total Orders</p>
-            <h3 className="fw-bold mb-0">{analytics.totalOrders}</h3>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Total Orders</span>
+          <strong className="myn-admin-kpi-tile-val">
+            {analytics.totalOrders}
+          </strong>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="analytics-stat-card">
-            <div className="analytics-stat-icon bg-warning-subtle text-warning">
-              <i className="bi bi-bag-check" />
-            </div>
-            <p className="text-muted mb-1">Average Order Value</p>
-            <h3 className="fw-bold mb-0">
-              {formatCurrency(analytics.averageOrderValue)}
-            </h3>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Average Order Value</span>
+          <strong className="myn-admin-kpi-tile-val">
+            {formatCurrency(analytics.averageOrderValue)}
+          </strong>
         </div>
 
-        <div className="col-md-6 col-xl-3">
-          <div className="analytics-stat-card">
-            <div className="analytics-stat-icon bg-info-subtle text-info">
-              <i className="bi bi-people" />
-            </div>
-            <p className="text-muted mb-1">Active Customers</p>
-            <h3 className="fw-bold mb-0">
-              {analytics.activeCustomers} / {analytics.totalCustomers}
-            </h3>
-          </div>
+        <div className="myn-admin-kpi-tile">
+          <span className="myn-admin-kpi-tile-label">Active Customers</span>
+          <strong className="myn-admin-kpi-tile-val">
+            {analytics.activeCustomers} / {analytics.totalCustomers}
+          </strong>
         </div>
-      </div>
+      </section>
 
-      <div className="row g-4 mb-4">
-        <div className="col-xl-7">
-          <div className="analytics-panel-card">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <div>
-                <h5 className="fw-bold mb-1">Monthly Sales</h5>
-                <p className="small text-muted mb-0">
-                  Revenue and order count by month.
-                </p>
-              </div>
-            </div>
-
-            {analytics.monthlySales.length === 0 ? (
-              <p className="text-muted mb-0">No sales data available.</p>
-            ) : (
-              <div className="analytics-bar-chart">
-                {analytics.monthlySales.map((metric) => (
-                  <div className="analytics-bar-row" key={metric.month}>
-                    <div className="analytics-bar-label">{metric.month}</div>
-
-                    <div className="analytics-bar-track">
-                      <div
-                        className="analytics-bar-fill"
-                        style={{
-                          width: getBarWidth(metric.revenue, maxMonthlyRevenue),
-                        }}
-                      />
-                    </div>
-
-                    <div className="analytics-bar-value">
-                      <strong>{formatCurrency(metric.revenue)}</strong>
-                      <span>{metric.orders} orders</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="col-xl-5">
-          <div className="analytics-panel-card">
-            <h5 className="fw-bold mb-3">Inventory Insights</h5>
-
-            <div className="inventory-insight-grid">
-              <div className="inventory-insight-box">
-                <p className="text-muted mb-1">Total Products</p>
-                <h4 className="fw-bold mb-0">
-                  {analytics.inventory.totalProducts}
-                </h4>
-              </div>
-
-              <div className="inventory-insight-box">
-                <p className="text-muted mb-1">Stock Units</p>
-                <h4 className="fw-bold mb-0">
-                  {analytics.inventory.totalStockUnits}
-                </h4>
-              </div>
-
-              <div className="inventory-insight-box">
-                <p className="text-muted mb-1">Low Stock</p>
-                <h4 className="fw-bold text-warning mb-0">
-                  {analytics.inventory.lowStockProducts.length}
-                </h4>
-              </div>
-
-              <div className="inventory-insight-box">
-                <p className="text-muted mb-1">Out of Stock</p>
-                <h4 className="fw-bold text-danger mb-0">
-                  {analytics.inventory.outOfStockProducts.length}
-                </h4>
-              </div>
-            </div>
-
-            <hr />
-
-            <h6 className="fw-bold mb-3">Low Stock Products</h6>
-
-            {analytics.inventory.lowStockProducts.length === 0 ? (
-              <p className="text-muted mb-0">No low stock products found.</p>
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {analytics.inventory.lowStockProducts
-                  .slice(0, 5)
-                  .map((product) => (
-                    <div
-                      className="d-flex justify-content-between align-items-center border-bottom pb-2"
-                      key={product.id}
-                    >
-                      <div>
-                        <h6 className="fw-semibold mb-1">{product.name}</h6>
-                        <p className="small text-muted mb-0">{product.brand}</p>
-                      </div>
-
-                      <span className="badge bg-warning text-dark">
-                        Stock: {product.stock}
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="row g-4 mb-4">
-        <div className="col-xl-6">
-          <div className="analytics-panel-card">
-            <h5 className="fw-bold mb-3">Category Revenue</h5>
-
-            {analytics.categoryRevenue.length === 0 ? (
-              <p className="text-muted mb-0">No category revenue found.</p>
-            ) : (
-              <div className="analytics-category-list">
-                {analytics.categoryRevenue.map((metric) => (
-                  <div
-                    className="analytics-category-item"
-                    key={metric.category}
-                  >
-                    <div className="d-flex justify-content-between mb-2">
-                      <div>
-                        <h6 className="fw-bold mb-0">{metric.category}</h6>
-                        <p className="small text-muted mb-0">
-                          {metric.quantity} units sold
-                        </p>
-                      </div>
-
-                      <strong>{formatCurrency(metric.revenue)}</strong>
-                    </div>
-
-                    <div className="analytics-category-track">
-                      <div
-                        className="analytics-category-fill"
-                        style={{
-                          width: getBarWidth(
-                            metric.revenue,
-                            maxCategoryRevenue,
-                          ),
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="col-xl-6">
-          <div className="analytics-panel-card">
-            <h5 className="fw-bold mb-3">Customer Metrics</h5>
-
-            <div className="customer-metric-summary mb-4">
-              <div>
-                <p className="text-muted mb-1">Registered Customers</p>
-                <h4 className="fw-bold mb-0">{analytics.totalCustomers}</h4>
-              </div>
-
-              <div>
-                <p className="text-muted mb-1">Active Customers</p>
-                <h4 className="fw-bold mb-0">{analytics.activeCustomers}</h4>
-              </div>
-            </div>
-
-            <h6 className="fw-bold mb-3">Top Customers</h6>
-
-            {analytics.topCustomers.length === 0 ? (
-              <p className="text-muted mb-0">
-                No customer purchase data found.
+      <div className="myn-analytics-two">
+        <section className="myn-seller-panel">
+          <div className="myn-admin-panel-head">
+            <div>
+              <h2 className="myn-admin-panel-title">Monthly Sales</h2>
+              <p className="myn-seller-cell-meta" style={{ marginTop: 2 }}>
+                Revenue and order count by month.
               </p>
-            ) : (
-              <div className="table-responsive">
-                <table className="table align-middle">
-                  <thead>
-                    <tr>
-                      <th>Customer</th>
-                      <th>Orders</th>
-                      <th>Spent</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {analytics.topCustomers.map((customer) => (
-                      <tr key={customer.userId}>
-                        <td>
-                          <h6 className="fw-semibold mb-1">{customer.name}</h6>
-                          <p className="small text-muted mb-0">
-                            {customer.email}
-                          </p>
-                        </td>
-                        <td>{customer.totalOrders}</td>
-                        <td>{formatCurrency(customer.totalSpent)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            </div>
           </div>
-        </div>
+
+          {analytics.monthlySales.length === 0 ? (
+            <p className="myn-seller-empty">No sales data available.</p>
+          ) : (
+            <div className="myn-bar-list">
+              {analytics.monthlySales.map((metric) => (
+                <div className="myn-bar-row" key={metric.month}>
+                  <span className="myn-bar-label">{metric.month}</span>
+
+                  <div className="myn-bar-track">
+                    <div
+                      className="myn-bar-fill"
+                      style={{
+                        width: getBarWidth(metric.revenue, maxMonthlyRevenue),
+                      }}
+                    />
+                  </div>
+
+                  <div className="myn-bar-value">
+                    <strong>{formatCurrency(metric.revenue)}</strong>
+                    <span>{metric.orders} orders</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="myn-seller-panel">
+          <div className="myn-admin-panel-head">
+            <h2 className="myn-admin-panel-title">Inventory Insights</h2>
+          </div>
+
+          <div className="myn-insight-grid">
+            <div className="myn-insight-box">
+              <p>Total Products</p>
+              <strong>{analytics.inventory.totalProducts}</strong>
+            </div>
+
+            <div className="myn-insight-box">
+              <p>Stock Units</p>
+              <strong>{analytics.inventory.totalStockUnits}</strong>
+            </div>
+
+            <div className="myn-insight-box">
+              <p>Low Stock</p>
+              <strong style={{ color: "#b77900" }}>
+                {analytics.inventory.lowStockProducts.length}
+              </strong>
+            </div>
+
+            <div className="myn-insight-box">
+              <p>Out of Stock</p>
+              <strong style={{ color: "#ff3f6c" }}>
+                {analytics.inventory.outOfStockProducts.length}
+              </strong>
+            </div>
+          </div>
+
+          <h3
+            className="myn-admin-panel-title"
+            style={{ fontSize: 12, marginBottom: 8 }}
+          >
+            Low Stock Products
+          </h3>
+
+          {analytics.inventory.lowStockProducts.length === 0 ? (
+            <p className="myn-seller-empty" style={{ color: "#03a685" }}>
+              No low stock products found.
+            </p>
+          ) : (
+            <div>
+              {analytics.inventory.lowStockProducts
+                .slice(0, 5)
+                .map((product) => (
+                  <div className="myn-stock-row" key={product.id}>
+                    <div style={{ minWidth: 0 }}>
+                      <p className="myn-seller-cell-title">{product.name}</p>
+                      <p className="myn-seller-cell-meta">{product.brand}</p>
+                    </div>
+
+                    <span className="myn-seller-pill is-warning">
+                      Stock: {product.stock}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          )}
+        </section>
       </div>
 
-      <div className="analytics-panel-card">
-        <h5 className="fw-bold mb-3">Top Selling Products</h5>
+      <div className="myn-analytics-even">
+        <section className="myn-seller-panel">
+          <div className="myn-admin-panel-head">
+            <h2 className="myn-admin-panel-title">Category Revenue</h2>
+          </div>
+
+          {analytics.categoryRevenue.length === 0 ? (
+            <p className="myn-seller-empty">No category revenue found.</p>
+          ) : (
+            <div>
+              {analytics.categoryRevenue.map((metric) => (
+                <div className="myn-cat-item" key={metric.category}>
+                  <div className="myn-cat-head">
+                    <div>
+                      <p className="myn-seller-cell-title">{metric.category}</p>
+                      <p className="myn-seller-cell-meta">
+                        {metric.quantity} units sold
+                      </p>
+                    </div>
+                    <strong>{formatCurrency(metric.revenue)}</strong>
+                  </div>
+
+                  <div className="myn-bar-track">
+                    <div
+                      className="myn-bar-fill is-teal"
+                      style={{
+                        width: getBarWidth(metric.revenue, maxCategoryRevenue),
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="myn-seller-panel">
+          <div className="myn-admin-panel-head">
+            <h2 className="myn-admin-panel-title">Customer Metrics</h2>
+          </div>
+
+          <div className="myn-insight-grid">
+            <div className="myn-insight-box">
+              <p>Registered Customers</p>
+              <strong>{analytics.totalCustomers}</strong>
+            </div>
+            <div className="myn-insight-box">
+              <p>Active Customers</p>
+              <strong style={{ color: "#03a685" }}>
+                {analytics.activeCustomers}
+              </strong>
+            </div>
+          </div>
+
+          <h3
+            className="myn-admin-panel-title"
+            style={{ fontSize: 12, marginBottom: 8 }}
+          >
+            Top Customers
+          </h3>
+
+          {analytics.topCustomers.length === 0 ? (
+            <p className="myn-seller-empty">No customer purchase data found.</p>
+          ) : (
+            <div className="myn-seller-table-wrap">
+              <table className="myn-seller-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Orders</th>
+                    <th style={{ textAlign: "right" }}>Spent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analytics.topCustomers.map((customer) => (
+                    <tr key={customer.userId}>
+                      <td>
+                        <p className="myn-seller-cell-title">{customer.name}</p>
+                        <p className="myn-seller-cell-meta">{customer.email}</p>
+                      </td>
+                      <td>{customer.totalOrders}</td>
+                      <td style={{ textAlign: "right" }}>
+                        <strong>{formatCurrency(customer.totalSpent)}</strong>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Top Selling Products</h2>
+        </div>
 
         {analytics.topSellingProducts.length === 0 ? (
-          <p className="text-muted mb-0">No top selling products found.</p>
+          <p className="myn-seller-empty">No top selling products found.</p>
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle">
+          <div className="myn-seller-table-wrap">
+            <table className="myn-seller-table">
               <thead>
                 <tr>
                   <th>Product</th>
                   <th>Category</th>
                   <th>Sold</th>
-                  <th>Revenue</th>
+                  <th style={{ textAlign: "right" }}>Revenue</th>
                 </tr>
               </thead>
 
@@ -356,17 +330,17 @@ const AdminAnalyticsPage = () => {
                 {analytics.topSellingProducts.map((product) => (
                   <tr key={product.productId}>
                     <td>
-                      <div className="d-flex align-items-center gap-3">
+                      <div className="myn-admin-product-cell">
                         <img
                           src={product.image}
                           alt={product.name}
-                          className="rounded-3 border object-fit-cover"
-                          style={{ width: "75px", height: "75px" }}
+                          className="myn-admin-thumb"
                         />
-
                         <div>
-                          <h6 className="fw-semibold mb-1">{product.name}</h6>
-                          <p className="small text-muted mb-0">
+                          <p className="myn-seller-cell-title">
+                            {product.name}
+                          </p>
+                          <p className="myn-seller-cell-meta">
                             {product.brand}
                           </p>
                         </div>
@@ -374,19 +348,23 @@ const AdminAnalyticsPage = () => {
                     </td>
 
                     <td>{product.category}</td>
+
                     <td>
-                      <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
+                      <span className="myn-seller-pill is-pink">
                         {product.quantitySold}
                       </span>
                     </td>
-                    <td>{formatCurrency(product.revenue)}</td>
+
+                    <td style={{ textAlign: "right" }}>
+                      <strong>{formatCurrency(product.revenue)}</strong>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

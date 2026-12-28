@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import AdminTablePagination from "../../components/admin/AdminTablePagination";
-import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useAdminTablePagination } from "../../hooks/useAdminTablePagination";
 import { orderService } from "../../services/orderService";
 import { returnRequestService } from "../../services/returnRequestService";
-import type { ReturnRequest, ReturnRequestStatus } from "../../types/returnRequest";
+import type {
+  ReturnRequest,
+  ReturnRequestStatus,
+} from "../../types/returnRequest";
+import "../../styles/adminPortal.css";
 
 const statuses: ReturnRequestStatus[] = [
   "REQUESTED",
@@ -13,16 +17,9 @@ const statuses: ReturnRequestStatus[] = [
   "REJECTED",
   "PICKUP_SCHEDULED",
   "PICKED_UP",
-  "PICKUP_COMPLETED",
-  "RECEIVED_AT_WAREHOUSE",
-  "QUALITY_CHECK_PENDING",
-  "QUALITY_CHECK_PASSED",
-  "QUALITY_CHECK_FAILED",
   "REFUND_INITIATED",
   "REFUNDED",
-  "REFUND_COMPLETED",
-  "CANCELLED",
-  "CLOSED"
+  "CLOSED",
 ];
 
 const statusLabels: Record<ReturnRequestStatus, string> = {
@@ -40,45 +37,47 @@ const statusLabels: Record<ReturnRequestStatus, string> = {
   REFUNDED: "Refunded",
   REFUND_COMPLETED: "Refund Completed",
   CANCELLED: "Cancelled",
-  CLOSED: "Closed"
+  CLOSED: "Closed",
 };
 
-const getBadgeClass = (status: ReturnRequestStatus): string => {
+const statusFilterOptions = [
+  { value: "", label: "All Statuses" },
+  ...statuses.map((status) => ({
+    value: status,
+    label: statusLabels[status],
+  })),
+];
+
+const rowStatusOptions = statuses.map((status) => ({
+  value: status,
+  label: statusLabels[status],
+}));
+
+const getPillClass = (status: ReturnRequestStatus): string => {
   switch (status) {
     case "APPROVED":
     case "PICKUP_SCHEDULED":
     case "PICKED_UP":
-    case "PICKUP_COMPLETED":
-    case "RECEIVED_AT_WAREHOUSE":
-    case "QUALITY_CHECK_PENDING":
-      return "bg-primary";
-
-    case "QUALITY_CHECK_PASSED":
+      return "is-pink";
     case "REFUND_INITIATED":
-      return "bg-info";
-
+      return "is-warning";
     case "REFUNDED":
-    case "REFUND_COMPLETED":
     case "CLOSED":
-      return "bg-success";
-
+      return "is-success";
     case "REJECTED":
-    case "QUALITY_CHECK_FAILED":
-      return "bg-danger";
-
-    case "CANCELLED":
-      return "bg-secondary";
-
+      return "is-danger";
     case "REQUESTED":
     default:
-      return "bg-secondary";
+      return "is-info";
   }
 };
 
 const AdminReturnRequestsPage = () => {
   const [requests, setRequests] = useState<ReturnRequest[]>([]);
   const [searchText, setSearchText] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<ReturnRequestStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<ReturnRequestStatus | "">(
+    ""
+  );
   const [updatingId, setUpdatingId] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -120,14 +119,12 @@ const AdminReturnRequestsPage = () => {
         request.orderId,
         request.userId,
         request.reason,
-        request.status
+        request.status,
       ]
         .join(" ")
         .toLowerCase();
 
-      const matchesSearch = !query || searchableText.includes(query);
-
-      return matchesStatus && matchesSearch;
+      return matchesStatus && (!query || searchableText.includes(query));
     });
   }, [requests, searchText, statusFilter]);
 
@@ -136,51 +133,37 @@ const AdminReturnRequestsPage = () => {
     itemsPerPage,
     paginatedItems: paginatedRequests,
     setCurrentPage,
-    setItemsPerPage
+    setItemsPerPage,
   } = useAdminTablePagination({
     items: filteredRequests,
     defaultItemsPerPage: 10,
-    resetDependencies: [searchText, statusFilter]
+    resetDependencies: [searchText, statusFilter],
   });
 
   const updateReturnStatus = async (
     request: ReturnRequest,
     status: ReturnRequestStatus
   ): Promise<void> => {
+    if (status === request.status) {
+      return;
+    }
+
     try {
       setUpdatingId(request.id);
       setErrorMessage("");
       setSuccessMessage("");
 
       const timestamp = new Date().toISOString();
+      const patchPayload: Partial<ReturnRequest> = { status };
 
-      const patchPayload: Partial<ReturnRequest> = {
-        status
-      };
-
-      if (status === "APPROVED") {
-        patchPayload.approvedAt = timestamp;
-      }
-
-      if (status === "REJECTED") {
-        patchPayload.rejectedAt = timestamp;
-      }
-
-      if (status === "PICKUP_SCHEDULED") {
+      if (status === "APPROVED") patchPayload.approvedAt = timestamp;
+      if (status === "REJECTED") patchPayload.rejectedAt = timestamp;
+      if (status === "PICKUP_SCHEDULED")
         patchPayload.pickupScheduledAt = timestamp;
-      }
-
-      if (status === "PICKED_UP") {
-        patchPayload.pickedUpAt = timestamp;
-      }
-
-      if (status === "REFUND_INITIATED") {
+      if (status === "PICKED_UP") patchPayload.pickedUpAt = timestamp;
+      if (status === "REFUND_INITIATED")
         patchPayload.refundInitiatedAt = timestamp;
-      }
-
-      if (status === "REFUNDED") {
-        patchPayload.refundedAt = timestamp;
-      }
+      if (status === "REFUNDED") patchPayload.refundedAt = timestamp;
 
       const updatedRequest = await returnRequestService.updateRequest(
         request.id,
@@ -195,7 +178,7 @@ const AdminReturnRequestsPage = () => {
 
       if (status === "APPROVED") {
         await orderService.updateOrder(request.orderDbId, {
-          orderStatus: "Return Requested"
+          orderStatus: "Return Requested",
         });
       }
 
@@ -212,64 +195,64 @@ const AdminReturnRequestsPage = () => {
   }
 
   return (
-    <div className="admin-return-requests-page">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div className="myn-seller-wrap">
+      <header className="myn-seller-header">
         <div>
-          <h1 className="fw-bold mb-1">Return Requests</h1>
-          <p className="text-muted mb-0">
-            Review, approve, reject and process customer return requests.
+          <h1 className="myn-seller-title">Return Requests</h1>
+          <p className="myn-seller-subtitle">
+            Review, approve, reject, and process customer return requests.
           </p>
         </div>
 
-        <Button variant="outline-primary" onClick={() => void loadRequests()}>
-          <i className="bi bi-arrow-repeat me-2" />
+        <button
+          type="button"
+          className="myn-seller-btn-outline"
+          onClick={() => void loadRequests()}
+        >
+          <i className="bi bi-arrow-repeat" aria-hidden="true" />
           Refresh
-        </Button>
-      </div>
+        </button>
+      </header>
 
       {errorMessage ? (
-        <div className="alert alert-danger" role="alert">
+        <div className="myn-seller-alert" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="alert alert-success" role="alert">
+        <div className="myn-admin-alert-success" role="status">
           {successMessage}
         </div>
       ) : null}
 
-      <div className="admin-panel-card">
-        <div className="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Return Queue</h5>
+      <section className="myn-seller-panel">
+        <div className="myn-admin-panel-head">
+          <h2 className="myn-admin-panel-title">Return Queue</h2>
 
-          <div className="d-flex flex-column flex-md-row gap-2">
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <input
-              className="form-control admin-search-input"
+              className="myn-admin-input myn-admin-search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Search return request..."
             />
 
-            <select
-              className="form-select admin-status-filter"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as ReturnRequestStatus | "")
-              }
-            >
-              <option value="">All Statuses</option>
-              {statuses.map((status) => (
-                <option value={status} key={status}>
-                  {statusLabels[status]}
-                </option>
-              ))}
-            </select>
+            <div style={{ minWidth: 185 }}>
+              <ResponsiveDropdown
+                value={statusFilter}
+                options={statusFilterOptions}
+                onChange={(nextValue) =>
+                  setStatusFilter(nextValue as ReturnRequestStatus | "")
+                }
+                ariaLabel="Filter return request status"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
+        <div className="myn-seller-table-wrap">
+          <table className="myn-seller-table">
             <thead>
               <tr>
                 <th>Request</th>
@@ -285,60 +268,59 @@ const AdminReturnRequestsPage = () => {
               {paginatedRequests.map((request) => (
                 <tr key={request.id}>
                   <td>
-                    <strong>{request.requestId}</strong>
-                    <p className="small text-muted mb-0">
+                    <p className="myn-seller-cell-title">{request.requestId}</p>
+                    <p className="myn-seller-cell-meta">
                       {new Date(request.requestedAt).toLocaleString("en-IN")}
                     </p>
                   </td>
 
                   <td>
-                    <strong>{request.orderId}</strong>
-                    <p className="small text-muted mb-0">{request.userId}</p>
+                    <p className="myn-seller-cell-title">{request.orderId}</p>
+                    <p className="myn-seller-cell-meta">{request.userId}</p>
                   </td>
 
-                  <td>
-                    <strong>{request.reason}</strong>
+                  <td style={{ maxWidth: 260 }}>
+                    <p className="myn-seller-cell-title">{request.reason}</p>
                     {request.comments ? (
-                      <p className="small text-muted mb-0">
-                        {request.comments}
-                      </p>
+                      <p className="myn-seller-cell-meta">{request.comments}</p>
                     ) : null}
                   </td>
 
                   <td>{request.items.length}</td>
 
                   <td>
-                    <span className={`badge ${getBadgeClass(request.status)}`}>
+                    <span
+                      className={`myn-seller-pill ${getPillClass(
+                        request.status
+                      )}`}
+                    >
                       {statusLabels[request.status]}
                     </span>
                   </td>
 
                   <td>
-                    <select
-                      className="form-select form-select-sm admin-status-filter"
-                      value={request.status}
-                      disabled={updatingId === request.id}
-                      onChange={(event) =>
-                        void updateReturnStatus(
-                          request,
-                          event.target.value as ReturnRequestStatus
-                        )
-                      }
-                    >
-                      {statuses.map((status) => (
-                        <option value={status} key={status}>
-                          {statusLabels[status]}
-                        </option>
-                      ))}
-                    </select>
+                    <div style={{ minWidth: 175 }}>
+                      <ResponsiveDropdown
+                        value={request.status}
+                        disabled={updatingId === request.id}
+                        options={rowStatusOptions}
+                        onChange={(nextValue) =>
+                          void updateReturnStatus(
+                            request,
+                            nextValue as ReturnRequestStatus
+                          )
+                        }
+                        ariaLabel={`Update status for ${request.requestId}`}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
 
               {filteredRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-4">
-                    No return requests found.
+                  <td colSpan={6}>
+                    <p className="myn-seller-empty">No return requests found.</p>
                   </td>
                 </tr>
               ) : null}
@@ -354,7 +336,7 @@ const AdminReturnRequestsPage = () => {
           onItemsPerPageChange={setItemsPerPage}
           itemLabel="requests"
         />
-      </div>
+      </section>
     </div>
   );
 };

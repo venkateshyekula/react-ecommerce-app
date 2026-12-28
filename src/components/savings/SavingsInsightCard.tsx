@@ -1,4 +1,5 @@
 import { formatCurrency } from "../../utils/currencyFormatter";
+import "../../styles/accountBenefits.css";
 
 interface SavingsInsightCardProps {
   title: string;
@@ -15,31 +16,25 @@ const SavingsInsightCard = ({
   iconClassName,
   variant = "primary",
   description,
-  isCurrency = true
+  isCurrency = true,
 }: SavingsInsightCardProps) => {
   return (
-    <div className="savings-insight-card card border shadow-sm rounded-4 h-100">
-      <div className="card-body">
-        <div className="d-flex align-items-start justify-content-between gap-3">
-          <div>
-            <p className="text-muted small fw-semibold mb-1">{title}</p>
+    <div className="myn-insight-card">
+      <div>
+        <p className="myn-insight-title">{title}</p>
 
-            <h4 className={`fw-bold mb-1 text-${variant}`}>
-              {isCurrency ? formatCurrency(value) : value}
-            </h4>
+        <h4 className={`myn-insight-value is-${variant}`}>
+          {isCurrency ? formatCurrency(value) : value}
+        </h4>
 
-            {description ? (
-              <p className="text-muted small mb-0">{description}</p>
-            ) : null}
-          </div>
-
-          <span
-            className={`savings-insight-icon bg-${variant}-subtle text-${variant}`}
-          >
-            <i className={iconClassName} />
-          </span>
-        </div>
+        {description ? (
+          <p className="myn-insight-desc">{description}</p>
+        ) : null}
       </div>
+
+      <span className={`myn-insight-icon is-${variant}`} aria-hidden="true">
+        <i className={iconClassName} />
+      </span>
     </div>
   );
 };

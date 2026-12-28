@@ -4,6 +4,7 @@ import AgentPerformanceSummaryCards from "../../components/admin/AgentPerformanc
 import AgentPerformanceTable from "../../components/admin/AgentPerformanceTable";
 import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
+import ResponsiveDropdown from "../../components/common/ResponsiveDropdown";
 import { useToast } from "../../context/useToast";
 import { agentPerformanceReportService } from "../../services/agentPerformanceReportService";
 import type {
@@ -12,9 +13,27 @@ import type {
   AgentPerformanceRow,
 } from "../../types/agentPerformance";
 import type { AgentType } from "../../types/agentAssignment";
+import "../../styles/adminPortal.css";
 
 type AgentTypeFilter = "ALL" | AgentType | "UNKNOWN";
 type RiskFilter = "ALL" | AgentPerformanceRiskLevel;
+
+const agentTypeOptions = [
+  { value: "ALL", label: "All" },
+  { value: "PICKUP_AGENT", label: "Pickup Agent" },
+  { value: "DELIVERY_AGENT", label: "Delivery Agent" },
+  { value: "LOGISTICS_AGENT", label: "Logistics Agent" },
+  { value: "BOTH", label: "Both" },
+];
+
+const riskFilterOptions = [
+  { value: "ALL", label: "All" },
+  { value: "EXCELLENT", label: "Excellent" },
+  { value: "GOOD", label: "Good" },
+  { value: "AVERAGE", label: "Average" },
+  { value: "POOR", label: "Poor" },
+  { value: "CRITICAL", label: "Critical" },
+];
 
 const csvHeaders = [
   "Agent ID",
@@ -188,134 +207,112 @@ const AdminAgentPerformanceReportPage = () => {
 
   if (isLoading) {
     return (
-      <main className="admin-agent-performance-page bg-light min-vh-100">
-        <div className="container-fluid py-5">
-          <Loader message="Loading agent performance report..." />
-        </div>
-      </main>
+      <div className="myn-admin-page">
+        <Loader message="Loading agent performance report..." />
+      </div>
     );
   }
 
   if (!reportData) {
     return (
-      <main className="admin-agent-performance-page bg-light min-vh-100">
-        <section className="container-fluid py-5">
-          <EmptyState
-            title="Performance report unavailable"
-            message="Agent performance report data could not be loaded."
-            iconClassName="bi bi-bar-chart-line text-primary"
-          />
-        </section>
-      </main>
+      <div className="myn-admin-page">
+        <EmptyState
+          title="Performance report unavailable"
+          message="Agent performance report data could not be loaded."
+          iconClassName="bi bi-bar-chart-line"
+        />
+      </div>
     );
   }
 
   return (
-    <main className="admin-agent-performance-page bg-light min-vh-100">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
-          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Agent Performance Report</h1>
-              <p className="text-muted mb-0">
-                Track pickup and delivery agent completion rate, turnaround
-                time, failed attempts, proof verification, and performance
-                score.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-secondary btn-sm align-self-lg-start support-agent-header-btn"
-              onClick={() => void loadDashboard()}
-            >
-              <i className="bi bi-arrow-clockwise me-2" aria-hidden="true" />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        <AgentPerformanceSummaryCards summary={reportData.summary} />
-
-        <AgentPerformanceCharts rows={filteredRows} />
-
-        <div className="bg-white border rounded-3 p-3 mb-4 shadow-sm">
-          <div className="row g-3 align-items-end">
-            <div className="col-lg-5">
-              <label className="form-label fw-semibold">Search</label>
-              <input
-                className="form-control"
-                value={searchText}
-                placeholder="Search agent name, ID, phone, city..."
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Agent Type</label>
-              <select
-                className="form-select"
-                value={agentTypeFilter}
-                onChange={(event) =>
-                  setAgentTypeFilter(event.target.value as AgentTypeFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="PICKUP_AGENT">Pickup Agent</option>
-                <option value="DELIVERY_AGENT">Delivery Agent</option>
-                <option value="LOGISTICS_AGENT">Logistics Agent</option>
-                <option value="BOTH">Both</option>
-              </select>
-            </div>
-
-            <div className="col-md-6 col-lg-3">
-              <label className="form-label fw-semibold">Risk Level</label>
-              <select
-                className="form-select"
-                value={riskFilter}
-                onChange={(event) =>
-                  setRiskFilter(event.target.value as RiskFilter)
-                }
-              >
-                <option value="ALL">All</option>
-                <option value="EXCELLENT">Excellent</option>
-                <option value="GOOD">Good</option>
-                <option value="AVERAGE">Average</option>
-                <option value="POOR">Poor</option>
-                <option value="CRITICAL">Critical</option>
-              </select>
-            </div>
-
-            <div className="col-lg-1 d-flex justify-content-lg-end">
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                disabled={
-                  !searchText &&
-                  agentTypeFilter === "ALL" &&
-                  riskFilter === "ALL"
-                }
-                onClick={() => {
-                  setSearchText("");
-                  setAgentTypeFilter("ALL");
-                  setRiskFilter("ALL");
-                }}
-                title="Clear Filters"
-              >
-                <i className="bi bi-x-circle" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+    <div className="myn-admin-page">
+      <div className="myn-admin-page-head">
+        <div>
+          <h1 className="myn-admin-page-title">Agent Performance Report</h1>
+          <p className="myn-admin-page-sub">
+            Track pickup and delivery agent completion rate, turnaround time,
+            failed attempts, proof verification, and performance score.
+          </p>
         </div>
 
-        <AgentPerformanceTable
-          rows={filteredRows}
-          onExportCsv={handleExportCsv}
-        />
-      </section>
-    </main>
+        <button
+          type="button"
+          className="myn-admin-btn myn-admin-btn-outline"
+          onClick={() => void loadDashboard()}
+        >
+          <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
+
+      <AgentPerformanceSummaryCards summary={reportData.summary} />
+
+      <AgentPerformanceCharts rows={filteredRows} />
+
+      <div className="myn-admin-panel">
+        <div className="myn-admin-filter-grid">
+          <div>
+            <label className="myn-admin-label" htmlFor="perfSearch">
+              Search
+            </label>
+            <input
+              id="perfSearch"
+              className="myn-admin-input"
+              value={searchText}
+              placeholder="Search agent name, ID, phone, city..."
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="perfAgentType">
+              Agent Type
+            </label>
+            <ResponsiveDropdown
+              id="perfAgentType"
+              value={agentTypeFilter}
+              options={agentTypeOptions}
+              onChange={(value) => setAgentTypeFilter(value as AgentTypeFilter)}
+            />
+          </div>
+
+          <div>
+            <label className="myn-admin-label" htmlFor="perfRiskLevel">
+              Risk Level
+            </label>
+            <ResponsiveDropdown
+              id="perfRiskLevel"
+              value={riskFilter}
+              options={riskFilterOptions}
+              onChange={(value) => setRiskFilter(value as RiskFilter)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="myn-admin-btn myn-admin-btn-secondary"
+            disabled={
+              !searchText && agentTypeFilter === "ALL" && riskFilter === "ALL"
+            }
+            onClick={() => {
+              setSearchText("");
+              setAgentTypeFilter("ALL");
+              setRiskFilter("ALL");
+            }}
+            title="Clear Filters"
+          >
+            <i className="bi bi-x-circle" aria-hidden="true" />
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <AgentPerformanceTable
+        rows={filteredRows}
+        onExportCsv={handleExportCsv}
+      />
+    </div>
   );
 };
 
