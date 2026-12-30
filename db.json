@@ -38856,6 +38856,4225 @@
         "returnPeriodDays": 14,
         "exchangeAvailable": true
       }
+    },
+    {
+      "id": "prod-men-001",
+      "name": "Lancer Men Textured Running Shoes",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sports Shoes",
+      "brand": "Lancer",
+      "price": 1299,
+      "originalPrice": 2362,
+      "discount": 45,
+      "rating": 4.3,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=Lancer+Men+Textured+Running+",
+      "description": "Breathable mesh running shoes from Lancer built for daily workouts and comfort.",
+      "sellerId": "seller-lancer",
+      "sellerName": "Lancer Official Store",
+      "hsnCode": "64041190",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Type": "Sports Shoes",
+        "Upper": "Mesh",
+        "Sole": "EVA Rubber",
+        "Closure": "Lace-Up",
+        "Occasion": "Sports"
+      },
+      "media": [
+        {
+          "id": "prod-men-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=Lancer+Men+Textured+Running+",
+          "alt": "Lancer Men Textured Running Shoes",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-002",
+      "name": "Allen Solly Slim Fit Formal Shirt",
+      "category": "Men",
+      "subcategory": "Topwear > Formal Shirts",
+      "brand": "Allen Solly",
+      "price": 1499,
+      "originalPrice": 2498,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/e8f0fe/282c3f?text=Allen+Solly+Slim+Fit+Formal+",
+      "description": "Crisp cotton formal shirt tailored for effortless workday polish.",
+      "sellerId": "seller-allen-solly",
+      "sellerName": "Allen Solly Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Cotton",
+        "Fit": "Slim Fit",
+        "Pattern": "Solid",
+        "Sleeve": "Full Sleeve",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-men-002-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e8f0fe/282c3f?text=Allen+Solly+Slim+Fit+Formal+",
+          "alt": "Allen Solly Slim Fit Formal Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-002-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-003",
+      "name": "Arrow Formal Pleated Trousers",
+      "category": "Men",
+      "subcategory": "Bottomwear > Formal Trousers",
+      "brand": "Arrow",
+      "price": 1899,
+      "originalPrice": 2922,
+      "discount": 35,
+      "rating": 4.4,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Arrow+Formal+Pleated+Trouser",
+      "description": "Mid-rise wrinkle-resistant trousers with clean tapered leg.",
+      "sellerId": "seller-arrow",
+      "sellerName": "Arrow Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Poly-Viscose",
+        "Fit": "Tailored Fit",
+        "Pattern": "Solid",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-men-003-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f5f5f6/282c3f?text=Arrow+Formal+Pleated+Trouser",
+          "alt": "Arrow Formal Pleated Trousers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-003-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "28",
+            "waist": "71-74",
+            "hip": "89-91",
+            "inseam": "78"
+          },
+          {
+            "size": "30",
+            "waist": "76-79",
+            "hip": "94-96",
+            "inseam": "79"
+          },
+          {
+            "size": "32",
+            "waist": "81-84",
+            "hip": "99-101",
+            "inseam": "80"
+          },
+          {
+            "size": "34",
+            "waist": "86-89",
+            "hip": "104-106",
+            "inseam": "81"
+          },
+          {
+            "size": "36",
+            "waist": "91-94",
+            "hip": "109-111",
+            "inseam": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around your natural waistline where your trousers comfortably sit.",
+          "Hip: Stand with feet together and measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam straight down to the bottom hem of the leg."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-004",
+      "name": "Blackberrys Single-Breasted Formal Blazer",
+      "category": "Men",
+      "subcategory": "Topwear > Blazers & Coats",
+      "brand": "Blackberrys",
+      "price": 4999,
+      "originalPrice": 8063,
+      "discount": 38,
+      "rating": 4.6,
+      "stock": 15,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=Blackberrys+Single-Breasted+",
+      "description": "Sharp navy single-breasted blazer designed for meetings and evening events.",
+      "sellerId": "seller-blackberrys",
+      "sellerName": "Blackberrys Official Store",
+      "hsnCode": "62033300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Cotton Blend",
+        "Fit": "Slim Fit",
+        "Closure": "2-Button",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-men-004-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=Blackberrys+Single-Breasted+",
+          "alt": "Blackberrys Single-Breasted Formal Blazer",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-004-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-005",
+      "name": "ColorPlus Checked Casual Shirt",
+      "category": "Men",
+      "subcategory": "Topwear > Casual Shirts",
+      "brand": "ColorPlus",
+      "price": 1699,
+      "originalPrice": 2427,
+      "discount": 30,
+      "rating": 4.3,
+      "stock": 24,
+      "image": "https://placehold.co/600x800/fef7e0/282c3f?text=ColorPlus+Checked+Casual+Shi",
+      "description": "Soft brushed cotton casual shirt with understated checks.",
+      "sellerId": "seller-colorplus",
+      "sellerName": "ColorPlus Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Pure Cotton",
+        "Fit": "Regular Fit",
+        "Pattern": "Checked",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-005-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fef7e0/282c3f?text=ColorPlus+Checked+Casual+Shi",
+          "alt": "ColorPlus Checked Casual Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-005-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-006",
+      "name": "Raymond Two-Piece Executive Suit",
+      "category": "Men",
+      "subcategory": "Topwear > Suits",
+      "brand": "Raymond",
+      "price": 8999,
+      "originalPrice": 12856,
+      "discount": 30,
+      "rating": 4.8,
+      "stock": 12,
+      "image": "https://placehold.co/600x800/f1f3f4/282c3f?text=Raymond+Two-Piece+Executive+",
+      "description": "Classic charcoal wool-blend executive suit crafted for crisp drape.",
+      "sellerId": "seller-raymond",
+      "sellerName": "Raymond Official Store",
+      "hsnCode": "62031100",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Wool Blend",
+        "Fit": "Tailored Fit",
+        "Closure": "Single-Breasted",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-men-006-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f1f3f4/282c3f?text=Raymond+Two-Piece+Executive+",
+          "alt": "Raymond Two-Piece Executive Suit",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-006-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-007",
+      "name": "Van Heusen Wrinkle-Free Office Shirt",
+      "category": "Men",
+      "subcategory": "Topwear > Formal Shirts",
+      "brand": "Van Heusen",
+      "price": 1799,
+      "originalPrice": 2399,
+      "discount": 25,
+      "rating": 4.5,
+      "stock": 36,
+      "image": "https://placehold.co/600x800/eaf4ff/282c3f?text=Van+Heusen+Wrinkle-Free+Offi",
+      "description": "Easy-care white formal shirt with spread collar and French placket.",
+      "sellerId": "seller-van-heusen",
+      "sellerName": "Van Heusen Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Cotton",
+        "Fit": "Slim Fit",
+        "Pattern": "Solid",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-men-007-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eaf4ff/282c3f?text=Van+Heusen+Wrinkle-Free+Offi",
+          "alt": "Van Heusen Wrinkle-Free Office Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-007-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-008",
+      "name": "Park Avenue Flat-Front Formal Chinos",
+      "category": "Men",
+      "subcategory": "Bottomwear > Formal Trousers",
+      "brand": "Park Avenue",
+      "price": 1649,
+      "originalPrice": 2498,
+      "discount": 34,
+      "rating": 4.2,
+      "stock": 27,
+      "image": "https://placehold.co/600x800/f5f5dc/282c3f?text=Park+Avenue+Flat-Front+Forma",
+      "description": "Stretch cotton-blend formal chinos with crisp creases.",
+      "sellerId": "seller-park-avenue",
+      "sellerName": "Park Avenue Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Cotton Elastane",
+        "Fit": "Slim Fit",
+        "Pattern": "Solid",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-men-008-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f5f5dc/282c3f?text=Park+Avenue+Flat-Front+Forma",
+          "alt": "Park Avenue Flat-Front Formal Chinos",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-008-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "28",
+            "waist": "71-74",
+            "hip": "89-91",
+            "inseam": "78"
+          },
+          {
+            "size": "30",
+            "waist": "76-79",
+            "hip": "94-96",
+            "inseam": "79"
+          },
+          {
+            "size": "32",
+            "waist": "81-84",
+            "hip": "99-101",
+            "inseam": "80"
+          },
+          {
+            "size": "34",
+            "waist": "86-89",
+            "hip": "104-106",
+            "inseam": "81"
+          },
+          {
+            "size": "36",
+            "waist": "91-94",
+            "hip": "109-111",
+            "inseam": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around your natural waistline where your trousers comfortably sit.",
+          "Hip: Stand with feet together and measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam straight down to the bottom hem of the leg."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-009",
+      "name": "CR7 Classic Cotton Trunk Pack of 3",
+      "category": "Men",
+      "subcategory": "Innerwear & Sleepwear > Briefs & Trunks",
+      "brand": "CR7",
+      "price": 1399,
+      "originalPrice": 1999,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 50,
+      "image": "https://placehold.co/600x800/fce8e6/282c3f?text=CR7+Classic+Cotton+Trunk+Pac",
+      "description": "Soft breathable stretch-cotton trunks with signature elastic waistband.",
+      "sellerId": "seller-cr7",
+      "sellerName": "CR7 Official Store",
+      "hsnCode": "61071100",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Portugal",
+      "specifications": {
+        "Country of Origin": "Portugal",
+        "Ideal For": "Men",
+        "Fabric": "95% Cotton, 5% Elastane",
+        "Fit": "Mid-Rise",
+        "Bundles": "Pack of 3",
+        "Occasion": "Everyday"
+      },
+      "media": [
+        {
+          "id": "prod-men-009-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fce8e6/282c3f?text=CR7+Classic+Cotton+Trunk+Pac",
+          "alt": "CR7 Classic Cotton Trunk Pack of 3",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-009-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 0,
+        "exchangeAvailable": false
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-010",
+      "name": "The Bear House Flannel Overshirt",
+      "category": "Men",
+      "subcategory": "Topwear > Casual Shirts",
+      "brand": "The Bear House",
+      "price": 1599,
+      "originalPrice": 2665,
+      "discount": 40,
+      "rating": 4.4,
+      "stock": 22,
+      "image": "https://placehold.co/600x800/fed7aa/282c3f?text=The+Bear+House+Flannel+Overs",
+      "description": "Layer-ready brushed flannel overshirt with dual chest pockets.",
+      "sellerId": "seller-the-bear-house",
+      "sellerName": "The Bear House Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Brushed Cotton",
+        "Fit": "Regular Fit",
+        "Pattern": "Checked",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-010-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fed7aa/282c3f?text=The+Bear+House+Flannel+Overs",
+          "alt": "The Bear House Flannel Overshirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-010-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-011",
+      "name": "U.S. Polo Assn. Pique Polo T-Shirt",
+      "category": "Men",
+      "subcategory": "Topwear > T-Shirts",
+      "brand": "U.S. Polo Assn.",
+      "price": 1199,
+      "originalPrice": 2180,
+      "discount": 45,
+      "rating": 4.5,
+      "stock": 45,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=U.S.+Polo+Assn.+Pique+Polo+T",
+      "description": "Iconic breathable cotton pique polo with embroidered chest crest.",
+      "sellerId": "seller-u-s-polo-assn",
+      "sellerName": "U.S. Polo Assn. Official Store",
+      "hsnCode": "61051000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Cotton Pique",
+        "Fit": "Regular Fit",
+        "Collar": "Polo",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-011-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=U.S.+Polo+Assn.+Pique+Polo+T",
+          "alt": "U.S. Polo Assn. Pique Polo T-Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-011-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-012",
+      "name": "Levi's 511 Slim Tapered Denim Jeans",
+      "category": "Men",
+      "subcategory": "Bottomwear > Jeans",
+      "brand": "Levi's",
+      "price": 2499,
+      "originalPrice": 4544,
+      "discount": 45,
+      "rating": 4.6,
+      "stock": 38,
+      "image": "https://placehold.co/600x800/e0e7ff/282c3f?text=Levi's+511+Slim+Tapered+Deni",
+      "description": "Mid-wash stretch denim engineered for everyday mobility and durability.",
+      "sellerId": "seller-levi-s",
+      "sellerName": "Levi's Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "98% Cotton, 2% Elastane",
+        "Fit": "Slim Tapered",
+        "Pattern": "Solid",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-012-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e0e7ff/282c3f?text=Levi's+511+Slim+Tapered+Deni",
+          "alt": "Levi's 511 Slim Tapered Denim Jeans",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-012-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "28",
+            "waist": "71-74",
+            "hip": "89-91",
+            "inseam": "78"
+          },
+          {
+            "size": "30",
+            "waist": "76-79",
+            "hip": "94-96",
+            "inseam": "79"
+          },
+          {
+            "size": "32",
+            "waist": "81-84",
+            "hip": "99-101",
+            "inseam": "80"
+          },
+          {
+            "size": "34",
+            "waist": "86-89",
+            "hip": "104-106",
+            "inseam": "81"
+          },
+          {
+            "size": "36",
+            "waist": "91-94",
+            "hip": "109-111",
+            "inseam": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around your natural waistline where your trousers comfortably sit.",
+          "Hip: Stand with feet together and measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam straight down to the bottom hem of the leg."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-013",
+      "name": "Tommy Hilfiger Essential Crew Tee",
+      "category": "Men",
+      "subcategory": "Topwear > T-Shirts",
+      "brand": "Tommy Hilfiger",
+      "price": 1699,
+      "originalPrice": 2614,
+      "discount": 35,
+      "rating": 4.6,
+      "stock": 26,
+      "image": "https://placehold.co/600x800/f3f5f8/282c3f?text=Tommy+Hilfiger+Essential+Cre",
+      "description": "Organic cotton jersey crew neck T-shirt with tonal flag detail.",
+      "sellerId": "seller-tommy-hilfiger",
+      "sellerName": "Tommy Hilfiger Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Organic Cotton",
+        "Fit": "Regular Fit",
+        "Neck": "Crew Neck",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-013-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f3f5f8/282c3f?text=Tommy+Hilfiger+Essential+Cre",
+          "alt": "Tommy Hilfiger Essential Crew Tee",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-013-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-014",
+      "name": "United Colors of Benetton Chino Shorts",
+      "category": "Men",
+      "subcategory": "Bottomwear > Shorts",
+      "brand": "United Colors of Benetton",
+      "price": 1299,
+      "originalPrice": 2598,
+      "discount": 50,
+      "rating": 4.4,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/eef7f3/282c3f?text=United+Colors+of+Benetton+Ch",
+      "description": "Garment-dyed twill shorts with slant pockets and breathable weave.",
+      "sellerId": "seller-united-colors-of-benetton",
+      "sellerName": "United Colors of Benetton Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Cotton Twill",
+        "Fit": "Regular Fit",
+        "Length": "Above Knee",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-014-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef7f3/282c3f?text=United+Colors+of+Benetton+Ch",
+          "alt": "United Colors of Benetton Chino Shorts",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-014-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "28",
+            "waist": "71-74",
+            "hip": "89-91",
+            "inseam": "78"
+          },
+          {
+            "size": "30",
+            "waist": "76-79",
+            "hip": "94-96",
+            "inseam": "79"
+          },
+          {
+            "size": "32",
+            "waist": "81-84",
+            "hip": "99-101",
+            "inseam": "80"
+          },
+          {
+            "size": "34",
+            "waist": "86-89",
+            "hip": "104-106",
+            "inseam": "81"
+          },
+          {
+            "size": "36",
+            "waist": "91-94",
+            "hip": "109-111",
+            "inseam": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around your natural waistline where your trousers comfortably sit.",
+          "Hip: Stand with feet together and measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam straight down to the bottom hem of the leg."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-015",
+      "name": "Skechers Arch Fit Casual Walking Shoes",
+      "category": "Footwear",
+      "subcategory": "Footwear > Casual Shoes",
+      "brand": "Skechers",
+      "price": 4499,
+      "originalPrice": 6922,
+      "discount": 35,
+      "rating": 4.7,
+      "stock": 20,
+      "image": "https://placehold.co/600x800/eef4f8/282c3f?text=Skechers+Arch+Fit+Casual+Wal",
+      "description": "Podiatrist-certified arch support insole with flexible knit upper.",
+      "sellerId": "seller-skechers",
+      "sellerName": "Skechers Official Store",
+      "hsnCode": "64041990",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Vietnam",
+      "specifications": {
+        "Country of Origin": "Vietnam",
+        "Ideal For": "Men",
+        "Type": "Casual Shoes",
+        "Upper": "Athletic Mesh",
+        "Sole": "Rubber",
+        "Closure": "Slip-On"
+      },
+      "media": [
+        {
+          "id": "prod-men-015-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef4f8/282c3f?text=Skechers+Arch+Fit+Casual+Wal",
+          "alt": "Skechers Arch Fit Casual Walking Shoes",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-015-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-016",
+      "name": "Crocs Bayaband Everyday Clogs",
+      "category": "Footwear",
+      "subcategory": "Footwear > Flip Flops",
+      "brand": "Crocs",
+      "price": 2199,
+      "originalPrice": 3665,
+      "discount": 40,
+      "rating": 4.6,
+      "stock": 35,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Crocs+Bayaband+Everyday+Clog",
+      "description": "Lightweight water-friendly Croslite clogs with pivoting heel strap.",
+      "sellerId": "seller-crocs",
+      "sellerName": "Crocs Official Store",
+      "hsnCode": "64022000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Vietnam",
+      "specifications": {
+        "Country of Origin": "Vietnam",
+        "Ideal For": "Men",
+        "Type": "Clogs",
+        "Material": "Croslite EVA",
+        "Sole": "EVA",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-016-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f5f5f6/282c3f?text=Crocs+Bayaband+Everyday+Clog",
+          "alt": "Crocs Bayaband Everyday Clogs",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-016-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-017",
+      "name": "Farah Heritage Oxford Button-Down Shirt",
+      "category": "Men",
+      "subcategory": "Topwear > Casual Shirts",
+      "brand": "Farah",
+      "price": 3299,
+      "originalPrice": 4399,
+      "discount": 25,
+      "rating": 4.6,
+      "stock": 14,
+      "image": "https://placehold.co/600x800/f1f5f9/282c3f?text=Farah+Heritage+Oxford+Button",
+      "description": "Premium brushed Oxford cotton shirt with understated gold emblem.",
+      "sellerId": "seller-farah",
+      "sellerName": "Farah Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Cotton Oxford",
+        "Fit": "Slim Fit",
+        "Pattern": "Solid",
+        "Occasion": "Smart Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-017-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f1f5f9/282c3f?text=Farah+Heritage+Oxford+Button",
+          "alt": "Farah Heritage Oxford Button-Down Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-017-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-018",
+      "name": "The Collective Tailored Linen Jacket",
+      "category": "Men",
+      "subcategory": "Topwear > Blazers & Coats",
+      "brand": "The Collective",
+      "price": 6999,
+      "originalPrice": 8749,
+      "discount": 20,
+      "rating": 4.7,
+      "stock": 10,
+      "image": "https://placehold.co/600x800/e8eaed/282c3f?text=The+Collective+Tailored+Line",
+      "description": "Deconstructed European linen jacket ideal for smart summer dressing.",
+      "sellerId": "seller-the-collective",
+      "sellerName": "The Collective Official Store",
+      "hsnCode": "62033900",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Linen",
+        "Fit": "Tailored Fit",
+        "Closure": "Single-Breasted",
+        "Occasion": "Evening"
+      },
+      "media": [
+        {
+          "id": "prod-men-018-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e8eaed/282c3f?text=The+Collective+Tailored+Line",
+          "alt": "The Collective Tailored Linen Jacket",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-018-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-019",
+      "name": "Original Penguin Heritage Polo Shirt",
+      "category": "Men",
+      "subcategory": "Topwear > T-Shirts",
+      "brand": "Original Penguin",
+      "price": 2999,
+      "originalPrice": 4284,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 16,
+      "image": "https://placehold.co/600x800/eaf4ff/282c3f?text=Original+Penguin+Heritage+Po",
+      "description": "Contrast-tipped retro polo knit in breathable combed cotton.",
+      "sellerId": "seller-original-penguin",
+      "sellerName": "Original Penguin Official Store",
+      "hsnCode": "61051000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Combed Cotton",
+        "Fit": "Heritage Slim",
+        "Collar": "Polo",
+        "Occasion": "Smart Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-019-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eaf4ff/282c3f?text=Original+Penguin+Heritage+Po",
+          "alt": "Original Penguin Heritage Polo Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-019-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-020",
+      "name": "D1 Milano Ultra Thin Steel Watch",
+      "category": "Accessories",
+      "subcategory": "Watches",
+      "brand": "D1 Milano",
+      "price": 14999,
+      "originalPrice": 17646,
+      "discount": 15,
+      "rating": 4.8,
+      "stock": 8,
+      "image": "https://placehold.co/600x800/282c3f/ffffff?text=D1+Milano+Ultra+Thin+Steel+W",
+      "description": "Architectural brushed stainless steel case with ultra-slim profile.",
+      "sellerId": "seller-d1-milano",
+      "sellerName": "D1 Milano Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Watches",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Italy",
+      "specifications": {
+        "Country of Origin": "Italy",
+        "Ideal For": "Men",
+        "Display": "Analog",
+        "Strap": "Stainless Steel",
+        "Water Resistance": "50m",
+        "Dial Shape": "Octagonal"
+      },
+      "media": [
+        {
+          "id": "prod-men-020-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/282c3f/ffffff?text=D1+Milano+Ultra+Thin+Steel+W",
+          "alt": "D1 Milano Ultra Thin Steel Watch",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-020-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "Wrap a flexible measuring tape snugly around your wrist bone.",
+          "Note the measurement in centimeters and allow a little comfort slack.",
+          "Compare with the strap circumference range above before ordering."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-021",
+      "name": "HUGO Red Label Graphic Sweatshirt",
+      "category": "Men",
+      "subcategory": "Topwear > Sweatshirts",
+      "brand": "HUGO",
+      "price": 5999,
+      "originalPrice": 7499,
+      "discount": 20,
+      "rating": 4.7,
+      "stock": 12,
+      "image": "https://placehold.co/600x800/fce8e6/282c3f?text=HUGO+Red+Label+Graphic+Sweat",
+      "description": "Heavyweight French terry crewneck finished with bold logo patch.",
+      "sellerId": "seller-hugo",
+      "sellerName": "HUGO Official Store",
+      "hsnCode": "61102000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Turkey",
+      "specifications": {
+        "Country of Origin": "Turkey",
+        "Ideal For": "Men",
+        "Fabric": "French Terry Cotton",
+        "Fit": "Relaxed Fit",
+        "Neck": "Crew Neck",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-021-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fce8e6/282c3f?text=HUGO+Red+Label+Graphic+Sweat",
+          "alt": "HUGO Red Label Graphic Sweatshirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-021-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-022",
+      "name": "Ducati Corse Chronograph Racing Watch",
+      "category": "Accessories",
+      "subcategory": "Watches",
+      "brand": "Ducati Corse",
+      "price": 11999,
+      "originalPrice": 15999,
+      "discount": 25,
+      "rating": 4.6,
+      "stock": 10,
+      "image": "https://placehold.co/600x800/fee2e2/282c3f?text=Ducati+Corse+Chronograph+Rac",
+      "description": "Sport chronograph dial paired with textured silicone racing strap.",
+      "sellerId": "seller-ducati-corse",
+      "sellerName": "Ducati Corse Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Watches",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Italy",
+      "specifications": {
+        "Country of Origin": "Italy",
+        "Ideal For": "Men",
+        "Display": "Chronograph",
+        "Strap": "Silicone",
+        "Water Resistance": "50m",
+        "Dial Shape": "Round"
+      },
+      "media": [
+        {
+          "id": "prod-men-022-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fee2e2/282c3f?text=Ducati+Corse+Chronograph+Rac",
+          "alt": "Ducati Corse Chronograph Racing Watch",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-022-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "Wrap a flexible measuring tape snugly around your wrist bone.",
+          "Note the measurement in centimeters and allow a little comfort slack.",
+          "Compare with the strap circumference range above before ordering."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-023",
+      "name": "Ethnix by Raymond Ivory White Kurta",
+      "category": "Men",
+      "subcategory": "Indian & Festive Wear > Kurtas & Kurta Sets",
+      "brand": "Ethnix by Raymond",
+      "price": 2199,
+      "originalPrice": 3383,
+      "discount": 35,
+      "rating": 4.7,
+      "stock": 25,
+      "image": "https://placehold.co/600x800/fafafa/282c3f?text=Ethnix+by+Raymond+Ivory+Whit",
+      "description": "Pure cotton ivory kurta with tonal neckline embroidery for festive wear.",
+      "sellerId": "seller-ethnix-by-raymond",
+      "sellerName": "Ethnix by Raymond Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Cotton",
+        "Fit": "Regular Fit",
+        "Pattern": "Embroidered",
+        "Occasion": "Festive"
+      },
+      "media": [
+        {
+          "id": "prod-men-023-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fafafa/282c3f?text=Ethnix+by+Raymond+Ivory+Whit",
+          "alt": "Ethnix by Raymond Ivory White Kurta",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-023-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-024",
+      "name": "Hangup Printed Cotton Kurta Set",
+      "category": "Men",
+      "subcategory": "Indian & Festive Wear > Kurtas & Kurta Sets",
+      "brand": "Hangup",
+      "price": 1899,
+      "originalPrice": 3453,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/fef7e0/282c3f?text=Hangup+Printed+Cotton+Kurta+",
+      "description": "All-over ethnic motif kurta paired with comfortable churidar pyjama.",
+      "sellerId": "seller-hangup",
+      "sellerName": "Hangup Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Cotton Blend",
+        "Fit": "Regular Fit",
+        "Pattern": "Printed",
+        "Occasion": "Festive"
+      },
+      "media": [
+        {
+          "id": "prod-men-024-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fef7e0/282c3f?text=Hangup+Printed+Cotton+Kurta+",
+          "alt": "Hangup Printed Cotton Kurta Set",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-024-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-025",
+      "name": "Ethnix by Raymond Jacquard Nehru Jacket",
+      "category": "Men",
+      "subcategory": "Indian & Festive Wear > Nehru Jackets",
+      "brand": "Ethnix by Raymond",
+      "price": 2799,
+      "originalPrice": 4665,
+      "discount": 40,
+      "rating": 4.6,
+      "stock": 18,
+      "image": "https://placehold.co/600x800/fff4e5/282c3f?text=Ethnix+by+Raymond+Jacquard+N",
+      "description": "Sleeveless mandarin-collar Nehru jacket woven with subtle jacquard motif.",
+      "sellerId": "seller-ethnix-by-raymond",
+      "sellerName": "Ethnix by Raymond Official Store",
+      "hsnCode": "62113300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Silk Blend",
+        "Fit": "Slim Fit",
+        "Closure": "Button",
+        "Occasion": "Wedding"
+      },
+      "media": [
+        {
+          "id": "prod-men-025-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff4e5/282c3f?text=Ethnix+by+Raymond+Jacquard+N",
+          "alt": "Ethnix by Raymond Jacquard Nehru Jacket",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-025-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-026",
+      "name": "Hangup Wedding Embroidered Sherwani",
+      "category": "Men",
+      "subcategory": "Indian & Festive Wear > Sherwanis",
+      "brand": "Hangup",
+      "price": 6499,
+      "originalPrice": 9998,
+      "discount": 35,
+      "rating": 4.7,
+      "stock": 10,
+      "image": "https://placehold.co/600x800/fce7f3/282c3f?text=Hangup+Wedding+Embroidered+S",
+      "description": "Structured festive sherwani crafted with fine threadwork and churidar.",
+      "sellerId": "seller-hangup",
+      "sellerName": "Hangup Official Store",
+      "hsnCode": "62031900",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Art Silk",
+        "Fit": "Regular Fit",
+        "Pattern": "Embroidered",
+        "Occasion": "Wedding"
+      },
+      "media": [
+        {
+          "id": "prod-men-026-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fce7f3/282c3f?text=Hangup+Wedding+Embroidered+S",
+          "alt": "Hangup Wedding Embroidered Sherwani",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-026-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-027",
+      "name": "Ethnix by Raymond Classic Cotton Dhoti",
+      "category": "Men",
+      "subcategory": "Indian & Festive Wear > Dhotis",
+      "brand": "Ethnix by Raymond",
+      "price": 999,
+      "originalPrice": 1427,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 34,
+      "image": "https://placehold.co/600x800/f5f5dc/282c3f?text=Ethnix+by+Raymond+Classic+Co",
+      "description": "Traditional bordered white cotton dhoti crafted for comfort all day.",
+      "sellerId": "seller-ethnix-by-raymond",
+      "sellerName": "Ethnix by Raymond Official Store",
+      "hsnCode": "62052000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Cotton",
+        "Length": "4 Meters",
+        "Pattern": "Woven Border",
+        "Occasion": "Traditional"
+      },
+      "media": [
+        {
+          "id": "prod-men-027-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f5f5dc/282c3f?text=Ethnix+by+Raymond+Classic+Co",
+          "alt": "Ethnix by Raymond Classic Cotton Dhoti",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-027-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-028",
+      "name": "Proline Active Stretch Track Pants",
+      "category": "Men",
+      "subcategory": "Sports & Active Wear > Track Pants & Shorts",
+      "brand": "Proline",
+      "price": 1199,
+      "originalPrice": 1998,
+      "discount": 40,
+      "rating": 4.3,
+      "stock": 36,
+      "image": "https://placehold.co/600x800/e6f4ea/282c3f?text=Proline+Active+Stretch+Track",
+      "description": "Quick-dry 4-way stretch track pants with zippered side pockets.",
+      "sellerId": "seller-proline",
+      "sellerName": "Proline Official Store",
+      "hsnCode": "62034300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "Poly-Spandex",
+        "Fit": "Slim Tapered",
+        "Features": "Moisture Wicking",
+        "Occasion": "Sports"
+      },
+      "media": [
+        {
+          "id": "prod-men-028-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e6f4ea/282c3f?text=Proline+Active+Stretch+Track",
+          "alt": "Proline Active Stretch Track Pants",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-028-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "28",
+            "waist": "71-74",
+            "hip": "89-91",
+            "inseam": "78"
+          },
+          {
+            "size": "30",
+            "waist": "76-79",
+            "hip": "94-96",
+            "inseam": "79"
+          },
+          {
+            "size": "32",
+            "waist": "81-84",
+            "hip": "99-101",
+            "inseam": "80"
+          },
+          {
+            "size": "34",
+            "waist": "86-89",
+            "hip": "104-106",
+            "inseam": "81"
+          },
+          {
+            "size": "36",
+            "waist": "91-94",
+            "hip": "109-111",
+            "inseam": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around your natural waistline where your trousers comfortably sit.",
+          "Hip: Stand with feet together and measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam straight down to the bottom hem of the leg."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-029",
+      "name": "ASICS Gel-Contend Running Shoes",
+      "category": "Footwear",
+      "subcategory": "Sports & Active Wear > Sports Shoes",
+      "brand": "ASICS",
+      "price": 3999,
+      "originalPrice": 5713,
+      "discount": 30,
+      "rating": 4.7,
+      "stock": 22,
+      "image": "https://placehold.co/600x800/e8f0fe/282c3f?text=ASICS+Gel-Contend+Running+Sh",
+      "description": "Rearfoot GEL cushioning engineered for smooth shock absorption.",
+      "sellerId": "seller-asics",
+      "sellerName": "ASICS Official Store",
+      "hsnCode": "64041190",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Indonesia",
+      "specifications": {
+        "Country of Origin": "Indonesia",
+        "Ideal For": "Men",
+        "Type": "Running Shoes",
+        "Upper": "Engineered Mesh",
+        "Sole": "Rubber",
+        "Closure": "Lace-Up"
+      },
+      "media": [
+        {
+          "id": "prod-men-029-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e8f0fe/282c3f?text=ASICS+Gel-Contend+Running+Sh",
+          "alt": "ASICS Gel-Contend Running Shoes",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-029-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-030",
+      "name": "Nike Revolution 7 Road Running Shoes",
+      "category": "Footwear",
+      "subcategory": "Sports & Active Wear > Sports Shoes",
+      "brand": "Nike",
+      "price": 3695,
+      "originalPrice": 4927,
+      "discount": 25,
+      "rating": 4.6,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/f7f3ee/282c3f?text=Nike+Revolution+7+Road+Runni",
+      "description": "Soft foam midsole and durable traction lugs for daily road runs.",
+      "sellerId": "seller-nike",
+      "sellerName": "Nike Official Store",
+      "hsnCode": "64041190",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "Vietnam",
+      "specifications": {
+        "Country of Origin": "Vietnam",
+        "Ideal For": "Men",
+        "Type": "Running Shoes",
+        "Upper": "Breathable Mesh",
+        "Sole": "Rubber",
+        "Closure": "Lace-Up"
+      },
+      "media": [
+        {
+          "id": "prod-men-030-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f7f3ee/282c3f?text=Nike+Revolution+7+Road+Runni",
+          "alt": "Nike Revolution 7 Road Running Shoes",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-030-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-031",
+      "name": "HRX by Hrithik Roshan Training Tracksuit",
+      "category": "Men",
+      "subcategory": "Sports & Active Wear > Tracksuits",
+      "brand": "HRX by Hrithik Roshan",
+      "price": 2499,
+      "originalPrice": 4998,
+      "discount": 50,
+      "rating": 4.4,
+      "stock": 24,
+      "image": "https://placehold.co/600x800/e8f5f3/282c3f?text=HRX+by+Hrithik+Roshan+Traini",
+      "description": "Rapid-dry jacket and jogger set built for gym warmups and travel.",
+      "sellerId": "seller-hrx-by-hrithik-roshan",
+      "sellerName": "HRX by Hrithik Roshan Official Store",
+      "hsnCode": "62113300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Fabric": "100% Polyester",
+        "Fit": "Regular Fit",
+        "Bundles": "Set of 2",
+        "Occasion": "Sports"
+      },
+      "media": [
+        {
+          "id": "prod-men-031-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e8f5f3/282c3f?text=HRX+by+Hrithik+Roshan+Traini",
+          "alt": "HRX by Hrithik Roshan Training Tracksuit",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-031-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-032",
+      "name": "Carlton London Neutral Shade Sneakers",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sneakers",
+      "brand": "Carlton London",
+      "price": 1999,
+      "originalPrice": 3635,
+      "discount": 45,
+      "rating": 4.3,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/f1f3f4/282c3f?text=Carlton+London+Neutral+Shade",
+      "description": "Clean stone-gray everyday sneakers designed to pair with any outfit.",
+      "sellerId": "seller-carlton-london",
+      "sellerName": "Carlton London Official Store",
+      "hsnCode": "64041990",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Type": "Sneakers",
+        "Upper": "Faux Suede",
+        "Sole": "Rubber Cupsole",
+        "Closure": "Lace-Up"
+      },
+      "media": [
+        {
+          "id": "prod-men-032-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f1f3f4/282c3f?text=Carlton+London+Neutral+Shade",
+          "alt": "Carlton London Neutral Shade Sneakers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-032-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-033",
+      "name": "Jack & Jones Printed Low-Top Sneakers",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sneakers",
+      "brand": "Jack & Jones",
+      "price": 2299,
+      "originalPrice": 3832,
+      "discount": 40,
+      "rating": 4.4,
+      "stock": 22,
+      "image": "https://placehold.co/600x800/dbeafe/282c3f?text=Jack+&+Jones+Printed+Low-Top",
+      "description": "Statement printed canvas sneakers with padded ankle collar.",
+      "sellerId": "seller-jack-jones",
+      "sellerName": "Jack & Jones Official Store",
+      "hsnCode": "64041990",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Type": "Sneakers",
+        "Upper": "Canvas",
+        "Sole": "Vulcanized Rubber",
+        "Closure": "Lace-Up"
+      },
+      "media": [
+        {
+          "id": "prod-men-033-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/dbeafe/282c3f?text=Jack+&+Jones+Printed+Low-Top",
+          "alt": "Jack & Jones Printed Low-Top Sneakers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-033-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-034",
+      "name": "Ducati Outdoor Trail Hiking Shoes",
+      "category": "Footwear",
+      "subcategory": "Footwear > Casual Shoes",
+      "brand": "Ducati",
+      "price": 3299,
+      "originalPrice": 5075,
+      "discount": 35,
+      "rating": 4.5,
+      "stock": 18,
+      "image": "https://placehold.co/600x800/e5e7eb/282c3f?text=Ducati+Outdoor+Trail+Hiking+",
+      "description": "High-grip rugged outdoor shoes built for uneven terrain and monsoon.",
+      "sellerId": "seller-ducati",
+      "sellerName": "Ducati Official Store",
+      "hsnCode": "64039990",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Type": "Outdoor Shoes",
+        "Upper": "Synthetic Nubuck",
+        "Sole": "Lugged TPR",
+        "Closure": "Lace-Up"
+      },
+      "media": [
+        {
+          "id": "prod-men-034-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e5e7eb/282c3f?text=Ducati+Outdoor+Trail+Hiking+",
+          "alt": "Ducati Outdoor Trail Hiking Shoes",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-034-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-035",
+      "name": "Puma Divecat Printed Pool Sliders",
+      "category": "Footwear",
+      "subcategory": "Footwear > Flip Flops",
+      "brand": "Puma",
+      "price": 899,
+      "originalPrice": 1798,
+      "discount": 50,
+      "rating": 4.4,
+      "stock": 55,
+      "image": "https://placehold.co/600x800/fef7e0/282c3f?text=Puma+Divecat+Printed+Pool+Sl",
+      "description": "Dual-density contoured slides for effortless post-workout comfort.",
+      "sellerId": "seller-puma",
+      "sellerName": "Puma Official Store",
+      "hsnCode": "64022000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Type": "Sliders",
+        "Material": "EVA",
+        "Sole": "Textured EVA",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-men-035-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fef7e0/282c3f?text=Puma+Divecat+Printed+Pool+Sl",
+          "alt": "Puma Divecat Printed Pool Sliders",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-035-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-036",
+      "name": "Fastrack Sporty Analog-Digital Watch",
+      "category": "Accessories",
+      "subcategory": "Watches",
+      "brand": "Fastrack",
+      "price": 2499,
+      "originalPrice": 3570,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=Fastrack+Sporty+Analog-Digit",
+      "description": "Bold dual-display sports watch with alarm, stopwatch, and backlight.",
+      "sellerId": "seller-fastrack",
+      "sellerName": "Fastrack Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Watches",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Display": "Analog-Digital",
+        "Strap": "Resin",
+        "Water Resistance": "50m",
+        "Dial Shape": "Round"
+      },
+      "media": [
+        {
+          "id": "prod-men-036-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e6f7f4/282c3f?text=Fastrack+Sporty+Analog-Digit",
+          "alt": "Fastrack Sporty Analog-Digital Watch",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-036-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "Wrap a flexible measuring tape snugly around your wrist bone.",
+          "Note the measurement in centimeters and allow a little comfort slack.",
+          "Compare with the strap circumference range above before ordering."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-037",
+      "name": "Fastrack Minimalist White Dial Watch",
+      "category": "Accessories",
+      "subcategory": "Watches",
+      "brand": "Fastrack",
+      "price": 1899,
+      "originalPrice": 2922,
+      "discount": 35,
+      "rating": 4.4,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/fafafa/282c3f?text=Fastrack+Minimalist+White+Di",
+      "description": "Clean white dial watch with slim leather strap for daily wear.",
+      "sellerId": "seller-fastrack",
+      "sellerName": "Fastrack Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Watches",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Display": "Analog",
+        "Strap": "Leather",
+        "Water Resistance": "30m",
+        "Dial Shape": "Round"
+      },
+      "media": [
+        {
+          "id": "prod-men-037-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fafafa/282c3f?text=Fastrack+Minimalist+White+Di",
+          "alt": "Fastrack Minimalist White Dial Watch",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-037-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "Wrap a flexible measuring tape snugly around your wrist bone.",
+          "Note the measurement in centimeters and allow a little comfort slack.",
+          "Compare with the strap circumference range above before ordering."
+        ]
+      }
+    },
+    {
+      "id": "prod-men-038",
+      "name": "Roadster Minimal Matte Laptop Backpack",
+      "category": "Accessories",
+      "subcategory": "Bags & Backpacks",
+      "brand": "Roadster",
+      "price": 1599,
+      "originalPrice": 3198,
+      "discount": 50,
+      "rating": 4.5,
+      "stock": 38,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Roadster+Minimal+Matte+Lapto",
+      "description": "24L commute backpack with padded 16-inch laptop compartment.",
+      "sellerId": "seller-roadster",
+      "sellerName": "Roadster Official Store",
+      "hsnCode": "42029200",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Bags & Luggage",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Material": "Water-Resistant PU",
+        "Capacity": "24L",
+        "Compartments": "3",
+        "Occasion": "Work"
+      },
+      "media": [
+        {
+          "id": "prod-men-038-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f5f5f6/282c3f?text=Roadster+Minimal+Matte+Lapto",
+          "alt": "Roadster Minimal Matte Laptop Backpack",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-038-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-men-039",
+      "name": "Tommy Hilfiger Canvas Messenger Bag",
+      "category": "Accessories",
+      "subcategory": "Bags & Backpacks",
+      "brand": "Tommy Hilfiger",
+      "price": 3999,
+      "originalPrice": 5713,
+      "discount": 30,
+      "rating": 4.6,
+      "stock": 16,
+      "image": "https://placehold.co/600x800/f3f5f8/282c3f?text=Tommy+Hilfiger+Canvas+Messen",
+      "description": "Structured crossbody messenger bag with adjustable webbing strap.",
+      "sellerId": "seller-tommy-hilfiger",
+      "sellerName": "Tommy Hilfiger Official Store",
+      "hsnCode": "42022210",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Bags & Luggage",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Material": "Cotton Canvas",
+        "Capacity": "14L",
+        "Closure": "Magnetic Flap",
+        "Occasion": "Work"
+      },
+      "media": [
+        {
+          "id": "prod-men-039-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f3f5f8/282c3f?text=Tommy+Hilfiger+Canvas+Messen",
+          "alt": "Tommy Hilfiger Canvas Messenger Bag",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-039-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-men-040",
+      "name": "United Colors of Benetton Cabin Trolley",
+      "category": "Accessories",
+      "subcategory": "Luggages & Trolleys",
+      "brand": "United Colors of Benetton",
+      "price": 4299,
+      "originalPrice": 7816,
+      "discount": 45,
+      "rating": 4.5,
+      "stock": 14,
+      "image": "https://placehold.co/600x800/e0e7ff/282c3f?text=United+Colors+of+Benetton+Ca",
+      "description": "Hard-shell polycarbonate 4-wheel cabin spinner with TSA lock.",
+      "sellerId": "seller-united-colors-of-benetton",
+      "sellerName": "United Colors of Benetton Official Store",
+      "hsnCode": "42021290",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Bags & Luggage",
+      "sellerRating": 4.5,
+      "sellerRatingCount": 1420,
+      "sellerSince": "2020-06-15",
+      "sellerReturnRate": 2.6,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Men",
+        "Material": "Polycarbonate",
+        "Capacity": "45L",
+        "Wheels": "4 Spinner",
+        "Occasion": "Travel"
+      },
+      "media": [
+        {
+          "id": "prod-men-040-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/e0e7ff/282c3f?text=United+Colors+of+Benetton+Ca",
+          "alt": "United Colors of Benetton Cabin Trolley",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-men-040-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
     }
   ],
   "users": [

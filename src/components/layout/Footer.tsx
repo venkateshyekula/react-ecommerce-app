@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { useAuth } from "../../context/useAuth";
+import { MEN_POPULAR_SEARCHES, MEN_SEO_CONTENT } from "../../data/menPageData";
 
 import "./footer.css";
 
@@ -17,6 +18,139 @@ interface RoleBasedFooterLinks {
   heading: string;
   links: FooterLink[];
 }
+
+/* ==========================================================================
+   Inline SVG Icons (replaces Bootstrap bi-* icons)
+   ========================================================================== */
+
+const FOOTER_ICONS = {
+  apple: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+    </svg>
+  ),
+  facebook: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M13.5 22v-8.2h2.76l.41-3.2H13.5V8.55c0-.93.26-1.56 1.59-1.56h1.7V4.12c-.3-.04-1.31-.12-2.48-.12-2.45 0-4.13 1.5-4.13 4.25v2.35H7.4v3.2h2.78V22h3.32z" />
+    </svg>
+  ),
+  twitterX: (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  ),
+  youtube: (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.54 3.58 12 3.58 12 3.58s-7.54 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.86.5 9.4.5 9.4.5s7.54 0 9.4-.5a3 3 0 0 0 2.1-2.12A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
+    </svg>
+  ),
+  instagram: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  patchCheck: (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 2.5l2.4 1.8 3-.2 1.1 2.8 2.6 1.6-.8 2.9 1.2 2.7-2.2 2-.2 3-2.9.8L14 22l-2-1.9L9.8 22l-2.2-2.1-2.9-.8-.2-3-2.2-2 1.2-2.7-.8-2.9 2.6-1.6 1.1-2.8 3 .2L12 2.5z" />
+      <path d="M8.8 12.2l2.1 2.1 4.4-4.5" />
+    </svg>
+  ),
+  arrowRepeat: (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12a9 9 0 0 0-15.4-6.4L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M3 12a9 9 0 0 0 15.4 6.4L21 16" />
+      <path d="M16 16h5v5" />
+    </svg>
+  ),
+  truck: (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="6" width="12" height="10" rx="1" />
+      <path d="M14 9h4.2l2.8 3.2V16h-7V9z" />
+      <circle cx="6.5" cy="17.5" r="2" />
+      <circle cx="17.5" cy="17.5" r="2" />
+    </svg>
+  ),
+} as const;
+
+const FooterIcon = ({ name }: { name: keyof typeof FOOTER_ICONS }) => (
+  <span
+    style={{
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+    aria-hidden="true"
+  >
+    {FOOTER_ICONS[name]}
+  </span>
+);
 
 /* ==========================================================================
    Footer Data
@@ -181,6 +315,14 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   const { isAuthenticated, currentUser } = useAuth();
+  const location = useLocation();
+
+  const isMenStorefront = location.pathname
+    .toLowerCase()
+    .startsWith("/shop/men");
+  const activePopularSearches = isMenStorefront
+    ? MEN_POPULAR_SEARCHES
+    : popularSearches;
 
   const roleBasedLinks = getRoleBasedPrimaryLinks(currentUser?.role);
 
@@ -227,7 +369,7 @@ const Footer = () => {
 
             <div className="myn-footer-link-list">
               {renderFooterLinks(
-                isAuthenticated ? policyLinks : guestPolicyLinks
+                isAuthenticated ? policyLinks : guestPolicyLinks,
               )}
             </div>
           </div>
@@ -284,7 +426,7 @@ const Footer = () => {
                 className="myn-footer-store-btn"
                 aria-label="Download ShopEase on the App Store"
               >
-                <i className="bi bi-apple" aria-hidden="true" />
+                <FooterIcon name="apple" />
 
                 <span className="myn-footer-store-text">
                   <small>Download on the</small>
@@ -305,7 +447,7 @@ const Footer = () => {
                 aria-label="Visit ShopEase on Facebook"
                 title="Facebook"
               >
-                <i className="bi bi-facebook" aria-hidden="true" />
+                <FooterIcon name="facebook" />
               </a>
 
               <a
@@ -315,7 +457,7 @@ const Footer = () => {
                 aria-label="Visit ShopEase on X"
                 title="X"
               >
-                <i className="bi bi-twitter-x" aria-hidden="true" />
+                <FooterIcon name="twitterX" />
               </a>
 
               <a
@@ -325,7 +467,7 @@ const Footer = () => {
                 aria-label="Visit ShopEase on YouTube"
                 title="YouTube"
               >
-                <i className="bi bi-youtube" aria-hidden="true" />
+                <FooterIcon name="youtube" />
               </a>
 
               <a
@@ -335,13 +477,13 @@ const Footer = () => {
                 aria-label="Visit ShopEase on Instagram"
                 title="Instagram"
               >
-                <i className="bi bi-instagram" aria-hidden="true" />
+                <FooterIcon name="instagram" />
               </a>
             </div>
 
             <div className="myn-footer-trust-list">
               <div className="myn-footer-trust-item">
-                <i className="bi bi-patch-check" aria-hidden="true" />
+                <FooterIcon name="patchCheck" />
                 <div>
                   <strong>QUALITY-VERIFIED PRODUCTS</strong>
                   <span>
@@ -351,7 +493,7 @@ const Footer = () => {
               </div>
 
               <div className="myn-footer-trust-item">
-                <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                <FooterIcon name="arrowRepeat" />
                 <div>
                   <strong>EASY RETURNS</strong>
                   <span>
@@ -362,7 +504,7 @@ const Footer = () => {
               </div>
 
               <div className="myn-footer-trust-item">
-                <i className="bi bi-truck" aria-hidden="true" />
+                <FooterIcon name="truck" />
                 <div>
                   <strong>DELIVERY TRACKING</strong>
                   <span>Follow eligible orders from dispatch to delivery.</span>
@@ -380,7 +522,7 @@ const Footer = () => {
             </h2>
 
             <div className="myn-footer-search-tags">
-              {popularSearches.map((searchText) => (
+              {activePopularSearches.map((searchText) => (
                 <Link
                   to={`/products?search=${encodeURIComponent(searchText)}`}
                   key={searchText}
@@ -410,406 +552,467 @@ const Footer = () => {
         </div>
 
         {/* Registered Office Address */}
-        <section
-          className="myn-footer-section myn-footer-registered-office"
-          aria-labelledby="footer-registered-office-title"
-        >
-          <div className="myn-footer-registered-office-content">
-            <h2
-              id="footer-registered-office-title"
-              className="myn-footer-heading"
-            >
-              Registered Office Address
-            </h2>
+        {!isMenStorefront ? (
+          <section
+            className="myn-footer-section myn-footer-registered-office"
+            aria-labelledby="footer-registered-office-title"
+          >
+            <div className="myn-footer-registered-office-content">
+              <h2
+                id="footer-registered-office-title"
+                className="myn-footer-heading"
+              >
+                Registered Office Address
+              </h2>
 
-            <address className="myn-footer-office-address">
-              <span>ShopEase Commerce Private Limited</span>
-              <span>Digital Commerce Park,</span>
-              <span>Financial District,</span>
-              <span>Nanakramguda, Serilingampally,</span>
-              <span>Hyderabad, Telangana 500032,</span>
-              <span>India</span>
-            </address>
-          </div>
-
-          <dl className="myn-footer-office-legal-details">
-            <div className="myn-footer-office-legal-row">
-              <dt>CIN</dt>
-              <dd>U47912TG2026PTC000001</dd>
+              <address className="myn-footer-office-address">
+                <span>ShopEase Commerce Private Limited</span>
+                <span>Digital Commerce Park,</span>
+                <span>Financial District,</span>
+                <span>Nanakramguda, Serilingampally,</span>
+                <span>Hyderabad, Telangana 500032,</span>
+                <span>India</span>
+              </address>
             </div>
 
-            <div className="myn-footer-office-legal-row">
-              <dt>Telephone</dt>
-              <dd>
-                <a href="tel:+914040011450">+91 40 4001 1450</a>
-              </dd>
-            </div>
+            <dl className="myn-footer-office-legal-details">
+              <div className="myn-footer-office-legal-row">
+                <dt>CIN</dt>
+                <dd>U47912TG2026PTC000001</dd>
+              </div>
 
-            <div className="myn-footer-office-legal-row">
-              <dt>Email</dt>
-              <dd>
-                <a href="mailto:support@shopease.com">support@shopease.com</a>
-              </dd>
-            </div>
+              <div className="myn-footer-office-legal-row">
+                <dt>Telephone</dt>
+                <dd>
+                  <a href="tel:+914040011450">+91 40 4001 1450</a>
+                </dd>
+              </div>
 
-            <div className="myn-footer-office-legal-row">
-              <dt>Support</dt>
-              <dd>
-                <Link to="/contact-support">Contact ShopEase Support</Link>
-              </dd>
-            </div>
-          </dl>
-        </section>
+              <div className="myn-footer-office-legal-row">
+                <dt>Email</dt>
+                <dd>
+                  <a href="mailto:support@shopease.com">support@shopease.com</a>
+                </dd>
+              </div>
 
-        {/* Detailed ShopEase Platform Information */}
+              <div className="myn-footer-office-legal-row">
+                <dt>Support</dt>
+                <dd>
+                  <Link to="/contact-support">Contact ShopEase Support</Link>
+                </dd>
+              </div>
+            </dl>
+          </section>
+        ) : null}
+
+        {/* Detailed Storefront / Platform Information */}
         <section
           className="myn-footer-section myn-footer-content-section"
-          aria-labelledby="footer-shopping-made-easy-title"
+          aria-labelledby={
+            isMenStorefront
+              ? "footer-men-shopping-title"
+              : "footer-shopping-made-easy-title"
+          }
         >
-          <div className="myn-footer-content-block">
-            <h2
-              id="footer-shopping-made-easy-title"
-              className="myn-footer-content-title"
-            >
-              Online Shopping Made Easy At ShopEase
-            </h2>
+          {isMenStorefront ? (
+            <>
+              <div className="myn-footer-content-block">
+                <h2
+                  id="footer-men-shopping-title"
+                  className="myn-footer-content-title"
+                >
+                  {MEN_SEO_CONTENT.heading}
+                </h2>
+                <p>{MEN_SEO_CONTENT.intro}</p>
+              </div>
 
-            <p>
-              ShopEase brings products from multiple categories together in one
-              convenient online marketplace. Customers can discover electronics,
-              clothing, footwear, books, accessories, beauty products,
-              groceries, home essentials, and everyday necessities without
-              moving between different shopping platforms.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  {MEN_SEO_CONTENT.subHeading}
+                </h3>
+                <p>{MEN_SEO_CONTENT.subIntro}</p>
 
-            <p>
-              Product search, category browsing, advanced filters, price
-              sorting, ratings, availability, comparisons, and personalized
-              recommendations help customers find suitable products efficiently.
-              Detailed product pages provide descriptions, specifications,
-              seller information, size options, delivery checks, available
-              offers, customer reviews, and product questions.
-            </p>
-          </div>
+                <ol className="myn-footer-content-list">
+                  {MEN_SEO_CONTENT.items.map((item) => {
+                    const colonIndex = item.indexOf(":");
+                    if (colonIndex === -1) return <li key={item}>{item}</li>;
+                    return (
+                      <li key={item}>
+                        <strong>{item.slice(0, colonIndex + 1)}</strong>
+                        {item.slice(colonIndex + 1)}
+                      </li>
+                    );
+                  })}
+                </ol>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              A Complete Marketplace For Everyday Shopping
-            </h3>
+                {MEN_SEO_CONTENT.paragraphs.map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+              </div>
 
-            <p>
-              ShopEase supports a broad marketplace experience designed for
-              different shopping requirements, budgets, and product preferences.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  {MEN_SEO_CONTENT.closingHeading}
+                </h3>
+                <p>{MEN_SEO_CONTENT.closingBody}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="myn-footer-content-block">
+                <h2
+                  id="footer-shopping-made-easy-title"
+                  className="myn-footer-content-title"
+                >
+                  Online Shopping Made Easy At ShopEase
+                </h2>
 
-            <ul className="myn-footer-content-list">
-              <li>
-                <strong>Electronics and technology:</strong> Discover
-                smartphones, laptops, audio devices, computer accessories, smart
-                wearables, power banks, speakers, and other technology products
-                from marketplace sellers.
-              </li>
-              <li>
-                <strong>Clothing and fashion:</strong> Browse casual clothing,
-                formal wear, seasonal collections, ethnic styles, everyday
-                basics, and apparel for different age groups.
-              </li>
-              <li>
-                <strong>Footwear:</strong> Explore running shoes, sports
-                footwear, formal shoes, casual shoes, sandals, slippers, and
-                other category-specific options.
-              </li>
-              <li>
-                <strong>Accessories:</strong> Find watches, bags, backpacks,
-                wallets, sunglasses, belts, fashion accessories, and useful
-                travel products.
-              </li>
-              <li>
-                <strong>Books and learning:</strong> Shop for textbooks,
-                reference materials, fiction, educational books, stationery, and
-                learning resources.
-              </li>
-              <li>
-                <strong>Home and living:</strong> Discover home decoration,
-                kitchen essentials, furniture, storage products, office
-                equipment, furnishing items, and household requirements.
-              </li>
-              <li>
-                <strong>Beauty and personal care:</strong> Browse skin care,
-                hair care, grooming, personal-care essentials, and beauty
-                products from supported sellers.
-              </li>
-              <li>
-                <strong>Grocery and daily essentials:</strong> Find packaged
-                food, household supplies, personal necessities, and frequently
-                purchased everyday products.
-              </li>
-            </ul>
-          </div>
+                <p>
+                  ShopEase brings products from multiple categories together in
+                  one convenient online marketplace. Customers can discover
+                  electronics, clothing, footwear, books, accessories, beauty
+                  products, groceries, home essentials, and everyday necessities
+                  without moving between different shopping platforms.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Affordable Shopping For Different Budgets
-            </h3>
+                <p>
+                  Product search, category browsing, advanced filters, price
+                  sorting, ratings, availability, comparisons, and personalized
+                  recommendations help customers find suitable products
+                  efficiently. Detailed product pages provide descriptions,
+                  specifications, seller information, size options, delivery
+                  checks, available offers, customer reviews, and product
+                  questions.
+                </p>
+              </div>
 
-            <p>
-              ShopEase allows customers to compare listed prices, product
-              discounts, seller options, and eligible coupon benefits before
-              placing an order. Price filters and sorting tools make it easier
-              to browse products within a preferred spending range.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  A Complete Marketplace For Everyday Shopping
+                </h3>
 
-            <p>
-              Active coupon eligibility, minimum cart value, maximum discount
-              limits, product-level discounts, wallet balances, and reward
-              benefits are calculated using the applicable checkout rules. Final
-              pricing and eligibility are confirmed before payment.
-            </p>
-          </div>
+                <p>
+                  ShopEase supports a broad marketplace experience designed for
+                  different shopping requirements, budgets, and product
+                  preferences.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              ShopEase Rewards, Wallet, And Savings
-            </h3>
+                <ul className="myn-footer-content-list">
+                  <li>
+                    <strong>Electronics and technology:</strong> Discover
+                    smartphones, laptops, audio devices, computer accessories,
+                    smart wearables, power banks, speakers, and other technology
+                    products from marketplace sellers.
+                  </li>
+                  <li>
+                    <strong>Clothing and fashion:</strong> Browse casual
+                    clothing, formal wear, seasonal collections, ethnic styles,
+                    everyday basics, and apparel for different age groups.
+                  </li>
+                  <li>
+                    <strong>Footwear:</strong> Explore running shoes, sports
+                    footwear, formal shoes, casual shoes, sandals, slippers, and
+                    other category-specific options.
+                  </li>
+                  <li>
+                    <strong>Accessories:</strong> Find watches, bags, backpacks,
+                    wallets, sunglasses, belts, fashion accessories, and useful
+                    travel products.
+                  </li>
+                  <li>
+                    <strong>Books and learning:</strong> Shop for textbooks,
+                    reference materials, fiction, educational books, stationery,
+                    and learning resources.
+                  </li>
+                  <li>
+                    <strong>Home and living:</strong> Discover home decoration,
+                    kitchen essentials, furniture, storage products, office
+                    equipment, furnishing items, and household requirements.
+                  </li>
+                  <li>
+                    <strong>Beauty and personal care:</strong> Browse skin care,
+                    hair care, grooming, personal-care essentials, and beauty
+                    products from supported sellers.
+                  </li>
+                  <li>
+                    <strong>Grocery and daily essentials:</strong> Find packaged
+                    food, household supplies, personal necessities, and
+                    frequently purchased everyday products.
+                  </li>
+                </ul>
+              </div>
 
-            <p>
-              Eligible registered customers can use ShopEase rewards, wallet
-              balances, available coupons, and shopping benefits through their
-              account. Reward points may be earned or redeemed according to the
-              active reward rules, transaction limits, and expiry conditions.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Affordable Shopping For Different Budgets
+                </h3>
 
-            <ul className="myn-footer-content-list">
-              <li>
-                Earn reward points from eligible purchases and promotional
-                activities.
-              </li>
-              <li>
-                Redeem available points according to the minimum and maximum
-                redemption rules.
-              </li>
-              <li>
-                Review wallet transactions, promotional credits, expiry dates,
-                and order adjustments.
-              </li>
-              <li>
-                Track coupon history, discount usage, and applicable savings
-                from the customer account.
-              </li>
-              <li>
-                View consolidated savings from product discounts, coupons,
-                rewards, and wallet usage.
-              </li>
-            </ul>
-          </div>
+                <p>
+                  ShopEase allows customers to compare listed prices, product
+                  discounts, seller options, and eligible coupon benefits before
+                  placing an order. Price filters and sorting tools make it
+                  easier to browse products within a preferred spending range.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Personalized Product Discovery
-            </h3>
+                <p>
+                  Active coupon eligibility, minimum cart value, maximum
+                  discount limits, product-level discounts, wallet balances, and
+                  reward benefits are calculated using the applicable checkout
+                  rules. Final pricing and eligibility are confirmed before
+                  payment.
+                </p>
+              </div>
 
-            <p>
-              ShopEase uses browsing activity, recently viewed products,
-              categories, wishlist selections, and shopping interactions to
-              present relevant product suggestions. The goal is to reduce
-              unnecessary searching and help customers rediscover products that
-              may match their current interests.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  ShopEase Rewards, Wallet, And Savings
+                </h3>
 
-            <p>
-              Customers can review similar products, compare selected items,
-              open Quick View, save products to a wishlist, and view
-              recommendations without interrupting the main shopping workflow.
-              Recommendation availability depends on the products and data
-              currently available in the marketplace.
-            </p>
-          </div>
+                <p>
+                  Eligible registered customers can use ShopEase rewards, wallet
+                  balances, available coupons, and shopping benefits through
+                  their account. Reward points may be earned or redeemed
+                  according to the active reward rules, transaction limits, and
+                  expiry conditions.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Product Information For Better Decisions
-            </h3>
+                <ul className="myn-footer-content-list">
+                  <li>
+                    Earn reward points from eligible purchases and promotional
+                    activities.
+                  </li>
+                  <li>
+                    Redeem available points according to the minimum and maximum
+                    redemption rules.
+                  </li>
+                  <li>
+                    Review wallet transactions, promotional credits, expiry
+                    dates, and order adjustments.
+                  </li>
+                  <li>
+                    Track coupon history, discount usage, and applicable savings
+                    from the customer account.
+                  </li>
+                  <li>
+                    View consolidated savings from product discounts, coupons,
+                    rewards, and wallet usage.
+                  </li>
+                </ul>
+              </div>
 
-            <p>
-              ShopEase product pages are designed to present useful purchasing
-              information in a structured format. Depending on available product
-              data, customers can review:
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Personalized Product Discovery
+                </h3>
 
-            <ul className="myn-footer-content-list">
-              <li>
-                Product images, media previews, and available color variants.
-              </li>
-              <li>
-                Product descriptions, specifications, material information, and
-                care instructions.
-              </li>
-              <li>
-                Available sizes, size charts, and measurement recommendations.
-              </li>
-              <li>
-                Product ratings, published reviews, and customer questions.
-              </li>
-              <li>
-                Seller name, seller details, tax information, and marketplace
-                verification indicators.
-              </li>
-              <li>
-                Product stock, available offers, pincode-based delivery checks,
-                and applicable return rules.
-              </li>
-            </ul>
-          </div>
+                <p>
+                  ShopEase uses browsing activity, recently viewed products,
+                  categories, wishlist selections, and shopping interactions to
+                  present relevant product suggestions. The goal is to reduce
+                  unnecessary searching and help customers rediscover products
+                  that may match their current interests.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Order Tracking, Delivery, And Support
-            </h3>
+                <p>
+                  Customers can review similar products, compare selected items,
+                  open Quick View, save products to a wishlist, and view
+                  recommendations without interrupting the main shopping
+                  workflow. Recommendation availability depends on the products
+                  and data currently available in the marketplace.
+                </p>
+              </div>
 
-            <p>
-              Registered customers can follow orders through the available
-              fulfillment and delivery stages. Delivery estimates, warehouse
-              assignments, service zones, payment availability, and shipping
-              charges may depend on the delivery location, seller, product
-              category, and current inventory.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Product Information For Better Decisions
+                </h3>
 
-            <p>
-              Customers can raise support tickets for order, delivery, payment,
-              coupon, wallet, reward, return, and refund concerns. Support
-              activities, replies, escalation status, and resolution history are
-              maintained through the ShopEase support workflow.
-            </p>
-          </div>
+                <p>
+                  ShopEase product pages are designed to present useful
+                  purchasing information in a structured format. Depending on
+                  available product data, customers can review:
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Returns, Replacements, And Refunds
-            </h3>
+                <ul className="myn-footer-content-list">
+                  <li>
+                    Product images, media previews, and available color
+                    variants.
+                  </li>
+                  <li>
+                    Product descriptions, specifications, material information,
+                    and care instructions.
+                  </li>
+                  <li>
+                    Available sizes, size charts, and measurement
+                    recommendations.
+                  </li>
+                  <li>
+                    Product ratings, published reviews, and customer questions.
+                  </li>
+                  <li>
+                    Seller name, seller details, tax information, and
+                    marketplace verification indicators.
+                  </li>
+                  <li>
+                    Product stock, available offers, pincode-based delivery
+                    checks, and applicable return rules.
+                  </li>
+                </ul>
+              </div>
 
-            <p>
-              Return eligibility is determined by the applicable
-              product-category policy. Return windows, replacement options,
-              pickup availability, quality checks, refund methods, and
-              settlement timelines can vary between products and orders.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Order Tracking, Delivery, And Support
+                </h3>
 
-            <p>
-              Eligible return requests may include pickup scheduling, proof
-              collection, warehouse quality checks, item-condition assessment,
-              seller review, refund processing, wallet adjustment, or
-              replacement handling. Customers should review the applicable
-              policy displayed for the product and order before submitting a
-              request.
-            </p>
-          </div>
+                <p>
+                  Registered customers can follow orders through the available
+                  fulfillment and delivery stages. Delivery estimates, warehouse
+                  assignments, service zones, payment availability, and shipping
+                  charges may depend on the delivery location, seller, product
+                  category, and current inventory.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              ShopEase Marketplace For Sellers
-            </h3>
+                <p>
+                  Customers can raise support tickets for order, delivery,
+                  payment, coupon, wallet, reward, return, and refund concerns.
+                  Support activities, replies, escalation status, and resolution
+                  history are maintained through the ShopEase support workflow.
+                </p>
+              </div>
 
-            <p>
-              ShopEase provides seller workflows for product management, order
-              fulfillment, inventory coordination, customer questions, returns,
-              disputes, restocking, settlement adjustments, and operational
-              reporting.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Returns, Replacements, And Refunds
+                </h3>
 
-            <p>
-              Product availability, seller information, warehouse mapping, tax
-              details, fulfillment capacity, and return processing depend on the
-              information maintained by the seller and the ShopEase marketplace
-              operations team.
-            </p>
-          </div>
+                <p>
+                  Return eligibility is determined by the applicable
+                  product-category policy. Return windows, replacement options,
+                  pickup availability, quality checks, refund methods, and
+                  settlement timelines can vary between products and orders.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Secure And Transparent Shopping
-            </h3>
+                <p>
+                  Eligible return requests may include pickup scheduling, proof
+                  collection, warehouse quality checks, item-condition
+                  assessment, seller review, refund processing, wallet
+                  adjustment, or replacement handling. Customers should review
+                  the applicable policy displayed for the product and order
+                  before submitting a request.
+                </p>
+              </div>
 
-            <p>
-              ShopEase organizes product, pricing, payment, delivery, return,
-              and support information to make each shopping step easier to
-              understand. Customers can review cart totals, discounts, delivery
-              charges, wallet usage, reward redemptions, payment status, and
-              order details before completing a transaction.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  ShopEase Marketplace For Sellers
+                </h3>
 
-            <p>
-              Account access and administrative features are controlled through
-              role-based permissions. Customers, sellers, support users,
-              administrators, pickup agents, delivery agents, warehouse users,
-              and logistics users receive access only to the workflows relevant
-              to their assigned role.
-            </p>
-          </div>
+                <p>
+                  ShopEase provides seller workflows for product management,
+                  order fulfillment, inventory coordination, customer questions,
+                  returns, disputes, restocking, settlement adjustments, and
+                  operational reporting.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              ShopEase Mobile Shopping Experience
-            </h3>
+                <p>
+                  Product availability, seller information, warehouse mapping,
+                  tax details, fulfillment capacity, and return processing
+                  depend on the information maintained by the seller and the
+                  ShopEase marketplace operations team.
+                </p>
+              </div>
 
-            <p>
-              The ShopEase responsive experience is designed to support product
-              browsing, wishlist management, cart updates, checkout, order
-              tracking, returns, rewards, wallet activity, and support workflows
-              across desktop, tablet, and mobile screens.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Secure And Transparent Shopping
+                </h3>
 
-            <p>
-              Agent-focused mobile workflows can also support assigned delivery
-              and pickup tasks, geolocation coordinates, proof uploads, task
-              status updates, and operational notifications where those features
-              are enabled.
-            </p>
-          </div>
+                <p>
+                  ShopEase organizes product, pricing, payment, delivery,
+                  return, and support information to make each shopping step
+                  easier to understand. Customers can review cart totals,
+                  discounts, delivery charges, wallet usage, reward redemptions,
+                  payment status, and order details before completing a
+                  transaction.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              About The ShopEase Platform
-            </h3>
+                <p>
+                  Account access and administrative features are controlled
+                  through role-based permissions. Customers, sellers, support
+                  users, administrators, pickup agents, delivery agents,
+                  warehouse users, and logistics users receive access only to
+                  the workflows relevant to their assigned role.
+                </p>
+              </div>
 
-            <p>
-              ShopEase is a marketplace project developed to demonstrate a
-              scalable Indian ecommerce experience with multiple users, sellers,
-              warehouses, support operations, delivery agents, pickup agents,
-              return processing, inventory workflows, and administrative
-              controls.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  ShopEase Mobile Shopping Experience
+                </h3>
 
-            <p>
-              The platform continues to evolve through modular enhancements
-              covering product discovery, checkout, delivery, customer support,
-              returns, refunds, seller operations, audit records, compliance
-              exports, automation rules, service monitoring, escalation
-              management, and mobile agent experiences.
-            </p>
-          </div>
+                <p>
+                  The ShopEase responsive experience is designed to support
+                  product browsing, wishlist management, cart updates, checkout,
+                  order tracking, returns, rewards, wallet activity, and support
+                  workflows across desktop, tablet, and mobile screens.
+                </p>
 
-          <div className="myn-footer-content-block">
-            <h3 className="myn-footer-content-subtitle">
-              Shop Online With Greater Convenience
-            </h3>
+                <p>
+                  Agent-focused mobile workflows can also support assigned
+                  delivery and pickup tasks, geolocation coordinates, proof
+                  uploads, task status updates, and operational notifications
+                  where those features are enabled.
+                </p>
+              </div>
 
-            <p>
-              ShopEase combines product discovery, detailed catalog information,
-              responsive design, secure shopping workflows, and post-order
-              support in one application. Customers can browse products, compare
-              choices, select sizes, check delivery, apply eligible benefits,
-              complete checkout, and manage orders from one account.
-            </p>
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  About The ShopEase Platform
+                </h3>
 
-            <p>
-              Product availability, pricing, offers, delivery estimates, payment
-              methods, tax values, return eligibility, and refund options may
-              change based on seller information, inventory, location, category
-              rules, promotional validity, and order status. Customers should
-              review final information during checkout and on the relevant
-              product or order page.
-            </p>
-          </div>
+                <p>
+                  ShopEase is a marketplace project developed to demonstrate a
+                  scalable Indian ecommerce experience with multiple users,
+                  sellers, warehouses, support operations, delivery agents,
+                  pickup agents, return processing, inventory workflows, and
+                  administrative controls.
+                </p>
+
+                <p>
+                  The platform continues to evolve through modular enhancements
+                  covering product discovery, checkout, delivery, customer
+                  support, returns, refunds, seller operations, audit records,
+                  compliance exports, automation rules, service monitoring,
+                  escalation management, and mobile agent experiences.
+                </p>
+              </div>
+
+              <div className="myn-footer-content-block">
+                <h3 className="myn-footer-content-subtitle">
+                  Shop Online With Greater Convenience
+                </h3>
+
+                <p>
+                  ShopEase combines product discovery, detailed catalog
+                  information, responsive design, secure shopping workflows, and
+                  post-order support in one application. Customers can browse
+                  products, compare choices, select sizes, check delivery, apply
+                  eligible benefits, complete checkout, and manage orders from
+                  one account.
+                </p>
+
+                <p>
+                  Product availability, pricing, offers, delivery estimates,
+                  payment methods, tax values, return eligibility, and refund
+                  options may change based on seller information, inventory,
+                  location, category rules, promotional validity, and order
+                  status. Customers should review final information during
+                  checkout and on the relevant product or order page.
+                </p>
+              </div>
+            </>
+          )}
         </section>
 
         {/* Bottom Links */}

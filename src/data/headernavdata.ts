@@ -30,7 +30,7 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   {
     id: "men",
     label: "Men",
-    path: "/products?gender=men",
+    path: "/shop/men",
     color: "#ee5f73",
     columns: [
       {

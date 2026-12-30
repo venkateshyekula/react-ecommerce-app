@@ -512,14 +512,20 @@ export const MEN_POPULAR_SEARCHES: string[] = [
 ];
 
 export const MEN_SEO_CONTENT = {
-  heading: "Men's Shopping at ShopEase: A Superior Experience",
+  heading: "MEN’S SHOPPING AT SHOP EASE: A SUPERIOR EXPERIENCE",
   intro:
     "ShopEase brings together curated menswear, footwear, accessories, and everyday essentials designed for sharp style and lasting comfort. Explore seasonal offers on casual wear, suits, blazers, sneakers, and ethnic favorites without stretching your budget.",
-  subHeading: "Online Shopping for Men: Options Unlimited",
-  bullets: [
-    "Keep it relaxed with cotton T-shirts, casual shirts, jeans, and shorts — or stay boardroom-ready with tailored formal shirts, trousers, suits, and festive kurtas and sherwanis.",
-    "Complete every outfit with travel-ready backpacks, weekend duffels, minimalist and sporty watches, smartwatches, and sunglasses.",
-    "Step up your footwear rotation with derbies, loafers, oxfords, casual sneakers, high-grip running shoes, outdoor pairs, and everyday sliders.",
+  subHeading: "ONLINE SHOPPING FOR MEN: OPTIONS UNLIMITED",
+  subIntro:
+    "Explore a versatile menswear edit at ShopEase designed to take you from relaxed weekends to office meetings and festive gatherings. Here are the key wardrobe categories to build around:",
+  items: [
+    "Everyday, Formal & Active Apparel: Pair graphic or solid T-shirts and casual shirts with jeans, chinos, or shorts for off-duty comfort. Keep weekday dressing crisp with formal shirts, tailored trousers, blazers, and suits, layer up with sweaters and sweatshirts, or switch to kurtas, Nehru jackets, and sherwanis for celebrations. For workouts and travel, browse moisture-wicking activewear and track sets.",
+    "Bags, Watches & Everyday Accessories: Round out any outfit with practical add-ons. Pack smartly for daily commutes or weekend trips with backpacks, messenger bags, and cabin trolleys, track your day with classic analog watches or smart wearables, and finish your outdoor look with UV-protective sunglasses.",
+    "Footwear for Every Occasion: Step into structured oxfords, derbies, and loafers for work and formal events, or keep things relaxed with casual sneakers and boat shoes. Choose cushioned running shoes for training sessions, and stock up on sandals, floaters, sliders, and everyday socks for effortless downtime.",
+  ],
+  paragraphs: [
+    "If you like expressive casual staples, browse ShopEase's printed T-shirts featuring bold graphics, pop-culture themes, and statement artwork that pair easily with denim and joggers.",
+    "You'll also find daily essentials across innerwear, loungewear, track pants, grooming products, leather wallets, belts, and gifting accessories—all in one place.",
   ],
   closingHeading: "Men's Shopping Made Easy at ShopEase",
   closingBody:
