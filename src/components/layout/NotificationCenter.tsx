@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useCustomToast } from "../../context/useCustomToast";
@@ -13,53 +13,248 @@ import {
   confirmDelete,
 } from "../../utils/deleteConfirmationUtils";
 import notificationBell from "../../assets/notification_bell.svg";
+import "./NotificationCenter.css";
 
-const getNotificationIcon = (category?: NotificationType): string => {
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const ReceiptIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3z" />
+    <line x1="8.5" y1="8" x2="15.5" y2="8" />
+    <line x1="8.5" y1="12" x2="15.5" y2="12" />
+    <line x1="8.5" y1="16" x2="12.5" y2="16" />
+  </svg>
+);
+
+const CreditCardIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="2.5" y="5" width="19" height="14" rx="2" />
+    <line x1="2.5" y1="10" x2="21.5" y2="10" />
+    <line x1="6.5" y1="15" x2="10.5" y2="15" />
+  </svg>
+);
+
+const RefundIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <polyline points="3 3 3 8 8 8" />
+  </svg>
+);
+
+const ReturnIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="9 14 4 9 9 4" />
+    <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+  </svg>
+);
+
+const TagIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+    <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const HeadsetIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 13a8 8 0 0 1 16 0" />
+    <rect x="3" y="13" width="4" height="6" rx="1" />
+    <rect x="17" y="13" width="4" height="6" rx="1" />
+  </svg>
+);
+
+const StarIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polygon points="12 2.5 15.1 8.8 22 9.8 17 14.6 18.2 21.5 12 18.2 5.8 21.5 7 14.6 2 9.8 8.9 8.8 12 2.5" />
+  </svg>
+);
+
+const BoxIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 8.5l-9-5-9 5v7l9 5 9-5v-7z" />
+    <polyline points="3.3 8.7 12 13.5 20.7 8.7" />
+    <line x1="12" y1="13.5" x2="12" y2="20.5" />
+  </svg>
+);
+
+const BellIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+    <path d="M13.7 20a2 2 0 0 1-3.4 0" />
+  </svg>
+);
+
+const BellSlashIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M13.7 20a2 2 0 0 1-3.4 0" />
+    <path d="M18.6 13A17.9 17.9 0 0 1 18 8" />
+    <path d="M6.3 6.3A6 6 0 0 0 6 8c0 7-3 8-3 8h13" />
+    <path d="M18 8a6 6 0 0 0-9.3-5" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </svg>
+);
+
+const renderNotificationIcon = (category?: NotificationType) => {
   switch (category) {
     case "ORDER":
-      return "bi bi-receipt";
-
+      return <ReceiptIcon />;
     case "PAYMENT":
-      return "bi bi-credit-card";
-
+      return <CreditCardIcon />;
     case "REFUND":
-      return "bi bi-arrow-counterclockwise";
-
+      return <RefundIcon />;
     case "RETURN":
-      return "bi bi-arrow-return-left";
-
+      return <ReturnIcon />;
     case "PROMOTION":
-      return "bi bi-tags";
-
+      return <TagIcon />;
     case "SUPPORT":
-      return "bi bi-headset";
-
+      return <HeadsetIcon />;
     case "REVIEW":
-      return "bi bi-star";
-
+      return <StarIcon />;
     case "INVENTORY":
-      return "bi bi-box-seam";
-
+      return <BoxIcon />;
     case "SYSTEM":
     default:
-      return "bi bi-bell";
+      return <BellIcon />;
   }
 };
+
+/* ==========================================================================
+   Helpers
+   ========================================================================== */
 
 const getSeverityClass = (type: AppNotification["type"]): string => {
   switch (type) {
     case "SUCCESS":
-      return "notification-success";
-
+      return "mnc-item-icon--success";
     case "WARNING":
-      return "notification-warning";
-
+      return "mnc-item-icon--warning";
     case "DANGER":
-      return "notification-danger";
-
+      return "mnc-item-icon--danger";
     case "INFO":
     default:
-      return "notification-info";
+      return "mnc-item-icon--info";
   }
 };
 
@@ -98,6 +293,10 @@ const getCurrentUserRole = (
   return undefined;
 };
 
+/* ==========================================================================
+   Component
+   ========================================================================== */
+
 const NotificationCenter = () => {
   const { currentUser, isAuthenticated } = useAuth();
   const { showToast } = useCustomToast();
@@ -105,6 +304,7 @@ const NotificationCenter = () => {
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const activeLoadControllerRef = useRef<AbortController | null>(null);
+  const panelId = useId();
 
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -348,62 +548,69 @@ const NotificationCenter = () => {
   }
 
   return (
-    <div className="notification-center" ref={wrapperRef}>
+    <div className="mnc-wrapper" ref={wrapperRef}>
       <button
         type="button"
-        className="notification-toggle-btn"
+        className="mnc-toggle-btn"
         onClick={handleToggle}
         aria-label={isOpen ? "Close notifications" : "Open notifications"}
         aria-expanded={isOpen}
+        aria-haspopup="true"
+        aria-controls={panelId}
       >
         <img
           src={notificationBell}
           alt=""
           aria-hidden="true"
-          className="notification-icon-svg"
-          width="24"
-          height="24"
+          className="mnc-icon-img"
+          width="22"
+          height="22"
         />
 
         {unreadCount > 0 ? (
-          <span className="notification-count-badge">{unreadCount}</span>
+          <span className="mnc-badge">{unreadCount}</span>
         ) : null}
       </button>
 
       {isOpen ? (
-        <div className="notification-dropdown bg-white rounded-3">
-          <div className="notification-dropdown-header border-bottom">
+        <div
+          id={panelId}
+          role="region"
+          aria-label="Notifications"
+          className="mnc-dropdown"
+        >
+          <div className="mnc-dropdown-header">
             <div>
-              <h6 className="fw-bold mb-1">Notifications</h6>
-
-              <p className="small text-muted mb-0">
+              <h6 className="mnc-title">Notifications</h6>
+              <p className="mnc-subtitle">
                 {unreadCount} unread notification{unreadCount === 1 ? "" : "s"}
               </p>
             </div>
 
             <button
               type="button"
-              className="btn btn-link btn-sm text-decoration-none p-0"
-              disabled={notifications.length === 0 || isLoading}
+              className="mnc-action-link"
+              disabled={unreadCount === 0 || isLoading}
               onClick={() => void handleMarkAllAsRead()}
             >
               Mark all read
             </button>
           </div>
 
-          <div className="notification-dropdown-body">
+          <div className="mnc-dropdown-body">
             {isLoading ? (
-              <div className="text-center text-muted py-4">
-                <div
-                  className="spinner-border spinner-border-sm text-primary me-2"
-                  role="status"
-                />
-                Loading notifications...
+              <div className="mnc-state mnc-state--loading">
+                <div className="mnc-spinner" role="status">
+                  <span className="mnc-sr-only">Loading...</span>
+                </div>
+                <span>Loading notifications...</span>
               </div>
             ) : notifications.length === 0 ? (
-              <div className="notification-empty-state text-center py-4">
-                <i className="bi bi-bell-slash text-muted" />
-                <p className="text-muted mb-0 mt-2">No notifications found.</p>
+              <div className="mnc-state">
+                <span className="mnc-empty-icon">
+                  <BellSlashIcon />
+                </span>
+                <p className="mnc-empty-text">No notifications found.</p>
               </div>
             ) : (
               notifications.map((notification) => {
@@ -413,42 +620,42 @@ const NotificationCenter = () => {
                 return (
                   <div
                     key={notification.id}
-                    className={`notification-item ${
-                      notification.isRead ? "" : "unread"
-                    }`}
+                    className={`mnc-item${notification.isRead ? "" : " is-unread"}`}
                   >
                     <button
                       type="button"
-                      className="notification-item-main"
+                      className="mnc-item-main"
                       onClick={() => void handleNotificationClick(notification)}
                     >
                       <span
-                        className={`notification-item-icon ${getSeverityClass(
-                          notification.type,
-                        )}`}
+                        className={`mnc-item-icon ${getSeverityClass(notification.type)}`}
                       >
-                        <i
-                          className={getNotificationIcon(notification.category)}
-                        />
+                        {renderNotificationIcon(notification.category)}
                       </span>
 
-                      <span className="flex-grow-1">
-                        <strong>{notification.title}</strong>
+                      <span className="mnc-item-content">
+                        <strong className="mnc-item-title">
+                          {notification.title}
+                        </strong>
 
-                        <small>{notification.message}</small>
+                        <small className="mnc-item-message">
+                          {notification.message}
+                        </small>
 
-                        <span className="notification-time">
-                          {formatNotificationDate(notification.createdAt)}
+                        <span className="mnc-item-meta">
+                          <span className="mnc-time">
+                            {formatNotificationDate(notification.createdAt)}
+                          </span>
+
+                          {notification.category ? (
+                            <span className="mnc-category-badge">
+                              {notification.category.replace(/_/g, " ")}
+                            </span>
+                          ) : null}
                         </span>
 
-                        {notification.category ? (
-                          <span className="notification-category-badge">
-                            {notification.category.replace(/_/g, " ")}
-                          </span>
-                        ) : null}
-
                         {route ? (
-                          <span className="visually-hidden">Opens {route}</span>
+                          <span className="mnc-sr-only">Opens {route}</span>
                         ) : null}
                       </span>
                     </button>
@@ -456,14 +663,14 @@ const NotificationCenter = () => {
                     {isPersonal ? (
                       <button
                         type="button"
-                        className="notification-delete-btn"
+                        className="mnc-delete-btn"
                         onClick={(event) => {
                           event.stopPropagation();
                           void handleDeleteNotification(notification.id);
                         }}
                         aria-label="Delete notification"
                       >
-                        <i className="bi bi-trash" />
+                        <TrashIcon />
                       </button>
                     ) : null}
                   </div>
@@ -473,10 +680,10 @@ const NotificationCenter = () => {
           </div>
 
           {personalNotificationsCount > 0 && !isLoading ? (
-            <div className="notification-dropdown-footer border-top">
+            <div className="mnc-dropdown-footer">
               <button
                 type="button"
-                className="btn btn-link text-danger text-decoration-none p-0 fw-bold"
+                className="mnc-clear-all-btn"
                 onClick={() => void handleClearAll()}
               >
                 Clear personal notifications

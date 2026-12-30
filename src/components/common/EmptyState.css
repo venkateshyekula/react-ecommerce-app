@@ -1,0 +1,38 @@
+.empty-state {
+  font-family: "Figtree", sans-serif;
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  padding: 48px 24px;
+  text-align: center;
+  color: #282c3f;
+}
+
+.empty-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  font-size: 40px;
+  color: #ff3f6c;
+}
+
+.empty-state-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #282c3f;
+}
+
+.empty-state-message {
+  margin: 0 auto 24px;
+  max-width: 460px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #696b79;
+}
+
+.empty-state-action {
+  display: flex;
+  justify-content: center;
+}

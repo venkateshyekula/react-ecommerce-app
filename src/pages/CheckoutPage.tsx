@@ -79,6 +79,154 @@ interface OfferSlide {
   badgeText?: string;
 }
 
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const ShieldCheckIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M12 2L4 5v6.1c0 5 3.4 9.7 8 10.9 4.6-1.2 8-5.9 8-10.9V5l-8-3zm-1.2 13.6l-3.2-3.2 1.4-1.4 1.8 1.8 4.4-4.4 1.4 1.4-5.8 5.8z" />
+  </svg>
+);
+
+const BadgeCheckIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <polyline points="8.5 12.2 11 14.7 15.8 9.6" />
+  </svg>
+);
+
+const ChevronLeftIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="15 18 9 12 15 6" />
+  </svg>
+);
+
+const ChevronRightIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="9 18 15 12 9 6" />
+  </svg>
+);
+
+const CheckIcon = ({ size = 11 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const CloseIcon = ({ size = 14 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const ReturnIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="9 14 4 9 9 4" />
+    <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+  </svg>
+);
+
+const BookmarkIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  </svg>
+);
+
+const TagIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+    <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 const DONATION_OPTIONS = [10, 20, 50, 100];
 
 const DEFAULT_OFFERS: OfferSlide[] = [
@@ -126,7 +274,6 @@ const DEFAULT_OFFERS: OfferSlide[] = [
   },
 ];
 
-
 export const CheckoutPage = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
@@ -144,15 +291,12 @@ export const CheckoutPage = () => {
 
   const offersScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Flow step
   const [activeStep, setActiveStep] = useState<CheckoutStep>("BAG");
 
-  // Selection state for bulk actions
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(
-    () => new Set(cartItems.map((item) => item.cartItemId))
+    () => new Set(cartItems.map((item) => item.cartItemId)),
   );
 
-  // Data state
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
@@ -175,7 +319,6 @@ export const CheckoutPage = () => {
     RewardRule | undefined
   >(undefined);
 
-  // UI modals & panels
   const [showAddressPicker, setShowAddressPicker] = useState<boolean>(false);
   const [showAddAddressModal, setShowAddAddressModal] =
     useState<boolean>(false);
@@ -183,22 +326,19 @@ export const CheckoutPage = () => {
   const [showDonationInfo, setShowDonationInfo] = useState<boolean>(false);
   const [activeOfferIndex, setActiveOfferIndex] = useState<number>(0);
 
-  // Coupon, Donation, Rewards, Wallet
   const [couponInput, setCouponInput] = useState<string>("");
   const [couponError, setCouponError] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
-    null
+    null,
   );
   const [donationEnabled, setDonationEnabled] = useState<boolean>(false);
   const [donationAmount, setDonationAmount] = useState<number>(0);
   const [appliedRewardPoints, setAppliedRewardPoints] = useState<number>(0);
   const [appliedWalletAmount, setAppliedWalletAmount] = useState<number>(0);
 
-  // Cart filler filter
   const [selectedFillerCategory, setSelectedFillerCategory] =
     useState<string>("All");
 
-  // Payment step state
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("UPI");
   const [upiId, setUpiId] = useState<string>("");
   const [cardNumber, setCardNumber] = useState<string>("");
@@ -208,7 +348,23 @@ export const CheckoutPage = () => {
   const [paymentError, setPaymentError] = useState<string>("");
   const [isPlacingOrder, setIsPlacingOrder] = useState<boolean>(false);
 
-  // Keep newly added items selected automatically
+  // Close address picker / coupon modal on Escape
+  useEffect(() => {
+    if (!showAddressPicker && !showCouponModal) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowAddressPicker(false);
+        setShowCouponModal(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showAddressPicker, showCouponModal]);
+
   useEffect(() => {
     setSelectedItemIds((prev) => {
       const next = new Set<string>();
@@ -290,7 +446,6 @@ export const CheckoutPage = () => {
     void loadCheckoutData();
   }, [loadCheckoutData]);
 
-  // Lookup map to enrich CartItem with product discount/MRP
   const productMap = useMemo(() => {
     const map = new Map<string, Product>();
     products.forEach((p) => map.set(p.id, p));
@@ -313,7 +468,6 @@ export const CheckoutPage = () => {
   const allSelected =
     cartItems.length > 0 && selectedCartItems.length === cartItems.length;
 
-  // Delivery Promise computed via ShopEase buildDeliveryPromiseSnapshot
   const deliveryPromise = useMemo<DeliveryPromiseSnapshot | null>(() => {
     const pincode = selectedAddress?.pincode?.trim() ?? "";
     const firstCartItem = selectedCartItems[0] ?? cartItems[0];
@@ -350,7 +504,6 @@ export const CheckoutPage = () => {
     sellerMappings,
   ]);
 
-  // Price calculations (matches Myntra priceBreakUp rows)
   const priceSummary = useMemo(() => {
     let totalMrp = 0;
     let discountOnMrp = 0;
@@ -370,13 +523,13 @@ export const CheckoutPage = () => {
     const couponDiscount = appliedCoupon
       ? Math.min(
           calculateCouponDiscount(appliedCoupon.coupon, afterMrpDiscount),
-          afterMrpDiscount
+          afterMrpDiscount,
         )
       : 0;
     const afterCoupon = Math.max(0, afterMrpDiscount - couponDiscount);
     const itemCount = selectedCartItems.reduce(
       (sum, item) => sum + item.quantity,
-      0
+      0,
     );
     const platformFee = calculatePlatformFee({
       subtotal: afterCoupon,
@@ -393,7 +546,7 @@ export const CheckoutPage = () => {
       availableRewardPoints,
       grossPayable,
       appliedRewardPoints,
-      activeRewardRule
+      activeRewardRule,
     );
     const rewardDiscount = rewardCalc.rewardDiscountAmount;
     const payableAfterRewards = rewardCalc.payableAmountAfterRewards;
@@ -404,7 +557,7 @@ export const CheckoutPage = () => {
     const walletCalc = calculateWalletRedemption(
       walletBalance,
       payableAfterRewards,
-      appliedWalletAmount
+      appliedWalletAmount,
     );
     const walletUsed = walletCalc.walletAmountUsed;
     const totalAmount = walletCalc.payableAmount;
@@ -436,10 +589,9 @@ export const CheckoutPage = () => {
     deliveryPromise,
   ]);
 
-  // Cart filler categories & items
   const fillerCategories = useMemo(() => {
     const categories = Array.from(
-      new Set(products.map((p) => p.category).filter(Boolean))
+      new Set(products.map((p) => p.category).filter(Boolean)),
     );
     return ["All", ...categories];
   }, [products]);
@@ -451,12 +603,11 @@ export const CheckoutPage = () => {
       .filter(
         (p) =>
           selectedFillerCategory === "All" ||
-          p.category === selectedFillerCategory
+          p.category === selectedFillerCategory,
       )
       .slice(0, 12);
   }, [products, cartItems, selectedFillerCategory]);
 
-  // Handlers: Selection & Bulk Actions
   const toggleItemSelection = (cartItemId: string): void => {
     setSelectedItemIds((prev) => {
       const next = new Set(prev);
@@ -497,11 +648,10 @@ export const CheckoutPage = () => {
     showToast(
       "Moved to wishlist",
       "Selected items were moved to your wishlist.",
-      "success"
+      "success",
     );
   };
 
-  // Handlers: Offers Carousel
   const scrollOffers = (direction: "left" | "right"): void => {
     const nextIndex =
       direction === "right"
@@ -518,7 +668,6 @@ export const CheckoutPage = () => {
     }
   };
 
-  // Handlers: Coupons
   const applyCouponCode = async (codeRaw: string): Promise<void> => {
     const code = codeRaw.trim().toUpperCase();
     setCouponError("");
@@ -535,7 +684,7 @@ export const CheckoutPage = () => {
 
       const validationResult = validateCouponForCart(
         found,
-        priceSummary.afterMrpDiscount
+        priceSummary.afterMrpDiscount,
       );
       if (!validationResult.isValid || !found) {
         setCouponError(validationResult.message);
@@ -551,7 +700,7 @@ export const CheckoutPage = () => {
         couponRedemptionService.getRedemptionsByCouponCode(found.code),
         couponRedemptionService.getRedemptionsByCouponCodeAndUserId(
           found.code,
-          currentUser.id
+          currentUser.id,
         ),
       ]);
 
@@ -568,7 +717,7 @@ export const CheckoutPage = () => {
 
       const discountAmount = calculateCouponDiscount(
         found,
-        priceSummary.afterMrpDiscount
+        priceSummary.afterMrpDiscount,
       );
 
       setAppliedCoupon({ coupon: found, discountAmount });
@@ -579,11 +728,11 @@ export const CheckoutPage = () => {
       showToast(
         "Coupon applied",
         `${found.code} saved you ${formatCurrency(discountAmount)}.`,
-        "success"
+        "success",
       );
     } catch {
       setCouponError(
-        "Unable to apply coupon. Please make sure JSON Server is running."
+        "Unable to apply coupon. Please make sure JSON Server is running.",
       );
     }
   };
@@ -594,7 +743,6 @@ export const CheckoutPage = () => {
     setCouponError("");
   };
 
-  // Handlers: Donation
   const handleSelectDonation = (amount: number): void => {
     if (donationEnabled && donationAmount === amount) {
       setDonationEnabled(false);
@@ -605,9 +753,8 @@ export const CheckoutPage = () => {
     setDonationAmount(amount);
   };
 
-  // Handlers: Address Creation
   const handleCreateAddress = async (
-    values: Omit<CreateAddressPayload, "userId">
+    values: Omit<CreateAddressPayload, "userId">,
   ): Promise<void> => {
     if (!currentUser) return;
     if (values.isDefault) {
@@ -624,7 +771,6 @@ export const CheckoutPage = () => {
     showToast("Address saved", "Delivery address updated.", "success");
   };
 
-  // Handlers: Cart Filler Add To Bag
   const handleAddFillerToBag = (product: Product): void => {
     const defaultSize =
       product.sizeOptions && product.sizeOptions.length > 0
@@ -636,13 +782,12 @@ export const CheckoutPage = () => {
     showToast("Added to bag", `${product.name} added to your bag.`, "success");
   };
 
-  // Handlers: Primary CTA & Order Creation
   const handlePrimaryAction = (): void => {
     if (selectedCartItems.length === 0) {
       showToast(
         "No items selected",
         "Select at least one item in your bag to proceed.",
-        "warning"
+        "warning",
       );
       return;
     }
@@ -659,7 +804,7 @@ export const CheckoutPage = () => {
         showToast(
           "Address required",
           "Please select or add a delivery address.",
-          "warning"
+          "warning",
         );
         return;
       }
@@ -841,16 +986,19 @@ export const CheckoutPage = () => {
             : null,
       };
 
-      if (resolvedMethod === "Cash on Delivery" || resolvedMethod === "Wallet") {
+      if (
+        resolvedMethod === "Cash on Delivery" ||
+        resolvedMethod === "Wallet"
+      ) {
         const result =
           await checkoutOrderCreationService.createOrderFromCheckoutSnapshot(
-            snapshot
+            snapshot,
           );
         clearCart();
         showPersistentToast(
           "Order placed",
           `Order ${result.order.orderId} confirmed!`,
-          "success"
+          "success",
         );
         navigate(`/order-success/${result.order.orderId}`, { replace: true });
         return;
@@ -888,7 +1036,7 @@ export const CheckoutPage = () => {
   if (isLoading) {
     return (
       <div className="chk-layout">
-        <div className="container py-5">
+        <div className="chk-loader-wrap">
           <Loader message="Loading your bag..." />
         </div>
       </div>
@@ -902,7 +1050,7 @@ export const CheckoutPage = () => {
           day: "2-digit",
           month: "short",
           year: "numeric",
-        }
+        },
       )
     : "3–5 business days";
 
@@ -916,45 +1064,51 @@ export const CheckoutPage = () => {
           </Link>
 
           <ol className="chk-steps" aria-label="Checkout progress">
-            <li
-              className={`chk-step ${activeStep === "BAG" ? "active" : "done"}`}
-              onClick={() => setActiveStep("BAG")}
-            >
-              BAG
+            <li>
+              <button
+                type="button"
+                className={`chk-step ${activeStep === "BAG" ? "active" : "done"}`}
+                onClick={() => setActiveStep("BAG")}
+              >
+                BAG
+              </button>
             </li>
             <li className="chk-divider" aria-hidden="true" />
-            <li
-              className={`chk-step ${
-                activeStep === "ADDRESS"
-                  ? "active"
-                  : activeStep === "PAYMENT"
-                  ? "done"
-                  : ""
-              }`}
-              onClick={() =>
-                selectedCartItems.length > 0 && setActiveStep("ADDRESS")
-              }
-            >
-              ADDRESS
+            <li>
+              <button
+                type="button"
+                className={`chk-step ${
+                  activeStep === "ADDRESS"
+                    ? "active"
+                    : activeStep === "PAYMENT"
+                      ? "done"
+                      : ""
+                }`}
+                onClick={() =>
+                  selectedCartItems.length > 0 && setActiveStep("ADDRESS")
+                }
+              >
+                ADDRESS
+              </button>
             </li>
             <li className="chk-divider" aria-hidden="true" />
-            <li
-              className={`chk-step ${activeStep === "PAYMENT" ? "active" : ""}`}
-              onClick={() =>
-                selectedCartItems.length > 0 &&
-                selectedAddress &&
-                setActiveStep("PAYMENT")
-              }
-            >
-              PAYMENT
+            <li>
+              <button
+                type="button"
+                className={`chk-step ${activeStep === "PAYMENT" ? "active" : ""}`}
+                onClick={() =>
+                  selectedCartItems.length > 0 &&
+                  selectedAddress &&
+                  setActiveStep("PAYMENT")
+                }
+              >
+                PAYMENT
+              </button>
             </li>
           </ol>
 
           <div className="chk-secure">
-            <i
-              className="bi bi-shield-fill-check chk-icon-badge chk-secure-icon"
-              aria-hidden="true"
-            />
+            <ShieldCheckIcon />
             <span>100% SECURE</span>
           </div>
         </div>
@@ -969,7 +1123,7 @@ export const CheckoutPage = () => {
               title="Hey, it feels so light!"
               message="There is nothing in your bag. Let's add some items."
               action={
-                <Link to="/wishlist" className="btn chk-outline-pink-btn">
+                <Link to="/wishlist" className="chk-outline-pink-btn">
                   ADD ITEMS FROM WISHLIST
                 </Link>
               }
@@ -979,11 +1133,11 @@ export const CheckoutPage = () => {
           <div className="chk-grid">
             {/* LEFT COLUMN */}
             <div className="chk-left">
-              {activeStep === "BAG" && (
+              {activeStep === "BAG" ? (
                 <>
                   {/* Address Strip */}
                   <div className="chk-address-strip">
-                    <div className="chk-address-info">
+                    <div>
                       {selectedAddress ? (
                         <>
                           <div className="chk-address-title">
@@ -1018,10 +1172,9 @@ export const CheckoutPage = () => {
                   {/* Available Offers Carousel */}
                   <section className="chk-offers-card">
                     <div className="chk-offers-head">
-                      <i
-                        className="bi bi-patch-check chk-icon-badge chk-icon-badge-sm"
-                        aria-hidden="true"
-                      />
+                      <span className="chk-icon-badge chk-icon-badge-sm">
+                        <BadgeCheckIcon />
+                      </span>
                       <span>Available Offers ({DEFAULT_OFFERS.length})</span>
                     </div>
 
@@ -1032,7 +1185,7 @@ export const CheckoutPage = () => {
                         aria-label="Previous offer"
                         onClick={() => scrollOffers("left")}
                       >
-                        <i className="bi bi-chevron-left" />
+                        <ChevronLeftIcon />
                       </button>
 
                       <div className="chk-offers-track" ref={offersScrollRef}>
@@ -1055,7 +1208,7 @@ export const CheckoutPage = () => {
                         aria-label="Next offer"
                         onClick={() => scrollOffers("right")}
                       >
-                        <i className="bi bi-chevron-right" />
+                        <ChevronRightIcon />
                       </button>
                     </div>
 
@@ -1087,7 +1240,7 @@ export const CheckoutPage = () => {
                           allSelected ? "checked" : ""
                         }`}
                       >
-                        {allSelected && <i className="bi bi-check-lg" />}
+                        {allSelected ? <CheckIcon /> : null}
                       </span>
                       <span className="chk-bulk-text">
                         {selectedCartItems.length}/{cartItems.length} ITEMS
@@ -1148,7 +1301,7 @@ export const CheckoutPage = () => {
                                   isChecked ? "checked" : ""
                                 }`}
                               >
-                                {isChecked && <i className="bi bi-check-lg" />}
+                                {isChecked ? <CheckIcon /> : null}
                               </span>
                             </button>
 
@@ -1177,14 +1330,14 @@ export const CheckoutPage = () => {
                             </div>
 
                             <div className="chk-item-controls">
-                              {item.selectedSize && (
+                              {item.selectedSize ? (
                                 <span className="chk-pill-control">
                                   Size: {item.selectedSize}
                                 </span>
-                              )}
+                              ) : null}
 
                               <div className="chk-qty-control">
-                                <span className="chk-qty-label">Qty:</span>
+                                <span>Qty:</span>
                                 <button
                                   type="button"
                                   aria-label="Decrease quantity"
@@ -1213,7 +1366,7 @@ export const CheckoutPage = () => {
                               <span className="chk-item-selling">
                                 {formatCurrency(sellingPrice * item.quantity)}
                               </span>
-                              {offAmount > 0 && (
+                              {offAmount > 0 ? (
                                 <>
                                   <span className="chk-item-mrp">
                                     {formatCurrency(mrp * item.quantity)}
@@ -1223,22 +1376,20 @@ export const CheckoutPage = () => {
                                     OFF
                                   </span>
                                 </>
-                              )}
+                              ) : null}
                             </div>
 
                             <div className="chk-item-meta">
                               <span className="chk-return-info">
-                                <i
-                                  className="bi bi-arrow-return-left chk-icon-badge chk-icon-badge-sm"
-                                  aria-hidden="true"
-                                />{" "}
+                                <span className="chk-icon-badge chk-icon-badge-sm">
+                                  <ReturnIcon />
+                                </span>
                                 <strong>7 days</strong> return available
                               </span>
                               <span className="chk-delivery-info">
-                                <i
-                                  className="bi bi-check2 chk-icon-badge chk-icon-badge-sm chk-icon-badge-success"
-                                  aria-hidden="true"
-                                />{" "}
+                                <span className="chk-icon-badge chk-icon-badge-sm chk-icon-badge-success">
+                                  <CheckIcon size={12} />
+                                </span>
                                 Delivery by{" "}
                                 <strong>{estimatedDeliveryLabel}</strong>
                               </span>
@@ -1251,7 +1402,7 @@ export const CheckoutPage = () => {
                             aria-label={`Remove ${item.name}`}
                             onClick={() => removeFromCart(item.cartItemId)}
                           >
-                            <i className="bi bi-x-lg" />
+                            <CloseIcon size={14} />
                           </button>
                         </article>
                       );
@@ -1260,17 +1411,18 @@ export const CheckoutPage = () => {
 
                   {/* Add More From Wishlist */}
                   <Link to="/wishlist" className="chk-wishlist-strip">
-                    <i
-                      className="bi bi-bookmark chk-icon-badge chk-icon-badge-sm"
-                      aria-hidden="true"
-                    />
+                    <span className="chk-icon-badge chk-icon-badge-sm">
+                      <BookmarkIcon />
+                    </span>
                     <span>Add More From Wishlist</span>
-                    <i className="bi bi-chevron-right ms-auto" />
+                    <span className="chk-wishlist-arrow">
+                      <ChevronRightIcon />
+                    </span>
                   </Link>
                 </>
-              )}
+              ) : null}
 
-              {activeStep === "ADDRESS" && (
+              {activeStep === "ADDRESS" ? (
                 <section className="chk-step-panel">
                   <div className="chk-step-panel-head">
                     <h2>Select Delivery Address</h2>
@@ -1284,14 +1436,13 @@ export const CheckoutPage = () => {
                   </div>
 
                   {addresses.length === 0 ? (
-                    <div className="chk-no-addr">
-                      <p className="text-muted mb-3">
+                    <div>
+                      <p className="chk-no-addr-text">
                         No saved addresses found. Add one to continue.
                       </p>
                       <button
                         type="button"
-                        className="chk-place-order-btn"
-                        style={{ width: "auto", padding: "0 24px" }}
+                        className="chk-place-order-btn chk-place-order-btn--inline"
                         onClick={() => setShowAddAddressModal(true)}
                       >
                         ADD ADDRESS
@@ -1310,7 +1461,7 @@ export const CheckoutPage = () => {
                           >
                             <input
                               type="radio"
-                              className="form-check-input"
+                              className="chk-radio"
                               name="deliveryAddress"
                               checked={isSelected}
                               onChange={() => setSelectedAddressId(addr.id)}
@@ -1321,17 +1472,17 @@ export const CheckoutPage = () => {
                                 <span className="chk-addr-type">
                                   {addr.addressType}
                                 </span>
-                                {addr.isDefault && (
+                                {addr.isDefault ? (
                                   <span className="chk-addr-default">
                                     DEFAULT
                                   </span>
-                                )}
+                                ) : null}
                               </div>
-                              <p className="mb-1">
+                              <p className="chk-addr-line">
                                 {addr.addressLine}, {addr.city}, {addr.state} -{" "}
                                 {addr.pincode}
                               </p>
-                              <p className="mb-0 text-muted small">
+                              <p className="chk-addr-mobile">
                                 Mobile: <strong>{addr.mobile}</strong>
                               </p>
                             </div>
@@ -1341,15 +1492,15 @@ export const CheckoutPage = () => {
                     </div>
                   )}
 
-                  <div className="mt-3">
+                  <div className="chk-promise-wrap">
                     <CheckoutDeliveryPromise
                       deliveryPromise={deliveryPromise}
                     />
                   </div>
                 </section>
-              )}
+              ) : null}
 
-              {activeStep === "PAYMENT" && (
+              {activeStep === "PAYMENT" ? (
                 <section className="chk-step-panel">
                   <div className="chk-step-panel-head">
                     <h2>Choose Payment Mode</h2>
@@ -1362,14 +1513,14 @@ export const CheckoutPage = () => {
                     </button>
                   </div>
 
-                  {paymentError && (
-                    <div className="alert alert-danger py-2 small">
+                  {paymentError ? (
+                    <div className="chk-alert chk-alert--danger">
                       {paymentError}
                     </div>
-                  )}
+                  ) : null}
 
                   {priceSummary.totalAmount === 0 ? (
-                    <div className="alert alert-success">
+                    <div className="chk-alert chk-alert--success">
                       Your order total is fully covered by Rewards / Wallet.
                       Click <strong>PLACE ORDER</strong> to complete checkout.
                     </div>
@@ -1378,97 +1529,89 @@ export const CheckoutPage = () => {
                       onSubmit={(e) => void handlePlaceOrder(e)}
                       className="chk-payment-methods"
                     >
-                      {(["UPI", "Credit Card", "Cash on Delivery"] as PaymentMethod[]).map(
-                        (method) => (
-                          <div
-                            key={method}
-                            className={`chk-payment-option ${
-                              paymentMethod === method ? "selected" : ""
-                            }`}
-                          >
-                            <label className="chk-payment-radio form-check">
-                              <input
-                                type="radio"
-                                className="form-check-input"
-                                name="paymentMethod"
-                                checked={paymentMethod === method}
-                                onChange={() => {
-                                  setPaymentMethod(method);
-                                  setPaymentError("");
-                                }}
-                              />
-                              <span className="form-check-label fw-semibold">
-                                {method}
-                              </span>
-                            </label>
+                      {(
+                        [
+                          "UPI",
+                          "Credit Card",
+                          "Cash on Delivery",
+                        ] as PaymentMethod[]
+                      ).map((method) => (
+                        <div
+                          key={method}
+                          className={`chk-payment-option ${
+                            paymentMethod === method ? "selected" : ""
+                          }`}
+                        >
+                          <label className="chk-payment-radio">
+                            <input
+                              type="radio"
+                              className="chk-radio"
+                              name="paymentMethod"
+                              checked={paymentMethod === method}
+                              onChange={() => {
+                                setPaymentMethod(method);
+                                setPaymentError("");
+                              }}
+                            />
+                            <span>{method}</span>
+                          </label>
 
-                            {paymentMethod === "UPI" && method === "UPI" && (
-                              <div className="chk-payment-fields">
+                          {paymentMethod === "UPI" && method === "UPI" ? (
+                            <div className="chk-payment-fields">
+                              <input
+                                type="text"
+                                className="chk-input"
+                                placeholder="Enter UPI ID (e.g., name@upi)"
+                                value={upiId}
+                                onChange={(e) => setUpiId(e.target.value)}
+                              />
+                            </div>
+                          ) : null}
+
+                          {paymentMethod === "Credit Card" &&
+                          method === "Credit Card" ? (
+                            <div className="chk-payment-fields">
+                              <input
+                                type="text"
+                                className="chk-input"
+                                placeholder="Card Number (16 digits)"
+                                maxLength={19}
+                                value={cardNumber}
+                                onChange={(e) => setCardNumber(e.target.value)}
+                              />
+                              <input
+                                type="text"
+                                className="chk-input"
+                                placeholder="Name on Card"
+                                value={cardHolderName}
+                                onChange={(e) =>
+                                  setCardHolderName(e.target.value)
+                                }
+                              />
+                              <div className="chk-card-row">
                                 <input
                                   type="text"
-                                  className="form-control"
-                                  placeholder="Enter UPI ID (e.g., name@upi)"
-                                  value={upiId}
-                                  onChange={(e) => setUpiId(e.target.value)}
+                                  className="chk-input"
+                                  placeholder="MM/YY"
+                                  maxLength={5}
+                                  value={cardExpiry}
+                                  onChange={(e) =>
+                                    setCardExpiry(e.target.value)
+                                  }
+                                />
+                                <input
+                                  type="password"
+                                  className="chk-input"
+                                  placeholder="CVV"
+                                  maxLength={4}
+                                  value={cardCvv}
+                                  onChange={(e) => setCardCvv(e.target.value)}
                                 />
                               </div>
-                            )}
-
-                            {paymentMethod === "Credit Card" &&
-                              method === "Credit Card" && (
-                                <div className="chk-payment-fields row g-2">
-                                  <div className="col-12">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="Card Number (16 digits)"
-                                      maxLength={19}
-                                      value={cardNumber}
-                                      onChange={(e) =>
-                                        setCardNumber(e.target.value)
-                                      }
-                                    />
-                                  </div>
-                                  <div className="col-12">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="Name on Card"
-                                      value={cardHolderName}
-                                      onChange={(e) =>
-                                        setCardHolderName(e.target.value)
-                                      }
-                                    />
-                                  </div>
-                                  <div className="col-6">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="MM/YY"
-                                      maxLength={5}
-                                      value={cardExpiry}
-                                      onChange={(e) =>
-                                        setCardExpiry(e.target.value)
-                                      }
-                                    />
-                                  </div>
-                                  <div className="col-6">
-                                    <input
-                                      type="password"
-                                      className="form-control"
-                                      placeholder="CVV"
-                                      maxLength={4}
-                                      value={cardCvv}
-                                      onChange={(e) =>
-                                        setCardCvv(e.target.value)
-                                      }
-                                    />
-                                  </div>
-                                </div>
-                              )}
-                          </div>
-                        )
-                      )}
+                            </div>
+                          ) : null}
+                        </div>
+                      ))}
                     </form>
                   )}
 
@@ -1498,7 +1641,7 @@ export const CheckoutPage = () => {
                     </div>
                   </div>
                 </section>
-              )}
+              ) : null}
             </div>
 
             {/* RIGHT COLUMN */}
@@ -1507,10 +1650,9 @@ export const CheckoutPage = () => {
               <div className="chk-side-section">
                 <div className="chk-side-label">COUPONS</div>
                 <div className="chk-coupon-row">
-                  <i
-                    className="bi bi-tag chk-icon-badge chk-coupon-icon"
-                    aria-hidden="true"
-                  />
+                  <span className="chk-icon-badge">
+                    <TagIcon />
+                  </span>
                   <div className="chk-coupon-text">
                     {appliedCoupon ? (
                       <>
@@ -1586,12 +1728,12 @@ export const CheckoutPage = () => {
                 >
                   Know More
                 </button>
-                {showDonationInfo && (
+                {showDonationInfo ? (
                   <p className="chk-know-more-text">
                     100% of your optional donation goes directly to partner NGOs
                     supporting education and healthcare initiatives across India.
                   </p>
-                )}
+                ) : null}
               </div>
 
               {/* Price Details Block */}
@@ -1630,29 +1772,31 @@ export const CheckoutPage = () => {
                   )}
                 </div>
 
-                {priceSummary.rewardDiscount > 0 && (
+                {priceSummary.rewardDiscount > 0 ? (
                   <div className="chk-price-row">
                     <span>Reward Points Discount</span>
                     <span className="chk-discount">
                       − {formatCurrency(priceSummary.rewardDiscount)}
                     </span>
                   </div>
-                )}
+                ) : null}
 
-                {priceSummary.walletUsed > 0 && (
+                {priceSummary.walletUsed > 0 ? (
                   <div className="chk-price-row">
                     <span>Wallet Used</span>
                     <span className="chk-discount">
                       − {formatCurrency(priceSummary.walletUsed)}
                     </span>
                   </div>
-                )}
+                ) : null}
 
                 <div className="chk-price-row">
                   <span>Platform Fee</span>
                   <span
                     className={
-                      priceSummary.platformFee === 0 ? "chk-discount" : undefined
+                      priceSummary.platformFee === 0
+                        ? "chk-discount"
+                        : undefined
                     }
                   >
                     {priceSummary.platformFee === 0
@@ -1661,12 +1805,12 @@ export const CheckoutPage = () => {
                   </span>
                 </div>
 
-                {priceSummary.donation > 0 && (
+                {priceSummary.donation > 0 ? (
                   <div className="chk-price-row">
                     <span>Social Work Donation</span>
                     <span>{formatCurrency(priceSummary.donation)}</span>
                   </div>
-                )}
+                ) : null}
 
                 <div className="chk-price-total">
                   <span>Total Amount</span>
@@ -1696,17 +1840,17 @@ export const CheckoutPage = () => {
                 {isPlacingOrder
                   ? "PROCESSING..."
                   : activeStep === "BAG"
-                  ? "PLACE ORDER"
-                  : activeStep === "ADDRESS"
-                  ? "CONTINUE TO PAYMENT"
-                  : "PAY & PLACE ORDER"}
+                    ? "PLACE ORDER"
+                    : activeStep === "ADDRESS"
+                      ? "CONTINUE TO PAYMENT"
+                      : "PAY & PLACE ORDER"}
               </button>
             </aside>
           </div>
         )}
 
         {/* You May Also Like Section */}
-        {fillerProducts.length > 0 && (
+        {fillerProducts.length > 0 ? (
           <section className="chk-filler">
             <h3 className="chk-filler-heading">You may also like:</h3>
 
@@ -1729,7 +1873,7 @@ export const CheckoutPage = () => {
               {fillerProducts.map((product) => {
                 const discounted = getDiscountedPrice(
                   product.price,
-                  product.discount
+                  product.discount,
                 );
                 return (
                   <article className="chk-filler-card" key={product.id}>
@@ -1744,7 +1888,7 @@ export const CheckoutPage = () => {
                       <div className="chk-filler-desc">{product.name}</div>
                       <div className="chk-filler-price">
                         <strong>{formatCurrency(discounted)}</strong>
-                        {product.discount > 0 && (
+                        {product.discount > 0 ? (
                           <>
                             <span className="chk-item-mrp">
                               {formatCurrency(product.price)}
@@ -1753,7 +1897,7 @@ export const CheckoutPage = () => {
                               ({product.discount}% OFF)
                             </span>
                           </>
-                        )}
+                        ) : null}
                       </div>
                       <button
                         type="button"
@@ -1768,7 +1912,7 @@ export const CheckoutPage = () => {
               })}
             </div>
           </section>
-        )}
+        ) : null}
       </main>
 
       {/* Minimal Checkout Footer */}
@@ -1788,30 +1932,30 @@ export const CheckoutPage = () => {
       </footer>
 
       {/* Address Picker Modal */}
-      {showAddressPicker && (
+      {showAddressPicker ? (
         <div
           className="chk-modal-overlay"
           role="dialog"
           aria-modal="true"
+          aria-label="Select Delivery Address"
           onClick={() => setShowAddressPicker(false)}
         >
-          <div
-            className="chk-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="chk-modal" onClick={(e) => e.stopPropagation()}>
             <div className="chk-modal-head">
               <h5>Select Delivery Address</h5>
               <button
                 type="button"
-                className="btn-close"
+                className="chk-modal-close"
                 aria-label="Close"
                 onClick={() => setShowAddressPicker(false)}
-              />
+              >
+                <CloseIcon size={15} />
+              </button>
             </div>
             <div className="chk-modal-body">
               <button
                 type="button"
-                className="chk-apply-outline-btn w-100 mb-3"
+                className="chk-apply-outline-btn chk-apply-outline-btn--full"
                 onClick={() => {
                   setShowAddressPicker(false);
                   setShowAddAddressModal(true);
@@ -1821,7 +1965,7 @@ export const CheckoutPage = () => {
               </button>
 
               {addresses.length === 0 ? (
-                <p className="text-muted small mb-0">
+                <p className="chk-no-addr-text">
                   No saved addresses yet. Add one above.
                 </p>
               ) : (
@@ -1835,7 +1979,7 @@ export const CheckoutPage = () => {
                     >
                       <input
                         type="radio"
-                        className="form-check-input"
+                        className="chk-radio"
                         name="modalAddress"
                         checked={selectedAddress?.id === addr.id}
                         onChange={() => {
@@ -1850,13 +1994,11 @@ export const CheckoutPage = () => {
                             {addr.addressType}
                           </span>
                         </div>
-                        <p className="mb-1 small">
+                        <p className="chk-addr-line">
                           {addr.addressLine}, {addr.city}, {addr.state} -{" "}
                           {addr.pincode}
                         </p>
-                        <p className="mb-0 text-muted small">
-                          Mobile: {addr.mobile}
-                        </p>
+                        <p className="chk-addr-mobile">Mobile: {addr.mobile}</p>
                       </div>
                     </label>
                   ))}
@@ -1865,14 +2007,15 @@ export const CheckoutPage = () => {
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* Coupon Modal */}
-      {showCouponModal && (
+      {showCouponModal ? (
         <div
           className="chk-modal-overlay"
           role="dialog"
           aria-modal="true"
+          aria-label="Apply Coupon"
           onClick={() => setShowCouponModal(false)}
         >
           <div className="chk-modal" onClick={(e) => e.stopPropagation()}>
@@ -1880,16 +2023,18 @@ export const CheckoutPage = () => {
               <h5>Apply Coupon</h5>
               <button
                 type="button"
-                className="btn-close"
+                className="chk-modal-close"
                 aria-label="Close"
                 onClick={() => setShowCouponModal(false)}
-              />
+              >
+                <CloseIcon size={15} />
+              </button>
             </div>
             <div className="chk-modal-body">
-              <div className="input-group mb-2">
+              <div className="chk-coupon-input-row">
                 <input
                   type="text"
-                  className="form-control text-uppercase"
+                  className="chk-input chk-input--uppercase"
                   placeholder="Enter coupon code"
                   value={couponInput}
                   onChange={(e) => {
@@ -1905,18 +2050,16 @@ export const CheckoutPage = () => {
                   CHECK
                 </button>
               </div>
-              {couponError && (
-                <p className="text-danger small mb-3">{couponError}</p>
-              )}
+              {couponError ? (
+                <p className="chk-coupon-error">{couponError}</p>
+              ) : null}
 
               <div className="chk-coupon-list">
                 {coupons.map((coupon) => (
                   <div className="chk-coupon-item" key={coupon.id}>
                     <div className="chk-coupon-code-box">{coupon.code}</div>
-                    <p className="small fw-semibold mb-1">{coupon.title}</p>
-                    <p className="small text-muted mb-2">
-                      {coupon.description}
-                    </p>
+                    <p className="chk-coupon-title">{coupon.title}</p>
+                    <p className="chk-coupon-desc">{coupon.description}</p>
                     <button
                       type="button"
                       className="chk-text-link-btn"
@@ -1930,15 +2073,15 @@ export const CheckoutPage = () => {
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {/* Add Address Modal (reuses existing app component) */}
-      {showAddAddressModal && (
+      {/* Add Address Modal */}
+      {showAddAddressModal ? (
         <AddressFormModal
           onClose={() => setShowAddAddressModal(false)}
           onSubmit={handleCreateAddress}
         />
-      )}
+      ) : null}
     </div>
   );
 };

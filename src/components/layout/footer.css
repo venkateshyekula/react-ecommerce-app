@@ -1,0 +1,478 @@
+/* ==========================================================================
+   Footer — Myntra Flat Design System
+   Surface: #fafbfc | Borders: #eaeaec | Ink: #282c3f / #696b79 | Accent: #ff3f6c
+   ========================================================================== */
+
+.myn-footer {
+  margin-top: auto;
+  background-color: #fafbfc;
+  border-top: 1px solid #eaeaec;
+  color: #696b79;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.myn-footer-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 36px;
+}
+
+/* ==========================================================================
+   Main Link Grid
+   ========================================================================== */
+
+.myn-footer-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1.05fr)
+    minmax(0, 1.3fr)
+    minmax(0, 1.6fr);
+  gap: 28px 24px;
+}
+
+.myn-footer-col {
+  min-width: 0;
+}
+
+.myn-footer-heading {
+  margin: 0 0 18px;
+  color: #282c3f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.myn-footer-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.myn-footer-link-list a {
+  color: #696b79;
+  font-size: 14px;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.myn-footer-link-list a:hover {
+  color: #282c3f;
+}
+
+.myn-footer-link-list a:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.myn-footer-muted {
+  margin: 0;
+  color: #696b79;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   App Download Buttons
+   ========================================================================== */
+
+.myn-footer-experience-text {
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.myn-footer-app-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.myn-footer-store-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 132px;
+  padding: 7px 12px;
+  border: 1px solid #282c3f;
+  border-radius: 2px;
+  background-color: #282c3f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.myn-footer-store-btn:hover {
+  background-color: #1f2232;
+  border-color: #1f2232;
+}
+
+.myn-footer-store-btn:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.myn-footer-store-btn i {
+  font-size: 20px;
+  color: #ffffff;
+}
+
+.myn-footer-play-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.myn-footer-store-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.myn-footer-store-text small {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #d4d5d9;
+}
+
+/* ==========================================================================
+   Social Links & Trust Promises
+   ========================================================================== */
+
+.myn-footer-social-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.myn-footer-social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #535766;
+  font-size: 15px;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.myn-footer-social-links a:hover {
+  border-color: #282c3f;
+  color: #ff3f6c;
+}
+
+.myn-footer-trust-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.myn-footer-trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.myn-footer-trust-item i {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 24px;
+  color: #535766;
+}
+
+.myn-footer-trust-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.myn-footer-trust-item strong {
+  color: #282c3f;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.myn-footer-trust-item span {
+  color: #696b79;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Divided Sections
+   ========================================================================== */
+
+.myn-footer-section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #eaeaec;
+}
+
+/* Popular Searches (Myntra Inline Rule Header + Pipe Links) */
+
+.myn-footer-popular-searches {
+  margin-top: 36px;
+}
+
+.myn-footer-popular-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 0 14px;
+  color: #282c3f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.myn-footer-popular-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin-left: 12px;
+  background-color: #eaeaec;
+}
+
+.myn-footer-search-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+}
+
+.myn-footer-search-tags a {
+  color: #696b79;
+  font-size: 13px;
+  line-height: 1.6;
+  text-decoration: none;
+  padding-right: 10px;
+  margin-right: 10px;
+  border-right: 1px solid #d4d5d9;
+  transition: color 0.15s ease;
+}
+
+.myn-footer-search-tags a:last-child {
+  border-right: 0;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+.myn-footer-search-tags a:hover {
+  color: #282c3f;
+}
+
+/* Support & Copyright Row */
+
+.myn-footer-support-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.myn-footer-contact {
+  color: #526cd0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Registered Office */
+
+.myn-footer-registered-office {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.myn-footer-office-address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+  color: #696b79;
+  font-size: 13px;
+}
+
+.myn-footer-office-legal-details {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.myn-footer-office-legal-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.myn-footer-office-legal-row dt {
+  min-width: 78px;
+  font-weight: 700;
+  color: #282c3f;
+}
+
+.myn-footer-office-legal-row dd {
+  margin: 0;
+  color: #696b79;
+}
+
+.myn-footer-office-legal-row a {
+  color: #526cd0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Detailed Platform Copy */
+
+.myn-footer-content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.myn-footer-content-block p {
+  margin: 0 0 8px;
+  color: #7e818c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.myn-footer-content-block p:last-child {
+  margin-bottom: 0;
+}
+
+.myn-footer-content-title {
+  margin: 0 0 10px;
+  color: #282c3f;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.myn-footer-content-subtitle {
+  margin: 0 0 8px;
+  color: #282c3f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.myn-footer-content-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #7e818c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.myn-footer-content-list strong {
+  color: #535766;
+}
+
+/* Bottom Legal Navigation */
+
+.myn-footer-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  font-size: 12px;
+  color: #7e818c;
+}
+
+.myn-footer-bottom-links a {
+  color: #535766;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.myn-footer-bottom-links a:hover {
+  color: #ff3f6c;
+}
+
+.myn-footer-bottom-links span {
+  margin-left: auto;
+  color: #7e818c;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .myn-footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .myn-footer-col-trust {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .myn-footer-container {
+    padding: 32px 16px 28px;
+  }
+
+  .myn-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+
+  .myn-footer-col-trust {
+    grid-column: 1 / -1;
+  }
+
+  .myn-footer-registered-office {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .myn-footer-support-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .myn-footer-bottom-links span {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .myn-footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .myn-footer-store-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

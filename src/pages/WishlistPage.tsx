@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import EmptyState from "../components/common/EmptyState";
 import { useWishlist } from "../context/useWishlist";
@@ -7,6 +7,69 @@ import { useCustomToast } from "../context/useCustomToast";
 import { productService } from "../services/productService";
 import type { Product } from "../types/product";
 import "./WishlistPage.css";
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const ImagePlaceholderIcon = () => (
+  <svg
+    width="26"
+    height="26"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="8.5" cy="9.5" r="1.5" />
+    <path d="M21 15l-5-5L5 20" />
+  </svg>
+);
+
+const CloseIcon = ({ size = 12 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </svg>
+);
+
+/* ==========================================================================
+   Helpers
+   ========================================================================== */
 
 const formatPrice = (amount: number): string => {
   return `₹${Math.round(amount).toLocaleString("en-IN")}`;
@@ -42,7 +105,7 @@ const WishlistProductImage = ({
         role="img"
         aria-label={`Image unavailable for ${product.name}`}
       >
-        <i className="bi bi-image" aria-hidden="true" />
+        <ImagePlaceholderIcon />
         <span>Image unavailable</span>
       </div>
     );
@@ -59,6 +122,10 @@ const WishlistProductImage = ({
   );
 };
 
+/* ==========================================================================
+   Component
+   ========================================================================== */
+
 const WishlistPage = () => {
   const { wishlistItems, wishlistCount, removeFromWishlist, clearWishlist } =
     useWishlist();
@@ -68,6 +135,7 @@ const WishlistPage = () => {
   const [similarTarget, setSimilarTarget] = useState<Product | null>(null);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [isLoadingSimilar, setIsLoadingSimilar] = useState(false);
+  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
 
   const handleMoveToBag = useCallback(
     (product: Product) => {
@@ -76,9 +144,13 @@ const WishlistPage = () => {
       }
       addToCart(product);
       removeFromWishlist(product.id);
-      showToast("Moved to Bag", `${product.name} has been moved to your bag.`, "success");
+      showToast(
+        "Moved to Bag",
+        `${product.name} has been moved to your bag.`,
+        "success",
+      );
     },
-    [addToCart, removeFromWishlist, showToast]
+    [addToCart, removeFromWishlist, showToast],
   );
 
   const handleRemove = useCallback(
@@ -86,7 +158,7 @@ const WishlistPage = () => {
       removeFromWishlist(product.id);
       showToast("Removed from Wishlist", `${product.name} removed.`, "info");
     },
-    [removeFromWishlist, showToast]
+    [removeFromWishlist, showToast],
   );
 
   const handleOpenSimilar = useCallback(
@@ -100,12 +172,16 @@ const WishlistPage = () => {
         const fetched = await productService.getProducts();
         setAllProducts(fetched);
       } catch {
-        showToast("Unable to load similar products", "Please try again shortly.", "danger");
+        showToast(
+          "Unable to load similar products",
+          "Please try again shortly.",
+          "danger",
+        );
       } finally {
         setIsLoadingSimilar(false);
       }
     },
-    [allProducts.length, showToast]
+    [allProducts.length, showToast],
   );
 
   const handleCloseSimilar = useCallback(() => {
@@ -116,13 +192,22 @@ const WishlistPage = () => {
     if (!similarTarget) {
       return;
     }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawerCloseRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         handleCloseSimilar();
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [similarTarget, handleCloseSimilar]);
 
   const similarProducts = useMemo(() => {
@@ -135,8 +220,10 @@ const WishlistPage = () => {
     return allProducts
       .filter((item) => item.id !== similarTarget.id && item.stock > 0)
       .sort((a, b) => {
-        const aSubMatch = targetSub && a.subcategory?.toLowerCase() === targetSub ? 2 : 0;
-        const bSubMatch = targetSub && b.subcategory?.toLowerCase() === targetSub ? 2 : 0;
+        const aSubMatch =
+          targetSub && a.subcategory?.toLowerCase() === targetSub ? 2 : 0;
+        const bSubMatch =
+          targetSub && b.subcategory?.toLowerCase() === targetSub ? 2 : 0;
         const aCatMatch = a.category?.toLowerCase() === targetCategory ? 1 : 0;
         const bCatMatch = b.category?.toLowerCase() === targetCategory ? 1 : 0;
         return bSubMatch + bCatMatch - (aSubMatch + aCatMatch);
@@ -144,21 +231,21 @@ const WishlistPage = () => {
       .filter(
         (item) =>
           item.category?.toLowerCase() === targetCategory ||
-          (targetSub && item.subcategory?.toLowerCase() === targetSub)
+          (targetSub && item.subcategory?.toLowerCase() === targetSub),
       )
       .slice(0, 8);
   }, [similarTarget, allProducts]);
 
   return (
-    <main className="wishlist-page">
-      <div className="wishlist-container">
+    <main className="mwl-page">
+      <div className="mwl-container">
         {wishlistItems.length === 0 ? (
-          <div className="wishlist-empty-wrap">
+          <div className="mwl-empty-wrap">
             <EmptyState
               title="Your Wishlist is Empty"
               message="You haven't saved any products yet. Explore our marketplace to compile your favorite items!"
               action={
-                <Link to="/products" className="btn btn-primary px-4">
+                <Link to="/products" className="mwl-btn mwl-btn--primary">
                   Continue Shopping
                 </Link>
               }
@@ -166,30 +253,30 @@ const WishlistPage = () => {
           </div>
         ) : (
           <>
-            <header className="wishlist-heading-row">
-              <div className="wishlist-heading-group">
-                <h1 className="wishlist-heading">My Wishlist</h1>
-                <span className="wishlist-count">
+            <header className="mwl-heading-row">
+              <div className="mwl-heading-group">
+                <h1 className="mwl-heading">My Wishlist</h1>
+                <span className="mwl-count">
                   {wishlistCount} {wishlistCount === 1 ? "item" : "items"}
                 </span>
               </div>
 
-              <div className="wishlist-header-actions">
-                <Link to="/products" className="btn btn-sm btn-outline-secondary">
+              <div className="mwl-header-actions">
+                <Link to="/products" className="mwl-btn mwl-btn--outline">
                   Continue Shopping
                 </Link>
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-danger"
+                  className="mwl-btn mwl-btn--danger-outline"
                   onClick={clearWishlist}
                 >
-                  <i className="bi bi-trash me-1" />
+                  <TrashIcon />
                   Clear Wishlist
                 </button>
               </div>
             </header>
 
-            <ul className="wishlist-grid" aria-label="Wishlist items">
+            <ul className="mwl-grid" aria-label="Wishlist items">
               {wishlistItems.map((product) => {
                 const isOutOfStock = product.stock <= 0;
                 const mrp = getOriginalPrice(product.price, product.discount);
@@ -197,75 +284,75 @@ const WishlistPage = () => {
                 return (
                   <li
                     key={product.id}
-                    className={`wishlist-item-card${isOutOfStock ? " is-oos" : ""}`}
+                    className={`mwl-card${isOutOfStock ? " is-oos" : ""}`}
                   >
-                    <div className="wishlist-item-image-wrap">
+                    <div className="mwl-image-wrap">
                       <Link
                         to={`/products/${product.id}`}
-                        className="wishlist-item-image-link"
+                        className="mwl-image-link"
                       >
                         <WishlistProductImage
                           product={product}
-                          className={`wishlist-item-image${isOutOfStock ? " is-oos" : ""}`}
-                          placeholderClassName="wishlist-item-image-placeholder"
+                          className={`mwl-image${isOutOfStock ? " is-oos" : ""}`}
+                          placeholderClassName="mwl-image-placeholder"
                         />
                       </Link>
 
                       <button
                         type="button"
-                        className="wishlist-remove-btn"
+                        className="mwl-remove-btn"
                         aria-label={`Remove ${product.name} from wishlist`}
                         onClick={() => handleRemove(product)}
                       >
-                        <i className="bi bi-x-lg" aria-hidden="true" />
+                        <CloseIcon size={12} />
                       </button>
 
-                      {isOutOfStock && (
-                        <div className="wishlist-oos-band">OUT OF STOCK</div>
-                      )}
+                      {isOutOfStock ? (
+                        <div className="mwl-oos-band">Out of Stock</div>
+                      ) : null}
                     </div>
 
-                    <div className="wishlist-item-body">
-                      <div className="wishlist-item-details">
+                    <div className="mwl-body">
+                      <div className="mwl-details">
                         <Link
                           to={`/products/${product.id}`}
-                          className="wishlist-item-label"
+                          className="mwl-label"
                           title={product.name}
                         >
                           {product.name}
                         </Link>
 
-                        <div className="wishlist-item-pricing">
-                          <span className="wishlist-price">
+                        <div className="mwl-pricing">
+                          <span className="mwl-price">
                             {formatPrice(product.price)}
                           </span>
-                          {mrp !== null && (
-                            <span className="wishlist-mrp">{formatPrice(mrp)}</span>
-                          )}
-                          {product.discount > 0 && (
-                            <span className="wishlist-discount">
+                          {mrp !== null ? (
+                            <span className="mwl-mrp">{formatPrice(mrp)}</span>
+                          ) : null}
+                          {product.discount > 0 ? (
+                            <span className="mwl-discount">
                               ({product.discount}% OFF)
                             </span>
-                          )}
+                          ) : null}
                         </div>
                       </div>
 
-                      <div className="wishlist-item-action">
+                      <div className="mwl-action-wrap">
                         {isOutOfStock ? (
                           <button
                             type="button"
-                            className="wishlist-action-btn wishlist-action-btn-similar"
-                            onClick={() => handleOpenSimilar(product)}
+                            className="mwl-action-btn mwl-action-btn--similar"
+                            onClick={() => void handleOpenSimilar(product)}
                           >
-                            SHOW SIMILAR
+                            Show Similar
                           </button>
                         ) : (
                           <button
                             type="button"
-                            className="wishlist-action-btn wishlist-action-btn-bag"
+                            className="mwl-action-btn mwl-action-btn--bag"
                             onClick={() => handleMoveToBag(product)}
                           >
-                            MOVE TO BAG
+                            Move to Bag
                           </button>
                         )}
                       </div>
@@ -278,100 +365,101 @@ const WishlistPage = () => {
         )}
       </div>
 
-      {/* SHOW SIMILAR Slide-Over Drawer */}
-      {similarTarget && (
+      {/* Show Similar Slide-Over Drawer */}
+      {similarTarget ? (
         <div
-          className="wishlist-drawer-backdrop"
+          className="mwl-drawer-backdrop"
           role="presentation"
           onClick={handleCloseSimilar}
         >
           <aside
-            className="wishlist-drawer"
+            className="mwl-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Similar Products"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="wishlist-drawer-header">
+            <div className="mwl-drawer-header">
               <div>
-                <h2 className="wishlist-drawer-title">Similar Products</h2>
-                <p className="wishlist-drawer-subtitle">
+                <h2 className="mwl-drawer-title">Similar Products</h2>
+                <p className="mwl-drawer-subtitle">
                   Based on {similarTarget.name}
                 </p>
               </div>
               <button
+                ref={drawerCloseRef}
                 type="button"
-                className="wishlist-drawer-close"
+                className="mwl-drawer-close"
                 aria-label="Close similar products drawer"
                 onClick={handleCloseSimilar}
               >
-                <i className="bi bi-x-lg" aria-hidden="true" />
+                <CloseIcon size={16} />
               </button>
             </div>
 
-            <div className="wishlist-drawer-content">
+            <div className="mwl-drawer-content">
               {isLoadingSimilar ? (
-                <div className="wishlist-drawer-status">
-                  <div className="spinner-border spinner-border-sm text-primary me-2" role="status" />
-                  Loading similar items...
+                <div className="mwl-drawer-status">
+                  <div className="mwl-spinner" role="status" />
+                  <span>Loading similar items...</span>
                 </div>
               ) : similarProducts.length === 0 ? (
-                <div className="wishlist-drawer-status">
+                <div className="mwl-drawer-status">
                   No in-stock similar products found right now.
                 </div>
               ) : (
-                <div className="wishlist-drawer-grid">
+                <div className="mwl-drawer-grid">
                   {similarProducts.map((item) => {
                     const mrp = getOriginalPrice(item.price, item.discount);
                     return (
-                      <div key={item.id} className="wishlist-drawer-card">
+                      <div key={item.id} className="mwl-drawer-card">
                         <Link
                           to={`/products/${item.id}`}
-                          className="wishlist-drawer-img-link"
+                          className="mwl-drawer-img-link"
                           onClick={handleCloseSimilar}
                         >
                           <WishlistProductImage
                             product={item}
-                            className="wishlist-drawer-img"
-                            placeholderClassName="wishlist-drawer-image-placeholder"
+                            className="mwl-drawer-img"
+                            placeholderClassName="mwl-drawer-image-placeholder"
                           />
                         </Link>
-                        <div className="wishlist-drawer-info">
-                          <span className="wishlist-drawer-brand">{item.brand}</span>
+                        <div className="mwl-drawer-info">
+                          <span className="mwl-drawer-brand">{item.brand}</span>
                           <Link
                             to={`/products/${item.id}`}
-                            className="wishlist-drawer-name"
+                            className="mwl-drawer-name"
                             onClick={handleCloseSimilar}
                           >
                             {item.name}
                           </Link>
-                          <div className="wishlist-item-pricing">
-                            <span className="wishlist-price">
+                          <div className="mwl-pricing">
+                            <span className="mwl-price">
                               {formatPrice(item.price)}
                             </span>
-                            {mrp !== null && (
-                              <span className="wishlist-mrp">{formatPrice(mrp)}</span>
-                            )}
-                            {item.discount > 0 && (
-                              <span className="wishlist-discount">
+                            {mrp !== null ? (
+                              <span className="mwl-mrp">{formatPrice(mrp)}</span>
+                            ) : null}
+                            {item.discount > 0 ? (
+                              <span className="mwl-discount">
                                 ({item.discount}% OFF)
                               </span>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                         <button
                           type="button"
-                          className="wishlist-action-btn wishlist-action-btn-bag"
+                          className="mwl-action-btn mwl-action-btn--bag"
                           onClick={() => {
                             addToCart(item);
                             showToast(
                               "Added to Bag",
                               `${item.name} added to your bag.`,
-                              "success"
+                              "success",
                             );
                           }}
                         >
-                          ADD TO BAG
+                          Add to Bag
                         </button>
                       </div>
                     );
@@ -381,7 +469,7 @@ const WishlistPage = () => {
             </div>
           </aside>
         </div>
-      )}
+      ) : null}
     </main>
   );
 };

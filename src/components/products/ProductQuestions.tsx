@@ -1,18 +1,21 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
-  useCallback,
   type ChangeEvent,
   type FormEvent,
 } from "react";
 import { Link } from "react-router-dom";
-import Button from "../common/Button";
+
 import Loader from "../common/Loader";
 import { useAuth } from "../../context/useAuth";
 import { productQuestionService } from "../../services/productQuestionService";
+
 import type { Product } from "../../types/product";
 import type { ProductQuestion } from "../../types/productQuestion";
+
+import "./pdpCommunityFlat.css";
 
 interface ProductQuestionsProps {
   product: Product;
@@ -31,6 +34,111 @@ const convertFileToDataUrl = (file: File): Promise<string> => {
   });
 };
 
+const formatQuestionDate = (value: string): string => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
+  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(date);
+};
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const RefreshIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="23 4 23 10 17 10" />
+    <polyline points="1 20 1 14 7 14" />
+    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const ChatTextIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    <line x1="8" y1="9" x2="16" y2="9" />
+    <line x1="8" y1="13" x2="13" y2="13" />
+  </svg>
+);
+
+const AlertCircleIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" x2="12" y2="12" />
+    <line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+);
+
+const CheckCircleIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+    <polyline points="22 4 12 14.01 9 11.01" />
+  </svg>
+);
+
+/* ==========================================================================
+   Main Component
+   ========================================================================== */
+
 const ProductQuestions = ({ product }: ProductQuestionsProps) => {
   const { currentUser, isAuthenticated } = useAuth();
 
@@ -48,41 +156,39 @@ const ProductQuestions = ({ product }: ProductQuestionsProps) => {
 
   const userRole = currentUser?.role;
   const canAskQuestion = userRole === "CUSTOMER" || userRole === "ADMIN";
-
   const canAnswerQuestion =
     userRole === "ADMIN" ||
     (userRole === "SELLER" && currentUser?.id === product.sellerId);
 
-  // FIX 3: Wrapped in useCallback with AbortSignal protection
-const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> => {
-  try {
-    setIsLoading(true);
-    setErrorMessage("");
+  const loadQuestions = useCallback(
+    async (signal?: AbortSignal): Promise<void> => {
+      try {
+        setIsLoading(true);
+        setErrorMessage("");
 
-    const result = await productQuestionService.getQuestionsByProductId(
-      product.id
-    );
+        const result = await productQuestionService.getQuestionsByProductId(
+          product.id
+        );
 
-    if (signal?.aborted) return;
-    setQuestions(result);
-  } catch {
-    if (signal?.aborted) return;
-    setErrorMessage(
-      "Unable to load product questions. Please make sure JSON Server is running."
-    );
-  } finally {
-    // SAFE: Conditional block replaces the return statement
-    if (!signal?.aborted) {
-      setIsLoading(false);
-    }
-  }
-}, [product.id]);
+        if (signal?.aborted) return;
+        setQuestions(result);
+      } catch {
+        if (signal?.aborted) return;
+        setErrorMessage(
+          "Unable to load product questions. Please make sure JSON Server is running."
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [product.id]
+  );
 
-  // FIX 2 & 3: Clean up hanging form states when switching items + handle signal abortion
   useEffect(() => {
     const controller = new AbortController();
 
-    // Clear out stale input messages from previous products
     setQuestionText("");
     setQuestionImages([]);
     setAnswerTextByQuestionId({});
@@ -95,19 +201,17 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
   }, [product.id, loadQuestions]);
 
   const visibleQuestions = useMemo(() => {
-    if (userRole === "ADMIN") {
-      return questions;
-    }
+    if (userRole === "ADMIN") return questions;
     return questions.filter((question) => question.status !== "HIDDEN");
   }, [questions, userRole]);
 
-  const answeredCount = useMemo(() => {
-    return visibleQuestions.filter((question) => question.status === "ANSWERED")
-      .length;
-  }, [visibleQuestions]);
+  const answeredCount = useMemo(
+    () => visibleQuestions.filter((q) => q.status === "ANSWERED").length,
+    [visibleQuestions]
+  );
 
   const handleQuestionChange = (
-    event: ChangeEvent<HTMLTextAreaElement>,
+    event: ChangeEvent<HTMLTextAreaElement>
   ): void => {
     setQuestionText(event.target.value);
     setErrorMessage("");
@@ -115,13 +219,10 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
   };
 
   const handleQuestionImageChange = async (
-    event: ChangeEvent<HTMLInputElement>,
+    event: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
     const selectedFiles = Array.from(event.target.files ?? []);
-
-    if (selectedFiles.length === 0) {
-      return;
-    }
+    if (selectedFiles.length === 0) return;
 
     if (questionImages.length + selectedFiles.length > MAX_QUESTION_IMAGES) {
       setErrorMessage(`You can upload up to ${MAX_QUESTION_IMAGES} images.`);
@@ -141,17 +242,17 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
 
       if (validatedFiles.length !== selectedFiles.length) {
         setErrorMessage(
-          `Only JPG, PNG, or WEBP images up to ${MAX_IMAGE_SIZE_MB}MB are allowed.`,
+          `Only JPG, PNG, or WEBP images up to ${MAX_IMAGE_SIZE_MB}MB are allowed.`
         );
         event.target.value = "";
         return;
       }
 
       const imageUrls = await Promise.all(
-        validatedFiles.map((file) => convertFileToDataUrl(file)),
+        validatedFiles.map((file) => convertFileToDataUrl(file))
       );
 
-      setQuestionImages((previousImages) => [...previousImages, ...imageUrls]);
+      setQuestionImages((prev) => [...prev, ...imageUrls]);
     } catch {
       setErrorMessage("Unable to upload image. Please try again.");
     } finally {
@@ -160,15 +261,11 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
   };
 
   const handleRemoveQuestionImage = (imageUrl: string): void => {
-    setQuestionImages((previousImages) =>
-      previousImages.filter(
-        (existingImageUrl) => existingImageUrl !== imageUrl,
-      ),
-    );
+    setQuestionImages((prev) => prev.filter((url) => url !== imageUrl));
   };
 
   const handleAskQuestion = async (
-    event: FormEvent<HTMLFormElement>,
+    event: FormEvent<HTMLFormElement>
   ): Promise<void> => {
     event.preventDefault();
 
@@ -199,10 +296,7 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
         imageUrls: questionImages,
       });
 
-      setQuestions((previousQuestions) => [
-        createdQuestion,
-        ...previousQuestions,
-      ]);
+      setQuestions((prev) => [createdQuestion, ...prev]);
       setQuestionText("");
       setQuestionImages([]);
       setSuccessMessage("Your question has been submitted successfully.");
@@ -213,19 +307,14 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
     }
   };
 
-  // FIX 1: Computed property key assignment evaluation syntax corrected
   const handleAnswerTextChange = (questionId: string, value: string): void => {
-    setAnswerTextByQuestionId((previousValues) => ({
-      ...previousValues,
-      [questionId]: value,
-    }));
-
+    setAnswerTextByQuestionId((prev) => ({ ...prev, [questionId]: value }));
     setErrorMessage("");
     setSuccessMessage("");
   };
 
   const handleAnswerQuestion = async (
-    question: ProductQuestion,
+    question: ProductQuestion
   ): Promise<void> => {
     if (!currentUser || !canAnswerQuestion) {
       setErrorMessage("Only seller or admin can answer this question.");
@@ -249,22 +338,13 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
           answer,
           answeredByUserId: currentUser.id,
           answeredByName: currentUser.name,
-        },
+        }
       );
 
-      setQuestions((previousQuestions) =>
-        previousQuestions.map((existingQuestion) =>
-          existingQuestion.id === updatedQuestion.id
-            ? updatedQuestion
-            : existingQuestion,
-        ),
+      setQuestions((prev) =>
+        prev.map((q) => (q.id === updatedQuestion.id ? updatedQuestion : q))
       );
-
-      setAnswerTextByQuestionId((previousValues) => ({
-        ...previousValues,
-        [question.id]: "",
-      }));
-
+      setAnswerTextByQuestionId((prev) => ({ ...prev, [question.id]: "" }));
       setSuccessMessage("Question answered successfully.");
     } catch {
       setErrorMessage("Unable to answer question. Please try again.");
@@ -274,20 +354,16 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
   };
 
   const handleHideQuestion = async (
-    question: ProductQuestion,
+    question: ProductQuestion
   ): Promise<void> => {
     try {
       const updatedQuestion = await productQuestionService.updateQuestionStatus(
         question.id,
-        question.status === "HIDDEN" ? "OPEN" : "HIDDEN",
+        question.status === "HIDDEN" ? "OPEN" : "HIDDEN"
       );
 
-      setQuestions((previousQuestions) =>
-        previousQuestions.map((existingQuestion) =>
-          existingQuestion.id === updatedQuestion.id
-            ? updatedQuestion
-            : existingQuestion,
-        ),
+      setQuestions((prev) =>
+        prev.map((q) => (q.id === updatedQuestion.id ? updatedQuestion : q))
       );
     } catch {
       setErrorMessage("Unable to update question status.");
@@ -299,155 +375,158 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
   }
 
   return (
-    <div className="product-questions-module">
-      {errorMessage && (
-        <div className="alert alert-danger" role="alert">
-          {errorMessage}
+    <section className="pq-module" aria-label="Questions and Answers">
+      {errorMessage ? (
+        <div className="pdp-alert pdp-alert--error" role="alert">
+          <AlertCircleIcon />
+          <span>{errorMessage}</span>
         </div>
-      )}
+      ) : null}
 
-      {successMessage && (
-        <div className="alert alert-success" role="alert">
-          {successMessage}
+      {successMessage ? (
+        <div className="pdp-alert pdp-alert--success" role="status">
+          <CheckCircleIcon />
+          <span>{successMessage}</span>
         </div>
-      )}
+      ) : null}
 
-      <div className="product-question-summary bg-light rounded-4 p-4 mb-4">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
-          <div>
-            <h5 className="fw-bold mb-1">Questions & Answers</h5>
-            <p className="text-muted mb-0">
-              {visibleQuestions.length} questions • {answeredCount} answered
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-outline-primary btn-sm mb-1 align-self-lg-start"
-            onClick={() => void loadQuestions()}
-          >
-            <i className="bi bi-arrow-repeat me-2" />
-            Refresh
-          </button>
+      <div className="pq-summary">
+        <div>
+          <h4 className="pq-summary-title">Questions &amp; Answers</h4>
+          <p className="pq-summary-meta">
+            {visibleQuestions.length} questions • {answeredCount} answered
+          </p>
         </div>
+
+        <button
+          type="button"
+          className="pdp-btn pdp-btn--outline pdp-btn--sm"
+          onClick={() => void loadQuestions()}
+        >
+          <RefreshIcon />
+          <span>Refresh</span>
+        </button>
       </div>
 
-      <div className="product-question-form bg-light rounded-4 p-4 mb-4">
-        <h5 className="fw-bold mb-3">Ask about this product</h5>
+      <div className="pq-form-card">
+        <h4 className="pq-card-title">Ask about this product</h4>
 
         {!isAuthenticated ? (
-          <p className="text-muted mb-0">
+          <p className="pq-muted">
             Please{" "}
-            <Link to="/login" className="fw-bold">
+            <Link to="/login" className="pq-link">
               login
             </Link>{" "}
             to ask a question.
           </p>
         ) : !canAskQuestion ? (
-          <p className="text-muted mb-0">
+          <p className="pq-muted">
             Product questions can be asked only by customer and admin accounts.
           </p>
         ) : (
-          <form onSubmit={handleAskQuestion}>
+          <form className="pq-form" onSubmit={handleAskQuestion}>
             <textarea
-              className="form-control mb-3"
+              className="pdp-textarea"
               rows={3}
               placeholder="Ask a question about size, delivery, warranty, damage, product details..."
               value={questionText}
               onChange={handleQuestionChange}
             />
 
-            <div className="question-image-upload-box mb-3">
-              <label
-                htmlFor="questionImages"
-                className="form-label fw-semibold"
-              >
+            <div className="pq-upload-box">
+              <label htmlFor="questionImages" className="pdp-label">
                 Upload Images
               </label>
 
               <input
                 id="questionImages"
                 type="file"
-                className="form-control"
+                className="pq-file-input"
                 accept="image/png,image/jpeg,image/webp"
                 multiple
                 onChange={(event) => void handleQuestionImageChange(event)}
               />
 
-              <p className="small text-muted mt-2 mb-0">
+              <p className="pq-upload-hint">
                 Optional. Upload up to {MAX_QUESTION_IMAGES} images. JPG, PNG,
                 WEBP only. Max {MAX_IMAGE_SIZE_MB}MB each.
               </p>
             </div>
 
-            {questionImages.length > 0 && (
-              <div className="question-image-preview-list mb-3">
+            {questionImages.length > 0 ? (
+              <div className="pq-preview-list">
                 {questionImages.map((imageUrl) => (
-                  <div className="question-image-preview" key={imageUrl}>
+                  <div className="pq-preview" key={imageUrl}>
                     <img src={imageUrl} alt="Question upload preview" />
                     <button
                       type="button"
+                      className="pq-preview-remove"
                       onClick={() => handleRemoveQuestionImage(imageUrl)}
                       aria-label="Remove uploaded image"
                     >
-                      <i className="bi bi-x-lg" />
+                      <CloseIcon />
                     </button>
                   </div>
                 ))}
               </div>
-            )}
+            ) : null}
 
-            <Button
-              type="submit"
-              variant="primary"
-              isLoading={isSavingQuestion}
-            >
-              Submit Question
-            </Button>
+            <div>
+              <button
+                type="submit"
+                className="pdp-btn pdp-btn--primary"
+                disabled={isSavingQuestion}
+              >
+                {isSavingQuestion ? (
+                  <span className="pdp-spinner" aria-hidden="true" />
+                ) : null}
+                <span>Submit Question</span>
+              </button>
+            </div>
           </form>
         )}
       </div>
 
       {visibleQuestions.length === 0 ? (
-        <div className="product-question-empty bg-light rounded-4 p-4">
-          <i className="bi bi-chat-square-text" />
-          <h6 className="fw-bold mt-3 mb-1">No questions yet</h6>
-          <p className="text-muted mb-0">
+        <div className="pq-empty">
+          <span className="pq-empty-icon" aria-hidden="true">
+            <ChatTextIcon />
+          </span>
+          <h5 className="pq-empty-title">No questions yet</h5>
+          <p className="pq-muted">
             Be the first to ask a question about this product.
           </p>
         </div>
       ) : (
-        <div className="d-flex flex-column gap-3">
+        <div className="pq-list">
           {visibleQuestions.map((question) => (
-            <div
+            <article
               key={question.id}
-              className={`product-question-card rounded-4 p-4 ${
-                question.status === "HIDDEN" ? "is-hidden" : ""
+              className={`pq-card${
+                question.status === "HIDDEN" ? " is-hidden" : ""
               }`}
             >
-              <div className="d-flex justify-content-between align-items-start gap-3">
-                <div className="flex-grow-1">
-                  <div className="d-flex align-items-center gap-2 mb-2">
-                    <span className="question-label">Q</span>
-                    <h6 className="fw-bold mb-0">{question.question}</h6>
+              <div className="pq-card-top">
+                <div className="pq-card-body">
+                  <div className="pq-q-row">
+                    <span className="pq-q-badge">Q</span>
+                    <h5 className="pq-q-text">{question.question}</h5>
                   </div>
 
-                  <p className="small text-muted mb-3">
+                  <p className="pq-meta">
                     Asked by {question.userName} on{" "}
-                    {new Intl.DateTimeFormat("en-IN", {
-                      dateStyle: "medium",
-                    }).format(new Date(question.createdAt))}
+                    {formatQuestionDate(question.createdAt)}
                   </p>
 
                   {question.imageUrls?.length ? (
-                    <div className="question-attachment-list mb-3">
+                    <div className="pq-attachment-list">
                       {question.imageUrls.map((imageUrl, index) => (
                         <a
                           key={`${question.id}-image-${index}`}
                           href={imageUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="question-attachment"
+                          className="pq-attachment"
                         >
                           <img
                             src={imageUrl}
@@ -459,69 +538,69 @@ const loadQuestions = useCallback(async (signal?: AbortSignal): Promise<void> =>
                   ) : null}
 
                   {question.answer ? (
-                    <div className="product-question-answer">
-                      <div className="d-flex align-items-start gap-2">
-                        <span className="answer-label">A</span>
-                        <div>
-                          <p className="mb-1">{question.answer}</p>
-                          <p className="small text-muted mb-0">
-                            Answered by {question.answeredByName}{" "}
-                            {question.answeredAt &&
-                              `on ${new Intl.DateTimeFormat("en-IN", {
-                                dateStyle: "medium",
-                              }).format(new Date(question.answeredAt))}`}
-                          </p>
-                        </div>
+                    <div className="pq-answer-box">
+                      <span className="pq-a-badge">A</span>
+                      <div className="pq-answer-content">
+                        <p className="pq-answer-text">{question.answer}</p>
+                        <p className="pq-answer-meta">
+                          Answered by {question.answeredByName}
+                          {question.answeredAt
+                            ? ` on ${formatQuestionDate(question.answeredAt)}`
+                            : ""}
+                        </p>
                       </div>
                     </div>
                   ) : (
-                    <span className="badge bg-warning-subtle text-warning border border-warning-subtle mb-2 d-inline-block">
-                      Awaiting answer
-                    </span>
+                    <span className="pq-status-badge">Awaiting answer</span>
                   )}
 
-                  {canAnswerQuestion && question.status !== "HIDDEN" && (
-                    <div className="product-question-answer-form mt-3">
+                  {canAnswerQuestion && question.status !== "HIDDEN" ? (
+                    <div className="pq-answer-form">
                       <textarea
-                        className="form-control mb-2"
+                        className="pdp-textarea"
                         rows={3}
                         placeholder="Write seller/admin answer..."
                         value={answerTextByQuestionId[question.id] ?? ""}
                         onChange={(event) =>
                           handleAnswerTextChange(
                             question.id,
-                            event.target.value,
+                            event.target.value
                           )
                         }
                       />
 
-                      <Button
-                        variant="primary"
-                        className="btn-sm"
-                        isLoading={answeringQuestionId === question.id}
+                      <button
+                        type="button"
+                        className="pdp-btn pdp-btn--primary pdp-btn--sm"
+                        disabled={answeringQuestionId === question.id}
                         onClick={() => void handleAnswerQuestion(question)}
                       >
-                        {question.answer ? "Update Answer" : "Submit Answer"}
-                      </Button>
+                        {answeringQuestionId === question.id ? (
+                          <span className="pdp-spinner" aria-hidden="true" />
+                        ) : null}
+                        <span>
+                          {question.answer ? "Update Answer" : "Submit Answer"}
+                        </span>
+                      </button>
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
-                {userRole === "ADMIN" && (
+                {userRole === "ADMIN" ? (
                   <button
                     type="button"
-                    className="btn btn-outline-secondary btn-sm"
+                    className="pdp-btn pdp-btn--neutral pdp-btn--sm"
                     onClick={() => void handleHideQuestion(question)}
                   >
                     {question.status === "HIDDEN" ? "Unhide" : "Hide"}
                   </button>
-                )}
+                ) : null}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

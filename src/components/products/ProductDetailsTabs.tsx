@@ -1,8 +1,6 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
-/* ==========================================================================
-   Types
-   ========================================================================== */
+import "./pdpInfoPanelsFlat.css";
 
 export type ProductDetailsTab =
   | "description"
@@ -19,78 +17,65 @@ interface ProductDetailsTabItem {
   id: ProductDetailsTab;
   label: string;
   shortLabel: string;
-  icon: string;
+  icon: ReactNode;
 }
 
-/* ==========================================================================
-   Constants
-   ========================================================================== */
+const CardTextIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <line x1="7" y1="9" x2="17" y2="9" />
+    <line x1="7" y1="13" x2="17" y2="13" />
+    <line x1="7" y1="17" x2="12" y2="17" />
+  </svg>
+);
+
+const ListIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="8" y1="6" x2="21" y2="6" />
+    <line x1="8" y1="12" x2="21" y2="12" />
+    <line x1="8" y1="18" x2="21" y2="18" />
+    <line x1="3" y1="6" x2="3.01" y2="6" />
+    <line x1="3" y1="12" x2="3.01" y2="12" />
+    <line x1="3" y1="18" x2="3.01" y2="18" />
+  </svg>
+);
+
+const StarOutlineIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
+);
+
+const QuestionCircleIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
+  </svg>
+);
 
 const productDetailsTabs: ProductDetailsTabItem[] = [
-  {
-    id: "description",
-    label: "Product Details",
-    shortLabel: "Details",
-    icon: "bi bi-card-text"
-  },
-  {
-    id: "specifications",
-    label: "Specifications",
-    shortLabel: "Specifications",
-    icon: "bi bi-list-ul"
-  },
-  {
-    id: "reviews",
-    label: "Ratings & Reviews",
-    shortLabel: "Reviews",
-    icon: "bi bi-star"
-  },
-  {
-    id: "questions",
-    label: "Questions & Answers",
-    shortLabel: "Questions",
-    icon: "bi bi-question-circle"
-  }
+  { id: "description", label: "Product Details", shortLabel: "Details", icon: <CardTextIcon /> },
+  { id: "specifications", label: "Specifications", shortLabel: "Specs", icon: <ListIcon /> },
+  { id: "reviews", label: "Ratings & Reviews", shortLabel: "Reviews", icon: <StarOutlineIcon /> },
+  { id: "questions", label: "Questions & Answers", shortLabel: "Q&A", icon: <QuestionCircleIcon /> },
 ];
 
-/* ==========================================================================
-   Product Details Tabs Component
-   ========================================================================== */
-
-const ProductDetailsTabs = ({
-  activeTab,
-  onTabChange
-}: ProductDetailsTabsProps) => {
+const ProductDetailsTabs = ({ activeTab, onTabChange }: ProductDetailsTabsProps) => {
   const tabListRef = useRef<HTMLDivElement | null>(null);
-
-  /* ==========================================================================
-     Helpers
-     ========================================================================== */
 
   const focusTabAtIndex = (index: number): void => {
     const tabButtons =
       tabListRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-
     tabButtons?.[index]?.focus();
   };
 
   const activateTabAtIndex = (index: number): void => {
     const nextTab = productDetailsTabs[index];
-
-    if (!nextTab) {
-      return;
-    }
-
+    if (!nextTab) return;
     onTabChange(nextTab.id);
-
-    window.requestAnimationFrame(() => {
-      focusTabAtIndex(index);
-    });
+    window.requestAnimationFrame(() => focusTabAtIndex(index));
   };
-
-  /* ==========================================================================
-     Keyboard Navigation (WAI-ARIA Pattern)
-     ========================================================================== */
 
   const handleTabKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -102,51 +87,33 @@ const ProductDetailsTabs = ({
       case "ArrowRight":
       case "ArrowDown":
         event.preventDefault();
-        nextIndex =
-          currentIndex === productDetailsTabs.length - 1
-            ? 0
-            : currentIndex + 1;
+        nextIndex = currentIndex === productDetailsTabs.length - 1 ? 0 : currentIndex + 1;
         break;
-
       case "ArrowLeft":
       case "ArrowUp":
         event.preventDefault();
-        nextIndex =
-          currentIndex === 0
-            ? productDetailsTabs.length - 1
-            : currentIndex - 1;
+        nextIndex = currentIndex === 0 ? productDetailsTabs.length - 1 : currentIndex - 1;
         break;
-
       case "Home":
         event.preventDefault();
         nextIndex = 0;
         break;
-
       case "End":
         event.preventDefault();
         nextIndex = productDetailsTabs.length - 1;
         break;
-
       default:
-        // Let natural button click behavior handle Space/Enter
         return;
     }
 
     activateTabAtIndex(nextIndex);
   };
 
-  /* ==========================================================================
-     Render
-     ========================================================================== */
-
   return (
-    <nav
-      className="product-details-tabs-wrapper"
-      aria-label="Product information sections"
-    >
+    <nav className="mpdp-tabs-wrap" aria-label="Product information sections">
       <div
         ref={tabListRef}
-        className="product-details-tabs"
+        className="mpdp-tabs-list"
         role="tablist"
         aria-orientation="horizontal"
       >
@@ -159,24 +126,16 @@ const ProductDetailsTabs = ({
               id={`product-${tab.id}-tab`}
               type="button"
               role="tab"
-              className={`product-details-tab ${isActive ? "active" : ""}`}
+              className={`mpdp-tab-btn${isActive ? " is-active" : ""}`}
               aria-selected={isActive}
               aria-controls={`product-${tab.id}-panel`}
               tabIndex={isActive ? 0 : -1}
               onClick={() => onTabChange(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
-              <i
-                className={`${tab.icon} product-details-tab-icon`}
-                aria-hidden="true"
-              />
-
-              <span className="product-details-tab-label">{tab.label}</span>
-
-              <span
-                className="product-details-tab-short-label"
-                aria-hidden="true"
-              >
+              <span className="mpdp-tab-icon">{tab.icon}</span>
+              <span className="mpdp-tab-label-full">{tab.label}</span>
+              <span className="mpdp-tab-label-short" aria-hidden="true">
                 {tab.shortLabel}
               </span>
             </button>

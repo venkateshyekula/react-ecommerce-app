@@ -1,0 +1,313 @@
+@import "../../styles/fonts.css";
+
+/* ==========================================================================
+   Checkout Sub-Components — Flat Myntra-Inspired UI
+   Location: src/components/checkout/checkoutPanelsFlat.css
+   Covers:
+   - CheckoutDeliveryPromise   (.mchkp-promise-*)
+   - CheckoutRewardRedemption  (.mchkp-benefit-*)
+   - CheckoutWalletRedemption  (.mchkp-benefit-*)
+   ========================================================================== */
+
+.mchkp-promise-card,
+.mchkp-benefit-card {
+  font-family: var(--font-body);
+  color: #282c3f;
+  box-sizing: border-box;
+}
+
+.mchkp-promise-card *,
+.mchkp-promise-card *::before,
+.mchkp-promise-card *::after,
+.mchkp-benefit-card *,
+.mchkp-benefit-card *::before,
+.mchkp-benefit-card *::after {
+  box-sizing: border-box;
+}
+
+/* Delivery Promise Card */
+.mchkp-promise-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #b8e9df;
+  border-radius: 2px;
+  background-color: #f8fdfb;
+}
+
+.mchkp-promise-card.is-warning {
+  border-color: #ffe29a;
+  background-color: #fff9eb;
+}
+
+.mchkp-promise-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #b8e9df;
+  border-radius: 2px;
+  background-color: #e6f7f4;
+  color: #03a685;
+}
+
+.mchkp-promise-card.is-warning .mchkp-promise-icon {
+  border-color: #ffe29a;
+  background-color: #fff3d1;
+  color: #b77900;
+}
+
+.mchkp-promise-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mchkp-promise-title {
+  margin: 0 0 3px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold, 700);
+  color: #282c3f;
+}
+
+.mchkp-promise-subtitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #535766;
+}
+
+.mchkp-promise-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mchkp-promise-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #535766;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+/* Rewards & Wallet Redemption Card */
+.mchkp-benefit-card {
+  padding: 14px 16px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #ffffff;
+}
+
+.mchkp-benefit-card.is-disabled {
+  background-color: #fafafa;
+  color: #7e818c;
+}
+
+.mchkp-redeem-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mchkp-redeem-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mchkp-icon-square {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #ffc6d3;
+  border-radius: 2px;
+  background-color: #fff0f3;
+  color: #ff3f6c;
+  font-size: 15px;
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.mchkp-benefit-card.is-disabled .mchkp-icon-square {
+  border-color: #eaeaec;
+  background-color: #f5f5f6;
+  color: #94969f;
+}
+
+.mchkp-redeem-title {
+  margin: 0 0 2px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold, 700);
+  color: #282c3f;
+}
+
+.mchkp-redeem-available {
+  margin: 0;
+  font-size: 12px;
+  color: #535766;
+}
+
+.mchkp-max-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #f5f5f6;
+  color: #535766;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+  white-space: nowrap;
+}
+
+.mchkp-redeem-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.mchkp-redeem-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #282c3f;
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.mchkp-redeem-input::placeholder {
+  color: #94969f;
+}
+
+.mchkp-redeem-input:focus {
+  border-color: #282c3f;
+}
+
+.mchkp-redeem-apply-btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid #ff3f6c;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #ff3f6c;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mchkp-redeem-apply-btn:hover {
+  background-color: #fff0f3;
+  color: #e63562;
+}
+
+.mchkp-redeem-apply-btn:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.mchkp-use-max-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #ff3f6c;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold, 600);
+  cursor: pointer;
+}
+
+.mchkp-use-max-btn:hover {
+  color: #e63562;
+  text-decoration: underline;
+}
+
+.mchkp-use-max-btn:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.mchkp-redeem-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #b8e9df;
+  border-radius: 2px;
+  background-color: #e6f7f4;
+}
+
+.mchkp-redeem-applied-title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold, 700);
+  color: #03a685;
+}
+
+.mchkp-redeem-applied-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #535766;
+}
+
+.mchkp-redeem-remove-btn {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid #ffc6d3;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #ff3f6c;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mchkp-redeem-remove-btn:hover {
+  background-color: #fff0f3;
+}
+
+.mchkp-redeem-remove-btn:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.mchkp-redeem-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  color: #ff3f6c;
+}

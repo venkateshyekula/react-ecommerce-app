@@ -1,0 +1,451 @@
+/* ==========================================================================
+   Shared Myntra Flat UI — Secondary Pages (NotFoundPage & FaqPage)
+   Tokens: Figtree | #282c3f | #ff3f6c | #fafafa | #eaeaec | 2px radius | Flat
+   ========================================================================== */
+
+/* Flat Action Buttons */
+.flat-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-family: "Figtree", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.flat-page-btn svg {
+  flex-shrink: 0;
+}
+
+.flat-page-btn:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.flat-page-btn-primary {
+  background-color: #ff3f6c;
+  border-color: #ff3f6c;
+  color: #ffffff;
+}
+
+.flat-page-btn-primary:hover {
+  background-color: #e63562;
+  border-color: #e63562;
+  color: #ffffff;
+}
+
+.flat-page-btn-outline {
+  background-color: #ffffff;
+  border-color: #d4d5d9;
+  color: #282c3f;
+}
+
+.flat-page-btn-outline:hover {
+  border-color: #282c3f;
+  color: #282c3f;
+}
+
+.flat-page-btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   Not Found Page (404)
+   ========================================================================== */
+
+.not-found-page {
+  font-family: "Figtree", sans-serif;
+  background-color: #fafafa;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.not-found-inner {
+  width: 100%;
+  max-width: 640px;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   FAQ Page
+   ========================================================================== */
+
+.faq-page {
+  font-family: "Figtree", sans-serif;
+  background-color: #fafafa;
+  color: #282c3f;
+  min-height: 70vh;
+}
+
+.faq-page-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid #eaeaec;
+  padding: 28px 20px;
+}
+
+.faq-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.faq-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.faq-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #282c3f;
+  letter-spacing: -0.2px;
+}
+
+.faq-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #696b79;
+}
+
+.faq-contact-box {
+  padding: 12px 16px;
+  background-color: #fafafa;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-align: right;
+}
+
+.faq-contact-box p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #696b79;
+}
+
+.faq-search-wrapper {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: #f5f5f6;
+  padding: 0 12px;
+  max-width: 620px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.faq-search-wrapper:focus-within {
+  background-color: #ffffff;
+  border-color: #282c3f;
+}
+
+.faq-search-icon {
+  flex-shrink: 0;
+  color: #696b79;
+}
+
+.faq-search-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 11px 0;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  color: #282c3f;
+  outline: none;
+}
+
+.faq-search-input::placeholder {
+  color: #94969f;
+}
+
+.faq-body {
+  padding: 28px 20px 48px;
+}
+
+.faq-empty-state {
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.faq-empty-state svg {
+  display: block;
+  margin: 0 auto 12px;
+  color: #94969f;
+}
+
+.faq-empty-state h5 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #282c3f;
+}
+
+.faq-empty-state p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #696b79;
+}
+
+/* Sidebar + Content Layout */
+.faq-vertical-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.faq-vertical-sidebar {
+  position: sticky;
+  top: 90px;
+}
+
+.faq-vertical-sidebar-card {
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+}
+
+.faq-sidebar-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.faq-sidebar-header h6 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #282c3f;
+}
+
+.faq-sidebar-header p {
+  margin: 0;
+  font-size: 12px;
+  color: #696b79;
+}
+
+.faq-vertical-tabs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq-vertical-tab {
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  border-bottom: 1px solid #f2f2f4;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Figtree", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #535766;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faq-vertical-tabs li:last-child .faq-vertical-tab {
+  border-bottom: 0;
+}
+
+.faq-vertical-tab:hover {
+  background-color: #fafafa;
+  color: #282c3f;
+}
+
+.faq-vertical-tab:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: -2px;
+}
+
+.faq-vertical-tab-marker {
+  width: 3px;
+  height: 16px;
+  background-color: transparent;
+  flex-shrink: 0;
+}
+
+.faq-vertical-tab.active {
+  background-color: #fff0f3;
+  color: #ff3f6c;
+  font-weight: 700;
+}
+
+.faq-vertical-tab.active .faq-vertical-tab-marker {
+  background-color: #ff3f6c;
+}
+
+/* FAQ Sections & Accordion */
+.faq-vertical-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.faq-flow-section {
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  scroll-margin-top: 90px;
+}
+
+.faq-flow-section-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #eaeaec;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.faq-flow-section-header h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #282c3f;
+}
+
+.faq-flow-section-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #696b79;
+}
+
+.faq-flow-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.faq-flow-section-body {
+  padding: 6px 20px 18px;
+}
+
+.faq-no-matches {
+  padding-top: 12px;
+  font-size: 13px;
+  color: #696b79;
+}
+
+.faq-query-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-query {
+  border-bottom: 1px solid #eaeaec;
+}
+
+.faq-query:last-child {
+  border-bottom: 0;
+}
+
+.faq-question {
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #282c3f;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faq-question:hover {
+  color: #ff3f6c;
+}
+
+.faq-question:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.faq-question-chevron {
+  flex-shrink: 0;
+  color: #696b79;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.faq-question.is-open .faq-question-chevron {
+  transform: rotate(180deg);
+  color: #ff3f6c;
+}
+
+.faq-answer {
+  padding: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #535766;
+}
+
+@media (max-width: 900px) {
+  .faq-vertical-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-vertical-sidebar {
+    position: static;
+  }
+
+  .faq-contact-box {
+    text-align: left;
+  }
+}
+
+@media (max-width: 576px) {
+  .faq-page-header,
+  .faq-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .faq-title {
+    font-size: 20px;
+  }
+
+  .faq-flow-section-header {
+    padding: 14px 16px;
+  }
+
+  .faq-flow-section-body {
+    padding: 4px 16px 14px;
+  }
+}

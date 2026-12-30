@@ -1,33 +1,53 @@
 /* ==========================================================================
-   Product Size Selector
+   Product Size Selector — Myntra Flat Design System
+   Uses local Figtree tokens from src/styles/fonts.css
+   Tokens: #282c3f | #ff3f6c | #03a685 | #b77900 | #eaeaec/#d4d5d9 | 2px radius
    ========================================================================== */
 
+@import "../../styles/fonts.css";
+
 :root {
-  --product-size-primary: var(--app-primary, #0d6efd);
-  --product-size-danger: var(--app-danger, #dc3545);
-  --product-size-warning: #f59e0b;
-  --product-size-warning-bg: #fffbeb;
-  --product-size-warning-text: #92400e;
-  --product-size-success: #198754;
-  --product-size-border: #cbd5e1;
-  --product-size-border-disabled: #e2e8f0;
-  --product-size-text: #334155;
-  --product-size-text-muted: #64748b;
-  --product-size-bg-disabled: #f8fafc;
+  --product-size-primary: #ff3f6c;
+  --product-size-primary-hover: #e63562;
+  --product-size-primary-tint: #fff0f3;
+  --product-size-danger: #ff3f6c;
+  --product-size-warning: #b77900;
+  --product-size-warning-bg: #fff9eb;
+  --product-size-warning-border: #ffe29a;
+  --product-size-success: #03a685;
+  --product-size-border: #d4d5d9;
+  --product-size-border-disabled: #eaeaec;
+  --product-size-text: #282c3f;
+  --product-size-text-muted: #7e818c;
+  --product-size-bg-disabled: #f5f5f6;
+}
+
+.pdp-size-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .product-size-selector {
   width: 100%;
-  margin-top: 1.25rem;
+  margin-top: 20px;
+  font-family: var(--font-body);
 }
 
 /* Header & Titles */
+
 .product-size-selector-header {
-  margin-bottom: 0.9rem;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 16px;
 }
 
 .product-size-selector-heading {
@@ -35,79 +55,87 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 10px;
 }
 
 .product-size-selector-title {
   margin: 0;
-  color: #0f172a;
-  font-size: 1rem;
-  font-weight: 800;
+  color: var(--product-size-text);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
   line-height: 1.3;
 }
 
 .product-size-required {
-  margin-left: 0.2rem;
+  margin-left: 3px;
   color: var(--product-size-danger);
 }
 
 .product-selected-size-label {
   color: var(--product-size-text-muted);
-  font-size: 0.8rem;
+  font-size: 13px;
   line-height: 1.3;
 }
 
 .product-selected-size-label strong {
-  color: var(--product-size-primary);
+  color: var(--product-size-text);
 }
 
 .product-size-guide-button {
   flex-shrink: 0;
   border: 0;
-  padding: 0.25rem 0;
+  padding: 2px 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 5px;
   background-color: transparent;
   color: var(--product-size-primary);
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   cursor: pointer;
   transition: color 0.15s ease;
 }
 
+.product-size-guide-button svg {
+  flex-shrink: 0;
+}
+
 .product-size-guide-button:hover {
-  color: #084298;
+  color: var(--product-size-primary-hover);
   text-decoration: underline;
 }
 
 .product-size-guide-button:disabled {
-  color: #94a3b8;
+  color: #a9abb3;
   cursor: not-allowed;
   text-decoration: none;
 }
 
 .product-size-guide-button:focus-visible {
-  outline: 3px solid rgba(13, 110, 253, 0.25);
-  outline-offset: 4px;
-  border-radius: 4px;
+  outline: 2px solid var(--product-size-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
-/* ==========================================================================
-   Size Options & Pills
-   ========================================================================== */
+/* Size Options & Circles (Myntra-authentic circular size chips) */
 
 .product-size-options {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .product-size-option-wrapper {
   position: relative;
   min-width: 48px;
-  padding-bottom: 1.1rem;
+  padding-bottom: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -119,62 +147,51 @@
   height: 48px;
   border: 1px solid var(--product-size-border);
   border-radius: 50%;
-  padding: 0 0.65rem;
+  padding: 0 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--product-size-text);
   background-color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold, 700);
   line-height: 1;
   cursor: pointer;
   user-select: none;
   transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
-/* Hover state for normal available options */
-.product-size-option:hover {
+.product-size-option:hover:not(.unavailable) {
   border-color: var(--product-size-primary);
   color: var(--product-size-primary);
-  background-color: #eff6ff;
-  transform: translateY(-2px);
+  background-color: var(--product-size-primary-tint);
 }
 
-/* Radio Keyboard Focus Ring */
 .product-size-input:focus-visible + .product-size-option {
-  outline: 3px solid rgba(13, 110, 253, 0.35);
-  outline-offset: 3px;
+  outline: 2px solid var(--product-size-primary);
+  outline-offset: 2px;
 }
 
-/* Selected state */
 .product-size-option.selected {
   border-color: var(--product-size-primary);
-  color: #ffffff;
-  background-color: var(--product-size-primary);
-  box-shadow: 0 7px 16px rgba(13, 110, 253, 0.24);
+  color: var(--product-size-primary);
+  background-color: var(--product-size-primary-tint);
 }
 
-/* Low Stock state (When NOT selected) */
 .product-size-option.low-stock:not(.selected) {
-  border-color: var(--product-size-warning);
-  color: var(--product-size-warning-text);
+  border-color: var(--product-size-warning-border);
+  color: var(--product-size-warning);
   background-color: var(--product-size-warning-bg);
 }
 
-/* Disabled / Unavailable state */
 .product-size-option.unavailable {
   border-color: var(--product-size-border-disabled);
-  color: #94a3b8;
+  color: #a9abb3;
   background-color: var(--product-size-bg-disabled);
   cursor: not-allowed;
-  opacity: 0.75;
-  transform: none;
 }
 
 .product-size-value {
@@ -182,13 +199,12 @@
   z-index: 1;
 }
 
-/* Selection Badge */
 .product-size-selected-icon {
   position: absolute;
-  top: -4px;
+  top: -3px;
   right: -2px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border: 2px solid #ffffff;
   border-radius: 50%;
   display: inline-flex;
@@ -196,39 +212,33 @@
   justify-content: center;
   color: #ffffff;
   background-color: var(--product-size-success);
-  font-size: 0.7rem;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
 }
 
-/* Unavailable Slash Line */
 .product-size-unavailable-line {
   position: absolute;
-  width: 70%;
-  height: 1.5px;
-  background-color: #94a3b8;
+  width: 72%;
+  height: 1px;
+  background-color: #d4d5d9;
   transform: rotate(-45deg);
   pointer-events: none;
 }
 
-/* Low Stock Counter */
 .product-size-stock-message {
   position: absolute;
   bottom: 0;
-  color: #d97706;
-  font-size: 0.62rem;
-  font-weight: 800;
+  color: var(--product-size-warning);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold, 700);
   line-height: 1;
   white-space: nowrap;
 }
 
-/* ==========================================================================
-   Size Feedback & Validation
-   ========================================================================== */
+/* Validation & Empty State */
 
 .product-size-help-text,
 .product-size-error-message {
-  margin: 0.35rem 0 0;
-  font-size: 0.76rem;
+  margin: 6px 0 0;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -239,32 +249,39 @@
 .product-size-error-message {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 6px;
   color: var(--product-size-danger);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.product-size-error-message svg {
+  flex-shrink: 0;
 }
 
 .product-size-selector-invalid .product-size-options {
-  padding: 0.6rem;
-  border: 1px solid rgba(220, 53, 69, 0.35);
-  border-radius: 12px;
-  background-color: rgba(220, 53, 69, 0.025);
+  padding: 10px;
+  border: 1px solid #ffc6d3;
+  border-radius: 2px;
+  background-color: #fff0f3;
 }
 
 .product-size-empty-state {
-  min-height: 52px;
+  min-height: 48px;
   border: 1px dashed var(--product-size-border);
-  border-radius: 10px;
-  padding: 0.8rem 1rem;
+  border-radius: 2px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 8px;
   color: var(--product-size-text-muted);
   background-color: var(--product-size-bg-disabled);
-  font-size: 0.8rem;
+  font-size: 13px;
 }
 
-/* Component Disabled State */
+.product-size-empty-state svg {
+  flex-shrink: 0;
+}
+
 .product-size-selector-disabled {
   opacity: 0.65;
 }
@@ -273,23 +290,6 @@
   cursor: not-allowed;
   pointer-events: none;
 }
-
-/* Utility for radio hiding */
-.visually-hidden {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-/* ==========================================================================
-   Responsive Adaptations
-   ========================================================================== */
 
 @media (max-width: 575.98px) {
   .product-size-selector-header {
@@ -302,11 +302,11 @@
 
   .product-selected-size-label {
     display: block;
-    margin-top: 0.25rem;
+    margin-top: 4px;
   }
 
   .product-size-options {
-    gap: 0.55rem;
+    gap: 8px;
   }
 
   .product-size-option-wrapper {
@@ -316,18 +316,10 @@
   .product-size-option {
     min-width: 44px;
     height: 44px;
-    padding: 0 0.55rem;
-    font-size: 0.73rem;
-  }
-
-  .product-size-guide-button {
-    font-size: 0.74rem;
+    padding: 0 8px;
+    font-size: 12px;
   }
 }
-
-/* ==========================================================================
-   Accessibility & Reduced Motion
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .product-size-option,

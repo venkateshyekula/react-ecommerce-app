@@ -1,6 +1,47 @@
 import { useId, useMemo } from "react";
 
 import type { Product } from "../../types/product";
+import "./ProductSizeSelector.css";
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const RulerIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+    <path d="m14.5 12.5 2-2" />
+    <path d="m11.5 9.5 2-2" />
+    <path d="m8.5 6.5 2-2" />
+    <path d="m17.5 15.5 2-2" />
+  </svg>
+);
+
+const ChevronRightIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
+const AlertCircleIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" x2="12" y2="12" />
+    <line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+);
+
+const AlertCircleFillIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-2h2Zm0-4h-2V7h2Z" />
+  </svg>
+);
 
 /* ==========================================================================
    Types
@@ -14,38 +55,16 @@ export interface ProductSizeOption {
 
 interface ProductSizeSelectorProps {
   product: Product;
-
-  /**
-   * Optional advanced size records.
-   *
-   * When omitted, the component automatically uses product.sizeOptions.
-   */
   sizes?: Array<string | ProductSizeOption>;
-
   selectedSize: string;
   onSizeChange: (size: string) => void;
-
   disabled?: boolean;
   required?: boolean;
   errorMessage?: string;
   showStockCount?: boolean;
-
-  /**
-   * The size guide is automatically shown when the
-   * product has size-chart rows and this value is not false.
-   */
   showSizeGuide?: boolean;
-
-  /**
-   * Preferred callback used by ProductDetailsPage.
-   */
   onOpenSizeChart?: () => void;
-
-  /**
-   * Backward-compatible callback for older integrations.
-   */
   onSizeGuideClick?: () => void;
-
   className?: string;
 }
 
@@ -56,14 +75,10 @@ interface NormalizedSizeOption {
 }
 
 /* ==========================================================================
-   Constants
+   Constants & Helpers
    ========================================================================== */
 
 const LOW_STOCK_THRESHOLD = 5;
-
-/* ==========================================================================
-   Helpers
-   ========================================================================== */
 
 const normalizeSizeOption = (
   sizeOption: string | ProductSizeOption
@@ -95,7 +110,6 @@ const getSizeSectionTitle = (product: Product): string => {
   if (product.category === "Footwear") {
     return "Select Size (UK Size)";
   }
-
   return "Select Size";
 };
 
@@ -104,7 +118,6 @@ const createInputIdPart = (size: string): string => {
     .toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
-
   return sanitizedSize || "size";
 };
 
@@ -128,36 +141,24 @@ const ProductSizeSelector = ({
 }: ProductSizeSelectorProps) => {
   const generatedId = useId();
 
-  /* ==========================================================================
-     Resolve Size Source
-     ========================================================================== */
-
   const sourceSizes = useMemo<Array<string | ProductSizeOption>>(() => {
     if (Array.isArray(sizes) && sizes.length > 0) {
       return sizes;
     }
-
     return product.sizeOptions ?? [];
   }, [product.sizeOptions, sizes]);
-
-  /* ==========================================================================
-     Normalize and Deduplicate Sizes
-     ========================================================================== */
 
   const normalizedSizes = useMemo<NormalizedSizeOption[]>(() => {
     const uniqueSizes = new Map<string, NormalizedSizeOption>();
 
     sourceSizes.forEach((sizeOption) => {
       const normalizedOption = normalizeSizeOption(sizeOption);
-
       const trimmedSize = normalizedOption.size.trim();
-
       if (!trimmedSize) {
         return;
       }
 
       const normalizedKey = trimmedSize.toLowerCase();
-
       if (!uniqueSizes.has(normalizedKey)) {
         uniqueSizes.set(normalizedKey, {
           ...normalizedOption,
@@ -168,10 +169,6 @@ const ProductSizeSelector = ({
 
     return Array.from(uniqueSizes.values());
   }, [sourceSizes]);
-
-  /* ==========================================================================
-     Derived State
-     ========================================================================== */
 
   const normalizedSelectedSize = selectedSize.trim().toLowerCase();
 
@@ -190,19 +187,13 @@ const ProductSizeSelector = ({
   const hasSizeChart = Boolean(product.sizeChart?.rows?.length);
 
   const sizeGuideHandler = onOpenSizeChart ?? onSizeGuideClick;
-
   const shouldShowSizeGuide =
     showSizeGuide && hasSizeChart && Boolean(sizeGuideHandler);
-
-  /* ==========================================================================
-     Handlers
-     ========================================================================== */
 
   const handleSizeChange = (sizeOption: NormalizedSizeOption): void => {
     if (disabled || !sizeOption.available) {
       return;
     }
-
     onSizeChange(sizeOption.size);
   };
 
@@ -210,21 +201,12 @@ const ProductSizeSelector = ({
     if (disabled) {
       return;
     }
-
     sizeGuideHandler?.();
   };
-
-  /* ==========================================================================
-     Visibility Guard
-     ========================================================================== */
 
   if (normalizedSizes.length === 0) {
     return null;
   }
-
-  /* ==========================================================================
-     Render
-     ========================================================================== */
 
   return (
     <section
@@ -233,7 +215,6 @@ const ProductSizeSelector = ({
       } ${hasError ? "product-size-selector-invalid" : ""} ${className}`.trim()}
       aria-labelledby={`${generatedId}-title`}
     >
-      {/* Header */}
       <div className="product-size-selector-header">
         <div className="product-size-selector-heading">
           <h3
@@ -247,7 +228,7 @@ const ProductSizeSelector = ({
                 <span className="product-size-required" aria-hidden="true">
                   *
                 </span>
-                <span className="visually-hidden">Required</span>
+                <span className="pdp-size-sr-only">Required</span>
               </>
             ) : null}
           </h3>
@@ -267,14 +248,13 @@ const ProductSizeSelector = ({
             aria-label={`Open size guide for ${product.name}`}
             onClick={handleSizeGuideClick}
           >
-            <i className="bi bi-rulers" aria-hidden="true" />
+            <RulerIcon />
             <span>Size Guide</span>
-            <i className="bi bi-chevron-right" aria-hidden="true" />
+            <ChevronRightIcon />
           </button>
         ) : null}
       </div>
 
-      {/* Size Options */}
       {hasAvailableSizes ? (
         <div
           className="product-size-options"
@@ -288,10 +268,8 @@ const ProductSizeSelector = ({
           {normalizedSizes.map((sizeOption, index) => {
             const isSelected =
               normalizedSelectedSize === sizeOption.size.toLowerCase();
-
             const isUnavailable = !sizeOption.available;
             const isOptionDisabled = disabled || isUnavailable;
-
             const isLowStock =
               sizeOption.available &&
               typeof sizeOption.stock === "number" &&
@@ -309,7 +287,7 @@ const ProductSizeSelector = ({
               >
                 <input
                   id={inputId}
-                  className="product-size-input visually-hidden"
+                  className="product-size-input pdp-size-sr-only"
                   type="radio"
                   name={`${generatedId}-product-size`}
                   value={sizeOption.size}
@@ -340,7 +318,7 @@ const ProductSizeSelector = ({
                       className="product-size-selected-icon"
                       aria-hidden="true"
                     >
-                      <i className="bi bi-check" />
+                      <CheckIcon />
                     </span>
                   ) : null}
 
@@ -350,7 +328,7 @@ const ProductSizeSelector = ({
                         className="product-size-unavailable-line"
                         aria-hidden="true"
                       />
-                      <span className="visually-hidden">Unavailable</span>
+                      <span className="pdp-size-sr-only">Unavailable</span>
                     </>
                   ) : null}
                 </label>
@@ -371,19 +349,18 @@ const ProductSizeSelector = ({
         </div>
       ) : (
         <div className="product-size-empty-state" role="status">
-          <i className="bi bi-exclamation-circle" aria-hidden="true" />
+          <AlertCircleIcon />
           <span>All sizes are currently unavailable.</span>
         </div>
       )}
 
-      {/* Error or Help Message */}
       {hasError ? (
         <p
           id={`${generatedId}-error`}
           className="product-size-error-message"
           role="alert"
         >
-          <i className="bi bi-exclamation-circle-fill" aria-hidden="true" />
+          <AlertCircleFillIcon />
           <span>{errorMessage}</span>
         </p>
       ) : (

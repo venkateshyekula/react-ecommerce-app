@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import LegalLanguageDropdown from "../components/legal/LegalLanguageDropdown";
 import type { LegalLanguageCode } from "../types/legal";
+import "../styles/legalFlat.css";
 
 interface LegalSection {
   heading: string;
@@ -11,452 +12,639 @@ interface LegalSection {
 interface LegalPageContent {
   title: string;
   subtitle: string;
+  tocHeading: string;
+  disclaimerHeading: string;
+  disclaimerBody: string;
+  lastUpdated: string;
   sections: LegalSection[];
 }
 
 const privacyPolicyContent: Record<LegalLanguageCode, LegalPageContent> = {
   en: {
-    title: "Privacy Policy",
+    title: "ShopEase: Privacy Policy",
     subtitle:
-      "This policy explains how ShopEase collects, uses and protects information in this demo marketplace application.",
+      "This policy explains how ShopEase collects, uses, shares, retains, and safeguards your information across shopping, fulfillment, rewards, and support workflows.",
+    tocHeading: "Contents",
+    disclaimerHeading: "Disclaimer",
+    disclaimerBody:
+      "Translations are provided for convenience. In case of any discrepancy or difference, the English version will take precedence.",
+    lastUpdated: "Last updated: July 2026",
     sections: [
       {
-        heading: "1. Introduction",
+        heading: "1. Introduction & Scope",
         body:
-          "ShopEase is an e-commerce marketplace application that allows customers to browse products, place orders, manage saved addresses, track deliveries, use wallet credits, reward points, coupons, reviews, questions, returns and refunds."
+          "ShopEase is an e-commerce marketplace application covering product browsing, ordering, saved addresses, delivery tracking, wallet credits, reward points, coupons, reviews, questions, returns, refunds, and customer support. This policy applies to all users accessing ShopEase across Customer, Seller, Admin, Support, and fulfillment roles.",
       },
       {
         heading: "2. Information We Collect",
         body:
-          "We may collect information that helps us provide shopping, account, checkout, delivery, support and marketplace features.",
+          "We collect only the information necessary to deliver marketplace functionality, fulfill orders, personalize recommendations, and maintain platform security.",
         points: [
-          "Account details such as name, email, mobile number and role.",
-          "Saved addresses used for checkout, delivery and return workflows.",
-          "Cart, wishlist, recently viewed products and order activity.",
-          "Wallet transactions, reward transactions and coupon redemption history.",
-          "Reviews, ratings, product questions and support interactions.",
-          "Notifications related to orders, wallet expiry, rewards, refunds and account activity."
-        ]
+          "Account & identity details: name, email address, mobile number, assigned role, and login status.",
+          "Saved addresses & delivery details: recipient name, phone number, street address, city, state, pincode, and default address preference.",
+          "Shopping & behavioral activity: cart contents, wishlist items, recently viewed products, search queries, and product clicks.",
+          "Order, payment & ledger history: placed orders, payment method selection, wallet transactions, reward point movements, coupon redemptions, returns, and refund records.",
+          "User-generated content & support records: product reviews, star ratings, Q&A submissions, and support ticket messages.",
+          "Device & browser preferences: locally stored UI preferences, language selection, and session tokens.",
+        ],
       },
       {
-        heading: "3. How We Use Information",
+        heading: "3. How We Use Your Information",
         body:
-          "ShopEase uses information to provide and improve the marketplace experience.",
+          "Information collected by ShopEase is used strictly to operate, improve, and secure the shopping experience.",
         points: [
-          "To process orders, returns, refunds and delivery updates.",
-          "To manage wallet credits, reward points, coupons and savings activity.",
-          "To personalize product recommendations and shopping preferences.",
-          "To support customer, admin, seller and support workflows.",
-          "To maintain account security, access control and operational reliability."
-        ]
+          "To process orders, verify checkout totals, schedule fulfillment, and deliver tracking updates.",
+          "To calculate delivery promises, COD eligibility, and return/replacement windows.",
+          "To maintain accurate wallet balances, reward point ledgers, coupon eligibility, and expiry alerts.",
+          "To personalize product recommendations, recently viewed shelves, and size suggestions.",
+          "To respond to support tickets, return requests, refund disputes, and account notifications.",
+          "To enforce role-based access control and detect fraudulent or abusive activity.",
+        ],
       },
       {
-        heading: "4. Saved Addresses and Delivery Data",
+        heading: "4. Legal Basis & User Consent",
         body:
-          "Saved addresses are used for checkout, delivery estimates, fulfillment, order shipment and return/refund processing. Users can add, edit, delete and set default addresses from the Address Book page."
+          "By creating an account, placing an order, or adjusting preferences on ShopEase, you consent to the processing of your information as described in this policy. Where applicable, certain records are processed to fulfill transactional obligations, resolve disputes, or maintain operational audit logs.",
       },
       {
-        heading: "5. Wallet, Rewards and Coupons",
+        heading: "5. Saved Addresses & Delivery Data",
         body:
-          "Wallet credits, reward points, coupon redemptions and savings activity are stored to provide ledger visibility, checkout redemption, expiry alerts, savings summaries and account history."
+          "Saved addresses are used to calculate pincode serviceability, estimate delivery dates, allocate warehouses, dispatch shipments, and schedule return pickups. You can add, edit, delete, or change your default address at any time from the Saved Addresses page.",
       },
       {
-        heading: "6. Reviews, Questions and Public Content",
+        heading: "6. Payments, Wallet, Rewards & Coupons",
         body:
-          "Product reviews, ratings and product questions may be visible to other users depending on the feature. Users should avoid posting sensitive personal information in public-facing content."
+          "Payment selections and benefit redemptions are recorded in order snapshots and transaction ledgers to provide clear receipts, refund reconciliation, and savings summaries. ShopEase does not intentionally store raw card CVVs, ATM PINs, or UPI MPINs.",
       },
       {
-        heading: "7. Personalization and Recommendations",
+        heading: "7. Reviews, Questions & Public Content",
         body:
-          "ShopEase may use browsing activity, wishlist activity, cart items, orders, preferred categories, preferred brands and price preferences to show personalized recommendations."
+          "Product reviews, ratings, and product questions submitted on product detail pages may be visible to other shoppers and staff. Please avoid posting sensitive personal data—such as home addresses, phone numbers, IDs, or payment details—inside public comments.",
       },
       {
-        heading: "8. Cookies and Local Storage",
+        heading: "8. Personalization & Size Recommendations",
         body:
-          "ShopEase may use browser storage for sessions, recently viewed products, cart behavior and UI preferences. Clearing browser data may remove locally stored preferences."
+          "ShopEase may analyze browsing history, cart/wishlist selections, past orders, preferred categories, brands, and saved measurements to display tailored product shelves and size recommendations. These suggestions are optional aids and never override your manual selection.",
       },
       {
-        heading: "9. Data Sharing and Role-Based Access",
+        heading: "9. Cookies, Local Storage & Session Persistence",
         body:
-          "Information may be visible to authorized role-based users such as admins, sellers and support users where required for product management, fulfillment, customer support, refunds, returns or operational workflows."
+          "ShopEase uses browser local storage and session mechanisms to remember your active login session, recently viewed items, recent search queries, and UI preferences.",
+        points: [
+          "Essential storage supports authentication state, cart persistence, and role routing.",
+          "Preference storage remembers recent searches and selected display language.",
+          "Clearing your browser storage or cookies will sign you out and remove locally cached history.",
+        ],
       },
       {
-        heading: "10. Security",
+        heading: "10. Data Sharing & Role-Based Access",
         body:
-          "ShopEase uses role-based routing and application-level access controls. Users are responsible for keeping login credentials secure and logging out from shared devices."
+          "ShopEase does not sell your personal information. Access to account or order data is restricted on a need-to-know basis through role-based access controls.",
+        points: [
+          "Sellers see order, shipping, and SKU data strictly needed to fulfill their assigned orders.",
+          "Delivery, pickup, logistics, and warehouse roles view shipment routing and contact details required for delivery completion.",
+          "Support teams and administrators access relevant records to investigate tickets, returns, refunds, and platform health.",
+        ],
       },
       {
-        heading: "11. Data Retention",
+        heading: "11. Data Security & Safeguards",
         body:
-          "Order, wallet, rewards, coupons, refunds, reviews and support records may be retained for operational, audit, reporting and troubleshooting purposes within the application."
+          "ShopEase applies role-based routing, session checks, scoped API queries, and confirmation prompts for destructive actions (such as deleting notifications or accounts). Because no web application can guarantee absolute security, always use a strong password and sign out from shared devices.",
       },
       {
-        heading: "12. User Choices",
+        heading: "12. Data Retention & Account Deletion",
         body:
-          "Users can manage profile details, saved addresses, wallet activity, reward activity, coupon history, orders and preferences through available account pages."
+          "We retain order, payment, wallet, reward, refund, and support ticket records as needed for operational visibility, audit trails, and troubleshooting. You may request account deletion from the account settings page; certain anonymized or transactional records may be retained where required for accounting or dispute resolution.",
       },
       {
-        heading: "13. Contact",
+        heading: "13. Your Privacy Rights & Choices",
         body:
-          "For privacy-related questions, users can visit the Help Center or contact ShopEase support through the available support workflow."
-      }
-    ]
+          "Depending on your jurisdiction, you may have rights to access, correct, update, export, or request deletion of your personal data.",
+        points: [
+          "Update your name, contact details, and profile preferences directly in My Profile.",
+          "Manage or delete delivery addresses in Saved Addresses.",
+          "Review your order, wallet, reward, and coupon ledgers inside your account dashboards.",
+          "Clear locally stored recent searches or recently viewed items directly from the interface.",
+          "Reach out to Support for data correction or account removal assistance.",
+        ],
+      },
+      {
+        heading: "14. Children's Privacy",
+        body:
+          "ShopEase is not intended for unsupervised use by minors. We do not knowingly collect personal information from children without appropriate parental or guardian consent.",
+      },
+      {
+        heading: "15. Policy Updates",
+        body:
+          "We may update this Privacy Policy periodically as new features, data flows, or compliance obligations are introduced. Any revisions will be posted on this page with an updated effective date.",
+      },
+      {
+        heading: "16. Contact & Grievance Officer",
+        body:
+          "For privacy questions, data requests, or complaints regarding how your information is handled, please submit a request through the Support Tickets page or visit the Help Center inside ShopEase.",
+      },
+    ],
   },
 
   te: {
-    title: "గోప్యతా విధానం",
+    title: "షాప్‌ఈజ్: గోప్యతా విధానం",
     subtitle:
-      "ShopEase డెమో మార్కెట్‌ప్లేస్ అప్లికేషన్‌లో సమాచారం ఎలా సేకరించబడుతుంది, ఉపయోగించబడుతుంది మరియు రక్షించబడుతుంది అనే విషయాన్ని ఈ విధానం వివరిస్తుంది.",
+      "షాపింగ్, డెలివరీ, రివార్డులు మరియు సపోర్ట్ వర్క్‌ఫ్లోలలో షాప్‌ఈజ్ మీ సమాచారాన్ని ఎలా సేకరిస్తుంది, ఉపయోగిస్తుంది, పంచుకుంటుంది మరియు రక్షిస్తుందో ఈ విధానం వివరిస్తుంది.",
+    tocHeading: "విషయ సూచిక",
+    disclaimerHeading: "నిరాకరణ",
+    disclaimerBody:
+      "ఈ అనువాదం సౌలభ్యం కోసం మాత్రమే అందించబడింది. ఏదైనా తేడా లేదా అస్పష్టత ఉంటే ఆంగ్ల రూపానికే ప్రాధాన్యం ఉంటుంది.",
+    lastUpdated: "చివరిగా నవీకరించబడింది: జూలై 2026",
     sections: [
       {
-        heading: "1. పరిచయం",
+        heading: "1. పరిచయం & పరిధి",
         body:
-          "ShopEase అనేది ఉత్పత్తులను చూడడం, ఆర్డర్లు పెట్టడం, సేవ్ చేసిన చిరునామాలు నిర్వహించడం, డెలివరీలను ట్రాక్ చేయడం, వాలెట్ క్రెడిట్లు, రివార్డ్ పాయింట్లు, కూపన్లు, రివ్యూలు, ప్రశ్నలు, రిటర్న్స్ మరియు రీఫండ్స్ ఉపయోగించడానికి సహాయపడే ఈ-కామర్స్ మార్కెట్‌ప్లేస్ అప్లికేషన్."
+          "కస్టమర్, సెల్లర్, అడ్మిన్, సపోర్ట్ మరియు డెలివరీ పాత్రలతో కూడిన షాప్‌ఈజ్ వినియోగదారులందరికీ ఈ గోప్యతా విధానం వర్తిస్తుంది.",
       },
       {
         heading: "2. మేము సేకరించే సమాచారం",
         body:
-          "షాపింగ్, ఖాతా, చెక్అవుట్, డెలివరీ, సపోర్ట్ మరియు మార్కెట్‌ప్లేస్ ఫీచర్లను ఇవ్వడానికి అవసరమైన సమాచారాన్ని మేము సేకరించవచ్చు.",
+          "మార్కెట్‌ప్లేస్ సేవలను అందించడానికి అవసరమైన సమాచారాన్ని మాత్రమే సేకరిస్తాము.",
         points: [
           "పేరు, ఇమెయిల్, మొబైల్ నంబర్ మరియు రోల్ వంటి ఖాతా వివరాలు.",
-          "చెక్అవుట్, డెలివరీ మరియు రిటర్న్‌ల కోసం సేవ్ చేసిన చిరునామాలు.",
-          "కార్ట్, విష్‌లిస్ట్, ఇటీవల చూసిన ఉత్పత్తులు మరియు ఆర్డర్ కార్యకలాపాలు.",
-          "వాలెట్ ట్రాన్సాక్షన్లు, రివార్డ్ ట్రాన్సాక్షన్లు మరియు కూపన్ వినియోగ చరిత్ర.",
-          "రివ్యూలు, రేటింగ్స్, ఉత్పత్తి ప్రశ్నలు మరియు సపోర్ట్ ఇంటరాక్షన్లు."
-        ]
+          "డెలివరీ మరియు రిటర్న్‌ల కోసం సేవ్ చేసిన చిరునామాలు.",
+          "కార్ట్, విష్‌లిస్ట్, శోధన చరిత్ర మరియు ఇటీవల చూసిన ఉత్పత్తులు.",
+          "ఆర్డర్లు, వాలెట్, రివార్డ్ పాయింట్లు, కూపన్ మరియు రీఫండ్ లావాదేవీలు.",
+          "సమీక్షలు, రేటింగ్‌లు, ప్రశ్నలు మరియు సపోర్ట్ టికెట్లు.",
+        ],
       },
       {
         heading: "3. సమాచారం వినియోగం",
         body:
-          "ShopEase మార్కెట్‌ప్లేస్ అనుభవాన్ని అందించడానికి మరియు మెరుగుపరచడానికి సమాచారాన్ని ఉపయోగిస్తుంది.",
-        points: [
-          "ఆర్డర్లు, రిటర్న్స్, రీఫండ్స్ మరియు డెలివరీ అప్‌డేట్స్ ప్రాసెస్ చేయడానికి.",
-          "వాలెట్, రివార్డ్స్, కూపన్లు మరియు సేవింగ్స్ యాక్టివిటీ నిర్వహించడానికి.",
-          "వ్యక్తిగతీకరించిన ఉత్పత్తి సిఫార్సులు చూపించడానికి.",
-          "కస్టమర్, అడ్మిన్, సెల్లర్ మరియు సపోర్ట్ వర్క్‌ఫ్లోలకు సహాయం చేయడానికి."
-        ]
+          "ఆర్డర్ ప్రాసెసింగ్, డెలివరీ అంచనాలు, వాలెట్/రివార్డ్ నిర్వహణ, వ్యక్తిగత సిఫార్సులు మరియు భద్రత కోసం సమాచారం ఉపయోగించబడుతుంది.",
       },
       {
-        heading: "4. సేవ్ చేసిన చిరునామాలు మరియు డెలివరీ డేటా",
+        heading: "4. చట్టపరమైన ఆధారం & సమ్మతి",
         body:
-          "సేవ్ చేసిన చిరునామాలు చెక్అవుట్, డెలివరీ అంచనాలు, ఫల్ఫిల్మెంట్, షిప్‌మెంట్ మరియు రిటర్న్/రీఫండ్ ప్రాసెసింగ్ కోసం ఉపయోగించబడతాయి."
+          "ఖాతా సృష్టించడం లేదా ఆర్డర్ పెట్టడం ద్వారా ఈ విధానం ప్రకారం మీ సమాచారాన్ని ప్రాసెస్ చేయడానికి మీరు సమ్మతిస్తారు.",
       },
       {
-        heading: "5. వాలెట్, రివార్డ్స్ మరియు కూపన్లు",
+        heading: "5. సేవ్ చేసిన చిరునామాలు & డెలివరీ డేటా",
         body:
-          "వాలెట్ క్రెడిట్లు, రివార్డ్ పాయింట్లు, కూపన్ వినియోగం మరియు సేవింగ్స్ యాక్టివిటీ లెడ్జర్, చెక్అవుట్ రిడెంప్షన్ మరియు ఎక్స్‌పైరీ అలర్ట్స్ కోసం నిల్వ చేయబడతాయి."
+          "పిన్ కోడ్ సేవా లభ్యత, డెలివరీ తేదీ అంచనా మరియు పికప్/షిప్‌మెంట్ కోసం చిరునామాలు ఉపయోగించబడతాయి.",
       },
       {
-        heading: "6. రివ్యూలు మరియు ప్రశ్నలు",
+        heading: "6. చెల్లింపులు, వాలెట్, రివార్డులు & కూపన్లు",
         body:
-          "ఉత్పత్తి రివ్యూలు, రేటింగ్స్ మరియు ప్రశ్నలు ఇతర వినియోగదారులకు కనిపించవచ్చు. సున్నితమైన వ్యక్తిగత సమాచారాన్ని పబ్లిక్ కంటెంట్‌లో పోస్ట్ చేయకూడదు."
+          "రసీదులు మరియు రీఫండ్ పరిశీలన కోసం లావాదేవీల వివరాలు నిల్వ చేయబడతాయి. కార్డ్ CVV లేదా UPI MPIN వంటివి నిల్వ చేయము.",
       },
       {
-        heading: "7. వ్యక్తిగతీకరణ మరియు సిఫార్సులు",
+        heading: "7. సమీక్షలు & పబ్లిక్ కంటెంట్",
         body:
-          "ShopEase బ్రౌజింగ్, విష్‌లిస్ట్, కార్ట్, ఆర్డర్స్, క్యాటగిరీలు, బ్రాండ్స్ మరియు ధర ప్రాధాన్యతల ఆధారంగా సిఫార్సులు చూపవచ్చు."
+          "సమీక్షలు మరియు ప్రశ్నలు ఇతర వినియోగదారులకు కనిపించవచ్చు. సున్నితమైన వ్యక్తిగత వివరాలను పబ్లిక్‌గా పోస్ట్ చేయవద్దు.",
       },
       {
-        heading: "8. కుకీలు మరియు లోకల్ స్టోరేజ్",
+        heading: "8. వ్యక్తిగతీకరణ & సైజ్ సిఫార్సులు",
         body:
-          "సెషన్లు, ఇటీవల చూసిన ఉత్పత్తులు, కార్ట్ ప్రవర్తన మరియు UI ప్రాధాన్యతల కోసం బ్రౌజర్ స్టోరేజ్ ఉపయోగించబడవచ్చు."
+          "బ్రౌజింగ్ చరిత్ర మరియు గత ఆర్డర్ల ఆధారంగా వ్యక్తిగత సిఫార్సులు మరియు సైజ్ సూచనలు చూపించబడతాయి.",
       },
       {
-        heading: "9. భద్రత",
+        heading: "9. కుకీలు & లోకల్ స్టోరేజ్",
         body:
-          "ShopEase రోల్-బేస్డ్ రూటింగ్ మరియు యాక్సెస్ కంట్రోల్స్ ఉపయోగిస్తుంది. వినియోగదారులు తమ లాగిన్ వివరాలను సురక్షితంగా ఉంచాలి."
+          "సెషన్లు, ఇటీవల చూసిన ఉత్పత్తులు, శోధన చరిత్ర మరియు భాషా ఎంపికల కోసం బ్రౌజర్ స్టోరేజ్ ఉపయోగించబడుతుంది.",
       },
       {
-        heading: "10. సంప్రదింపు",
+        heading: "10. డేటా భాగస్వామ్యం & పాత్ర ఆధారిత ప్రవేశం",
         body:
-          "గోప్యతా సంబంధిత ప్రశ్నల కోసం Help Center లేదా ShopEase support workflow ఉపయోగించండి."
-      }
-    ]
+          "మేము వ్యక్తిగత డేటాను విక్రయించము. ఆర్డర్ పూర్తి చేయడానికి అవసరమైన పాత్రలకు మాత్రమే పరిమిత ప్రవేశం ఉంటుంది.",
+      },
+      {
+        heading: "11. డేటా భద్రత",
+        body:
+          "రోల్-బేస్డ్ రూటింగ్, సెషన్ తనిఖీలు మరియు కన్ఫర్మేషన్ ప్రాంప్ట్‌లు భద్రత కోసం అమలు చేయబడతాయి.",
+      },
+      {
+        heading: "12. డేటా నిల్వ & ఖాతా తొలగింపు",
+        body:
+          "అవసరమైన ఆడిట్ మరియు ఆర్డర్ రికార్డులు నిల్వ చేయబడతాయి. మీరు ఖాతా సెట్టింగ్‌ల నుండి తొలగింపు అభ్యర్థించవచ్చు.",
+      },
+      {
+        heading: "13. మీ గోప్యతా హక్కులు",
+        body:
+          "మీ ప్రొఫైల్, చిరునామాలు మరియు స్థానిక శోధన చరిత్రను ఎప్పుడైనా సవరించవచ్చు లేదా తొలగించవచ్చు.",
+      },
+      {
+        heading: "14. పిల్లల గోప్యత",
+        body:
+          "తల్లిదండ్రుల పర్యవేక్షణ లేకుండా మైనర్ల ఉపయోగం కోసం ఈ వేదిక ఉద్దేశించబడలేదు.",
+      },
+      {
+        heading: "15. విధాన నవీకరణలు",
+        body:
+          "కొత్త ఫీచర్లకు అనుగుణంగా ఈ విధానం ఈ పేజీలో నవీకరించబడవచ్చు.",
+      },
+      {
+        heading: "16. సంప్రదింపు & ఫిర్యాదుల అధికారి",
+        body:
+          "గోప్యతా ప్రశ్నలు లేదా డేటా అభ్యర్థనల కోసం Help Center లేదా Support Tickets పేజీని ఉపయోగించండి.",
+      },
+    ],
   },
 
   hi: {
-    title: "गोपनीयता नीति",
+    title: "शॉपईज़: गोपनीयता नीति",
     subtitle:
-      "यह नीति बताती है कि ShopEase इस demo marketplace application में जानकारी कैसे collect, use और protect करता है.",
+      "यह नीति बताती है कि शॉपईज़ खरीदारी, पूर्ति, रिवॉर्ड और सहायता प्रक्रियाओं में आपकी जानकारी कैसे एकत्र, उपयोग, साझा और सुरक्षित करता है।",
+    tocHeading: "विषय सूची",
+    disclaimerHeading: "अस्वीकरण",
+    disclaimerBody:
+      "यह अनुवाद सुविधा के लिए दिया गया है। किसी भी अंतर या अस्पष्टता की स्थिति में अंग्रेज़ी रूप को प्राथमिकता मिलेगी।",
+    lastUpdated: "अंतिम अद्यतन: जुलाई 2026",
     sections: [
       {
-        heading: "1. परिचय",
+        heading: "1. परिचय और दायरा",
         body:
-          "ShopEase एक e-commerce marketplace application है जो customers को products browse करने, orders place करने, saved addresses manage करने, deliveries track करने, wallet credits, reward points, coupons, reviews, questions, returns और refunds use करने की सुविधा देता है."
+          "यह नीति ग्राहक, विक्रेता, व्यवस्थापक, सहायता और डिलीवरी भूमिकाओं सहित सभी शॉपईज़ उपयोगकर्ताओं पर लागू होती है।",
       },
       {
-        heading: "2. हम कौन-सी जानकारी collect करते हैं",
+        heading: "2. हम कौन-सी जानकारी एकत्र करते हैं",
         body:
-          "हम shopping, account, checkout, delivery, support और marketplace features provide करने के लिए information collect कर सकते हैं.",
+          "बाज़ार सेवाएँ प्रदान करने के लिए आवश्यक जानकारी ही एकत्र की जाती है।",
         points: [
-          "Name, email, mobile number और role जैसी account details.",
-          "Checkout, delivery और returns के लिए saved addresses.",
-          "Cart, wishlist, recently viewed products और order activity.",
-          "Wallet transactions, reward transactions और coupon redemption history.",
-          "Reviews, ratings, product questions और support interactions."
-        ]
+          "खाता विवरण: नाम, ईमेल, मोबाइल नंबर और भूमिका।",
+          "सहेजे गए पते और डिलीवरी संपर्क जानकारी।",
+          "कार्ट, इच्छा सूची, खोज इतिहास और हाल ही में देखे गए उत्पाद।",
+          "ऑर्डर, वॉलेट, रिवॉर्ड अंक, कूपन और धनवापसी रिकॉर्ड।",
+          "समीक्षाएँ, रेटिंग, प्रश्न और सहायता टिकट संदेश।",
+        ],
       },
       {
         heading: "3. जानकारी का उपयोग",
         body:
-          "ShopEase marketplace experience provide और improve करने के लिए information use करता है.",
-        points: [
-          "Orders, returns, refunds और delivery updates process करने के लिए.",
-          "Wallet credits, rewards, coupons और savings activity manage करने के लिए.",
-          "Personalized product recommendations show करने के लिए.",
-          "Customer, admin, seller और support workflows support करने के लिए."
-        ]
+          "ऑर्डर प्रक्रिया, डिलीवरी अनुमान, वॉलेट/रिवॉर्ड प्रबंधन, वैयक्तिक सुझाव और सुरक्षा सुनिश्चित करने हेतु जानकारी का उपयोग किया जाता है।",
       },
       {
-        heading: "4. Saved Addresses और Delivery Data",
+        heading: "4. कानूनी आधार और सहमति",
         body:
-          "Saved addresses checkout, delivery estimates, fulfillment, shipment और return/refund processing के लिए use होते हैं."
+          "खाता बनाने या ऑर्डर देने पर आप इस नीति के अनुसार अपनी जानकारी के प्रसंस्करण हेतु सहमति देते हैं।",
       },
       {
-        heading: "5. Wallet, Rewards और Coupons",
+        heading: "5. सहेजे गए पते और डिलीवरी डेटा",
         body:
-          "Wallet credits, reward points, coupon redemptions और savings activity ledger visibility, checkout redemption और expiry alerts के लिए store की जाती है."
+          "पिन कोड सेवा, डिलीवरी अनुमान और पिकअप/शिपमेंट हेतु सहेजे गए पतों का उपयोग होता है।",
       },
       {
-        heading: "6. Reviews और Questions",
+        heading: "6. भुगतान, वॉलेट, रिवॉर्ड और कूपन",
         body:
-          "Product reviews, ratings और questions अन्य users को दिखाई दे सकते हैं. Users को public content में sensitive personal information post नहीं करनी चाहिए."
+          "रसीद और धनवापसी मिलान के लिए लेनदेन विवरण सहेजे जाते हैं। हम कार्ड CVV या UPI MPIN संग्रहीत नहीं करते।",
       },
       {
-        heading: "7. Personalization और Recommendations",
+        heading: "7. समीक्षाएँ और सार्वजनिक सामग्री",
         body:
-          "ShopEase browsing activity, wishlist, cart, orders, categories, brands और price preferences के आधार पर recommendations show कर सकता है."
+          "उत्पाद समीक्षाएँ और प्रश्न अन्य उपयोगकर्ताओं को दिख सकते हैं; सार्वजनिक रूप से संवेदनशील जानकारी साझा न करें।",
       },
       {
-        heading: "8. Cookies और Local Storage",
+        heading: "8. वैयक्तिकरण और आकार सुझाव",
         body:
-          "ShopEase sessions, recently viewed products, cart behavior और UI preferences के लिए browser storage use कर सकता है."
+          "ब्राउज़िंग इतिहास और पिछले ऑर्डर के आधार पर सुझाव और आकार सिफ़ारिशें प्रदर्शित की जा सकती हैं।",
       },
       {
-        heading: "9. Security",
+        heading: "9. कुकीज़ और स्थानीय स्टोरेज",
         body:
-          "ShopEase role-based routing और application-level access controls use करता है. Users को login credentials secure रखने चाहिए."
+          "सत्र, हाल ही में देखे गए उत्पाद, खोज इतिहास और भाषा प्राथमिकता के लिए ब्राउज़र स्टोरेज उपयोग होता है।",
       },
       {
-        heading: "10. Contact",
+        heading: "10. डेटा साझाकरण और भूमिका-आधारित पहुँच",
         body:
-          "Privacy questions के लिए Help Center या ShopEase support workflow use करें."
-      }
-    ]
+          "हम व्यक्तिगत जानकारी नहीं बेचते। केवल ऑर्डर पूर्ति और सहायता के लिए अधिकृत भूमिकाओं को सीमित पहुँच दी जाती है।",
+      },
+      {
+        heading: "11. डेटा सुरक्षा",
+        body:
+          "भूमिका-आधारित रूटिंग, सत्र सत्यापन और संवेदनशील क्रियाओं हेतु पुष्टि प्रॉम्प्ट लागू किए जाते हैं।",
+      },
+      {
+        heading: "12. डेटा प्रतिधारण और खाता हटाना",
+        body:
+          "ऑर्डर और ऑडिट रिकॉर्ड आवश्यक अवधि तक रखे जा सकते हैं। आप खाता सेटिंग से खाता हटाने का अनुरोध कर सकते हैं।",
+      },
+      {
+        heading: "13. आपके गोपनीयता अधिकार",
+        body:
+          "आप अपना प्रोफ़ाइल विवरण, पते और स्थानीय खोज इतिहास कभी भी अपडेट या साफ़ कर सकते हैं।",
+      },
+      {
+        heading: "14. बच्चों की गोपनीयता",
+        body:
+          "यह मंच माता-पिता की देखरेख के बिना नाबालिगों के उपयोग के लिए नहीं है।",
+      },
+      {
+        heading: "15. नीति में बदलाव",
+        body:
+          "नई सुविधाओं के साथ यह नीति समय-समय पर इस पृष्ठ पर अद्यतन की जाएगी।",
+      },
+      {
+        heading: "16. संपर्क और शिकायत अधिकारी",
+        body:
+          "गोपनीयता से जुड़े प्रश्नों या डेटा अनुरोधों के लिए सहायता केंद्र या Support Tickets पृष्ठ का उपयोग करें।",
+      },
+    ],
   },
 
   ta: {
-    title: "தனியுரிமைக் கொள்கை",
+    title: "ஷாப்ஈஸ்: தனியுரிமைக் கொள்கை",
     subtitle:
-      "ShopEase demo marketplace பயன்பாட்டில் தகவல் எவ்வாறு சேகரிக்கப்படுகிறது, பயன்படுத்தப்படுகிறது மற்றும் பாதுகாக்கப்படுகிறது என்பதை இந்த கொள்கை விளக்குகிறது.",
+      "வாங்குதல், விநியோகம், வெகுமதிகள் மற்றும் ஆதரவு செயல்முறைகளில் ஷாப்ஈஸ் உங்கள் தகவலை எவ்வாறு சேகரிக்கிறது, பயன்படுத்துகிறது மற்றும் பாதுகாக்கிறது என்பதை இது விளக்குகிறது.",
+    tocHeading: "உள்ளடக்கம்",
+    disclaimerHeading: "பொறுப்புத்துறப்பு",
+    disclaimerBody:
+      "இந்த மொழிபெயர்ப்பு வசதிக்காக வழங்கப்படுகிறது. ஏதேனும் வேறுபாடு அல்லது முரண்பாடு இருந்தால் ஆங்கில வடிவமே முன்னுரிமை பெறும்.",
+    lastUpdated: "கடைசியாக புதுப்பிக்கப்பட்டது: ஜூலை 2026",
     sections: [
       {
-        heading: "1. அறிமுகம்",
+        heading: "1. அறிமுகம் மற்றும் வரம்பு",
         body:
-          "ShopEase என்பது customers products browse செய்ய, orders place செய்ய, saved addresses manage செய்ய, deliveries track செய்ய, wallet credits, reward points, coupons, reviews, questions, returns மற்றும் refunds பயன்படுத்த உதவும் e-commerce marketplace application."
+          "வாடிக்கையாளர், விற்பனையாளர், நிர்வாகி, ஆதரவு மற்றும் விநியோக பங்குகளைப் பயன்படுத்தும் அனைவருக்கும் இந்த கொள்கை பொருந்தும்.",
       },
       {
-        heading: "2. எங்கள் சேகரிக்கும் தகவல்",
+        heading: "2. சேகரிக்கப்படும் தகவல்",
         body:
-          "Shopping, account, checkout, delivery, support மற்றும் marketplace features வழங்க தேவையான தகவல் சேகரிக்கப்படலாம்.",
+          "சந்தை சேவைகளை வழங்க தேவையான தகவல்கள் மட்டுமே சேகரிக்கப்படுகின்றன.",
         points: [
-          "Name, email, mobile number மற்றும் role போன்ற account details.",
-          "Checkout, delivery மற்றும் returns க்கான saved addresses.",
-          "Cart, wishlist, recently viewed products மற்றும் order activity.",
-          "Wallet transactions, reward transactions மற்றும் coupon redemption history.",
-          "Reviews, ratings, product questions மற்றும் support interactions."
-        ]
+          "பெயர், மின்னஞ்சல், கைபேசி எண் மற்றும் பங்கு போன்ற கணக்கு விவரங்கள்.",
+          "சேமிக்கப்பட்ட முகவரிகள் மற்றும் விநியோக விவரங்கள்.",
+          "கார்ட், விருப்பப் பட்டியல், தேடல் வரலாறு மற்றும் பார்த்த தயாரிப்புகள்.",
+          "ஆர்டர்கள், வாலெட், வெகுமதிகள், கூப்பன்கள் மற்றும் பணமீட்பு பதிவுகள்.",
+          "மதிப்புரைகள், கேள்விகள் மற்றும் ஆதரவு டிக்கெட்டுகள்.",
+        ],
       },
       {
-        heading: "3. தகவல் பயன்பாடு",
+        heading: "3. தகவலின் பயன்பாடு",
         body:
-          "ShopEase marketplace experience ஐ வழங்கவும் மேம்படுத்தவும் தகவலை பயன்படுத்துகிறது.",
-        points: [
-          "Orders, returns, refunds மற்றும் delivery updates process செய்ய.",
-          "Wallet, rewards, coupons மற்றும் savings activity manage செய்ய.",
-          "Personalized product recommendations காட்ட.",
-          "Customer, admin, seller மற்றும் support workflows ஆதரிக்க."
-        ]
+          "ஆர்டர் செயலாக்கம், விநியோக மதிப்பீடு, வாலெட் மேலாண்மை, பரிந்துரைகள் மற்றும் பாதுகாப்பிற்காக தகவல் பயன்படுத்தப்படுகிறது.",
       },
       {
-        heading: "4. Saved Addresses மற்றும் Delivery Data",
+        heading: "4. சட்ட அடிப்படை மற்றும் ஒப்புதல்",
         body:
-          "Saved addresses checkout, delivery estimates, fulfillment, shipment மற்றும் return/refund processing க்காக பயன்படுத்தப்படுகின்றன."
+          "கணக்கு உருவாக்குவது அல்லது ஆர்டர் இடுவது இந்த கொள்கையின்படி தகவல் செயலாக்கத்திற்கு ஒப்புதலாகும்.",
       },
       {
-        heading: "5. Wallet, Rewards மற்றும் Coupons",
+        heading: "5. சேமிக்கப்பட்ட முகவரிகள்",
         body:
-          "Wallet credits, reward points, coupon redemptions மற்றும் savings activity ledger visibility, checkout redemption மற்றும் expiry alerts க்காக சேமிக்கப்படுகின்றன."
+          "அஞ்சல் குறியீடு சேவை மற்றும் விநியோகத்திற்காக முகவரிகள் பயன்படுத்தப்படுகின்றன.",
       },
       {
-        heading: "6. Reviews மற்றும் Questions",
+        heading: "6. கட்டணங்கள், வாலெட் மற்றும் கூப்பன்கள்",
         body:
-          "Product reviews, ratings மற்றும் questions மற்ற users க்கு தெரிவிக்கப்படலாம். Sensitive personal information public content இல் post செய்ய வேண்டாம்."
+          "ரசீதுகளுக்காக பரிவர்த்தனை வரலாறு சேமிக்கப்படுகிறது; அட்டை CVV அல்லது UPI MPIN சேமிக்கப்படுவதில்லை.",
       },
       {
-        heading: "7. Personalization மற்றும் Recommendations",
+        heading: "7. மதிப்புரைகள் மற்றும் பொது உள்ளடக்கம்",
         body:
-          "ShopEase browsing activity, wishlist, cart, orders, categories, brands மற்றும் price preferences அடிப்படையில் recommendations காட்டலாம்."
+          "பொது கருத்துகளில் தனிப்பட்ட முகவரி அல்லது தொலைபேசி எண்களைப் பகிர வேண்டாம்.",
       },
       {
-        heading: "8. Cookies மற்றும் Local Storage",
+        heading: "8. தனிப்பயனாக்கம் மற்றும் அளவு பரிந்துரைகள்",
         body:
-          "Sessions, recently viewed products, cart behavior மற்றும் UI preferences க்காக browser storage பயன்படுத்தப்படலாம்."
+          "உலாவல் மற்றும் ஆர்டர் வரலாற்றின் அடிப்படையில் பரிந்துரைகள் காட்டப்படலாம்.",
       },
       {
-        heading: "9. Security",
+        heading: "9. குக்கீகள் மற்றும் உள்ளூர் சேமிப்பகம்",
         body:
-          "ShopEase role-based routing மற்றும் application-level access controls பயன்படுத்துகிறது. Users login credentials பாதுகாப்பாக வைத்திருக்க வேண்டும்."
+          "அமர்வு நிலை, தேடல் வரலாறு மற்றும் மொழித் தேர்விற்கு உலாவி சேமிப்பகம் பயன்படுத்தப்படுகிறது.",
       },
       {
-        heading: "10. Contact",
+        heading: "10. தரவு பகிர்வு மற்றும் பங்கு அணுகல்",
         body:
-          "Privacy தொடர்பான கேள்விகளுக்கு Help Center அல்லது ShopEase support workflow பயன்படுத்தவும்."
-      }
-    ]
+          "தனிப்பட்ட தகவல் விற்கப்படுவதில்லை; அங்கீகரிக்கப்பட்ட பங்குகளுக்கு மட்டுமே அணுகல் வழங்கப்படும்.",
+      },
+      {
+        heading: "11. தரவு பாதுகாப்பு",
+        body:
+          "பங்கு அடிப்படையிலான பாதுகாப்பு மற்றும் உறுதிப்படுத்தல் எச்சரிக்கைகள் பயன்படுத்தப்படுகின்றன.",
+      },
+      {
+        heading: "12. தரவு சேமிப்பு மற்றும் கணக்கு நீக்கம்",
+        body:
+          "கணக்கு அமைப்புகளிலிருந்து கணக்கு நீக்கம் கோரலாம்; தேவையான கணக்கியல் பதிவுகள் பாதுகாக்கப்படலாம்.",
+      },
+      {
+        heading: "13. உங்கள் தனியுரிமை உரிமைகள்",
+        body:
+          "சுயவிவரம், முகவரிகள் மற்றும் தேடல் வரலாற்றை எப்போது வேண்டுமானாலும் திருத்தவோ நீக்கவோ முடியும்.",
+      },
+      {
+        heading: "14. குழந்தைகள் தனியுரிமை",
+        body:
+          "பெற்றோர் மேற்பார்வையின்றி சிறுவர்கள் பயன்படுத்துவதற்காக இந்த தளம் உருவாக்கப்படவில்லை.",
+      },
+      {
+        heading: "15. கொள்கை புதுப்பிப்புகள்",
+        body:
+          "புதிய அம்சங்களுக்கு ஏற்ப இந்த கொள்கை புதுப்பிக்கப்படலாம்.",
+      },
+      {
+        heading: "16. தொடர்பு மற்றும் குறை தீர்ப்பு அதிகாரி",
+        body:
+          "தனியுரிமை கேள்விகளுக்கு உதவி மையம் அல்லது Support Tickets பக்கத்தைப் பயன்படுத்தவும்.",
+      },
+    ],
   },
 
   ml: {
-    title: "സ്വകാര്യതാ നയം",
+    title: "ഷോപ്പ്‌ഈസ്: സ്വകാര്യതാ നയം",
     subtitle:
-      "ShopEase demo marketplace application-ൽ വിവരം എങ്ങനെ ശേഖരിക്കുന്നു, ഉപയോഗിക്കുന്നു, സംരക്ഷിക്കുന്നു എന്ന് ഈ നയം വിശദീകരിക്കുന്നു.",
+      "ഷോപ്പിംഗ്, ഡെലിവറി, പ്രതിഫലങ്ങൾ, പിന്തുണ എന്നിവയിലുടനീളം ഷോപ്പ്‌ഈസ് നിങ്ങളുടെ വിവരങ്ങൾ എങ്ങനെ ശേഖരിക്കുന്നു, ഉപയോഗിക്കുന്നു, സംരക്ഷിക്കുന്നു എന്ന് ഈ നയം വിശദീകരിക്കുന്നു.",
+    tocHeading: "ഉള്ളടക്കം",
+    disclaimerHeading: "നിരാകരണം",
+    disclaimerBody:
+      "ഈ വിവർത്തനം സൗകര്യാർത്ഥം മാത്രം നൽകിയതാണ്. ഏതെങ്കിലും വ്യത്യാസമോ അസ്പഷ്ടതയോ ഉണ്ടായാൽ ഇംഗ്ലീഷ് രൂപത്തിനായിരിക്കും മുൻഗണന.",
+    lastUpdated: "അവസാനം പുതുക്കിയത്: ജൂലൈ 2026",
     sections: [
       {
-        heading: "1. പരിചയം",
+        heading: "1. പരിചയവും പരിധിയും",
         body:
-          "ShopEase ഒരു e-commerce marketplace application ആണ്. Customers products browse ചെയ്യാനും orders place ചെയ്യാനും saved addresses manage ചെയ്യാനും deliveries track ചെയ്യാനും wallet credits, reward points, coupons, reviews, questions, returns, refunds എന്നിവ ഉപയോഗിക്കാനും സഹായിക്കുന്നു."
+          "ഉപഭോക്താവ്, വിൽപ്പനക്കാരൻ, ഭരണാധികാരി, പിന്തുണ, ഡെലിവറി പങ്കുകൾ ഉപയോഗിക്കുന്ന എല്ലാവർക്കും ഈ നയം ബാധകമാണ്.",
       },
       {
         heading: "2. ഞങ്ങൾ ശേഖരിക്കുന്ന വിവരങ്ങൾ",
         body:
-          "Shopping, account, checkout, delivery, support, marketplace features നൽകുന്നതിനായി information collect ചെയ്യാം.",
+          "സേവനങ്ങൾ നൽകുന്നതിന് ആവശ്യമായ വിവരങ്ങൾ മാത്രമാണ് ശേഖരിക്കുന്നത്.",
         points: [
-          "Name, email, mobile number, role പോലുള്ള account details.",
-          "Checkout, delivery, returns എന്നിവയ്ക്കുള്ള saved addresses.",
-          "Cart, wishlist, recently viewed products, order activity.",
-          "Wallet transactions, reward transactions, coupon redemption history.",
-          "Reviews, ratings, product questions, support interactions."
-        ]
+          "പേര്, ഇമെയിൽ, മൊബൈൽ നമ്പർ, പങ്ക് പോലുള്ള അക്കൗണ്ട് വിവരങ്ങൾ.",
+          "സൂക്ഷിച്ച വിലാസങ്ങളും ഡെലിവറി വിവരങ്ങളും.",
+          "കാർട്ട്, വിഷ്‌ലിസ്റ്റ്, തിരയൽ ചരിത്രം, കണ്ട ഉൽപ്പന്നങ്ങൾ.",
+          "ഓർഡറുകൾ, വാലറ്റ്, പ്രതിഫലങ്ങൾ, കൂപ്പണുകൾ, റീഫണ്ട് വിവരങ്ങൾ.",
+          "അവലോകനങ്ങൾ, ചോദ്യങ്ങൾ, പിന്തുണാ ടിക്കറ്റുകൾ.",
+        ],
       },
       {
         heading: "3. വിവരങ്ങളുടെ ഉപയോഗം",
         body:
-          "ShopEase marketplace experience നൽകാനും മെച്ചപ്പെടുത്താനും information ഉപയോഗിക്കുന്നു.",
-        points: [
-          "Orders, returns, refunds, delivery updates process ചെയ്യാൻ.",
-          "Wallet, rewards, coupons, savings activity manage ചെയ്യാൻ.",
-          "Personalized product recommendations കാണിക്കാൻ.",
-          "Customer, admin, seller, support workflows support ചെയ്യാൻ."
-        ]
+          "ഓർഡറുകൾ, ഡെലിവറി, വാലറ്റ് നിയന്ത്രണം, വ്യക്തിഗത നിർദ്ദേശങ്ങൾ, സുരക്ഷ എന്നിവയ്ക്കായി വിവരങ്ങൾ ഉപയോഗിക്കുന്നു.",
       },
       {
-        heading: "4. Saved Addresses and Delivery Data",
+        heading: "4. നിയമപരമായ അടിസ്ഥാനവും സമ്മതവും",
         body:
-          "Saved addresses checkout, delivery estimates, fulfillment, shipment, return/refund processing എന്നിവയ്ക്ക് ഉപയോഗിക്കുന്നു."
+          "അക്കൗണ്ട് സൃഷ്ടിക്കുകയോ ഓർഡർ നൽകുകയോ ചെയ്യുന്നത് ഈ നയപ്രകാരമുള്ള വിവര സംസ്കരണത്തിനുള്ള സമ്മതമാണ്.",
       },
       {
-        heading: "5. Wallet, Rewards and Coupons",
+        heading: "5. സൂക്ഷിച്ച വിലാസങ്ങൾ",
         body:
-          "Wallet credits, reward points, coupon redemptions, savings activity ledger visibility, checkout redemption, expiry alerts എന്നിവയ്ക്കായി store ചെയ്യുന്നു."
+          "പിന്‍കോഡ് സേവനവും ഡെലിവറിയും നിർണ്ണയിക്കാൻ വിലാസങ്ങൾ ഉപയോഗിക്കുന്നു.",
       },
       {
-        heading: "6. Reviews and Questions",
+        heading: "6. പേയ്‌മെന്റുകൾ, വാലറ്റ്, കൂപ്പണുകൾ",
         body:
-          "Product reviews, ratings, questions മറ്റു users കാണാൻ സാധ്യതയുണ്ട്. Sensitive personal information public content-ൽ post ചെയ്യരുത്."
+          "രസീതുകൾക്കായി ഇടപാട് ചരിത്രം സൂക്ഷിക്കുന്നു; കാർഡ് CVV അല്ലെങ്കിൽ UPI MPIN സൂക്ഷിക്കുന്നില്ല.",
       },
       {
-        heading: "7. Personalization and Recommendations",
+        heading: "7. അവലോകനങ്ങളും പൊതു ഉള്ളടക്കവും",
         body:
-          "ShopEase browsing activity, wishlist, cart, orders, categories, brands, price preferences അടിസ്ഥാനത്തിൽ recommendations കാണിക്കാം."
+          "പൊതു പോസ്റ്റുകളിൽ സ്വകാര്യ വിലാസമോ ഫോൺ നമ്പറോ പങ്കിടരുത്.",
       },
       {
-        heading: "8. Cookies and Local Storage",
+        heading: "8. വ്യക്തിഗതീകരണവും സൈസ് ശുപാർശകളും",
         body:
-          "Sessions, recently viewed products, cart behavior, UI preferences എന്നിവയ്ക്കായി browser storage ഉപയോഗിക്കാം."
+          "ബ്രൗസിംഗ്, ഓർഡർ ചരിത്രം അടിസ്ഥാനമാക്കി നിർദ്ദേശങ്ങൾ കാണിക്കും.",
       },
       {
-        heading: "9. Security",
+        heading: "9. കുക്കികളും ലോക്കൽ സ്റ്റോറേജും",
         body:
-          "ShopEase role-based routing, application-level access controls ഉപയോഗിക്കുന്നു. Users login credentials secure ആയി സൂക്ഷിക്കണം."
+          "സെഷൻ, തിരയൽ ചരിത്രം, ഭാഷാ മുൻഗണനകൾ എന്നിവയ്ക്കായി ബ്രൗസർ സ്റ്റോറേജ് ഉപയോഗിക്കുന്നു.",
       },
       {
-        heading: "10. Contact",
+        heading: "10. ഡാറ്റ പങ്കിടലും പങ്ക് നിയന്ത്രണവും",
         body:
-          "Privacy ചോദ്യങ്ങൾക്ക് Help Center അല്ലെങ്കിൽ ShopEase support workflow ഉപയോഗിക്കുക."
-      }
-    ]
+          "സ്വകാര്യ വിവരങ്ങൾ വിൽക്കുന്നില്ല; അംഗീകൃത പങ്കുകൾക്ക് മാത്രമാണ് പ്രവേശനം.",
+      },
+      {
+        heading: "11. ഡാറ്റ സുരക്ഷ",
+        body:
+          "പങ്ക് അടിസ്ഥാനത്തിലുള്ള നിയന്ത്രണങ്ങളും സ്ഥിരീകരണ സന്ദേശങ്ങളും നടപ്പാക്കിയിട്ടുണ്ട്.",
+      },
+      {
+        heading: "12. ഡാറ്റ സൂക്ഷിക്കലും അക്കൗണ്ട് നീക്കലും",
+        body:
+          "അക്കൗണ്ട് ക്രമീകരണങ്ങളിൽ നിന്ന് അക്കൗണ്ട് നീക്കാൻ അഭ്യർത്ഥിക്കാം.",
+      },
+      {
+        heading: "13. നിങ്ങളുടെ സ്വകാര്യതാ അവകാശങ്ങൾ",
+        body:
+          "പ്രൊഫൈൽ, വിലാസങ്ങൾ, തിരയൽ ചരിത്രം എന്നിവ എപ്പോൾ വേണമെങ്കിലും മാറ്റാനോ മായ്ക്കാനോ കഴിയും.",
+      },
+      {
+        heading: "14. കുട്ടികളുടെ സ്വകാര്യത",
+        body:
+          "രക്ഷിതാക്കളുടെ മേൽനോട്ടമില്ലാതെ കുട്ടികൾ ഉപയോഗിക്കുന്നതിനല്ല ഈ വേദി.",
+      },
+      {
+        heading: "15. നയ പുതുക്കലുകൾ",
+        body:
+          "പുതിയ സവിശേഷതകൾക്കനുസരിച്ച് ഈ നയം പുതുക്കാം.",
+      },
+      {
+        heading: "16. ബന്ധപ്പെടലും പരാതി പരിഹാരവും",
+        body:
+          "സ്വകാര്യതാ ചോദ്യങ്ങൾക്ക് സഹായ കേന്ദ്രമോ Support Tickets പേജോ ഉപയോഗിക്കുക.",
+      },
+    ],
   },
 
   kn: {
-    title: "ಗೌಪ್ಯತಾ ನೀತಿ",
+    title: "ಶಾಪ್‌ಈಸ್: ಗೌಪ್ಯತಾ ನೀತಿ",
     subtitle:
-      "ಈ ನೀತಿ ShopEase ಡೆಮೋ ಮಾರ್ಕೆಟ್‌ಪ್ಲೇಸ್ ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಮಾಹಿತಿಯನ್ನು ಹೇಗೆ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ, ಬಳಸಲಾಗುತ್ತದೆ ಮತ್ತು ರಕ್ಷಿಸಲಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ವಿವರಿಸುತ್ತದೆ.",
+      "ಖರೀದಿ, ವಿತರಣೆ, ಬಹುಮಾನಗಳು ಮತ್ತು ಬೆಂಬಲ ಪ್ರಕ್ರಿಯೆಗಳಲ್ಲಿ ಶಾಪ್‌ಈಸ್ ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಹೇಗೆ ಸಂಗ್ರಹಿಸುತ್ತದೆ, ಬಳಸುತ್ತದೆ ಮತ್ತು ರಕ್ಷಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ಈ ನೀತಿ ವಿವರಿಸುತ್ತದೆ.",
+    tocHeading: "ವಿಷಯಗಳು",
+    disclaimerHeading: "ಹಕ್ಕುತ್ಯಾಗ",
+    disclaimerBody:
+      "ಈ ಅನುವಾದವನ್ನು ಅನುಕೂಲಕ್ಕಾಗಿ ಮಾತ್ರ ನೀಡಲಾಗಿದೆ. ಯಾವುದೇ ವ್ಯತ್ಯಾಸ ಅಥವಾ ಅಸ್ಪಷ್ಟತೆ ಇದ್ದಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ರೂಪಕ್ಕೆ ಆದ್ಯತೆ ನೀಡಲಾಗುತ್ತದೆ.",
+    lastUpdated: "ಕೊನೆಯದಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ: ಜುಲೈ 2026",
     sections: [
       {
-        heading: "1. ಪರಿಚಯ",
+        heading: "1. ಪರಿಚಯ ಮತ್ತು ವ್ಯಾಪ್ತಿ",
         body:
-          "ShopEase ಎನ್ನುವುದು ಇ-ಕಾಮರ್ಸ್ ಮಾರ್ಕೆಟ್‌ಪ್ಲೇಸ್ ಅಪ್ಲಿಕೇಶನ್ ಆಗಿದ್ದು, ಗ್ರಾಹಕರು ಉತ್ಪನ್ನಗಳನ್ನು ವೀಕ್ಷಿಸಲು, ಆರ್ಡರ್‌ಗಳನ್ನು ಸಲ್ಲಿಸಲು, ಉಳಿಸಿದ ವಿಳಾಸಗಳನ್ನು ನಿರ್ವಹಿಸಲು, ಡೆಲಿವರಿಗೆ ಕಾಣಿಕೆ, ವಾಲೆಟ್ ಕ್ರೆಡಿಟ್‌ಗಳು, ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳು, ಕೂಪನ್‌ಗಳು, ವಿಮರ್ಶೆಗಳು, ಪ್ರಶ್ನೆಗಳು, ವಾಪಸಾತಿ ಮತ್ತು ಮರುಪಾವತಿಗಳನ್ನು ಬಳಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ."
+          "ಗ್ರಾಹಕ, ಮಾರಾಟಗಾರ, ನಿರ್ವಾಹಕ, ಬೆಂಬಲ ಮತ್ತು ವಿತರಣಾ ಪಾತ್ರಗಳ ಎಲ್ಲಾ ಶಾಪ್‌ಈಸ್ ಬಳಕೆದಾರರಿಗೆ ಈ ನೀತಿ ಅನ್ವಯಿಸುತ್ತದೆ.",
       },
       {
         heading: "2. ನಾವು ಸಂಗ್ರಹಿಸುವ ಮಾಹಿತಿ",
         body:
-          "ಶಾಪಿಂಗ್, ಖಾತೆ, ಚೆಕ್‌ಔಟ್, ಡೆಲಿವರಿ, ಬೆಂಬಲ ಮತ್ತು ಮಾರ್ಕೆಟ್‌ಪ್ಲೇಸ್ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಒದಗಿಸಲು ಸಹಾಯಕ ಮಾಹಿತಿಯನ್ನು ನಾವು ಸಂಗ್ರಹಿಸಬಹುದು.",
+          "ಸೇವೆಗಳನ್ನು ಒದಗಿಸಲು ಅಗತ್ಯವಾದ ಮಾಹಿತಿಯನ್ನು ಮಾತ್ರ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ.",
         points: [
-          "ಹೆಸರು, ಇಮೇಲ್, ಮೊಬೈಲ್ ನಂಬರ್, ಪಾತ್ರದಂತಹ ಖಾತೆ ವಿವರಗಳು.",
-          "ಚೆಕ್‌ಔಟ್, ಡೆಲಿವರಿ ಮತ್ತು ವಾಪಸಾತಿಗಾಗಿ ಉಳಿಸಿದ ವಿಳಾಸಗಳು.",
-          "ಕಾರ್ಟ್, ಇಚ್ಛೆಯ ಪಟ್ಟಿ, ಇತ್ತೀಚೆಗೆ ನೋಡಿದ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಆರ್ಡರ್ ಚಟುವಟಿಕೆ.",
-          "ವಾಲೆಟ್ ಲೆಂಡಿನಗಳು, ರಿವಾರ್ಡ್ ಲೆಂಡಿನಗಳು ಮತ್ತು ಕೂಪನ್ ರಿಡೆಂಪ್ಷನ್ ಇತಿಹಾಸ.",
-          "ವಿಮರ್ಶೆಗಳು, ರೇಟ್‌ಗಳು, ಉತ್ಪನ್ನ ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಬೆಂಬಲ ಸಂವಹನಗಳು."
-        ]
+          "ಹೆಸರು, ಇಮೇಲ್, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾತ್ರದಂತಹ ಖಾತೆ ವಿವರಗಳು.",
+          "ಉಳಿಸಿದ ವಿಳಾಸಗಳು ಮತ್ತು ವಿತರಣಾ ವಿವರಗಳು.",
+          "ಕಾರ್ಟ್, ಇಚ್ಛಾಪಟ್ಟಿ, ಹುಡುಕಾಟ ಇತಿಹಾಸ ಮತ್ತು ವೀಕ್ಷಿಸಿದ ಉತ್ಪನ್ನಗಳು.",
+          "ಆರ್ಡರ್‌ಗಳು, ವಾಲೆಟ್, ಬಹುಮಾನಗಳು, ಕೂಪನ್‌ಗಳು ಮತ್ತು ಮರುಪಾವತಿ ದಾಖಲೆಗಳು.",
+          "ವಿಮರ್ಶೆಗಳು, ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಬೆಂಬಲ ಟಿಕೆಟ್‌ಗಳು.",
+        ],
       },
       {
         heading: "3. ಮಾಹಿತಿ ಬಳಕೆ",
         body:
-          "ShopEase ಮಾರ್ಕೆಟ್‌ಪ್ಲೇಸ್ ಅನುಭವವನ್ನು ಒದಗಿಸಲು ಮತ್ತು ಸುಧಾರಿಸಲು ಮಾಹಿತಿಯನ್ನು ಬಳಸುತ್ತದೆ.",
-        points: [
-          "ಆರ್ಡರ್‌ಗಳು, ವಾಪಸಾತಿಗಳು, ಮರುಪಾವತಿಗಳು ಮತ್ತು ಡೆಲಿವರಿ ನವೀಕರಣಗಳನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲು.",
-          "ವಾಲೆಟ್ ಕ್ರೆಡಿಟ್‌ಗಳು, ರಿವಾರ್ಡ್‌ಗಳು, ಕೂಪನ್‌ಗಳು ಮತ್ತು ಉಳಿಸುವ ಚಟುವಟಿಕೆಯನ್ನು ನಿರ್ವಹಿಸಲು.",
-          "ವೈಯಕ್ತಿಕೃತ ಉತ್ಪನ್ನ ಶಿಫಾರಸುಗಳನ್ನು ತೋರಿಸಲು.",
-          "ಗ್ರಾಹಕ, ನಿರ್ವಾಹಕ, ವಿತರಕ ಮತ್ತು ಬೆಂಬಲ ವರ್ತನೆಗಳನ್ನು ಬೆಂಬಲಿಸಲು."
-        ]
+          "ಆರ್ಡರ್ ಪ್ರಕ್ರಿಯೆ, ವಿತರಣೆ, ವಾಲೆಟ್ ನಿರ್ವಹಣೆ, ವೈಯಕ್ತಿಕ ಶಿಫಾರಸುಗಳು ಮತ್ತು ಭದ್ರತೆಗಾಗಿ ಮಾಹಿತಿಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.",
       },
       {
-        heading: "4. ಉಳಿಸಿದ ವಿಳಾಸಗಳು ಮತ್ತು ಡೆಲಿವರಿ ಡೇಟಾ",
+        heading: "4. ಕಾನೂನು ಆಧಾರ ಮತ್ತು ಒಪ್ಪಿಗೆ",
         body:
-          "ಉಳಿಸಿದ ವಿಳಾಸಗಳನ್ನು ಚೆಕ್‌ಔಟ್, ಡೆಲಿವರಿ ಅಂದಾಜು, ಫುಲ್‌ಫಿಲ್‌ಮೆಂಟ್, ಶಿಪ್‌ಮೆಂಟ್ ಮತ್ತು ವಾಪಸಾತಿ/ಮರುಪಾವತಿ ಪ್ರಕ್ರಿಯೆಗೆ ಬಳಸಲಾಗುತ್ತದೆ."
+          "ಖಾತೆ ರಚಿಸುವುದು ಅಥವಾ ಆರ್ಡರ್ ಮಾಡುವುದು ಈ ನೀತಿಯಂತೆ ಮಾಹಿತಿ ಪ್ರಕ್ರಿಯೆಗೆ ಒಪ್ಪಿಗೆಯಾಗಿದೆ.",
       },
       {
-        heading: "5. ವಾಲೆಟ್, ರಿವಾರ್ಡ್ಸ್ ಮತ್ತು ಕೂಪನ್‌ಗಳು",
+        heading: "5. ಉಳಿಸಿದ ವಿಳಾಸಗಳು",
         body:
-          "ವಾಲೆಟ್ ಕ್ರೆಡಿಟ್‌ಗಳು, ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳು, ಕೂಪನ್ ರಿಡೆಂಪ್ಷನ್‌ಗಳು ಮತ್ತು ಉಳಿಸುವ ಚಟುವಟಿಕೆಗಳನ್ನು ಲೆಡ್ಜರ್ ಗೋಚರತೆ, ಚೆಕ್‌ಔಟ್ ರಿಡೆಂಪ್ಷನ್ ಮತ್ತು ಅವಧಿ ಎಚ್ಚರಿಕೆಗಳಿಗಾಗಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ."
+          "ಪಿನ್ ಕೋಡ್ ಸೇವೆ ಮತ್ತು ವಿತರಣೆಗೆ ವಿಳಾಸಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.",
       },
       {
-        heading: "6. ವಿಮರ್ಶೆಗಳು ಮತ್ತು ಪ್ರಶ್ನೆಗಳು",
+        heading: "6. ಪಾವತಿಗಳು, ವಾಲೆಟ್ ಮತ್ತು ಕೂಪನ್‌ಗಳು",
         body:
-          "ಉತ್ಪನ್ನ ವಿಮರ್ಶೆಗಳು, ರೇಟ್‌ಗಳು ಮತ್ತು ಪ್ರಶ್ನೆಗಳು ಇತರ ಬಳಕೆದಾರರಿಗೆ ಗೋಚರಿಸಬಹುದು. ಸೂಕ್ಷ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯನ್ನು ಸಾರ್ವಜನಿಕ ವಿಷಯದಲ್ಲಿ ಪೋಸ್ಟ್ ಮಾಡಬೇಡಿ."
+          "ರಶೀದಿಗಳಿಗಾಗಿ ವಹಿವಾಟು ಇತಿಹಾಸವನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ; ಕಾರ್ಡ್ CVV ಅಥವಾ UPI MPIN ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.",
       },
       {
-        heading: "7. ವೈಯಕ್ತೀಕರಣ ಮತ್ತು ಶಿಫಾರಸುಗಳು",
+        heading: "7. ವಿಮರ್ಶೆಗಳು ಮತ್ತು ಸಾರ್ವಜನಿಕ ವಿಷಯ",
         body:
-          "ShopEase ಬ್ರೌಸ್‌ಮಾಡುವ ಚಟುವಟಿಕೆ, ಇಚ್ಛೆಯ ಪಟ್ಟಿ, ಕಾರ್ಟ್, ಆರ್ಡರ್‌ಗಳು, ವರ್ಗಗಳು, ಬ್ರ್ಯಾಂಡ್ಗಳು ಮತ್ತು ಬೆಲೆ ಆದ್ಯತೆಗಳ ಆಧಾರದಲ್ಲಿ ಶಿಫಾರಸುಗಳನ್ನು ತೋರಿಸಬಹುದು."
+          "ಸಾರ್ವಜನಿಕ ಪೋಸ್ಟ್‌ಗಳಲ್ಲಿ ಮನೆಯ ವಿಳಾಸ ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.",
       },
       {
-        heading: "8. ಕೂಕೀಸ್ ಮತ್ತು ಸ್ಥಳೀಯ ಸ್ಟೋರೆಜ್",
+        heading: "8. ವೈಯಕ್ತೀಕರಣ ಮತ್ತು ಗಾತ್ರದ ಶಿಫಾರಸುಗಳು",
         body:
-          "ಸೆಶನ್‌ಗಳು, ಇತ್ತೀಚೆಗೆ ನೋಡಿದ ಉತ್ಪನ್ನಗಳು, ಕಾರ್ಟ್ ನಡವಳಿಕೆ ಮತ್ತು UI ಆದ್ಯತೆಗಳಿಗಾಗಿ ಬ್ರೌಸರ್ ಸ್ಟೋರೆಜ್ ಬಳಸಬಹುದು."
+          "ಬ್ರೌಸಿಂಗ್ ಮತ್ತು ಆರ್ಡರ್ ಇತಿಹಾಸದ ಆಧಾರದ ಮೇಲೆ ಶಿಫಾರಸುಗಳನ್ನು ತೋರಿಸಬಹುದು.",
       },
       {
-        heading: "9. ಭದ್ರತೆ",
+        heading: "9. ಕುಕೀಸ್ ಮತ್ತು ಸ್ಥಳೀಯ ಸ್ಟೋರೇಜ್",
         body:
-          "ShopEase ರೋಲ್-ಆಧಾರಿತ ರೂಟಿಂಗ್ ಮತ್ತು ಅಪ್ಲಿಕೇಶನ್-ಮಟ್ಟದ ಪ್ರವೇಶ ನಿಯಂತ್ರಣಗಳನ್ನು ಬಳಸುತ್ತದೆ. ಬಳಕೆದಾರರು ತಮ್ಮ ಲಾಗಿನ್ ಕ್ರೆಡೆನ್ಷಿಯಲ್‌ಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ வைத்திருக்க வேண்டும்."
+          "ಸೆಶನ್, ಹುಡುಕಾಟ ಇತಿಹಾಸ ಮತ್ತು ಭಾಷಾ ಆಯ್ಕೆಗಾಗಿ ಬ್ರೌಸರ್ ಸ್ಟೋರೇಜ್ ಬಳಸಲಾಗುತ್ತದೆ. ಬಳಕೆದಾರರು ತಮ್ಮ ಲಾಗಿನ್ ವಿವರಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಬೇಕು.",
       },
       {
-        heading: "10. ಸಂಪರ್ಕ",
+        heading: "10. ಡೇಟಾ ಹಂಚಿಕೆ ಮತ್ತು ಪಾತ್ರ ಪ್ರವೇಶ",
         body:
-          "ಗೌಪ್ಯತೆ ಸಂಬಂಧಿತ ಪ್ರಶ್ನೆಗಳಿಗೆ Help Center ಅಥವಾ ShopEase ಬೆಂಬಲ ವರ್ತನೆಯನ್ನು ಬಳಸಿರಿ."
-      }
-    ]
-  }
+          "ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯನ್ನು ಮಾರಾಟ ಮಾಡುವುದಿಲ್ಲ; ಅಧಿಕೃತ ಪಾತ್ರಗಳಿಗೆ ಮಾತ್ರ ಪ್ರವೇಶ ನೀಡಲಾಗುತ್ತದೆ.",
+      },
+      {
+        heading: "11. ಡೇಟಾ ಭದ್ರತೆ",
+        body:
+          "ಪಾತ್ರ ಆಧಾರಿತ ನಿಯಂತ್ರಣಗಳು ಮತ್ತು ದೃಢೀಕರಣ ಸಂದೇಶಗಳನ್ನು ಅಳವಡಿಸಲಾಗಿದೆ.",
+      },
+      {
+        heading: "12. ಡೇಟಾ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಖಾತೆ ಅಳಿಸುವಿಕೆ",
+        body:
+          "ಖಾತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಖಾತೆ ಅಳಿಸಲು ವಿನಂತಿಸಬಹುದು.",
+      },
+      {
+        heading: "13. ನಿಮ್ಮ ಗೌಪ್ಯತಾ ಹಕ್ಕುಗಳು",
+        body:
+          "ಪ್ರೊಫೈಲ್, ವಿಳಾಸಗಳು ಮತ್ತು ಹುಡುಕಾಟ ಇತಿಹಾಸವನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ನವೀಕರಿಸಬಹುದು ಅಥವಾ ಅಳಿಸಬಹುದು.",
+      },
+      {
+        heading: "14. ಮಕ್ಕಳ ಗೌಪ್ಯತೆ",
+        body:
+          "ಪೋಷಕರ ಮೇಲ್ವಿಚಾರಣೆಯಿಲ್ಲದೆ ಮಕ್ಕಳು ಬಳಸಲು ಈ ವೇದಿಕೆಯನ್ನು ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿಲ್ಲ.",
+      },
+      {
+        heading: "15. ನೀತಿ ನವೀಕರಣಗಳು",
+        body:
+          "ಹೊಸ ವೈಶಿಷ್ಟ್ಯಗಳಿಗೆ ತಕ್ಕಂತೆ ಈ ನೀತಿಯನ್ನು ನವೀಕರಿಸಲಾಗುತ್ತದೆ.",
+      },
+      {
+        heading: "16. ಸಂಪರ್ಕ ಮತ್ತು ದೂರು ಪರಿಹಾರ ಅಧಿಕಾರಿ",
+        body:
+          "ಗೌಪ್ಯತಾ ಪ್ರಶ್ನೆಗಳಿಗೆ ಸಹಾಯ ಕೇಂದ್ರ ಅಥವಾ Support Tickets ಪುಟವನ್ನು ಬಳಸಿ.",
+      },
+    ],
+  },
 };
 
 const PrivacyPolicyPage = () => {
@@ -468,62 +656,71 @@ const PrivacyPolicyPage = () => {
   }, [selectedLanguage]);
 
   return (
-    <main className="legal-page bg-light shopease-brand-page">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4 legal-page-header-content">
-          <div className="legal-language-wrapper">
+    <main className="mleg-page">
+      <section className="mleg-header">
+        <div className="mleg-header-inner">
+          <div className="mleg-lang-bar">
             <LegalLanguageDropdown
               selectedLanguage={selectedLanguage}
               onLanguageChange={setSelectedLanguage}
             />
           </div>
 
-          <p className="fw-bold mb-2 text-center">{content.title}</p>
-          <p className="text-muted fw-small mb-0 text-center">{content.subtitle}</p>
-        </div>
-      </section>
-
-      <section className="container-fluid py-4">
-        <div className="row justify-content-center">
-          <div className="col-xl">
-            <div className="card">
-              <div className="card-body p-3 legal-content">
-                {selectedLanguage !== "en" ? (
-                  <div
-                    className="alert legal-translation-disclaimer"
-                    role="alert"
-                  >
-                    <strong>Disclaimer</strong>
-                    <br />
-                    This translation is provided for convenience. In case of any
-                    discrepancy or difference, the English version will take
-                    precedence.
-                  </div>
-                ) : null}
-
-                {content.sections.map((section) => (
-                  <section key={section.heading}>
-                    <h4>{section.heading}</h4>
-                    <p>{section.body}</p>
-
-                    {section.points ? (
-                      <ul>
-                        {section.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </section>
-                ))}
-
-                <p className="text-muted small mb-0 mt-4">
-                  Last updated: July 2026
-                </p>
-              </div>
-            </div>
+          <span className="mleg-eyebrow">Legal Policy</span>
+          <h1 className="mleg-title">{content.title}</h1>
+          <p className="mleg-subtitle">{content.subtitle}</p>
+          <div className="mleg-meta-row">
+            <span>{content.lastUpdated}</span>
+            <span>•</span>
+            <span>{content.sections.length} Sections</span>
           </div>
         </div>
       </section>
+
+      <div className="mleg-container">
+        <nav className="mleg-toc" aria-label="Privacy Policy sections">
+          <h2 className="mleg-toc-title">{content.tocHeading}</h2>
+          <ul className="mleg-toc-list">
+            {content.sections.map((section, index) => (
+              <li key={`toc-${index}`}>
+                <a className="mleg-toc-link" href={`#privacy-section-${index}`}>
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <article className="mleg-card">
+          {selectedLanguage !== "en" ? (
+            <div className="mleg-disclaimer" role="alert">
+              <strong>{content.disclaimerHeading}</strong>
+              {content.disclaimerBody}
+            </div>
+          ) : null}
+
+          {content.sections.map((section, index) => (
+            <section
+              key={`sec-${index}`}
+              id={`privacy-section-${index}`}
+              className="mleg-section"
+            >
+              <h2 className="mleg-section-heading">{section.heading}</h2>
+              <p className="mleg-section-body">{section.body}</p>
+
+              {section.points ? (
+                <ul className="mleg-points">
+                  {section.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          ))}
+
+          <p className="mleg-footer-note">{content.lastUpdated}</p>
+        </article>
+      </div>
     </main>
   );
 };

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { WalletTransaction } from "../../types/wallet";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import { calculateWalletRedemption } from "../../utils/walletRedemption";
+import "./checkoutPanelsFlat.css";
 
 interface CheckoutWalletRedemptionProps {
   transactions: WalletTransaction[];
@@ -10,6 +11,18 @@ interface CheckoutWalletRedemptionProps {
   onApplyWallet: (amount: number) => void;
   onRemoveWallet: () => void;
 }
+
+const BoltIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </svg>
+);
 
 const CheckoutWalletRedemption = ({
   transactions,
@@ -33,7 +46,7 @@ const CheckoutWalletRedemption = ({
   const redemptionPreview = calculateWalletRedemption(
     walletBalance,
     orderAmount,
-    Number(walletAmountInput || 0)
+    Number(walletAmountInput || 0),
   );
 
   const handleApplyWallet = (): void => {
@@ -68,14 +81,14 @@ const CheckoutWalletRedemption = ({
 
   if (walletBalance <= 0) {
     return (
-      <div className="se-benefit-card is-disabled">
-        <div className="se-redeem-identity">
-          <div className="se-icon-circle" aria-hidden="true">
+      <div className="mchkp-benefit-card is-disabled">
+        <div className="mchkp-redeem-identity">
+          <div className="mchkp-icon-square" aria-hidden="true">
             ₹
           </div>
           <div>
-            <h6 className="se-redeem-title">Wallet Balance</h6>
-            <p className="se-redeem-available">
+            <h6 className="mchkp-redeem-title">Wallet Balance</h6>
+            <p className="mchkp-redeem-available">
               No wallet balance available for this order.
             </p>
           </div>
@@ -85,89 +98,83 @@ const CheckoutWalletRedemption = ({
   }
 
   return (
-    <div>
-      <div className="se-benefit-card">
-        <div className="se-redeem-top">
-          <div className="se-redeem-identity">
-            <div className="se-icon-circle" aria-hidden="true">
-              ₹
-            </div>
-            <div>
-              <h6 className="se-redeem-title">Use Wallet Balance</h6>
-              <p className="se-redeem-available">
-                Available: <strong>{formatCurrency(walletBalance)}</strong>
-              </p>
-            </div>
+    <div className="mchkp-benefit-card">
+      <div className="mchkp-redeem-top">
+        <div className="mchkp-redeem-identity">
+          <div className="mchkp-icon-square" aria-hidden="true">
+            ₹
           </div>
-
-          <span className="se-max-pill">
-            Max usable: {formatCurrency(maxUsableWalletAmount)}
-          </span>
+          <div>
+            <h6 className="mchkp-redeem-title">Use Wallet Balance</h6>
+            <p className="mchkp-redeem-available">
+              Available: <strong>{formatCurrency(walletBalance)}</strong>
+            </p>
+          </div>
         </div>
 
-        {appliedWalletAmount > 0 ? (
-          <div className="se-redeem-applied">
-            <div>
-              <p className="se-redeem-applied-title">
-                {formatCurrency(appliedWalletAmount)} applied
-              </p>
-              <p className="se-redeem-applied-sub">
-                Remaining payable:{" "}
-                {formatCurrency(Math.max(0, orderAmount - appliedWalletAmount))}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="se-redeem-remove-btn"
-              onClick={handleRemoveWallet}
-            >
-              Remove
-            </button>
-          </div>
-        ) : (
-          <div>
-            <div className="se-redeem-input-group">
-              <input
-                type="number"
-                min={0}
-                max={maxUsableWalletAmount}
-                className="se-redeem-input"
-                placeholder={`Enter amount up to ${maxUsableWalletAmount}`}
-                value={walletAmountInput}
-                onChange={(event) => setWalletAmountInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    handleApplyWallet();
-                  }
-                }}
-              />
-
-              <button
-                type="button"
-                className="se-redeem-apply-btn"
-                onClick={handleApplyWallet}
-              >
-                Apply
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="se-use-max-btn"
-              onClick={handleUseMaximumWallet}
-            >
-              <i className="bi bi-lightning-fill" aria-hidden="true" />
-              Use maximum wallet balance
-            </button>
-          </div>
-        )}
+        <span className="mchkp-max-pill">
+          Max usable: {formatCurrency(maxUsableWalletAmount)}
+        </span>
       </div>
 
-      <p className="se-redeem-footnote">
-        Applied state displays a green confirmation panel and Remove button.
-      </p>
+      {appliedWalletAmount > 0 ? (
+        <div className="mchkp-redeem-applied">
+          <div>
+            <p className="mchkp-redeem-applied-title">
+              {formatCurrency(appliedWalletAmount)} applied
+            </p>
+            <p className="mchkp-redeem-applied-sub">
+              Remaining payable:{" "}
+              {formatCurrency(Math.max(0, orderAmount - appliedWalletAmount))}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="mchkp-redeem-remove-btn"
+            onClick={handleRemoveWallet}
+          >
+            Remove
+          </button>
+        </div>
+      ) : (
+        <div>
+          <div className="mchkp-redeem-input-group">
+            <input
+              type="number"
+              min={0}
+              max={maxUsableWalletAmount}
+              className="mchkp-redeem-input"
+              placeholder={`Enter amount up to ${maxUsableWalletAmount}`}
+              value={walletAmountInput}
+              onChange={(event) => setWalletAmountInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  handleApplyWallet();
+                }
+              }}
+            />
+
+            <button
+              type="button"
+              className="mchkp-redeem-apply-btn"
+              onClick={handleApplyWallet}
+            >
+              Apply
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="mchkp-use-max-btn"
+            onClick={handleUseMaximumWallet}
+          >
+            <BoltIcon />
+            Use maximum wallet balance
+          </button>
+        </div>
+      )}
     </div>
   );
 };

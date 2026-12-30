@@ -1,24 +1,62 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
+
 import {
   clearRecentlyViewedProducts,
   getRecentlyViewedProducts,
-  type RecentlyViewedProduct,
+  type RecentlyViewedProduct
 } from "../../utils/recentlyViewedStorage";
 import {
   formatCurrency,
-  getDiscountedPrice,
+  getDiscountedPrice
 } from "../../utils/currencyFormatter";
 
+import "./discoveryToolsFlat.css";
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const ClockHistoryIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </svg>
+);
+
+/* ==========================================================================
+   Recently Viewed Drawer
+   ========================================================================== */
+
 const RecentlyViewedDrawer = () => {
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>([]);
+  const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>(
+    []
+  );
 
   const loadRecentProducts = (): void => {
     setRecentProducts(getRecentlyViewedProducts());
   };
 
-  // Sync state data on mount and manage window-focus polling
   useEffect(() => {
     loadRecentProducts();
 
@@ -32,18 +70,27 @@ const RecentlyViewedDrawer = () => {
     };
   }, []);
 
-  // Global keyboard handler to collapse the drawer on Escape press
   useEffect(() => {
     if (!isOpen) return;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    window.requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
         setIsOpen(false);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen]);
 
   const handleOpen = (): void => {
@@ -51,21 +98,18 @@ const RecentlyViewedDrawer = () => {
     setIsOpen(true);
   };
 
-  // Reset open state alongside clearing items to stop layout-snapping
   const handleClear = (): void => {
     clearRecentlyViewedProducts();
     setRecentProducts([]);
     setIsOpen(false);
   };
 
-  // Outside click boundary dismissal handler
-  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>): void => {
     if (event.target === event.currentTarget) {
       setIsOpen(false);
     }
   };
 
-  // Floating button hidden completely if there is no session history data
   if (recentProducts.length === 0) {
     return null;
   }
@@ -74,123 +118,125 @@ const RecentlyViewedDrawer = () => {
     <>
       <button
         type="button"
-        className="recent-drawer-floating-btn btn btn-dark shadow position-fixed bottom-0 end-0 m-4 z-3 d-flex align-items-center gap-2 px-3 py-2 rounded-pill fw-semibold"
+        className="mrvd-floating-btn"
         onClick={handleOpen}
       >
-        <i className="bi bi-clock-history fs-5" />
-        Recently Viewed
+        <ClockHistoryIcon />
+        <span>Recently Viewed</span>
       </button>
 
-      {isOpen && (
-        <div 
-          className="recent-drawer-overlay fixed-top w-100 h-100 d-flex justify-content-end"
-          style={{ backgroundColor: "rgba(0, 0, 0, 0.4)", zIndex: 1060 }}
+      {isOpen ? (
+        <div
+          className="mrvd-overlay"
+          role="presentation"
           onClick={handleBackdropClick}
         >
-          {/* Main Sidebar Component Sheet */}
-          <aside 
-            className="recent-drawer bg-white shadow-lg h-100 d-flex flex-column" 
-            style={{ width: "100%", maxWidth: "400px" }}
+          <aside
+            className="mrvd-drawer"
             role="dialog"
             aria-modal="true"
+            aria-labelledby="mrvd-drawer-title"
           >
-            {/* Locked Non-scrolling Header Tray */}
-            <div className="recent-drawer-header border-bottom p-3 d-flex justify-content-between align-items-center flex-shrink-0">
+            <header className="mrvd-header">
               <div>
-                <h5 className="fw-bold mb-1 text-dark">Recently Viewed</h5>
-                <p className="small text-muted mb-0">
+                <h2 id="mrvd-drawer-title" className="mrvd-title">
+                  Recently Viewed
+                </h2>
+                <p className="mrvd-subtitle">
                   Products viewed during this session.
                 </p>
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
-                className="btn btn-light rounded-circle p-2 d-flex align-items-center justify-content-center"
-                style={{ width: "36px", height: "36px" }}
+                className="mrvd-close-btn"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close recently viewed drawer"
               >
-                <i className="bi bi-x-lg" />
+                <CloseIcon />
               </button>
-            </div>
+            </header>
 
-            {/* Independent Scrollable Body for Long Item Collections */}
-            <div className="recent-drawer-body p-3 flex-grow-1 overflow-auto">
-              <div className="d-flex justify-content-end mb-3">
+            <div className="mrvd-body">
+              <div className="mrvd-toolbar">
+                <span className="mrvd-count">
+                  {recentProducts.length}{" "}
+                  {recentProducts.length === 1 ? "item" : "items"}
+                </span>
+
                 <button
                   type="button"
-                  className="btn btn-link text-danger text-decoration-none p-0 small fw-semibold"
+                  className="mrvd-clear-btn"
                   onClick={handleClear}
                 >
-                  <i className="bi bi-trash3 me-1" />
-                  Clear History
+                  <TrashIcon />
+                  <span>Clear History</span>
                 </button>
               </div>
 
-              <div className="row g-3">
+              <div className="mrvd-list">
                 {recentProducts.map((product) => (
-                  <div className="col-12" key={product.id}>
-                    {/* Sleek micro-card wrapper optimized for sidebar layout boundaries */}
-                    <div className="d-flex gap-3 p-2 border rounded-3 align-items-center bg-white position-relative shadow-sm">
-                      
-                      {/* Compact Image Frame */}
-                      {product.image && (
-                        <div 
-                          className="flex-shrink-0 bg-light rounded-2 p-2 border d-flex align-items-center justify-content-center" 
-                          style={{ width: "80px", height: "80px" }}
-                        >
-                          <img 
-                            src={product.image} 
-                            alt={product.name} 
-                            className="img-fluid object-fit-contain h-100 w-100"
-                          />
-                        </div>
-                      )}
-                      
-                      {/* Flex Text Content Layout with Truncation Defenses */}
-                      <div className="flex-grow-1 min-w-0 pe-2">
-                        <div className="d-flex gap-1 mb-1 flex-wrap">
-                          {product.discount > 0 && (
-                            <span className="badge bg-danger-subtle text-danger fw-bold" style={{ fontSize: "0.65rem" }}>
-                              {product.discount}% OFF
-                            </span>
-                          )}
-                          <span 
-                            className={`badge ${product.stock <= 0 ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success"}`} 
-                            style={{ fontSize: "0.65rem" }}
-                          >
-                            {product.stock <= 0 ? "OOS" : "In Stock"}
-                          </span>
-                        </div>
-                        
-                        <h6 className="fw-bold text-dark text-truncate mb-0" style={{ fontSize: "0.875rem" }}>
-                          {product.name}
-                        </h6>
-                        
-                        <p className="text-muted small mb-1 text-truncate" style={{ fontSize: "0.75rem" }}>
-                          {product.brand} {product.sellerName ? `• Sold by ${product.sellerName}` : ""}
-                        </p>
+                  <article className="mrvd-item" key={product.id}>
+                    {product.image ? (
+                      <div className="mrvd-thumb">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          onError={(e) => {
+                            e.currentTarget.src = "/placeholder-image.png";
+                          }}
+                        />
+                      </div>
+                    ) : null}
 
-                        <div className="fw-bold text-primary" style={{ fontSize: "0.9rem" }}>
-                          {formatCurrency(getDiscountedPrice(product.price, product.discount))}
-                        </div>
+                    <div className="mrvd-info">
+                      <div className="mrvd-badges">
+                        {product.discount > 0 ? (
+                          <span className="mrvd-badge mrvd-badge-off">
+                            {product.discount}% OFF
+                          </span>
+                        ) : null}
+                        <span
+                          className={`mrvd-badge ${
+                            product.stock <= 0
+                              ? "mrvd-badge-out"
+                              : "mrvd-badge-in"
+                          }`}
+                        >
+                          {product.stock <= 0 ? "OOS" : "In Stock"}
+                        </span>
                       </div>
 
-                      {/* Stretched Action Link Link Masking Layer */}
-                      <Link 
-                        to={`/products/${product.id}`} 
-                        className="stretched-link" 
-                        onClick={() => setIsOpen(false)}
-                        aria-label={`View full details for ${product.name}`}
-                      />
+                      <h3 className="mrvd-item-name">{product.name}</h3>
+
+                      <p className="mrvd-item-meta">
+                        {product.brand}
+                        {product.sellerName
+                          ? ` • Sold by ${product.sellerName}`
+                          : ""}
+                      </p>
+
+                      <div className="mrvd-item-price">
+                        {formatCurrency(
+                          getDiscountedPrice(product.price, product.discount)
+                        )}
+                      </div>
                     </div>
-                  </div>
+
+                    <Link
+                      to={`/products/${product.id}`}
+                      className="mrvd-link-overlay"
+                      onClick={() => setIsOpen(false)}
+                      aria-label={`View full details for ${product.name}`}
+                    />
+                  </article>
                 ))}
               </div>
             </div>
           </aside>
         </div>
-      )}
+      ) : null}
     </>
   );
 };

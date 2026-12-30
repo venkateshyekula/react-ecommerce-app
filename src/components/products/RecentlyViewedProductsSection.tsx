@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+
 import ProductCard from "./ProductCard";
 import {
   getRecentlyViewedProducts,
   type RecentlyViewedProduct
 } from "../../utils/recentlyViewedStorage";
+
+import "./productShelvesFlat.css";
 
 interface RecentlyViewedProductsSectionProps {
   currentProductId?: string;
@@ -12,6 +15,7 @@ interface RecentlyViewedProductsSectionProps {
 const RecentlyViewedProductsSection = ({
   currentProductId
 }: RecentlyViewedProductsSectionProps) => {
+  const titleId = useId();
   const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>(
     []
   );
@@ -29,19 +33,24 @@ const RecentlyViewedProductsSection = ({
   }
 
   return (
-    <section className="recently-viewed-section mt-5">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-          <h3 className="fw-bold mb-1">Recently Viewed</h3>
-          <p className="text-muted mb-0">
+    <section
+      className="mshf-section mshf-section-compact"
+      aria-labelledby={titleId}
+    >
+      <div className="mshf-header">
+        <div className="mshf-heading-group">
+          <h3 id={titleId} className="mshf-title">
+            Recently Viewed
+          </h3>
+          <p className="mshf-subtitle">
             Continue browsing products you recently checked.
           </p>
         </div>
       </div>
 
-      <div className="row g-4">
+      <div className="mshf-grid">
         {recentProducts.slice(0, 4).map((product) => (
-          <div className="col-sm-6 col-lg-3" key={product.id}>
+          <div className="mshf-grid-item" key={product.id}>
             <ProductCard product={product} />
           </div>
         ))}

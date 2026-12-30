@@ -15,6 +15,7 @@ import {
   getRecentSearches,
   saveRecentSearch,
 } from "../../utils/recentSearchStorage";
+import "./HeaderSearchBar.css";
 
 type SearchSuggestionType = "PRODUCT" | "CATEGORY" | "BRAND" | "SUBCATEGORY";
 
@@ -25,6 +26,154 @@ interface SearchSuggestion {
   type: SearchSuggestionType;
   target: string;
 }
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const SearchIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <line x1="20" y1="20" x2="16.2" y2="16.2" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <polyline points="12 7 12 12 15.5 14" />
+  </svg>
+);
+
+const BoxIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 8.5l-9-5-9 5v7l9 5 9-5v-7z" />
+    <polyline points="3.3 8.7 12 13.5 20.7 8.7" />
+    <line x1="12" y1="13.5" x2="12" y2="20.5" />
+  </svg>
+);
+
+const GridIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <rect x="14" y="14" width="7" height="7" rx="1" />
+  </svg>
+);
+
+const StoreIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 9l1.5-5h13L20 9" />
+    <path d="M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0" />
+    <path d="M5 11.5V20h14v-8.5" />
+    <line x1="10" y1="20" x2="10" y2="15" />
+    <line x1="14" y1="20" x2="14" y2="15" />
+  </svg>
+);
+
+const TagIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+    <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const renderSuggestionIcon = (type: SearchSuggestionType) => {
+  switch (type) {
+    case "PRODUCT":
+      return <BoxIcon />;
+    case "CATEGORY":
+      return <GridIcon />;
+    case "BRAND":
+      return <StoreIcon />;
+    case "SUBCATEGORY":
+      return <TagIcon />;
+    default:
+      return <SearchIcon />;
+  }
+};
+
+/* ==========================================================================
+   Helpers
+   ========================================================================== */
 
 const getProductSubcategory = (product: Product): string => {
   return String(
@@ -40,20 +189,9 @@ const getProductIdealFor = (product: Product): string => {
   return String(product.specifications?.["Ideal For"] ?? "");
 };
 
-const getSuggestionIcon = (type: SearchSuggestionType): string => {
-  switch (type) {
-    case "PRODUCT":
-      return "bi bi-box-seam";
-    case "CATEGORY":
-      return "bi bi-grid";
-    case "BRAND":
-      return "bi bi-shop";
-    case "SUBCATEGORY":
-      return "bi bi-tags";
-    default:
-      return "bi bi-search";
-  }
-};
+/* ==========================================================================
+   Component
+   ========================================================================== */
 
 const HeaderSearchBar = () => {
   const navigate = useNavigate();
@@ -251,6 +389,21 @@ const HeaderSearchBar = () => {
     setActiveIndex(-1);
   }, [debouncedSearchText, isOpen]);
 
+  const activeOptionId =
+    isOpen && !isSearching && activeIndex >= 0
+      ? `${listboxId}-option-${activeIndex}`
+      : undefined;
+
+  // Keep the keyboard-highlighted option visible inside the scrollable dropdown
+  useEffect(() => {
+    if (!activeOptionId) {
+      return;
+    }
+
+    const activeElement = document.getElementById(activeOptionId);
+    activeElement?.scrollIntoView({ block: "nearest" });
+  }, [activeOptionId]);
+
   const handleInputFocus = (): void => {
     setRecentSearches(getRecentSearches());
     setIsOpen(true);
@@ -299,11 +452,6 @@ const HeaderSearchBar = () => {
 
     return combinedSuggestions.length;
   }, [isSearching, query, recentSearches.length, combinedSuggestions.length]);
-
-  const activeOptionId =
-    isOpen && !isSearching && activeIndex >= 0
-      ? `${listboxId}-option-${activeIndex}`
-      : undefined;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "Escape") {
@@ -377,27 +525,29 @@ const HeaderSearchBar = () => {
       type="button"
       role="option"
       aria-selected={activeIndex === globalIndex}
-      className={`header-search-result ${
-        activeIndex === globalIndex ? "bg-light active-suggestion" : ""
-      }`}
+      className={`mhsb-result${activeIndex === globalIndex ? " is-active" : ""}`}
       onClick={() => handleSuggestionClick(suggestion)}
     >
-      <i className={`${getSuggestionIcon(suggestion.type)} me-2 text-muted`} />
+      <span className="mhsb-result-icon">
+        {renderSuggestionIcon(suggestion.type)}
+      </span>
 
-      <span>
-        <span className="d-block">{suggestion.label}</span>
+      <span className="mhsb-result-copy">
+        <span className="mhsb-result-label">{suggestion.label}</span>
 
         {suggestion.subtitle ? (
-          <small className="text-muted">{suggestion.subtitle}</small>
+          <small className="mhsb-result-subtitle">{suggestion.subtitle}</small>
         ) : null}
       </span>
     </button>
   );
 
   return (
-    <div className="header-search-container" ref={wrapperRef}>
-      <div className="header-search-box position-relative d-flex align-items-center">
-        <i className="bi bi-search header-search-icon" aria-hidden="true" />
+    <div className="mhsb-container" ref={wrapperRef}>
+      <div className="mhsb-box">
+        <span className="mhsb-search-icon">
+          <SearchIcon />
+        </span>
 
         <input
           ref={inputRef}
@@ -408,7 +558,7 @@ const HeaderSearchBar = () => {
           aria-expanded={isOpen}
           aria-controls={listboxId}
           aria-activedescendant={activeOptionId}
-          className="form-control header-search-input"
+          className="mhsb-input"
           placeholder="Search products, brands and more"
           value={searchText}
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
@@ -422,11 +572,11 @@ const HeaderSearchBar = () => {
         {searchText ? (
           <button
             type="button"
-            className="header-search-clear"
+            className="mhsb-clear-btn"
             onClick={handleClearInput}
             aria-label="Clear search input"
           >
-            <i className="bi bi-x-lg" aria-hidden="true" />
+            <CloseIcon />
           </button>
         ) : null}
       </div>
@@ -436,34 +586,25 @@ const HeaderSearchBar = () => {
           id={listboxId}
           role="listbox"
           aria-label="Search suggestions"
-          className="header-search-dropdown"
+          className="mhsb-dropdown"
         >
           {isSearching ? (
-            <div className="p-4 text-center text-muted">
-              <div
-                className="spinner-border text-primary mb-2"
-                role="status"
-                style={{
-                  width: "1.5rem",
-                  height: "1.5rem",
-                  borderWidth: "0.2em",
-                }}
-              >
-                <span className="visually-hidden">Searching...</span>
+            <div className="mhsb-state">
+              <div className="mhsb-spinner" role="status">
+                <span className="mhsb-sr-only">Searching...</span>
               </div>
-
-              <div className="small">Searching catalog...</div>
+              <div>Searching catalog...</div>
             </div>
           ) : null}
 
           {!isSearching && !query && recentSearches.length > 0 ? (
-            <div className="header-search-section">
-              <div className="d-flex justify-content-between mb-2">
-                <strong>Recent Searches</strong>
+            <div className="mhsb-section">
+              <div className="mhsb-section-header">
+                <strong className="mhsb-section-title">Recent Searches</strong>
 
                 <button
                   type="button"
-                  className="btn btn-link btn-sm p-0 text-decoration-none"
+                  className="mhsb-clear-recent-btn"
                   onClick={() => {
                     clearRecentSearches();
                     setRecentSearches([]);
@@ -481,73 +622,73 @@ const HeaderSearchBar = () => {
                   type="button"
                   role="option"
                   aria-selected={activeIndex === index}
-                  className={`header-search-result ${
-                    activeIndex === index ? "bg-light active-suggestion" : ""
-                  }`}
+                  className={`mhsb-result${activeIndex === index ? " is-active" : ""}`}
                   onClick={() => submitSearch(item)}
                 >
-                  <i
-                    className="bi bi-clock-history me-2 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
+                  <span className="mhsb-result-icon">
+                    <ClockIcon />
+                  </span>
+                  <span className="mhsb-result-copy">
+                    <span className="mhsb-result-label">{item}</span>
+                  </span>
                 </button>
               ))}
             </div>
           ) : null}
 
           {!isSearching && query && combinedSuggestions.length > 0 ? (
-            <div className="header-search-section">
+            <div className="mhsb-section">
               {productSuggestions.length > 0 ? (
-                <>
-                  <strong className="d-block mb-1">Products</strong>
+                <div className="mhsb-group">
+                  <strong className="mhsb-section-title">Products</strong>
                   {productSuggestions.map((suggestion, index) =>
                     renderSuggestionButton(suggestion, index),
                   )}
-                </>
+                </div>
               ) : null}
 
               {categorySuggestions.length > 0 ? (
-                <>
-                  <strong className="d-block mt-3 mb-1">Categories</strong>
+                <div className="mhsb-group">
+                  <strong className="mhsb-section-title">Categories</strong>
                   {categorySuggestions.map((suggestion, index) =>
                     renderSuggestionButton(suggestion, categoryOffset + index),
                   )}
-                </>
+                </div>
               ) : null}
 
               {brandSuggestions.length > 0 ? (
-                <>
-                  <strong className="d-block mt-3 mb-1">Brands</strong>
+                <div className="mhsb-group">
+                  <strong className="mhsb-section-title">Brands</strong>
                   {brandSuggestions.map((suggestion, index) =>
                     renderSuggestionButton(suggestion, brandOffset + index),
                   )}
-                </>
+                </div>
               ) : null}
 
               {subcategorySuggestions.length > 0 ? (
-                <>
-                  <strong className="d-block mt-3 mb-1">Collections</strong>
+                <div className="mhsb-group">
+                  <strong className="mhsb-section-title">Collections</strong>
                   {subcategorySuggestions.map((suggestion, index) =>
                     renderSuggestionButton(
                       suggestion,
                       subcategoryOffset + index,
                     ),
                   )}
-                </>
+                </div>
               ) : null}
             </div>
           ) : null}
 
           {!isSearching && query && combinedSuggestions.length === 0 ? (
-            <div className="p-3 text-center text-muted small">
-              {productLoadError ||
-                `No recommendations match "${searchText}"`}
+            <div
+              className={`mhsb-state${productLoadError ? " mhsb-state--error" : ""}`}
+            >
+              {productLoadError || `No recommendations match "${searchText}"`}
             </div>
           ) : null}
 
           {!isSearching && !query && recentSearches.length === 0 ? (
-            <div className="p-3 text-center text-muted small">
+            <div className="mhsb-state">
               Start typing to search products, brands, categories, and
               collections.
             </div>

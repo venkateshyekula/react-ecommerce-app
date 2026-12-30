@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../../context/useAuth";
 
+import "./footer.css";
+
 /* ==========================================================================
    Types
    ========================================================================== */
@@ -189,14 +191,14 @@ const Footer = () => {
     !isAuthenticated || isCustomer || isAdmin;
 
   return (
-    <footer className="footer shopease-footer border-top mt-auto">
-      <div className="container py-5">
-        {/* Main Footer Links */}
-        <div className="row g-4">
-          <div className="col-6 col-md-3 col-xl-2">
-            <h2 className="footer-heading">Online Shopping</h2>
+    <footer className="myn-footer">
+      <div className="myn-footer-container">
+        {/* Main Footer Grid */}
+        <div className="myn-footer-grid">
+          <div className="myn-footer-col">
+            <h2 className="myn-footer-heading">Online Shopping</h2>
 
-            <div className="footer-link-list">
+            <div className="myn-footer-link-list">
               {renderFooterLinks(guestOnlineShoppingLinks)}
 
               {isAuthenticated && shouldShowCustomerShoppingLinks ? (
@@ -208,44 +210,44 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="col-6 col-md-3 col-xl-2">
-            <h2 className="footer-heading">
+          <div className="myn-footer-col">
+            <h2 className="myn-footer-heading">
               {isAuthenticated ? roleBasedLinks.heading : "Useful Links"}
             </h2>
 
-            <div className="footer-link-list">
+            <div className="myn-footer-link-list">
               {isAuthenticated
                 ? renderFooterLinks(roleBasedLinks.links)
                 : renderFooterLinks(guestUsefulLinks)}
             </div>
           </div>
 
-          <div className="col-6 col-md-3 col-xl-2">
-            <h2 className="footer-heading">Customer Policies</h2>
+          <div className="myn-footer-col">
+            <h2 className="myn-footer-heading">Customer Policies</h2>
 
-            <div className="footer-link-list">
+            <div className="myn-footer-link-list">
               {renderFooterLinks(
-                isAuthenticated ? policyLinks : guestPolicyLinks,
+                isAuthenticated ? policyLinks : guestPolicyLinks
               )}
             </div>
           </div>
 
-          <div className="col-6 col-md-3 col-xl-2">
-            <h2 className="footer-heading">Experience ShopEase</h2>
+          <div className="myn-footer-col">
+            <h2 className="myn-footer-heading">Experience ShopEase</h2>
 
-            <p className="footer-muted experience-shopease-text">
+            <p className="myn-footer-muted myn-footer-experience-text">
               Shop faster, track orders, manage your wishlist, payments, wallet,
               rewards, and personalized product recommendations.
             </p>
 
-            <div className="footer-app-buttons">
+            <div className="myn-footer-app-buttons">
               <button
                 type="button"
-                className="footer-store-btn"
+                className="myn-footer-store-btn"
                 aria-label="Get ShopEase on Google Play"
               >
                 <svg
-                  className="play-icon"
+                  className="myn-footer-play-icon"
                   aria-hidden="true"
                   viewBox="0 0 40 40"
                   xmlns="http://www.w3.org/2000/svg"
@@ -271,7 +273,7 @@ const Footer = () => {
                   </g>
                 </svg>
 
-                <span>
+                <span className="myn-footer-store-text">
                   <small>GET IT ON</small>
                   Google Play
                 </span>
@@ -279,12 +281,12 @@ const Footer = () => {
 
               <button
                 type="button"
-                className="footer-store-btn"
+                className="myn-footer-store-btn"
                 aria-label="Download ShopEase on the App Store"
               >
                 <i className="bi bi-apple" aria-hidden="true" />
 
-                <span>
+                <span className="myn-footer-store-text">
                   <small>Download on the</small>
                   App Store
                 </span>
@@ -292,10 +294,10 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="col-md-6 col-xl-4">
-            <h2 className="footer-heading">Keep In Touch</h2>
+          <div className="myn-footer-col myn-footer-col-trust">
+            <h2 className="myn-footer-heading">Keep In Touch</h2>
 
-            <div className="footer-social-links mb-4">
+            <div className="myn-footer-social-links">
               <a
                 href="https://facebook.com/"
                 target="_blank"
@@ -337,8 +339,8 @@ const Footer = () => {
               </a>
             </div>
 
-            <div className="footer-trust-list">
-              <div className="footer-trust-item">
+            <div className="myn-footer-trust-list">
+              <div className="myn-footer-trust-item">
                 <i className="bi bi-patch-check" aria-hidden="true" />
                 <div>
                   <strong>QUALITY-VERIFIED PRODUCTS</strong>
@@ -348,7 +350,7 @@ const Footer = () => {
                 </div>
               </div>
 
-              <div className="footer-trust-item">
+              <div className="myn-footer-trust-item">
                 <i className="bi bi-arrow-repeat" aria-hidden="true" />
                 <div>
                   <strong>EASY RETURNS</strong>
@@ -359,7 +361,7 @@ const Footer = () => {
                 </div>
               </div>
 
-              <div className="footer-trust-item">
+              <div className="myn-footer-trust-item">
                 <i className="bi bi-truck" aria-hidden="true" />
                 <div>
                   <strong>DELIVERY TRACKING</strong>
@@ -372,10 +374,12 @@ const Footer = () => {
 
         {/* Popular Searches */}
         {shouldShowCustomerShoppingLinks ? (
-          <section className="footer-popular-searches mt-5 pt-4 border-top">
-            <h2 className="footer-heading">Popular Searches</h2>
+          <section className="myn-footer-section myn-footer-popular-searches">
+            <h2 className="myn-footer-popular-title">
+              <span>Popular Searches</span>
+            </h2>
 
-            <div className="footer-search-tags">
+            <div className="myn-footer-search-tags">
               {popularSearches.map((searchText) => (
                 <Link
                   to={`/products?search=${encodeURIComponent(searchText)}`}
@@ -389,33 +393,36 @@ const Footer = () => {
         ) : null}
 
         {/* Support and Copyright */}
-        <div className="footer-support-row mt-4 pt-4 border-top">
-          <p className="mb-0 footer-muted">
+        <div className="myn-footer-section myn-footer-support-row">
+          <p className="myn-footer-muted">
             In case of any concern,{" "}
-            <Link to="/contact-support" className="footer-contact">
+            <Link to="/contact-support" className="myn-footer-contact">
               Contact Us
             </Link>
             .
           </p>
 
-          <p className="mb-0 footer-muted">
+          <p className="myn-footer-muted">
             © {currentYear} ShopEase. All rights reserved.
           </p>
 
-          <p className="mb-0 footer-muted">A ShopEase Commerce Platform</p>
+          <p className="myn-footer-muted">A ShopEase Commerce Platform</p>
         </div>
 
         {/* Registered Office Address */}
         <section
-          className="footer-registered-office mt-4 pt-4 border-top"
+          className="myn-footer-section myn-footer-registered-office"
           aria-labelledby="footer-registered-office-title"
         >
-          <div className="footer-registered-office-content">
-            <h2 id="footer-registered-office-title" className="footer-heading">
+          <div className="myn-footer-registered-office-content">
+            <h2
+              id="footer-registered-office-title"
+              className="myn-footer-heading"
+            >
               Registered Office Address
             </h2>
 
-            <address className="footer-office-address mb-0">
+            <address className="myn-footer-office-address">
               <span>ShopEase Commerce Private Limited</span>
               <span>Digital Commerce Park,</span>
               <span>Financial District,</span>
@@ -425,27 +432,27 @@ const Footer = () => {
             </address>
           </div>
 
-          <dl className="footer-office-legal-details mb-0">
-            <div className="footer-office-legal-row">
+          <dl className="myn-footer-office-legal-details">
+            <div className="myn-footer-office-legal-row">
               <dt>CIN</dt>
               <dd>U47912TG2026PTC000001</dd>
             </div>
 
-            <div className="footer-office-legal-row">
+            <div className="myn-footer-office-legal-row">
               <dt>Telephone</dt>
               <dd>
                 <a href="tel:+914040011450">+91 40 4001 1450</a>
               </dd>
             </div>
 
-            <div className="footer-office-legal-row">
+            <div className="myn-footer-office-legal-row">
               <dt>Email</dt>
               <dd>
                 <a href="mailto:support@shopease.com">support@shopease.com</a>
               </dd>
             </div>
 
-            <div className="footer-office-legal-row">
+            <div className="myn-footer-office-legal-row">
               <dt>Support</dt>
               <dd>
                 <Link to="/contact-support">Contact ShopEase Support</Link>
@@ -456,14 +463,13 @@ const Footer = () => {
 
         {/* Detailed ShopEase Platform Information */}
         <section
-          className="footer-content-section mt-4 pt-4 border-top"
+          className="myn-footer-section myn-footer-content-section"
           aria-labelledby="footer-shopping-made-easy-title"
         >
-          {/* Online Shopping Made Easy */}
-          <div className="footer-content-block">
+          <div className="myn-footer-content-block">
             <h2
               id="footer-shopping-made-easy-title"
-              className="footer-content-title"
+              className="myn-footer-content-title"
             >
               Online Shopping Made Easy At ShopEase
             </h2>
@@ -486,9 +492,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Shopping Categories */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               A Complete Marketplace For Everyday Shopping
             </h3>
 
@@ -497,50 +502,43 @@ const Footer = () => {
               different shopping requirements, budgets, and product preferences.
             </p>
 
-            <ul className="footer-content-list">
+            <ul className="myn-footer-content-list">
               <li>
                 <strong>Electronics and technology:</strong> Discover
                 smartphones, laptops, audio devices, computer accessories, smart
                 wearables, power banks, speakers, and other technology products
                 from marketplace sellers.
               </li>
-
               <li>
                 <strong>Clothing and fashion:</strong> Browse casual clothing,
                 formal wear, seasonal collections, ethnic styles, everyday
                 basics, and apparel for different age groups.
               </li>
-
               <li>
                 <strong>Footwear:</strong> Explore running shoes, sports
                 footwear, formal shoes, casual shoes, sandals, slippers, and
                 other category-specific options.
               </li>
-
               <li>
                 <strong>Accessories:</strong> Find watches, bags, backpacks,
                 wallets, sunglasses, belts, fashion accessories, and useful
                 travel products.
               </li>
-
               <li>
                 <strong>Books and learning:</strong> Shop for textbooks,
                 reference materials, fiction, educational books, stationery, and
                 learning resources.
               </li>
-
               <li>
                 <strong>Home and living:</strong> Discover home decoration,
                 kitchen essentials, furniture, storage products, office
                 equipment, furnishing items, and household requirements.
               </li>
-
               <li>
                 <strong>Beauty and personal care:</strong> Browse skin care,
                 hair care, grooming, personal-care essentials, and beauty
                 products from supported sellers.
               </li>
-
               <li>
                 <strong>Grocery and daily essentials:</strong> Find packaged
                 food, household supplies, personal necessities, and frequently
@@ -549,9 +547,8 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Affordable Shopping */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Affordable Shopping For Different Budgets
             </h3>
 
@@ -570,9 +567,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Rewards and Savings */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               ShopEase Rewards, Wallet, And Savings
             </h3>
 
@@ -583,27 +579,23 @@ const Footer = () => {
               active reward rules, transaction limits, and expiry conditions.
             </p>
 
-            <ul className="footer-content-list">
+            <ul className="myn-footer-content-list">
               <li>
                 Earn reward points from eligible purchases and promotional
                 activities.
               </li>
-
               <li>
                 Redeem available points according to the minimum and maximum
                 redemption rules.
               </li>
-
               <li>
                 Review wallet transactions, promotional credits, expiry dates,
                 and order adjustments.
               </li>
-
               <li>
                 Track coupon history, discount usage, and applicable savings
                 from the customer account.
               </li>
-
               <li>
                 View consolidated savings from product discounts, coupons,
                 rewards, and wallet usage.
@@ -611,9 +603,8 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Personalized Discovery */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Personalized Product Discovery
             </h3>
 
@@ -634,9 +625,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Product Information */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Product Information For Better Decisions
             </h3>
 
@@ -646,29 +636,24 @@ const Footer = () => {
               data, customers can review:
             </p>
 
-            <ul className="footer-content-list">
+            <ul className="myn-footer-content-list">
               <li>
                 Product images, media previews, and available color variants.
               </li>
-
               <li>
                 Product descriptions, specifications, material information, and
                 care instructions.
               </li>
-
               <li>
                 Available sizes, size charts, and measurement recommendations.
               </li>
-
               <li>
                 Product ratings, published reviews, and customer questions.
               </li>
-
               <li>
                 Seller name, seller details, tax information, and marketplace
                 verification indicators.
               </li>
-
               <li>
                 Product stock, available offers, pincode-based delivery checks,
                 and applicable return rules.
@@ -676,9 +661,8 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Order Experience */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Order Tracking, Delivery, And Support
             </h3>
 
@@ -698,9 +682,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Returns and Refunds */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Returns, Replacements, And Refunds
             </h3>
 
@@ -721,9 +704,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Seller Marketplace */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               ShopEase Marketplace For Sellers
             </h3>
 
@@ -742,9 +724,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Secure Shopping */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Secure And Transparent Shopping
             </h3>
 
@@ -765,9 +746,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* ShopEase Application */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               ShopEase Mobile Shopping Experience
             </h3>
 
@@ -786,9 +766,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* ShopEase Background */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               About The ShopEase Platform
             </h3>
 
@@ -809,9 +788,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Shopping Convenience */}
-          <div className="footer-content-block">
-            <h3 className="footer-content-subtitle">
+          <div className="myn-footer-content-block">
+            <h3 className="myn-footer-content-subtitle">
               Shop Online With Greater Convenience
             </h3>
 
@@ -836,7 +814,7 @@ const Footer = () => {
 
         {/* Bottom Links */}
         <nav
-          className="footer-bottom-links mt-4 pt-4 border-top"
+          className="myn-footer-section myn-footer-bottom-links"
           aria-label="Footer legal and support links"
         >
           <Link to="/help-center">Help Center</Link>

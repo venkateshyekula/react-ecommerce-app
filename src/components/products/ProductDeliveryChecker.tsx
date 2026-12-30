@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import Button from "../common/Button";
+
 import { deliveryService } from "../../services/deliveryService";
 import { deliverySlaService } from "../../services/deliverySlaService";
 import { sellerFulfillmentService } from "../../services/sellerFulfillmentService";
 import { warehouseService } from "../../services/warehouseService";
+
 import type {
   DeliverySlaRule,
   DeliveryZone,
@@ -11,7 +12,97 @@ import type {
   Warehouse
 } from "../../types/delivery";
 import type { Product } from "../../types/product";
+
 import { isValidPincode } from "../../utils/validation";
+
+import "./pdpSectionsFlat.css";
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const TruckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="1" y="3" width="15" height="13" />
+    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+    <circle cx="5.5" cy="18.5" r="2.5" />
+    <circle cx="18.5" cy="18.5" r="2.5" />
+  </svg>
+);
+
+const PinIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+const AlertCircleIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" x2="12" y2="12" />
+    <line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+);
+
+const CalendarCheckIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <line x1="16" y1="2" x2="16" y2="6" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+    <path d="m9 16 2 2 4-4" />
+  </svg>
+);
+
+const BuildingIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="4" y="2" width="16" height="20" rx="1" />
+    <line x1="9" y1="6" x2="9" y2="6.01" />
+    <line x1="15" y1="6" x2="15" y2="6.01" />
+    <line x1="9" y1="10" x2="9" y2="10.01" />
+    <line x1="15" y1="10" x2="15" y2="10.01" />
+    <line x1="9" y1="14" x2="9" y2="14.01" />
+    <line x1="15" y1="14" x2="15" y2="14.01" />
+    <path d="M9 22v-4h6v4" />
+  </svg>
+);
+
+const StoreIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 9l1.5-5h15L21 9" />
+    <path d="M3 9v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9" />
+    <path d="M9 20v-6h6v6" />
+  </svg>
+);
+
+const SpeedometerIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m12 14 4-4" />
+    <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+  </svg>
+);
+
+const WalletIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+    <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+  </svg>
+);
+
+const GiftIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="8" width="18" height="4" rx="1" />
+    <path d="M12 8v13" />
+    <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+    <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+  </svg>
+);
+
+/* ==========================================================================
+   Types
+   ========================================================================== */
 
 interface ProductDeliveryCheckerProps {
   product: Product;
@@ -26,6 +117,10 @@ interface DeliveryInfo {
   finalDeliveryDays: number;
   fulfillmentMessage: string;
 }
+
+/* ==========================================================================
+   Product Delivery Checker
+   ========================================================================== */
 
 const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
   const [pincode, setPincode] = useState<string>("");
@@ -96,7 +191,6 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
 
   const getEstimatedDeliveryDate = (deliveryDays: number): string => {
     const deliveryDate = new Date();
-
     deliveryDate.setDate(deliveryDate.getDate() + deliveryDays);
 
     return deliveryDate.toLocaleDateString("en-IN", {
@@ -118,19 +212,15 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
     if (!activeSellerMapping) {
       return {
         warehouse: zoneWarehouse,
-        fulfillmentMessage:
-          "Fulfilled through zone warehouse routing.",
+        fulfillmentMessage: "Fulfilled through zone warehouse routing.",
         additionalSellerDays: 0
       };
     }
 
-    if (
-      activeSellerMapping.warehouseIds.includes(matchedZone.warehouseId)
-    ) {
+    if (activeSellerMapping.warehouseIds.includes(matchedZone.warehouseId)) {
       return {
         warehouse: zoneWarehouse,
-        fulfillmentMessage:
-          "Seller ships from the mapped zone warehouse.",
+        fulfillmentMessage: "Seller ships from the mapped zone warehouse.",
         additionalSellerDays: 0
       };
     }
@@ -157,10 +247,9 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
 
     return {
       warehouse: fallbackWarehouse ?? zoneWarehouse,
-      fulfillmentMessage:
-        fallbackWarehouse
-          ? "Fallback active seller warehouse applied."
-          : "Zone warehouse applied because seller warehouses are unavailable.",
+      fulfillmentMessage: fallbackWarehouse
+        ? "Fallback active seller warehouse applied."
+        : "Zone warehouse applied because seller warehouses are unavailable.",
       additionalSellerDays: fallbackWarehouse ? 2 : 0
     };
   };
@@ -181,7 +270,6 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
     }
 
     const prefix = pincode.substring(0, 2);
-
     const matchedZone = zones.find(
       (zone) => zone.active && zone.prefixes.includes(prefix)
     );
@@ -210,7 +298,6 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
       fulfillmentResult.additionalSellerDays;
 
     setError("");
-
     setDeliveryInfo({
       zone: matchedZone,
       warehouse: fulfillmentResult.warehouse,
@@ -222,35 +309,41 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
     });
   };
 
-  return (
-    <div className="product-delivery-panel">
-      <div className="d-flex align-items-center justify-content-between mb-3">
-        <div>
-          <h6 className="product-panel-title mb-1">
-            <i className="bi bi-truck me-2 text-primary" />
-            Delivery Options
-          </h6>
+  const titleId = `product-delivery-title-${product.id ?? "default"}`;
+  const inputId = `product-delivery-pincode-${product.id ?? "default"}`;
 
-          <p className="text-muted small mb-0">
+  return (
+    <section className="mdel-panel" aria-labelledby={titleId}>
+      <div className="mdel-header">
+        <div>
+          <h3 id={titleId} className="mdel-title">
+            <TruckIcon />
+            <span>Delivery Options</span>
+          </h3>
+          <p className="mdel-subtitle">
             Estimate is based on pincode, product category and seller warehouse.
           </p>
         </div>
 
-        <i className="bi bi-geo-alt fs-4 text-primary" />
+        <span className="mdel-header-icon">
+          <PinIcon />
+        </span>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="product-delivery-form"
-      >
+      <form onSubmit={handleSubmit} noValidate className="mdel-form">
+        <label htmlFor={inputId} className="pdp-sec-sr-only">
+          Enter 6-digit delivery pincode
+        </label>
         <input
+          id={inputId}
           type="text"
-          className={`form-control ${error ? "is-invalid" : ""}`}
+          className={`mdel-input${error ? " is-invalid" : ""}`}
           placeholder="Enter pincode"
           value={pincode}
           maxLength={6}
           inputMode="numeric"
+          autoComplete="postal-code"
+          aria-invalid={Boolean(error)}
           onChange={(event) => {
             setPincode(event.target.value.replace(/\D/g, ""));
             setError("");
@@ -258,36 +351,39 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
           }}
         />
 
-        <Button type="submit" variant="primary" disabled={isLoading}>
+        <button
+          type="submit"
+          className="mdel-check-btn"
+          disabled={isLoading}
+        >
           {isLoading ? "Loading" : "Check"}
-        </Button>
+        </button>
       </form>
 
       {error ? (
-        <div className="text-danger small fw-semibold mt-2">{error}</div>
+        <div className="mdel-error" role="alert">
+          <AlertCircleIcon />
+          <span>{error}</span>
+        </div>
       ) : null}
 
       {deliveryInfo ? (
-        <div className="product-delivery-result mt-3">
-          <div className="product-panel-item">
-            <span className="product-panel-icon">
-              <i className="bi bi-calendar-check" />
+        <div className="mdel-result" aria-live="polite">
+          <div className="mdel-item">
+            <span className="mdel-item-icon">
+              <CalendarCheckIcon />
             </span>
-
-            <div className="product-panel-content">
+            <div className="mdel-item-body">
               <strong>Delivery by {deliveryInfo.estimatedDate}</strong>
-              <p>
-                Estimated delivery in {deliveryInfo.finalDeliveryDays} days.
-              </p>
+              <p>Estimated delivery in {deliveryInfo.finalDeliveryDays} days.</p>
             </div>
           </div>
 
-          <div className="product-panel-item">
-            <span className="product-panel-icon">
-              <i className="bi bi-building" />
+          <div className="mdel-item">
+            <span className="mdel-item-icon is-neutral">
+              <BuildingIcon />
             </span>
-
-            <div className="product-panel-content">
+            <div className="mdel-item-body">
               <strong>
                 {deliveryInfo.warehouse?.name ?? "Nearest Fulfillment Center"}
               </strong>
@@ -295,12 +391,11 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
             </div>
           </div>
 
-          <div className="product-panel-item">
-            <span className="product-panel-icon">
-              <i className="bi bi-shop" />
+          <div className="mdel-item">
+            <span className="mdel-item-icon is-neutral">
+              <StoreIcon />
             </span>
-
-            <div className="product-panel-content">
+            <div className="mdel-item-body">
               <strong>
                 {deliveryInfo.sellerMapping?.sellerName ??
                   product.sellerName ??
@@ -311,27 +406,29 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
           </div>
 
           {deliveryInfo.slaRule ? (
-            <div className="product-panel-item">
-              <span className="product-panel-icon">
-                <i className="bi bi-speedometer2" />
+            <div className="mdel-item">
+              <span className="mdel-item-icon is-neutral">
+                <SpeedometerIcon />
               </span>
-
-              <div className="product-panel-content">
+              <div className="mdel-item-body">
                 <strong>Category SLA Applied</strong>
                 <p>
-                  Handling: {deliveryInfo.slaRule.handlingDays} day(s), Extra:
+                  Handling: {deliveryInfo.slaRule.handlingDays} day(s), Extra:{" "}
                   {deliveryInfo.slaRule.additionalDays} day(s).
                 </p>
               </div>
             </div>
           ) : null}
 
-          <div className="product-panel-item">
-            <span className="product-panel-icon">
-              <i className="bi bi-wallet2" />
+          <div className="mdel-item">
+            <span
+              className={`mdel-item-icon${
+                deliveryInfo.zone.cashOnDelivery ? "" : " is-warning"
+              }`}
+            >
+              <WalletIcon />
             </span>
-
-            <div className="product-panel-content">
+            <div className="mdel-item-body">
               <strong>
                 {deliveryInfo.zone.cashOnDelivery
                   ? "Cash on Delivery Available"
@@ -341,12 +438,15 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
             </div>
           </div>
 
-          <div className="product-panel-item">
-            <span className="product-panel-icon">
-              <i className="bi bi-gift" />
+          <div className="mdel-item">
+            <span
+              className={`mdel-item-icon${
+                deliveryInfo.zone.freeDelivery ? "" : " is-neutral"
+              }`}
+            >
+              <GiftIcon />
             </span>
-
-            <div className="product-panel-content">
+            <div className="mdel-item-body">
               <strong>
                 {deliveryInfo.zone.freeDelivery
                   ? "Free Delivery"
@@ -357,7 +457,7 @@ const ProductDeliveryChecker = ({ product }: ProductDeliveryCheckerProps) => {
           </div>
         </div>
       ) : null}
-    </div>
+    </section>
   );
 };
 

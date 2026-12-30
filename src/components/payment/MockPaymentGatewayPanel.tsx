@@ -1,9 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
 import type {
   PaymentGatewayStatus,
-  PaymentTransaction
+  PaymentTransaction,
 } from "../../types/payment";
 import { formatCurrency } from "../../utils/currencyFormatter";
+
+import "./paymentGateway.css";
 
 interface MockPaymentGatewayPanelProps {
   payment: PaymentTransaction;
@@ -12,7 +15,7 @@ interface MockPaymentGatewayPanelProps {
     gatewayStatus,
     gatewayMessage,
     failureReason,
-    forceOrderFailure
+    forceOrderFailure,
   }: {
     gatewayStatus: PaymentGatewayStatus;
     gatewayMessage: string;
@@ -29,39 +32,39 @@ const gatewayStatusOptions: Array<{
   {
     value: "CAPTURED",
     label: "Captured",
-    description: "Payment successfully captured by gateway."
+    description: "Payment successfully captured by gateway.",
   },
   {
     value: "PENDING_GATEWAY_CONFIRMATION",
     label: "Pending Gateway Confirmation",
-    description: "Gateway has not confirmed final payment state yet."
+    description: "Gateway has not confirmed final payment state yet.",
   },
   {
     value: "FAILED",
     label: "Failed",
-    description: "Payment failed at gateway."
+    description: "Payment failed at gateway.",
   },
   {
     value: "TIMEOUT",
     label: "Timeout",
-    description: "Gateway timed out before payment confirmation."
+    description: "Gateway timed out before payment confirmation.",
   },
   {
     value: "REFUND_REQUESTED",
     label: "Refund Requested",
-    description: "Refund has been requested at gateway."
+    description: "Refund has been requested at gateway.",
   },
   {
     value: "REFUND_PROCESSED",
     label: "Refund Processed",
-    description: "Refund was completed by gateway."
-  }
+    description: "Refund was completed by gateway.",
+  },
 ];
 
 const MockPaymentGatewayPanel = ({
   payment,
   isProcessing = false,
-  onSubmitGatewayCallback
+  onSubmitGatewayCallback,
 }: MockPaymentGatewayPanelProps) => {
   const [gatewayStatus, setGatewayStatus] =
     useState<PaymentGatewayStatus>("CAPTURED");
@@ -70,25 +73,52 @@ const MockPaymentGatewayPanel = ({
   );
   const [failureReason, setFailureReason] = useState<string>("");
   const [forceOrderFailure, setForceOrderFailure] = useState<boolean>(false);
+  const [isStatusMenuOpen, setIsStatusMenuOpen] = useState<boolean>(false);
 
-  const selectedStatusDescription = useMemo(() => {
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent): void => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsStatusMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setIsStatusMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const selectedOption = useMemo(() => {
     return (
-      gatewayStatusOptions.find((option) => option.value === gatewayStatus)
-        ?.description ?? ""
+      gatewayStatusOptions.find((option) => option.value === gatewayStatus) ??
+      gatewayStatusOptions[0]
     );
   }, [gatewayStatus]);
 
-  const handleGatewayStatusChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
+  const handleGatewayStatusSelect = (
+    nextStatus: PaymentGatewayStatus
   ): void => {
-    const nextStatus = event.target.value as PaymentGatewayStatus;
-
     setGatewayStatus(nextStatus);
+    setIsStatusMenuOpen(false);
 
     if (nextStatus === "CAPTURED") {
       setGatewayMessage("Payment captured successfully by mock gateway.");
       setFailureReason("");
-      setForceOrderFailure(false); // Fixed: Reset force flag on re-entry
+      setForceOrderFailure(false);
       return;
     }
 
@@ -127,67 +157,118 @@ const MockPaymentGatewayPanel = ({
     }
   };
 
-  const isFailureStatus = gatewayStatus === "FAILED" || gatewayStatus === "TIMEOUT";
+  const isFailureStatus =
+    gatewayStatus === "FAILED" || gatewayStatus === "TIMEOUT";
 
   return (
-    <div className="mock-payment-gateway-panel bg-white border rounded-4 p-4">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <section className="myn-pg-card" aria-label="Mock payment gateway callback">
+      <div className="myn-pg-header">
         <div>
-          <h4 className="fw-bold mb-1">Mock Payment Gateway Callback</h4>
-          <p className="text-muted mb-0">
+          <h4 className="myn-pg-title">Mock Payment Gateway Callback</h4>
+          <p className="myn-pg-subtitle">
             Select a gateway status and submit a callback event. The callback
             will be stored in JSON Server before payment lifecycle processing.
           </p>
         </div>
 
-        <span className="badge text-bg-light border align-self-start">
-          {payment.paymentMethod}
-        </span>
+        <span className="myn-pg-pill">{payment.paymentMethod}</span>
       </div>
 
-      <div className="alert alert-light border">
-        <div>
-          Payment ID: <strong>{payment.paymentId}</strong>
+      <div className="myn-pg-meta">
+        <div className="myn-pg-meta-item">
+          <span className="myn-pg-meta-label">Payment ID</span>
+          <span className="myn-pg-meta-value">{payment.paymentId}</span>
         </div>
-        <div>
-          Amount: <strong>{formatCurrency(payment.amount)}</strong>
+
+        <div className="myn-pg-meta-item">
+          <span className="myn-pg-meta-label">Amount</span>
+          <span className="myn-pg-meta-value">
+            {formatCurrency(payment.amount)}
+          </span>
         </div>
-        <div>
-          Gateway Ref: <strong>{payment.gatewayReferenceId}</strong>
+
+        <div className="myn-pg-meta-item">
+          <span className="myn-pg-meta-label">Gateway Ref</span>
+          <span className="myn-pg-meta-value">
+            {payment.gatewayReferenceId}
+          </span>
         </div>
       </div>
 
-      <div className="row g-3">
-        <div className="col-md-6">
-          <label htmlFor="gatewayStatus" className="form-label fw-semibold">
+      <div className="myn-pg-grid">
+        <div>
+          <span id="gatewayStatusLabel" className="myn-pg-label">
             Gateway Callback Status
-          </label>
+          </span>
 
-          <select
-            id="gatewayStatus"
-            className="form-select"
-            value={gatewayStatus}
-            disabled={isProcessing}
-            onChange={handleGatewayStatusChange}
-          >
-            {gatewayStatusOptions.map((option) => (
-              <option value={option.value} key={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="myn-pg-select" ref={dropdownRef}>
+            <button
+              id="gatewayStatus"
+              type="button"
+              className={`myn-pg-select-trigger${
+                isStatusMenuOpen ? " is-open" : ""
+              }`}
+              disabled={isProcessing}
+              aria-labelledby="gatewayStatusLabel gatewayStatus"
+              aria-haspopup="listbox"
+              aria-expanded={isStatusMenuOpen}
+              onClick={() => setIsStatusMenuOpen((prev) => !prev)}
+            >
+              <span>{selectedOption.label}</span>
+              <i
+                className={`bi ${
+                  isStatusMenuOpen ? "bi-chevron-up" : "bi-chevron-down"
+                }`}
+                aria-hidden="true"
+              />
+            </button>
 
-          <div className="form-text">{selectedStatusDescription}</div>
+            {isStatusMenuOpen ? (
+              <ul
+                className="myn-pg-select-menu"
+                role="listbox"
+                aria-labelledby="gatewayStatusLabel"
+              >
+                {gatewayStatusOptions.map((option) => {
+                  const isSelected = option.value === gatewayStatus;
+
+                  return (
+                    <li
+                      key={option.value}
+                      role="option"
+                      aria-selected={isSelected}
+                    >
+                      <button
+                        type="button"
+                        className={`myn-pg-select-option${
+                          isSelected ? " is-selected" : ""
+                        }`}
+                        onClick={() => handleGatewayStatusSelect(option.value)}
+                      >
+                        <span>{option.label}</span>
+                        {isSelected ? (
+                          <i className="bi bi-check2" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+
+          <div className="myn-pg-help">{selectedOption.description}</div>
         </div>
 
-        <div className="col-md-6">
-          <label htmlFor="gatewayMessage" className="form-label fw-semibold">
+        <div>
+          <label htmlFor="gatewayMessage" className="myn-pg-label">
             Gateway Message
           </label>
 
           <input
             id="gatewayMessage"
-            className="form-control"
+            type="text"
+            className="myn-pg-input"
             value={gatewayMessage}
             disabled={isProcessing}
             onChange={(event) => setGatewayMessage(event.target.value)}
@@ -195,14 +276,14 @@ const MockPaymentGatewayPanel = ({
         </div>
 
         {isFailureStatus ? (
-          <div className="col-12">
-            <label htmlFor="failureReason" className="form-label fw-semibold">
+          <div className="myn-pg-col-full">
+            <label htmlFor="failureReason" className="myn-pg-label">
               Failure Reason
             </label>
 
             <textarea
               id="failureReason"
-              className="form-control"
+              className="myn-pg-textarea"
               rows={3}
               value={failureReason}
               disabled={isProcessing}
@@ -212,61 +293,61 @@ const MockPaymentGatewayPanel = ({
         ) : null}
 
         {gatewayStatus === "CAPTURED" ? (
-          <div className="col-12">
-            <div className="form-check border rounded-4 p-3 bg-light">
+          <div className="myn-pg-col-full">
+            <label htmlFor="forceOrderFailure" className="myn-pg-check-box">
               <input
                 id="forceOrderFailure"
-                className="form-check-input ms-0 me-2"
+                className="myn-pg-checkbox"
                 type="checkbox"
                 checked={forceOrderFailure}
                 disabled={isProcessing}
-                onChange={(event) =>
-                  setForceOrderFailure(event.target.checked)
-                }
+                onChange={(event) => setForceOrderFailure(event.target.checked)}
               />
-
-              <label
-                htmlFor="forceOrderFailure"
-                className="form-check-label fw-semibold"
-              >
-                Simulate successful payment but order creation failure
-              </label>
-
-              <div className="form-text">
-                Use this to test auto refund queue creation when payment is
-                captured but order creation fails.
-              </div>
-            </div>
+              <span>
+                <span className="myn-pg-check-title">
+                  Simulate successful payment but order creation failure
+                </span>
+                <span className="myn-pg-help">
+                  Use this to test auto refund queue creation when payment is
+                  captured but order creation fails.
+                </span>
+              </span>
+            </label>
           </div>
         ) : null}
       </div>
 
-      <button
-        type="button"
-        className="btn btn-primary mt-4"
-        disabled={isProcessing}
-        onClick={() =>
-          void onSubmitGatewayCallback({
-            gatewayStatus,
-            gatewayMessage,
-            failureReason: isFailureStatus ? (failureReason.trim() || null) : null,
-            forceOrderFailure: gatewayStatus === "CAPTURED" ? forceOrderFailure : false
-          })
-        }
-      >
-        {isProcessing ? (
-          <>
-            <span className="spinner-border spinner-border-sm me-2" />
-            Processing Callback...
-          </>
-        ) : (
-          <>
-            <i className="bi bi-send-check me-2" />
-            Submit Gateway Callback
-          </>
-        )}
-      </button>
-    </div>
+      <div className="myn-pg-actions">
+        <button
+          type="button"
+          className="myn-pg-btn-primary"
+          disabled={isProcessing}
+          onClick={() =>
+            void onSubmitGatewayCallback({
+              gatewayStatus,
+              gatewayMessage,
+              failureReason: isFailureStatus
+                ? failureReason.trim() || null
+                : null,
+              forceOrderFailure:
+                gatewayStatus === "CAPTURED" ? forceOrderFailure : false,
+            })
+          }
+        >
+          {isProcessing ? (
+            <>
+              <span className="myn-pg-spinner" aria-hidden="true" />
+              Processing Callback...
+            </>
+          ) : (
+            <>
+              <i className="bi bi-send-check" aria-hidden="true" />
+              Submit Gateway Callback
+            </>
+          )}
+        </button>
+      </div>
+    </section>
   );
 };
 

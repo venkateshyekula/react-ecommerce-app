@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import ViewSimilarModal from "./ViewSimilarModal";
@@ -6,18 +6,17 @@ import ViewSimilarModal from "./ViewSimilarModal";
 import { useAuth } from "../../context/useAuth";
 import { useWishlist } from "../../context/useWishlist";
 
-import type {
-  Product,
-  ProductSizeOption,
-} from "../../types/product";
+import type { Product, ProductSizeOption } from "../../types/product";
 
 import { getDiscountedPrice } from "../../utils/currencyFormatter";
+import "./productCard.css";
 
 interface ProductCardProps {
   product: Product;
 }
 
 const MAX_VISIBLE_SIZES = 4;
+const SLIDER_INTERVAL_MS = 1300;
 
 const PASTEL_BACKGROUNDS = [
   "product-bg-mint",
@@ -81,6 +80,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
   const [isViewSimilarOpen, setIsViewSimilarOpen] = useState<boolean>(false);
   const [hasImageError, setHasImageError] = useState<boolean>(false);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
   const userRole = currentUser?.role;
   const canUseWishlist =
@@ -94,6 +95,51 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const isWishlisted = isInWishlist(product.id);
   const isNewProduct =
     Boolean(product.qualityVerified) && product.rating >= 4.5;
+
+  const sliderImages = useMemo<string[]>(() => {
+    const urls: string[] = [];
+    const pushUnique = (url?: string): void => {
+      const trimmed = url?.trim();
+      if (trimmed && isImageUrl(trimmed) && !urls.includes(trimmed)) {
+        urls.push(trimmed);
+      }
+    };
+
+    pushUnique(product.image);
+    product.media?.forEach((item) => {
+      if (item.type === "IMAGE") {
+        pushUnique(item.url);
+      }
+    });
+    product.colorVariants?.forEach((variant) => {
+      pushUnique(variant.image);
+    });
+
+    return urls;
+  }, [product.colorVariants, product.image, product.media]);
+
+  const hasMultipleImages = sliderImages.length > 1;
+  const activeImageSrc = sliderImages[activeSlideIndex] ?? product.image;
+
+  useEffect(() => {
+    if (!isHovered || !hasMultipleImages) {
+      return;
+    }
+
+    const timerId = window.setInterval(() => {
+      setActiveSlideIndex((prev) =>
+        prev >= sliderImages.length - 1 ? 0 : prev + 1
+      );
+    }, SLIDER_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(timerId);
+    };
+  }, [hasMultipleImages, isHovered, sliderImages.length]);
+
+  useEffect(() => {
+    setHasImageError(false);
+  }, [activeImageSrc]);
 
   const sizeOptions = useMemo<string[]>(() => {
     return (product.sizeOptions ?? []).map(getSizeLabel).filter(Boolean);
@@ -109,6 +155,15 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const pastelClass = useMemo<string>(() => {
     return getPastelClass(product.id);
   }, [product.id]);
+
+  const handleMouseEnter = (): void => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = (): void => {
+    setIsHovered(false);
+    setActiveSlideIndex(0);
+  };
 
   const handleWishlistClick = (event: MouseEvent<HTMLButtonElement>): void => {
     event.preventDefault();
@@ -132,18 +187,27 @@ const ProductCard = ({ product }: ProductCardProps) => {
   };
 
   const handleViewSimilarClick = (
-    event: MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLButtonElement>
   ): void => {
     event.preventDefault();
     event.stopPropagation();
     setIsViewSimilarOpen(true);
   };
 
+  const handleDotClick = (
+    event: MouseEvent<HTMLButtonElement>,
+    index: number
+  ): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    setActiveSlideIndex(index);
+  };
+
   const closeViewSimilarModal = (): void => {
     setIsViewSimilarOpen(false);
   };
 
-  const showImage = isImageUrl(product.image) && !hasImageError;
+  const showImage = isImageUrl(activeImageSrc) && !hasImageError;
 
   return (
     <>
@@ -154,6 +218,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
         ]
           .filter(Boolean)
           .join(" ")}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         <div className="product-mediaWrap">
           <Link
@@ -172,7 +238,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
               {showImage ? (
                 <img
-                  src={product.image}
+                  src={activeImageSrc}
                   alt={product.name}
                   className="product-imgResponsive"
                   loading="lazy"
@@ -191,6 +257,27 @@ const ProductCard = ({ product }: ProductCardProps) => {
               ) : null}
             </div>
           </Link>
+
+          {hasMultipleImages ? (
+            <div
+              className="product-sliderDots"
+              role="group"
+              aria-label={`Images for ${product.name}`}
+            >
+              {sliderImages.map((_, index) => (
+                <button
+                  key={`${product.id}-dot-${index}`}
+                  type="button"
+                  className={`product-sliderDot${
+                    index === activeSlideIndex ? " is-active" : ""
+                  }`}
+                  aria-label={`Show image ${index + 1}`}
+                  aria-pressed={index === activeSlideIndex}
+                  onClick={(event) => handleDotClick(event, index)}
+                />
+              ))}
+            </div>
+          ) : null}
 
           {product.rating > 0 ? (
             <div
@@ -280,23 +367,15 @@ const ProductCard = ({ product }: ProductCardProps) => {
             aria-label={`Open ${product.name}`}
           >
             <div className="product-productMetaInfo">
-              <h3 className="product-brand" title={product.brand}>
-                {product.brand}
-              </h3>
+              <div className="product-metaTextBlock">
+                <h3 className="product-brand" title={product.brand}>
+                  {product.brand}
+                </h3>
 
-              <h4 className="product-product" title={product.name}>
-                {product.name}
-              </h4>
-
-              {sizeOptions.length > 0 ? (
-                <p className="product-sizes">
-                  Sizes:{" "}
-                  <span>
-                    {visibleSizes.join(", ")}
-                    {hiddenSizeCount > 0 ? ` +${hiddenSizeCount}` : ""}
-                  </span>
-                </p>
-              ) : null}
+                <h4 className="product-product" title={product.name}>
+                  {product.name}
+                </h4>
+              </div>
 
               <div className="product-price">
                 <span className="product-discountedPrice">

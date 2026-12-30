@@ -3,6 +3,7 @@ import type { RewardRule, RewardTransaction } from "../../types/rewards";
 import { formatCurrency } from "../../utils/currencyFormatter";
 import { getRewardBalance } from "../../utils/rewardUtils";
 import { calculateRewardRedemption } from "../../utils/rewardRedemption";
+import "./checkoutPanelsFlat.css";
 
 interface CheckoutRewardRedemptionProps {
   transactions: RewardTransaction[];
@@ -12,6 +13,35 @@ interface CheckoutRewardRedemptionProps {
   onApplyRewards: (points: number) => void;
   onRemoveRewards: () => void;
 }
+
+const SparkleIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z" />
+    <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+  </svg>
+);
+
+const BoltIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </svg>
+);
 
 const CheckoutRewardRedemption = ({
   transactions,
@@ -34,13 +64,13 @@ const CheckoutRewardRedemption = ({
     }
 
     const maxPointsByAmount = Math.floor(
-      orderAmount / activeRule.redeemPointValue
+      orderAmount / activeRule.redeemPointValue,
     );
 
     return Math.min(
       availablePoints,
       activeRule.maxRedeemPointsPerOrder,
-      maxPointsByAmount
+      maxPointsByAmount,
     );
   }, [activeRule, availablePoints, orderAmount]);
 
@@ -48,7 +78,7 @@ const CheckoutRewardRedemption = ({
     availablePoints,
     orderAmount,
     Number(pointsInput || 0),
-    activeRule
+    activeRule,
   );
 
   const handleApplyRewards = (): void => {
@@ -69,7 +99,7 @@ const CheckoutRewardRedemption = ({
     if (requestedPoints <= 0) {
       const defaultPoints = Math.min(
         maxRedeemablePoints,
-        Math.max(activeRule.minRedeemPoints, 0)
+        Math.max(activeRule.minRedeemPoints, 0),
       );
 
       if (defaultPoints <= 0) {
@@ -81,7 +111,7 @@ const CheckoutRewardRedemption = ({
         availablePoints,
         orderAmount,
         defaultPoints,
-        activeRule
+        activeRule,
       );
 
       if (defaultResult.errorMessage) {
@@ -115,7 +145,7 @@ const CheckoutRewardRedemption = ({
       availablePoints,
       orderAmount,
       maxRedeemablePoints,
-      activeRule
+      activeRule,
     );
 
     if (result.errorMessage) {
@@ -135,14 +165,14 @@ const CheckoutRewardRedemption = ({
 
   if (!activeRule || availablePoints <= 0) {
     return (
-      <div className="se-benefit-card is-disabled">
-        <div className="se-redeem-identity">
-          <div className="se-icon-circle" aria-hidden="true">
-            <i className="bi bi-stars" />
+      <div className="mchkp-benefit-card is-disabled">
+        <div className="mchkp-redeem-identity">
+          <div className="mchkp-icon-square" aria-hidden="true">
+            <SparkleIcon />
           </div>
           <div>
-            <h6 className="se-redeem-title">Reward Points</h6>
-            <p className="se-redeem-available">
+            <h6 className="mchkp-redeem-title">Reward Points</h6>
+            <p className="mchkp-redeem-available">
               No reward points available for this order.
             </p>
           </div>
@@ -152,96 +182,90 @@ const CheckoutRewardRedemption = ({
   }
 
   return (
-    <div>
-      <div className="se-benefit-card">
-        <div className="se-redeem-top">
-          <div className="se-redeem-identity">
-            <div className="se-icon-circle" aria-hidden="true">
-              <i className="bi bi-stars" />
-            </div>
-            <div>
-              <h6 className="se-redeem-title">Use Reward Points</h6>
-              <p className="se-redeem-available">
-                Available: <strong>{availablePoints} points</strong>
-              </p>
-            </div>
+    <div className="mchkp-benefit-card">
+      <div className="mchkp-redeem-top">
+        <div className="mchkp-redeem-identity">
+          <div className="mchkp-icon-square" aria-hidden="true">
+            <SparkleIcon />
           </div>
-
-          <span className="se-max-pill">
-            Max usable: {maxRedeemablePoints} pts
-          </span>
+          <div>
+            <h6 className="mchkp-redeem-title">Use Reward Points</h6>
+            <p className="mchkp-redeem-available">
+              Available: <strong>{availablePoints} points</strong>
+            </p>
+          </div>
         </div>
 
-        {appliedPoints > 0 ? (
-          <div className="se-redeem-applied">
-            <div>
-              <p className="se-redeem-applied-title">
-                {appliedPoints} points applied
-              </p>
-              <p className="se-redeem-applied-sub">
-                Discount:{" "}
-                {formatCurrency(appliedPoints * activeRule.redeemPointValue)}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="se-redeem-remove-btn"
-              onClick={handleRemoveRewards}
-            >
-              Remove
-            </button>
-          </div>
-        ) : (
-          <div>
-            <div className="se-redeem-input-group">
-              <input
-                type="number"
-                min={0}
-                max={maxRedeemablePoints}
-                className="se-redeem-input"
-                placeholder={`Enter points, min ${activeRule.minRedeemPoints}`}
-                value={pointsInput}
-                onChange={(event) => {
-                  setPointsInput(event.target.value);
-                  setErrorMessage("");
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    handleApplyRewards();
-                  }
-                }}
-              />
-
-              <button
-                type="button"
-                className="se-redeem-apply-btn"
-                onClick={handleApplyRewards}
-              >
-                Apply
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="se-use-max-btn"
-              onClick={handleUseMaximumRewards}
-            >
-              <i className="bi bi-lightning-fill" aria-hidden="true" />
-              Use maximum reward points
-            </button>
-
-            {errorMessage ? (
-              <p className="se-redeem-error">{errorMessage}</p>
-            ) : null}
-          </div>
-        )}
+        <span className="mchkp-max-pill">
+          Max usable: {maxRedeemablePoints} pts
+        </span>
       </div>
 
-      <p className="se-redeem-footnote">
-        Applied state shows points used, discount and Remove.
-      </p>
+      {appliedPoints > 0 ? (
+        <div className="mchkp-redeem-applied">
+          <div>
+            <p className="mchkp-redeem-applied-title">
+              {appliedPoints} points applied
+            </p>
+            <p className="mchkp-redeem-applied-sub">
+              Discount:{" "}
+              {formatCurrency(appliedPoints * activeRule.redeemPointValue)}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="mchkp-redeem-remove-btn"
+            onClick={handleRemoveRewards}
+          >
+            Remove
+          </button>
+        </div>
+      ) : (
+        <div>
+          <div className="mchkp-redeem-input-group">
+            <input
+              type="number"
+              min={0}
+              max={maxRedeemablePoints}
+              className="mchkp-redeem-input"
+              placeholder={`Enter points, min ${activeRule.minRedeemPoints}`}
+              value={pointsInput}
+              onChange={(event) => {
+                setPointsInput(event.target.value);
+                setErrorMessage("");
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  handleApplyRewards();
+                }
+              }}
+            />
+
+            <button
+              type="button"
+              className="mchkp-redeem-apply-btn"
+              onClick={handleApplyRewards}
+            >
+              Apply
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="mchkp-use-max-btn"
+            onClick={handleUseMaximumRewards}
+          >
+            <BoltIcon />
+            Use maximum reward points
+          </button>
+
+          {errorMessage ? (
+            <p className="mchkp-redeem-error">{errorMessage}</p>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 };

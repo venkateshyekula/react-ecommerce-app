@@ -884,7 +884,53 @@
         "L",
         "XL",
         "XXL"
-      ]
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
+      }
     },
     {
       "id": "prod-102",
@@ -975,7 +1021,61 @@
         "9",
         "10",
         "11"
-      ]
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
+      }
     },
     {
       "id": "prod-104",
@@ -1011,7 +1111,40 @@
         }
       ],
       "offers": [],
-      "countryOfOrigin": "Vietnam"
+      "countryOfOrigin": "Vietnam",
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
+      }
     },
     {
       "id": "prod-105",
@@ -3565,7 +3698,7 @@
       "price": 1299,
       "originalPrice": 1730,
       "discount": 25,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 26,
       "image": "https://placehold.co/600x400/e8f0fe/1a73e8?text=Men+-+Casual+Shirts",
       "countryOfOrigin": "India",
@@ -4681,7 +4814,7 @@
       "price": 699,
       "originalPrice": 820,
       "discount": 15,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 25,
       "image": "https://placehold.co/600x400/e8f0fe/1a73e8?text=Men+-+Jeans",
       "countryOfOrigin": "India",
@@ -5792,7 +5925,7 @@
       "price": 2499,
       "originalPrice": 4160,
       "discount": 40,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 24,
       "image": "https://placehold.co/600x400/e8f0fe/1a73e8?text=Men+-+Sports+Shoes",
       "countryOfOrigin": "China",
@@ -6821,7 +6954,7 @@
       "price": 1499,
       "originalPrice": 2140,
       "discount": 30,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 23,
       "image": "https://placehold.co/600x400/e8f0fe/1a73e8?text=Men+-+Track+Pants+%26+Shorts",
       "countryOfOrigin": "Bangladesh",
@@ -7734,7 +7867,7 @@
       "price": 999,
       "originalPrice": 1250,
       "discount": 20,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 22,
       "image": "https://placehold.co/600x400/e8f0fe/1a73e8?text=Men+-+Trimmers",
       "countryOfOrigin": "India",
@@ -8618,7 +8751,7 @@
       "price": 3999,
       "originalPrice": 8000,
       "discount": 50,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 21,
       "image": "https://placehold.co/600x400/fce4ec/c2185b?text=Women+-+Kurtis%2C+Tunics+%26+Tops",
       "countryOfOrigin": "Turkey",
@@ -9676,7 +9809,7 @@
       "price": 2299,
       "originalPrice": 3540,
       "discount": 35,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 20,
       "image": "https://placehold.co/600x400/fce4ec/c2185b?text=Women+-+Tops",
       "countryOfOrigin": "Vietnam",
@@ -10763,7 +10896,7 @@
       "price": 1499,
       "originalPrice": 2000,
       "discount": 25,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 19,
       "image": "https://placehold.co/600x400/fce4ec/c2185b?text=Women+-+Plus+Size",
       "countryOfOrigin": "India",
@@ -11845,7 +11978,7 @@
       "price": 799,
       "originalPrice": 940,
       "discount": 15,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 18,
       "image": "https://placehold.co/600x400/fce4ec/c2185b?text=Women+-+Bra",
       "countryOfOrigin": "India",
@@ -12816,7 +12949,7 @@
       "price": 2999,
       "originalPrice": 5000,
       "discount": 40,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 17,
       "image": "https://placehold.co/600x400/fce4ec/c2185b?text=Women+-+Fitness+Gadgets",
       "countryOfOrigin": "China",
@@ -13671,7 +13804,7 @@
       "price": 699,
       "originalPrice": 1000,
       "discount": 30,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 16,
       "image": "https://placehold.co/600x400/fff3e0/e65100?text=Kids+-+Jeans",
       "countryOfOrigin": "Bangladesh",
@@ -14787,7 +14920,7 @@
       "price": 699,
       "originalPrice": 870,
       "discount": 20,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 15,
       "image": "https://placehold.co/600x400/fff3e0/e65100?text=Kids+-+Tshirts",
       "countryOfOrigin": "India",
@@ -15903,7 +16036,7 @@
       "price": 699,
       "originalPrice": 1400,
       "discount": 50,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 14,
       "image": "https://placehold.co/600x400/fff3e0/e65100?text=Kids+-+Value+Packs",
       "countryOfOrigin": "Turkey",
@@ -17019,7 +17152,7 @@
       "price": 699,
       "originalPrice": 1080,
       "discount": 35,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 13,
       "image": "https://placehold.co/600x400/fff3e0/e65100?text=Kids+-+Action+Figure+%2F+Play+set",
       "countryOfOrigin": "Vietnam",
@@ -18090,7 +18223,7 @@
       "price": 699,
       "originalPrice": 930,
       "discount": 25,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 12,
       "image": "https://placehold.co/600x400/fff3e0/e65100?text=Kids+-+Bags+%26+Backpacks",
       "countryOfOrigin": "India",
@@ -19206,7 +19339,7 @@
       "price": 699,
       "originalPrice": 820,
       "discount": 15,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 96,
       "image": "https://placehold.co/600x400/fff3e0/e65100?text=Kids+-+Mothercare",
       "countryOfOrigin": "India",
@@ -20071,7 +20204,7 @@
       "price": 1199,
       "originalPrice": 2000,
       "discount": 40,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 95,
       "image": "https://placehold.co/600x400/fffde7/f9a825?text=Home+-+Floor+Runners",
       "countryOfOrigin": "China",
@@ -20974,7 +21107,7 @@
       "price": 1199,
       "originalPrice": 1710,
       "discount": 30,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 94,
       "image": "https://placehold.co/600x400/fffde7/f9a825?text=Home+-+Floor+Lamps",
       "countryOfOrigin": "Bangladesh",
@@ -21766,7 +21899,7 @@
       "price": 1199,
       "originalPrice": 1500,
       "discount": 20,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 93,
       "image": "https://placehold.co/600x400/fffde7/f9a825?text=Home+-+Pooja+Essentials",
       "countryOfOrigin": "India",
@@ -22560,7 +22693,7 @@
       "price": 1199,
       "originalPrice": 2400,
       "discount": 50,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 92,
       "image": "https://placehold.co/600x400/fffde7/f9a825?text=Home+-+Bakeware+%26+Cookware",
       "countryOfOrigin": "Turkey",
@@ -23355,7 +23488,7 @@
       "price": 1099,
       "originalPrice": 1690,
       "discount": 35,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 91,
       "image": "https://placehold.co/600x400/e0f2f1/00695c?text=Beauty+-+Mascara",
       "countryOfOrigin": "Vietnam",
@@ -24159,7 +24292,7 @@
       "price": 549,
       "originalPrice": 730,
       "discount": 25,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 90,
       "image": "https://placehold.co/600x400/e0f2f1/00695c?text=Beauty+-+Sunscreen",
       "countryOfOrigin": "India",
@@ -24979,7 +25112,7 @@
       "price": 249,
       "originalPrice": 290,
       "discount": 15,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 89,
       "image": "https://placehold.co/600x400/e0f2f1/00695c?text=Beauty+-+Conditioner",
       "countryOfOrigin": "India",
@@ -25797,7 +25930,7 @@
       "price": 1499,
       "originalPrice": 2500,
       "discount": 40,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 88,
       "image": "https://placehold.co/600x400/e0f2f1/00695c?text=Beauty+-+Epilator",
       "countryOfOrigin": "China",
@@ -26603,7 +26736,7 @@
       "price": 799,
       "originalPrice": 1140,
       "discount": 30,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 87,
       "image": "https://placehold.co/600x400/e0f2f1/00695c?text=Beauty+-+Bath+%26+Body+Works",
       "countryOfOrigin": "Bangladesh",
@@ -27433,7 +27566,7 @@
       "price": 349,
       "originalPrice": 440,
       "discount": 20,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 86,
       "image": "https://placehold.co/600x400/e0f7fa/00838f?text=Genz+-+Tops+Under+%E2%82%B9399",
       "countryOfOrigin": "India",
@@ -28549,7 +28682,7 @@
       "price": 799,
       "originalPrice": 1600,
       "discount": 50,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 85,
       "image": "https://placehold.co/600x400/e0f7fa/00838f?text=Genz+-+Sweaters+Under+%E2%82%B9899",
       "countryOfOrigin": "Turkey",
@@ -29665,7 +29798,7 @@
       "price": 459,
       "originalPrice": 710,
       "discount": 35,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 84,
       "image": "https://placehold.co/600x400/e0f7fa/00838f?text=Genz+-+Shirts+Under+%E2%82%B9499",
       "countryOfOrigin": "Vietnam",
@@ -30781,7 +30914,7 @@
       "price": 424,
       "originalPrice": 570,
       "discount": 25,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 83,
       "image": "https://placehold.co/600x400/e0f7fa/00838f?text=Genz+-+Flats+Under+%E2%82%B9499",
       "countryOfOrigin": "India",
@@ -31897,7 +32030,7 @@
       "price": 279,
       "originalPrice": 330,
       "discount": 15,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 82,
       "image": "https://placehold.co/600x400/e0f7fa/00838f?text=Genz+-+Skincare+Under+%E2%82%B9299",
       "countryOfOrigin": "India",
@@ -32665,7 +32798,7 @@
       "price": 749,
       "originalPrice": 1250,
       "discount": 40,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 81,
       "image": "https://placehold.co/600x400/e0f7fa/00838f?text=Genz+-+Belts+Under+%E2%82%B9799",
       "countryOfOrigin": "China",
@@ -32860,6 +32993,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -32939,6 +33118,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33016,6 +33241,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33092,6 +33363,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33166,6 +33483,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33241,6 +33604,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33315,6 +33724,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33327,7 +33782,7 @@
       "price": 499,
       "originalPrice": 999,
       "discount": 50,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 40,
       "image": "https://placehold.co/600x400/ccfbf1/0f766e?text=Tokyo+Talkies+Mint+Green",
       "countryOfOrigin": "China",
@@ -33389,6 +33844,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33464,6 +33965,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33534,6 +34081,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33608,6 +34201,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33682,6 +34321,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33755,6 +34440,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33828,6 +34559,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33901,6 +34678,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -33975,6 +34798,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -34050,6 +34919,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -34124,6 +35039,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -34173,7 +35134,7 @@
       "sellerGstin": "29TEST1234A1Z5",
       "sellerPan": "TEST1234A",
       "sellerAddress": "Roadster Official Store, Bengaluru, Karnataka - 560001",
-      "sellerRating": 4.0,
+      "sellerRating": 4,
       "sellerRatingCount": 1553,
       "sellerSince": "2022-06-15",
       "sellerReturnRate": 4.5,
@@ -34198,6 +35159,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -34268,6 +35275,52 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "S",
+            "chest": "91-96",
+            "waist": "76-81",
+            "shoulder": "42",
+            "length": "68"
+          },
+          {
+            "size": "M",
+            "chest": "97-102",
+            "waist": "82-87",
+            "shoulder": "44",
+            "length": "70"
+          },
+          {
+            "size": "L",
+            "chest": "103-108",
+            "waist": "88-93",
+            "shoulder": "46",
+            "length": "72"
+          },
+          {
+            "size": "XL",
+            "chest": "109-114",
+            "waist": "94-99",
+            "shoulder": "48",
+            "length": "74"
+          },
+          {
+            "size": "XXL",
+            "chest": "115-120",
+            "waist": "100-105",
+            "shoulder": "50",
+            "length": "76"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of your chest while keeping the tape horizontal.",
+          "Waist: Measure around your natural waistline without tightening the tape.",
+          "Shoulder: Measure from one shoulder edge to the other across the back.",
+          "Length: Measure from the highest shoulder point down to the bottom hem."
+        ]
       }
     },
     {
@@ -34341,6 +35394,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34413,6 +35520,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34485,6 +35646,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34556,6 +35771,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34629,6 +35898,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34700,6 +36023,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34772,6 +36149,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34784,7 +36215,7 @@
       "price": 499,
       "originalPrice": 999,
       "discount": 50,
-      "rating": 4.0,
+      "rating": 4,
       "stock": 75,
       "image": "https://placehold.co/600x400/ecfccb/3f6212?text=HRX+Olive+Green",
       "countryOfOrigin": "India",
@@ -34844,6 +36275,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34916,6 +36401,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -34989,6 +36528,60 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "6",
+            "footLength": "24.5",
+            "ukSize": "6",
+            "usSize": "7",
+            "euSize": "40"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "8",
+            "euSize": "41"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "9",
+            "euSize": "42"
+          },
+          {
+            "size": "9",
+            "footLength": "27.1",
+            "ukSize": "9",
+            "usSize": "10",
+            "euSize": "43"
+          },
+          {
+            "size": "10",
+            "footLength": "27.9",
+            "ukSize": "10",
+            "usSize": "11",
+            "euSize": "44"
+          },
+          {
+            "size": "11",
+            "footLength": "28.8",
+            "ukSize": "11",
+            "usSize": "12",
+            "euSize": "45"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot on a plain sheet of paper.",
+          "Mark the heel and the longest toe point.",
+          "Measure the distance between both marks in centimeters.",
+          "Choose the size closest to your measured foot length.",
+          "If your foot length is between two sizes, choose the larger size."
+        ]
       }
     },
     {
@@ -35056,6 +36649,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35123,6 +36743,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35189,6 +36836,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35257,6 +36931,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35324,6 +37025,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35391,6 +37119,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35457,6 +37212,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {
@@ -35525,6 +37307,33 @@
       "deliveryInformation": {
         "returnPeriodDays": 14,
         "exchangeAvailable": true
+      },
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "16-17"
+          },
+          {
+            "size": "M",
+            "circumference": "18-19"
+          },
+          {
+            "size": "L",
+            "circumference": "20-21"
+          }
+        ],
+        "howToMeasure": [
+          "For wrist accessories, wrap a measuring tape around your wrist.",
+          "For belts or strap-based accessories, measure around the area where the accessory will be worn.",
+          "Keep the tape comfortable, not too tight.",
+          "Choose the closest matching size from the chart."
+        ]
       }
     },
     {

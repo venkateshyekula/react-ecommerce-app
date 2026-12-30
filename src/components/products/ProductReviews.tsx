@@ -4,24 +4,20 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type FormEvent
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { Link } from "react-router-dom";
 
-import Button from "../common/Button";
 import Loader from "../common/Loader";
-
 import { useAuth } from "../../context/useAuth";
-import { useCustomToast } from "../../context/useCustomToast";
-
+import { useToast } from "../../context/useToast";
 import { reviewService } from "../../services/reviewService";
 
 import type { Product } from "../../types/product";
 import type { ProductReview } from "../../types/review";
 
-/* ==========================================================================
-   Types
-   ========================================================================== */
+import "./pdpCommunityFlat.css";
 
 interface ProductReviewsProps {
   product: Product;
@@ -39,20 +35,379 @@ interface RatingDistributionItem {
   percentage: number;
 }
 
-/* ==========================================================================
-   Constants
-   ========================================================================== */
+interface DropdownOption {
+  value: string;
+  label: string;
+}
 
 const initialFormValues: ReviewFormValues = {
   rating: "5",
   title: "",
-  comment: ""
+  comment: "",
 };
 
-const ratingFilters = [0, 5, 4, 3, 2, 1];
+const RATING_OPTIONS: DropdownOption[] = [
+  { value: "5", label: "5 - Excellent" },
+  { value: "4", label: "4 - Very Good" },
+  { value: "3", label: "3 - Good" },
+  { value: "2", label: "2 - Average" },
+  { value: "1", label: "1 - Poor" },
+];
+
+const FILTER_OPTIONS: DropdownOption[] = [
+  { value: "0", label: "All Ratings" },
+  { value: "5", label: "5 Star" },
+  { value: "4", label: "4 Star" },
+  { value: "3", label: "3 Star" },
+  { value: "2", label: "2 Star" },
+  { value: "1", label: "1 Star" },
+];
 
 const REVIEW_TITLE_MAX_LENGTH = 100;
 const REVIEW_COMMENT_MAX_LENGTH = 1000;
+
+/* ==========================================================================
+   Inline SVG Icons
+   ========================================================================== */
+
+const StarIcon = ({ filled = true, size = 14 }: { filled?: boolean; size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={filled ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
+);
+
+const AlertCircleIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" x2="12" y2="12" />
+    <line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+);
+
+const CheckCircleIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+    <polyline points="22 4 12 14.01 9 11.01" />
+  </svg>
+);
+
+const EditSquareIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const LockIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
+
+const InfoIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="16" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12.01" y2="8" />
+  </svg>
+);
+
+const PencilIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </svg>
+);
+
+const UserCircleIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="10" r="3" />
+    <path d="M6.168 18.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855" />
+  </svg>
+);
+
+const ChatTextIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    <line x1="8" y1="9" x2="16" y2="9" />
+    <line x1="8" y1="13" x2="13" y2="13" />
+  </svg>
+);
+
+const ChevronDownIcon = ({ rotated }: { rotated: boolean }) => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={`pdp-dd-chevron${rotated ? " is-open" : ""}`}
+    aria-hidden="true"
+  >
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+);
+
+/* ==========================================================================
+   Custom Accessible Flat Dropdown
+   ========================================================================== */
+
+interface FlatDropdownProps {
+  id: string;
+  label: string;
+  value: string;
+  options: DropdownOption[];
+  disabled?: boolean;
+  compact?: boolean;
+  onChange: (value: string) => void;
+}
+
+const FlatDropdown = ({
+  id,
+  label,
+  value,
+  options,
+  disabled = false,
+  compact = false,
+  onChange,
+}: FlatDropdownProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  const selectedOption =
+    options.find((opt) => opt.value === value) ?? options[0];
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [isOpen]);
+
+  const toggleMenu = () => {
+    if (disabled) return;
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setActiveIndex(options.findIndex((opt) => opt.value === value));
+      }
+      return next;
+    });
+  };
+
+  const handleSelect = (optionValue: string) => {
+    onChange(optionValue);
+    setIsOpen(false);
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+
+    if (event.key === "Escape") {
+      setIsOpen(false);
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        setActiveIndex(options.findIndex((opt) => opt.value === value));
+      } else {
+        setActiveIndex((prev) => (prev + 1) % options.length);
+      }
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        setActiveIndex(options.findIndex((opt) => opt.value === value));
+      } else {
+        setActiveIndex((prev) => (prev - 1 + options.length) % options.length);
+      }
+      return;
+    }
+
+    if ((event.key === "Enter" || event.key === " ") && isOpen) {
+      event.preventDefault();
+      if (activeIndex >= 0 && options[activeIndex]) {
+        handleSelect(options[activeIndex].value);
+      }
+    }
+  };
+
+  return (
+    <div
+      ref={wrapperRef}
+      className={`pdp-dd${compact ? " pdp-dd--compact" : ""}`}
+    >
+      <button
+        id={id}
+        type="button"
+        className={`pdp-dd-trigger${isOpen ? " is-open" : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-label={label}
+        disabled={disabled}
+        onClick={toggleMenu}
+        onKeyDown={handleKeyDown}
+      >
+        <span className="pdp-dd-value">{selectedOption?.label}</span>
+        <ChevronDownIcon rotated={isOpen} />
+      </button>
+
+      {isOpen ? (
+        <ul className="pdp-dd-menu" role="listbox" aria-label={label}>
+          {options.map((option, index) => {
+            const isSelected = option.value === value;
+            const isActive = index === activeIndex;
+
+            return (
+              <li
+                key={option.value}
+                role="option"
+                aria-selected={isSelected}
+                className={`pdp-dd-option${isSelected ? " is-selected" : ""}${
+                  isActive ? " is-active" : ""
+                }`}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => handleSelect(option.value)}
+              >
+                {option.label}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+};
 
 /* ==========================================================================
    Helpers
@@ -60,9 +415,8 @@ const REVIEW_COMMENT_MAX_LENGTH = 1000;
 
 const sortReviewsByDate = (reviews: ProductReview[]): ProductReview[] => {
   return [...reviews].sort(
-    (firstReview, secondReview) =>
-      new Date(secondReview.createdAt).getTime() -
-      new Date(firstReview.createdAt).getTime()
+    (first, second) =>
+      new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()
   );
 };
 
@@ -73,17 +427,13 @@ const formatReviewDate = (value: string): string => {
   }
 
   return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium"
+    dateStyle: "medium",
   }).format(reviewDate);
 };
 
 const getReviewTitle = (review: ProductReview): string => {
   const title = review.title?.trim();
-  if (title) {
-    return title;
-  }
-
-  return `${review.rating}-star product review`;
+  return title ? title : `${review.rating}-star product review`;
 };
 
 const getRatingLabel = (rating: number): string => {
@@ -103,59 +453,41 @@ const getRatingLabel = (rating: number): string => {
   }
 };
 
-const getRatingBadgeClass = (rating: number): string => {
-  if (rating >= 4) {
-    return "success";
-  }
-
-  if (rating === 3) {
-    return "warning";
-  }
-
-  return "danger";
+const getRatingToneClass = (rating: number): string => {
+  if (rating >= 4) return "is-high";
+  if (rating === 3) return "is-mid";
+  return "is-low";
 };
 
-/* ==========================================================================
-   Star Rating Component
-   ========================================================================== */
-
-interface ReviewStarsProps {
-  rating: number;
-  label?: string;
-}
-
-const ReviewStars = ({ rating, label }: ReviewStarsProps) => {
+const ReviewStars = ({ rating, label }: { rating: number; label?: string }) => {
   const normalizedRating = Math.max(0, Math.min(5, Math.round(rating)));
 
   return (
     <span
-      className="product-review-stars"
+      className="pr-stars"
       aria-label={label ?? `${normalizedRating} out of 5 stars`}
     >
-      {Array.from({ length: 5 }, (_, index) => {
-        const isFilled = index < normalizedRating;
-
-        return (
-          <i
-            key={index}
-            className={isFilled ? "bi bi-star-fill" : "bi bi-star"}
-            aria-hidden="true"
-          />
-        );
-      })}
+      {Array.from({ length: 5 }, (_, index) => (
+        <span
+          key={index}
+          className={`pr-star${index < normalizedRating ? " is-filled" : ""}`}
+        >
+          <StarIcon filled={index < normalizedRating} size={13} />
+        </span>
+      ))}
     </span>
   );
 };
 
 /* ==========================================================================
-   Product Reviews Component
+   Main Component
    ========================================================================== */
 
 const ProductReviews = ({ product }: ProductReviewsProps) => {
   const reviewFormRef = useRef<HTMLDivElement | null>(null);
 
   const { currentUser, isAuthenticated } = useAuth();
-  const { showToast } = useCustomToast();
+  const { showToast } = useToast();
 
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [formValues, setFormValues] =
@@ -172,10 +504,6 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
   const userRole = currentUser?.role;
   const canWriteReview = userRole === "CUSTOMER" || userRole === "ADMIN";
 
-  /* ==========================================================================
-     Load Reviews and Reset Product-Specific State
-     ========================================================================== */
-
   useEffect(() => {
     let isMounted = true;
 
@@ -184,28 +512,18 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
         setIsLoading(true);
         setLoadError("");
 
-        const result = await reviewService.getReviewsByProductId(
-          product.id
-        );
-
-        if (!isMounted) {
-          return;
-        }
+        const result = await reviewService.getReviewsByProductId(product.id);
+        if (!isMounted) return;
 
         setReviews(sortReviewsByDate(result));
       } catch {
-        if (!isMounted) {
-          return;
-        }
-
+        if (!isMounted) return;
         setLoadError(
           "Unable to load reviews. Please make sure JSON Server is running."
         );
         setReviews([]);
       } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        if (isMounted) setIsLoading(false);
       }
     };
 
@@ -224,62 +542,37 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
     };
   }, [product.id]);
 
-  /* ==========================================================================
-     Derived Review Data
-     ========================================================================== */
-
-  const publishedReviews = useMemo(() => {
-    return reviews.filter((review) => review.status === "PUBLISHED");
-  }, [reviews]);
+  const publishedReviews = useMemo(
+    () => reviews.filter((review) => review.status === "PUBLISHED"),
+    [reviews]
+  );
 
   const filteredReviews = useMemo(() => {
-    if (ratingFilter === 0) {
-      return publishedReviews;
-    }
-
+    if (ratingFilter === 0) return publishedReviews;
     return publishedReviews.filter((review) => review.rating === ratingFilter);
   }, [publishedReviews, ratingFilter]);
 
   const averageRating = useMemo(() => {
-    if (publishedReviews.length === 0) {
-      return 0;
-    }
-
-    const totalRating = publishedReviews.reduce(
-      (sum, review) => sum + review.rating,
-      0
-    );
-
-    return Number((totalRating / publishedReviews.length).toFixed(1));
+    if (publishedReviews.length === 0) return 0;
+    const total = publishedReviews.reduce((sum, r) => sum + r.rating, 0);
+    return Number((total / publishedReviews.length).toFixed(1));
   }, [publishedReviews]);
 
   const ratingDistribution = useMemo<RatingDistributionItem[]>(() => {
     return [5, 4, 3, 2, 1].map((rating) => {
-      const count = publishedReviews.filter(
-        (review) => review.rating === rating
-      ).length;
-
+      const count = publishedReviews.filter((r) => r.rating === rating).length;
       const percentage =
         publishedReviews.length > 0
           ? Math.round((count / publishedReviews.length) * 100)
           : 0;
 
-      return {
-        rating,
-        count,
-        percentage
-      };
+      return { rating, count, percentage };
     });
   }, [publishedReviews]);
 
   const currentUserReview = useMemo(() => {
-    if (!currentUser) {
-      return null;
-    }
-
-    return (
-      reviews.find((review) => review.userId === currentUser.id) ?? null
-    );
+    if (!currentUser) return null;
+    return reviews.find((review) => review.userId === currentUser.id) ?? null;
   }, [currentUser, reviews]);
 
   const reviewCountLabel =
@@ -287,45 +580,36 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
       ? "1 published review"
       : `${publishedReviews.length} published reviews`;
 
-  /* ==========================================================================
-     Form Handlers
-     ========================================================================== */
-
   const clearFormMessages = (): void => {
     setFormError("");
     setSuccessMessage("");
   };
 
   const handleFormChange = (
-    event: ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ): void => {
     const { name, value } = event.target;
+    setFormValues((prev) => ({ ...prev, [name]: value }));
+    clearFormMessages();
+  };
 
-    setFormValues((previousValues) => ({
-      ...previousValues,
-      [name]: value
-    }));
-
+  const handleRatingChange = (value: string): void => {
+    setFormValues((prev) => ({ ...prev, rating: value }));
     clearFormMessages();
   };
 
   const validateForm = (): boolean => {
     const rating = Number(formValues.rating);
-
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       setFormError("Select a rating between 1 and 5.");
       return false;
     }
 
     const reviewTitle = formValues.title.trim();
-
     if (!reviewTitle) {
       setFormError("Review title is required.");
       return false;
     }
-
     if (reviewTitle.length > REVIEW_TITLE_MAX_LENGTH) {
       setFormError(
         `Review title cannot exceed ${REVIEW_TITLE_MAX_LENGTH} characters.`
@@ -334,12 +618,10 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
     }
 
     const reviewComment = formValues.comment.trim();
-
     if (!reviewComment) {
       setFormError("Review comment is required.");
       return false;
     }
-
     if (reviewComment.length > REVIEW_COMMENT_MAX_LENGTH) {
       setFormError(
         `Review comment cannot exceed ${REVIEW_COMMENT_MAX_LENGTH} characters.`
@@ -366,9 +648,7 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
       return;
     }
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     try {
       setIsSaving(true);
@@ -386,18 +666,15 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
             rating: normalizedRating,
             title: normalizedTitle,
             comment: normalizedComment,
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
           }
         );
 
-        setReviews((previousReviews) =>
+        setReviews((prev) =>
           sortReviewsByDate(
-            previousReviews.map((review) =>
+            prev.map((review) =>
               review.id === editingReviewId
-                ? {
-                    ...review,
-                    ...updatedReview
-                  }
+                ? { ...review, ...updatedReview }
                 : review
             )
           )
@@ -426,13 +703,10 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
           rating: normalizedRating,
           title: normalizedTitle,
           comment: normalizedComment,
-          status: "PUBLISHED"
+          status: "PUBLISHED",
         });
 
-        setReviews((previousReviews) =>
-          sortReviewsByDate([createdReview, ...previousReviews])
-        );
-
+        setReviews((prev) => sortReviewsByDate([createdReview, ...prev]));
         setSuccessMessage("Review submitted successfully.");
         showToast(
           "Review submitted",
@@ -453,25 +727,19 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
     }
   };
 
-  /* ==========================================================================
-     Edit Review
-     ========================================================================== */
-
   const handleEdit = (review: ProductReview): void => {
     setEditingReviewId(review.id);
-
     setFormValues({
       rating: String(review.rating),
       title: review.title ?? "",
-      comment: review.comment
+      comment: review.comment,
     });
-
     clearFormMessages();
 
     window.requestAnimationFrame(() => {
       reviewFormRef.current?.scrollIntoView({
         behavior: "smooth",
-        block: "center"
+        block: "center",
       });
     });
   };
@@ -481,28 +749,17 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
     setSuccessMessage("");
   };
 
-  /* ==========================================================================
-     Delete Review
-     ========================================================================== */
-
   const handleDelete = async (reviewId: string): Promise<void> => {
     const shouldDelete = window.confirm(
       "Are you sure you want to delete this review?"
     );
-
-    if (!shouldDelete) {
-      return;
-    }
+    if (!shouldDelete) return;
 
     try {
       setDeletingReviewId(reviewId);
-
       await reviewService.deleteReview(reviewId);
 
-      setReviews((previousReviews) =>
-        previousReviews.filter((review) => review.id !== reviewId)
-      );
-
+      setReviews((prev) => prev.filter((review) => review.id !== reviewId));
       if (editingReviewId === reviewId) {
         resetReviewForm();
       }
@@ -519,330 +776,298 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
     }
   };
 
-  /* ==========================================================================
-     Loading State
-     ========================================================================== */
-
   if (isLoading) {
     return <Loader message="Loading reviews..." />;
   }
 
   const safeProductId = product.id ?? "default";
 
-  /* ==========================================================================
-     Render
-     ========================================================================== */
-
   return (
     <section
-      className="product-reviews-module"
+      className="pr-module"
       aria-labelledby={`product-reviews-title-${safeProductId}`}
     >
-      <div className="product-reviews-heading">
+      <div className="pr-heading">
         <div>
           <h3
             id={`product-reviews-title-${safeProductId}`}
-            className="product-reviews-title"
+            className="pr-title"
           >
-            Ratings & Reviews
+            Ratings &amp; Reviews
           </h3>
-
-          <p className="product-reviews-subtitle">
+          <p className="pr-subtitle">
             Ratings and experiences shared by ShopEase customers.
           </p>
         </div>
 
         {publishedReviews.length > 0 ? (
-          <span className="product-reviews-count">
-            {publishedReviews.length}
-          </span>
+          <span className="pr-count-badge">{publishedReviews.length}</span>
         ) : null}
       </div>
 
       {loadError ? (
-        <div className="alert alert-danger" role="alert">
-          <i className="bi bi-exclamation-circle me-2" aria-hidden="true" />
-          {loadError}
+        <div className="pdp-alert pdp-alert--error" role="alert">
+          <AlertCircleIcon />
+          <span>{loadError}</span>
         </div>
       ) : null}
 
-      {/* Rating Summary and Review Form */}
-      <div className="row g-4 mb-4">
-        <div className="col-lg-4">
-          <section
-            className="review-summary-card h-100"
-            aria-labelledby={`rating-summary-title-${safeProductId}`}
+      <div className="pr-top-grid">
+        <section
+          className="pr-summary-card"
+          aria-labelledby={`rating-summary-title-${safeProductId}`}
+        >
+          <h4
+            id={`rating-summary-title-${safeProductId}`}
+            className="pr-card-title"
           >
-            <h4
-              id={`rating-summary-title-${safeProductId}`}
-              className="review-summary-title"
-            >
-              Rating Summary
-            </h4>
+            Rating Summary
+          </h4>
 
-            <div className="review-average-row">
-              <div className="review-average-rating">
-                {averageRating.toFixed(1)}
-              </div>
-
-              <div className="review-average-details">
-                <span className="review-average-scale">out of 5</span>
-
-                <ReviewStars
-                  rating={averageRating}
-                  label={`${averageRating.toFixed(1)} out of 5 stars`}
-                />
-              </div>
+          <div className="pr-average-row">
+            <div className="pr-average-value">{averageRating.toFixed(1)}</div>
+            <div className="pr-average-meta">
+              <span className="pr-average-scale">out of 5</span>
+              <ReviewStars
+                rating={averageRating}
+                label={`${averageRating.toFixed(1)} out of 5 stars`}
+              />
             </div>
+          </div>
 
-            <p className="review-summary-count">
-              Based on {reviewCountLabel}.
-            </p>
+          <p className="pr-summary-count">Based on {reviewCountLabel}.</p>
 
-            <div className="review-distribution">
-              {ratingDistribution.map((item) => (
-                <div className="review-distribution-row" key={item.rating}>
-                  <span className="review-distribution-label">
-                    {item.rating}
-                    <i className="bi bi-star-fill" aria-hidden="true" />
-                  </span>
-
-                  <div
-                    className="review-distribution-track"
-                    role="progressbar"
-                    aria-label={`${item.rating}-star reviews`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={item.percentage}
-                  >
-                    <span
-                      className="review-distribution-fill"
-                      style={{
-                        width: `${item.percentage}%`
-                      }}
-                    />
-                  </div>
-
-                  <span className="review-distribution-count">
-                    {item.count}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <div className="col-lg-8">
-          <section
-            ref={reviewFormRef}
-            className="review-form-card h-100"
-            aria-labelledby={`review-form-title-${safeProductId}`}
-          >
-            <div className="review-form-header">
-              <div>
-                <h4
-                  id={`review-form-title-${safeProductId}`}
-                  className="review-form-title"
-                >
-                  {editingReviewId ? "Edit Your Review" : "Write a Review"}
-                </h4>
-
-                <p>Share a clear and useful experience with other customers.</p>
-              </div>
-
-              <span className="review-form-icon" aria-hidden="true">
-                <i className="bi bi-pencil-square" />
-              </span>
-            </div>
-
-            {formError ? (
-              <div className="alert alert-danger" role="alert">
-                <i
-                  className="bi bi-exclamation-circle me-2"
-                  aria-hidden="true"
-                />
-                {formError}
-              </div>
-            ) : null}
-
-            {successMessage ? (
-              <div className="alert alert-success" role="status">
-                <i className="bi bi-check-circle me-2" aria-hidden="true" />
-                {successMessage}
-              </div>
-            ) : null}
-
-            {!isAuthenticated ? (
-              <div className="review-auth-message">
-                <i className="bi bi-person-lock" aria-hidden="true" />
-                <p>
-                  Please{" "}
-                  <Link to="/login" className="review-login-link">
-                    sign in
-                  </Link>{" "}
-                  to write a product review.
-                </p>
-              </div>
-            ) : !canWriteReview ? (
-              <div className="review-auth-message">
-                <i className="bi bi-info-circle" aria-hidden="true" />
-                <p>
-                  Reviews can be written only by customer and administrator
-                  accounts.
-                </p>
-              </div>
-            ) : currentUserReview && !editingReviewId ? (
-              <div className="review-existing-message">
-                <span className="review-existing-icon">
-                  <i className="bi bi-check2-circle text-primary" aria-hidden="true" />
+          <div className="pr-distribution">
+            {ratingDistribution.map((item) => (
+              <div className="pr-distribution-row" key={item.rating}>
+                <span className="pr-distribution-label">
+                  {item.rating}
+                  <StarIcon filled size={11} />
                 </span>
 
-                <div>
-                  <strong>You already reviewed this product</strong>
-                  <p>
-                    {currentUserReview.status === "HIDDEN"
-                      ? "The review is currently hidden and cannot be displayed publicly."
-                      : "You can update the existing review if your experience has changed."}
-                  </p>
-
-                  <Button
-                    type="button"
-                    variant="outline-primary"
-                    onClick={() => handleEdit(currentUserReview)}
-                  >
-                    <i className="bi bi-pencil me-2" aria-hidden="true" />
-                    Edit My Review
-                  </Button>
+                <div
+                  className="pr-distribution-track"
+                  role="progressbar"
+                  aria-label={`${item.rating}-star reviews`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={item.percentage}
+                >
+                  <span
+                    className={`pr-distribution-fill ${getRatingToneClass(
+                      item.rating
+                    )}`}
+                    style={{ width: `${item.percentage}%` }}
+                  />
                 </div>
+
+                <span className="pr-distribution-count">{item.count}</span>
               </div>
-            ) : (
-              <form
-                className="review-form"
-                noValidate
-                onSubmit={(event) => {
-                  void handleSubmit(event);
-                }}
+            ))}
+          </div>
+        </section>
+
+        <section
+          ref={reviewFormRef}
+          className="pr-form-card"
+          aria-labelledby={`review-form-title-${safeProductId}`}
+        >
+          <div className="pr-form-header">
+            <div>
+              <h4
+                id={`review-form-title-${safeProductId}`}
+                className="pr-card-title"
               >
-                <div className="mb-3">
+                {editingReviewId ? "Edit Your Review" : "Write a Review"}
+              </h4>
+              <p className="pr-form-desc">
+                Share a clear and useful experience with other customers.
+              </p>
+            </div>
+
+            <span className="pr-form-icon" aria-hidden="true">
+              <EditSquareIcon />
+            </span>
+          </div>
+
+          {formError ? (
+            <div className="pdp-alert pdp-alert--error" role="alert">
+              <AlertCircleIcon />
+              <span>{formError}</span>
+            </div>
+          ) : null}
+
+          {successMessage ? (
+            <div className="pdp-alert pdp-alert--success" role="status">
+              <CheckCircleIcon />
+              <span>{successMessage}</span>
+            </div>
+          ) : null}
+
+          {!isAuthenticated ? (
+            <div className="pr-notice">
+              <LockIcon />
+              <p>
+                Please{" "}
+                <Link to="/login" className="pr-notice-link">
+                  sign in
+                </Link>{" "}
+                to write a product review.
+              </p>
+            </div>
+          ) : !canWriteReview ? (
+            <div className="pr-notice">
+              <InfoIcon />
+              <p>
+                Reviews can be written only by customer and administrator
+                accounts.
+              </p>
+            </div>
+          ) : currentUserReview && !editingReviewId ? (
+            <div className="pr-existing">
+              <span className="pr-existing-icon" aria-hidden="true">
+                <CheckCircleIcon />
+              </span>
+
+              <div className="pr-existing-body">
+                <strong>You already reviewed this product</strong>
+                <p>
+                  {currentUserReview.status === "HIDDEN"
+                    ? "The review is currently hidden and cannot be displayed publicly."
+                    : "You can update the existing review if your experience has changed."}
+                </p>
+
+                <button
+                  type="button"
+                  className="pdp-btn pdp-btn--outline"
+                  onClick={() => handleEdit(currentUserReview)}
+                >
+                  <PencilIcon />
+                  <span>Edit My Review</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form
+              className="pr-form"
+              noValidate
+              onSubmit={(event) => {
+                void handleSubmit(event);
+              }}
+            >
+              <div className="pdp-field">
+                <label
+                  className="pdp-label"
+                  htmlFor={`review-rating-${safeProductId}`}
+                >
+                  Rating
+                </label>
+
+                <FlatDropdown
+                  id={`review-rating-${safeProductId}`}
+                  label="Rating"
+                  value={formValues.rating}
+                  options={RATING_OPTIONS}
+                  disabled={isSaving}
+                  onChange={handleRatingChange}
+                />
+              </div>
+
+              <div className="pdp-field">
+                <div className="pdp-label-row">
                   <label
-                    className="form-label fw-semibold"
-                    htmlFor={`review-rating-${safeProductId}`}
+                    className="pdp-label"
+                    htmlFor={`review-title-${safeProductId}`}
                   >
-                    Rating
+                    Title
                   </label>
+                  <span className="pr-char-count">
+                    {formValues.title.length}/{REVIEW_TITLE_MAX_LENGTH}
+                  </span>
+                </div>
 
-                  <select
-                    id={`review-rating-${safeProductId}`}
-                    name="rating"
-                    className="form-select"
-                    value={formValues.rating}
-                    disabled={isSaving}
-                    onChange={handleFormChange}
+                <input
+                  id={`review-title-${safeProductId}`}
+                  name="title"
+                  type="text"
+                  className="pdp-input"
+                  value={formValues.title}
+                  maxLength={REVIEW_TITLE_MAX_LENGTH}
+                  disabled={isSaving}
+                  placeholder="Summarise your experience"
+                  onChange={handleFormChange}
+                />
+              </div>
+
+              <div className="pdp-field">
+                <div className="pdp-label-row">
+                  <label
+                    className="pdp-label"
+                    htmlFor={`review-comment-${safeProductId}`}
                   >
-                    <option value="5">5 - Excellent</option>
-                    <option value="4">4 - Very Good</option>
-                    <option value="3">3 - Good</option>
-                    <option value="2">2 - Average</option>
-                    <option value="1">1 - Poor</option>
-                  </select>
+                    Review
+                  </label>
+                  <span className="pr-char-count">
+                    {formValues.comment.length}/{REVIEW_COMMENT_MAX_LENGTH}
+                  </span>
                 </div>
 
-                <div className="mb-3">
-                  <div className="d-flex align-items-center justify-content-between gap-2">
-                    <label
-                      className="form-label fw-semibold"
-                      htmlFor={`review-title-${safeProductId}`}
-                    >
-                      Title
-                    </label>
+                <textarea
+                  id={`review-comment-${safeProductId}`}
+                  name="comment"
+                  className="pdp-textarea"
+                  rows={4}
+                  value={formValues.comment}
+                  maxLength={REVIEW_COMMENT_MAX_LENGTH}
+                  disabled={isSaving}
+                  placeholder="Share details about quality, fit, performance, or overall experience"
+                  onChange={handleFormChange}
+                />
+              </div>
 
-                    <span className="review-character-count">
-                      {formValues.title.length}/{REVIEW_TITLE_MAX_LENGTH}
-                    </span>
-                  </div>
-
-                  <input
-                    id={`review-title-${safeProductId}`}
-                    name="title"
-                    type="text"
-                    className="form-control"
-                    value={formValues.title}
-                    maxLength={REVIEW_TITLE_MAX_LENGTH}
-                    disabled={isSaving}
-                    placeholder="Summarise your experience"
-                    onChange={handleFormChange}
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <div className="d-flex align-items-center justify-content-between gap-2">
-                    <label
-                      className="form-label fw-semibold"
-                      htmlFor={`review-comment-${safeProductId}`}
-                    >
-                      Review
-                    </label>
-
-                    <span className="review-character-count">
-                      {formValues.comment.length}/{REVIEW_COMMENT_MAX_LENGTH}
-                    </span>
-                  </div>
-
-                  <textarea
-                    id={`review-comment-${safeProductId}`}
-                    name="comment"
-                    className="form-control"
-                    rows={5}
-                    value={formValues.comment}
-                    maxLength={REVIEW_COMMENT_MAX_LENGTH}
-                    disabled={isSaving}
-                    placeholder="Share details about quality, fit, performance, or overall experience"
-                    onChange={handleFormChange}
-                  />
-                </div>
-
-                <div className="review-form-actions">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    isLoading={isSaving}
-                    disabled={isSaving}
-                  >
-                    {editingReviewId ? "Update Review" : "Submit Review"}
-                  </Button>
-
-                  {editingReviewId ? (
-                    <Button
-                      type="button"
-                      variant="outline-secondary"
-                      disabled={isSaving}
-                      onClick={handleCancelEdit}
-                    >
-                      Cancel
-                    </Button>
+              <div className="pr-form-actions">
+                <button
+                  type="submit"
+                  className="pdp-btn pdp-btn--primary"
+                  disabled={isSaving}
+                >
+                  {isSaving ? (
+                    <span className="pdp-spinner" aria-hidden="true" />
                   ) : null}
-                </div>
-              </form>
-            )}
-          </section>
-        </div>
+                  <span>
+                    {editingReviewId ? "Update Review" : "Submit Review"}
+                  </span>
+                </button>
+
+                {editingReviewId ? (
+                  <button
+                    type="button"
+                    className="pdp-btn pdp-btn--neutral"
+                    disabled={isSaving}
+                    onClick={handleCancelEdit}
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
+            </form>
+          )}
+        </section>
       </div>
 
-      {/* Review List */}
       <section
-        className="product-review-list-section"
+        className="pr-list-section"
         aria-labelledby={`customer-reviews-title-${safeProductId}`}
       >
-        <div className="product-review-list-header">
+        <div className="pr-list-header">
           <div>
             <h4
               id={`customer-reviews-title-${safeProductId}`}
-              className="product-review-list-title"
+              className="pr-card-title"
             >
               Customer Reviews
             </h4>
-
-            <p>
+            <p className="pr-list-subtitle">
               {ratingFilter === 0
                 ? reviewCountLabel
                 : `${filteredReviews.length} ${
@@ -851,35 +1076,22 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
             </p>
           </div>
 
-          <div className="review-filter-wrapper">
-            <label
-              className="visually-hidden"
-              htmlFor={`review-filter-${safeProductId}`}
-            >
-              Filter customer reviews by rating
-            </label>
-
-            <select
+          <div className="pr-filter-wrap">
+            <FlatDropdown
               id={`review-filter-${safeProductId}`}
-              className="form-select review-filter-select"
-              value={ratingFilter}
-              onChange={(event) =>
-                setRatingFilter(Number(event.target.value))
-              }
-            >
-              {ratingFilters.map((rating) => (
-                <option key={rating} value={rating}>
-                  {rating === 0 ? "All Ratings" : `${rating} Star`}
-                </option>
-              ))}
-            </select>
+              label="Filter customer reviews by rating"
+              value={String(ratingFilter)}
+              options={FILTER_OPTIONS}
+              compact
+              onChange={(val) => setRatingFilter(Number(val))}
+            />
           </div>
         </div>
 
         {filteredReviews.length === 0 ? (
-          <div className="product-reviews-empty">
-            <span className="product-reviews-empty-icon">
-              <i className="bi bi-chat-square-text" aria-hidden="true" />
+          <div className="pr-empty">
+            <span className="pr-empty-icon" aria-hidden="true">
+              <ChatTextIcon />
             </span>
 
             <div>
@@ -888,7 +1100,6 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
                   ? "No customer reviews yet"
                   : `No ${ratingFilter}-star reviews found`}
               </strong>
-
               <p>
                 {ratingFilter === 0
                   ? "Be the first customer to share an experience with this product."
@@ -897,7 +1108,7 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
             </div>
           </div>
         ) : (
-          <div className="product-review-list">
+          <div className="pr-list">
             {filteredReviews.map((review) => {
               const isReviewOwner = currentUser?.id === review.userId;
               const canDeleteReview =
@@ -905,81 +1116,70 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
               const isDeleting = deletingReviewId === review.id;
 
               return (
-                <article key={review.id} className="product-review-card">
-                  <div className="product-review-card-header">
-                    <div className="product-review-heading-group">
+                <article key={review.id} className="pr-card">
+                  <div className="pr-card-header">
+                    <div className="pr-card-heading">
                       <span
-                        className={`product-review-rating-badge ${getRatingBadgeClass(
+                        className={`pr-rating-badge ${getRatingToneClass(
                           review.rating
                         )}`}
-                        aria-label={`${review.rating} out of 5 stars, ${getRatingLabel(
+                        aria-label={`${
                           review.rating
-                        )}`}
+                        } out of 5 stars, ${getRatingLabel(review.rating)}`}
                       >
                         {review.rating}
-                        <i className="bi bi-star-fill" aria-hidden="true" />
+                        <StarIcon filled size={10} />
                       </span>
 
-                      <h5 className="product-review-card-title">
+                      <h5 className="pr-review-title">
                         {getReviewTitle(review)}
                       </h5>
                     </div>
 
                     {canDeleteReview ? (
-                      <div className="product-review-actions">
+                      <div className="pr-card-actions">
                         {isReviewOwner ? (
-                          <Button
+                          <button
                             type="button"
-                            variant="outline-primary"
-                            className="btn-sm"
+                            className="pdp-btn pdp-btn--outline pdp-btn--sm"
                             disabled={isDeleting}
                             onClick={() => handleEdit(review)}
                           >
-                            <i
-                              className="bi bi-pencil me-1"
-                              aria-hidden="true"
-                            />
-                            Edit
-                          </Button>
+                            <PencilIcon />
+                            <span>Edit</span>
+                          </button>
                         ) : null}
 
-                        <Button
+                        <button
                           type="button"
-                          variant="outline-danger"
-                          className="btn-sm"
-                          isLoading={isDeleting}
+                          className="pdp-btn pdp-btn--danger pdp-btn--sm"
                           disabled={isDeleting}
                           onClick={() => {
                             void handleDelete(review.id);
                           }}
                         >
-                          <i
-                            className="bi bi-trash me-1"
-                            aria-hidden="true"
-                          />
-                          Delete
-                        </Button>
+                          {isDeleting ? (
+                            <span className="pdp-spinner" aria-hidden="true" />
+                          ) : (
+                            <TrashIcon />
+                          )}
+                          <span>Delete</span>
+                        </button>
                       </div>
                     ) : null}
                   </div>
 
                   <ReviewStars rating={review.rating} />
 
-                  <p className="product-review-comment">{review.comment}</p>
+                  <p className="pr-comment">{review.comment}</p>
 
-                  <footer className="product-review-meta">
-                    <span className="product-review-author">
-                      <i
-                        className="bi bi-person-circle text-primary"
-                        aria-hidden="true"
-                      />
-                      {review.userName}
+                  <footer className="pr-meta">
+                    <span className="pr-author">
+                      <UserCircleIcon />
+                      <span>{review.userName}</span>
                     </span>
 
-                    <span
-                      className="product-review-meta-separator"
-                      aria-hidden="true"
-                    >
+                    <span className="pr-meta-sep" aria-hidden="true">
                       •
                     </span>
 
@@ -989,13 +1189,9 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
 
                     {review.updatedAt !== review.createdAt ? (
                       <>
-                        <span
-                          className="product-review-meta-separator"
-                          aria-hidden="true"
-                        >
+                        <span className="pr-meta-sep" aria-hidden="true">
                           •
                         </span>
-
                         <span>Edited</span>
                       </>
                     ) : null}

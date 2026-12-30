@@ -4,16 +4,97 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type MouseEvent
+  type MouseEvent,
+  type ReactNode,
 } from "react";
 
 import type {
   ProductSizeChart as ProductSizeChartType,
-  ProductSizeChartRow
+  ProductSizeChartRow,
 } from "../../types/product";
 
+import "./pdpPanelsFlat.css";
+
 /* ==========================================================================
-   Types
+   Inline SVG Icons
+   ========================================================================== */
+
+const TableIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="3" width="18" height="18" rx="1.5" />
+    <line x1="3" y1="9" x2="21" y2="9" />
+    <line x1="3" y1="15" x2="21" y2="15" />
+    <line x1="9" y1="9" x2="9" y2="21" />
+  </svg>
+);
+
+const RulerIcon = ({ size = 15 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+    <path d="m14.5 12.5 2-2" />
+    <path d="m11.5 9.5 2-2" />
+    <path d="m8.5 6.5 2-2" />
+    <path d="m17.5 15.5 2-2" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const InfoCircleIcon = ({ size = 15 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="16" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12.01" y2="8" />
+  </svg>
+);
+
+/* ==========================================================================
+   Types & Constants
    ========================================================================== */
 
 interface ProductSizeChartProps {
@@ -22,7 +103,6 @@ interface ProductSizeChartProps {
 }
 
 type SizeChartTab = "chart" | "measure";
-
 type MeasurementUnit = "cm" | "in";
 
 interface SizeChartColumns {
@@ -41,62 +121,39 @@ interface SizeChartColumns {
 interface SizeChartTabItem {
   id: SizeChartTab;
   label: string;
-  icon: string;
+  icon: ReactNode;
 }
-
-/* ==========================================================================
-   Constants
-   ========================================================================== */
 
 const CM_TO_INCH = 0.393701;
 const INCH_TO_CM = 2.54;
 
 const sizeChartTabs: SizeChartTabItem[] = [
-  {
-    id: "chart",
-    label: "Size Chart",
-    icon: "bi bi-table"
-  },
-  {
-    id: "measure",
-    label: "How to Measure",
-    icon: "bi bi-rulers"
-  }
+  { id: "chart", label: "Size Chart", icon: <TableIcon /> },
+  { id: "measure", label: "How to Measure", icon: <RulerIcon size={15} /> },
 ];
 
-/* ==========================================================================
-   Measurement Helpers
-   ========================================================================== */
+const hasValue = (value: string | undefined): boolean => Boolean(value?.trim());
 
-const hasValue = (value: string | undefined): boolean => {
-  return Boolean(value?.trim());
-};
+const getMeasurementUnitLabel = (unit: MeasurementUnit): string =>
+  unit === "cm" ? "cm" : "in";
 
-const getMeasurementUnitLabel = (unit: MeasurementUnit): string => {
-  return unit === "cm" ? "cm" : "in";
-};
-
-const getMeasurementUnitDescription = (unit: MeasurementUnit): string => {
-  return unit === "cm" ? "centimetres" : "inches";
-};
+const getMeasurementUnitDescription = (unit: MeasurementUnit): string =>
+  unit === "cm" ? "centimetres" : "inches";
 
 const convertSingleMeasurement = (
   value: string,
   sourceUnit: MeasurementUnit,
-  targetUnit: MeasurementUnit
+  targetUnit: MeasurementUnit,
 ): string => {
   const normalizedValue = value.trim();
-
   if (!normalizedValue) {
     return "-";
   }
-
   if (sourceUnit === targetUnit) {
     return normalizedValue;
   }
 
   const numericValue = Number(normalizedValue);
-
   if (!Number.isFinite(numericValue)) {
     return normalizedValue;
   }
@@ -112,68 +169,50 @@ const convertSingleMeasurement = (
 const convertMeasurement = (
   value: string | undefined,
   sourceUnit: MeasurementUnit,
-  targetUnit: MeasurementUnit
+  targetUnit: MeasurementUnit,
 ): string => {
   if (!value?.trim()) {
     return "-";
   }
 
   const normalizedValue = value.trim();
-
   if (sourceUnit === targetUnit) {
     return normalizedValue;
   }
 
   const rangeMatch = normalizedValue.match(
-    /^(-?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)$/i
+    /^(-?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)$/i,
   );
 
   if (rangeMatch) {
-    const startingValue = convertSingleMeasurement(
+    const start = convertSingleMeasurement(
       rangeMatch[1],
       sourceUnit,
-      targetUnit
+      targetUnit,
     );
-
-    const endingValue = convertSingleMeasurement(
-      rangeMatch[2],
-      sourceUnit,
-      targetUnit
-    );
-
-    return `${startingValue} - ${endingValue}`;
+    const end = convertSingleMeasurement(rangeMatch[2], sourceUnit, targetUnit);
+    return `${start} - ${end}`;
   }
 
-  return convertSingleMeasurement(
-    normalizedValue,
-    sourceUnit,
-    targetUnit
-  );
+  return convertSingleMeasurement(normalizedValue, sourceUnit, targetUnit);
 };
 
 /* ==========================================================================
-   Product Size Chart Component
+   Component
    ========================================================================== */
 
-const ProductSizeChart = ({
-  sizeChart,
-  onClose
-}: ProductSizeChartProps) => {
+const ProductSizeChart = ({ sizeChart, onClose }: ProductSizeChartProps) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const tabListRef = useRef<HTMLDivElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<SizeChartTab>("chart");
   const [measurementUnit, setMeasurementUnit] = useState<MeasurementUnit>(
-    sizeChart.unit === "in" ? "in" : "cm"
+    sizeChart.unit === "in" ? "in" : "cm",
   );
 
   const sourceMeasurementUnit: MeasurementUnit =
     sizeChart.unit === "in" ? "in" : "cm";
-
-  /* ==========================================================================
-     Detect Available Columns
-     ========================================================================== */
 
   const availableColumns = useMemo<SizeChartColumns>(() => {
     return {
@@ -186,7 +225,9 @@ const ProductSizeChart = ({
       hasUkSize: sizeChart.rows.some((row) => hasValue(row.ukSize)),
       hasUsSize: sizeChart.rows.some((row) => hasValue(row.usSize)),
       hasEuSize: sizeChart.rows.some((row) => hasValue(row.euSize)),
-      hasCircumference: sizeChart.rows.some((row) => hasValue(row.circumference))
+      hasCircumference: sizeChart.rows.some((row) =>
+        hasValue(row.circumference),
+      ),
     };
   }, [sizeChart.rows]);
 
@@ -199,15 +240,14 @@ const ProductSizeChart = ({
     availableColumns.hasFootLength ||
     availableColumns.hasCircumference;
 
-  /* Reset When Size Chart Changes */
   useEffect(() => {
     setActiveTab("chart");
     setMeasurementUnit(sizeChart.unit === "in" ? "in" : "cm");
   }, [sizeChart]);
 
-  /* Modal Lifecycle and Keyboard Accessibility Focus Trap */
   useEffect(() => {
-    const previouslyFocusedElement = document.activeElement as HTMLElement | null;
+    const previouslyFocusedElement =
+      document.activeElement as HTMLElement | null;
     const previousBodyOverflow = document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
@@ -226,7 +266,6 @@ const ProductSizeChart = ({
         return;
       }
 
-      /* Fixed Selector Syntax */
       const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
         [
           "button:not([disabled])",
@@ -234,8 +273,8 @@ const ProductSizeChart = ({
           "input:not([disabled])",
           "select:not([disabled])",
           "textarea:not([disabled])",
-          '[tabindex]:not([tabindex="-1"])'
-        ].join(",")
+          '[tabindex]:not([tabindex="-1"])',
+        ].join(","),
       );
 
       if (focusableElements.length === 0) {
@@ -269,24 +308,21 @@ const ProductSizeChart = ({
     };
   }, [onClose]);
 
-  /* Backdrop Handler */
   const handleBackdropClick = (event: MouseEvent<HTMLDivElement>): void => {
     if (event.target === event.currentTarget) {
       onClose();
     }
   };
 
-  /* Tab Navigation */
   const focusTabAtIndex = (index: number): void => {
     const tabButtons =
       tabListRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-
     tabButtons?.[index]?.focus();
   };
 
   const handleTabKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number
+    currentIndex: number,
   ): void => {
     let nextIndex = currentIndex;
 
@@ -296,23 +332,19 @@ const ProductSizeChart = ({
         nextIndex =
           currentIndex === sizeChartTabs.length - 1 ? 0 : currentIndex + 1;
         break;
-
       case "ArrowLeft":
         event.preventDefault();
         nextIndex =
           currentIndex === 0 ? sizeChartTabs.length - 1 : currentIndex - 1;
         break;
-
       case "Home":
         event.preventDefault();
         nextIndex = 0;
         break;
-
       case "End":
         event.preventDefault();
         nextIndex = sizeChartTabs.length - 1;
         break;
-
       default:
         return;
     }
@@ -325,65 +357,40 @@ const ProductSizeChart = ({
     });
   };
 
-  /* Cell Helper */
-  const renderMeasurementCell = (value: string | undefined): string => {
-    return convertMeasurement(
-      value,
-      sourceMeasurementUnit,
-      measurementUnit
-    );
-  };
+  const renderMeasurementCell = (value: string | undefined): string =>
+    convertMeasurement(value, sourceMeasurementUnit, measurementUnit);
 
-  /* Size Row Renderer */
-  const renderSizeRow = (row: ProductSizeChartRow, index: number) => {
-    return (
-      <tr key={`${row.size}-${index}`}>
-        <th scope="row" className="size-chart-size-cell">
-          {row.size}
-        </th>
-
-        {availableColumns.hasChest ? (
-          <td>{renderMeasurementCell(row.chest)}</td>
-        ) : null}
-
-        {availableColumns.hasWaist ? (
-          <td>{renderMeasurementCell(row.waist)}</td>
-        ) : null}
-
-        {availableColumns.hasHip ? (
-          <td>{renderMeasurementCell(row.hip)}</td>
-        ) : null}
-
-        {availableColumns.hasShoulder ? (
-          <td>{renderMeasurementCell(row.shoulder)}</td>
-        ) : null}
-
-        {availableColumns.hasLength ? (
-          <td>{renderMeasurementCell(row.length)}</td>
-        ) : null}
-
-        {availableColumns.hasFootLength ? (
-          <td>{renderMeasurementCell(row.footLength)}</td>
-        ) : null}
-
-        {availableColumns.hasUkSize ? (
-          <td>{row.ukSize?.trim() || "-"}</td>
-        ) : null}
-
-        {availableColumns.hasUsSize ? (
-          <td>{row.usSize?.trim() || "-"}</td>
-        ) : null}
-
-        {availableColumns.hasEuSize ? (
-          <td>{row.euSize?.trim() || "-"}</td>
-        ) : null}
-
-        {availableColumns.hasCircumference ? (
-          <td>{renderMeasurementCell(row.circumference)}</td>
-        ) : null}
-      </tr>
-    );
-  };
+  const renderSizeRow = (row: ProductSizeChartRow, index: number) => (
+    <tr key={`${row.size}-${index}`}>
+      <th scope="row" className="size-chart-size-cell">
+        {row.size}
+      </th>
+      {availableColumns.hasChest ? (
+        <td>{renderMeasurementCell(row.chest)}</td>
+      ) : null}
+      {availableColumns.hasWaist ? (
+        <td>{renderMeasurementCell(row.waist)}</td>
+      ) : null}
+      {availableColumns.hasHip ? (
+        <td>{renderMeasurementCell(row.hip)}</td>
+      ) : null}
+      {availableColumns.hasShoulder ? (
+        <td>{renderMeasurementCell(row.shoulder)}</td>
+      ) : null}
+      {availableColumns.hasLength ? (
+        <td>{renderMeasurementCell(row.length)}</td>
+      ) : null}
+      {availableColumns.hasFootLength ? (
+        <td>{renderMeasurementCell(row.footLength)}</td>
+      ) : null}
+      {availableColumns.hasUkSize ? <td>{row.ukSize?.trim() || "-"}</td> : null}
+      {availableColumns.hasUsSize ? <td>{row.usSize?.trim() || "-"}</td> : null}
+      {availableColumns.hasEuSize ? <td>{row.euSize?.trim() || "-"}</td> : null}
+      {availableColumns.hasCircumference ? (
+        <td>{renderMeasurementCell(row.circumference)}</td>
+      ) : null}
+    </tr>
+  );
 
   return (
     <div
@@ -393,19 +400,17 @@ const ProductSizeChart = ({
     >
       <div
         ref={modalRef}
-        className="size-chart-modal bg-white"
+        className="size-chart-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="size-chart-dialog-title"
         aria-describedby="size-chart-dialog-description"
       >
-        {/* Header */}
         <header className="size-chart-header">
           <div>
             <h2 id="size-chart-dialog-title" className="size-chart-title">
               Size Guide
             </h2>
-
             <p
               id="size-chart-dialog-description"
               className="size-chart-description"
@@ -422,11 +427,10 @@ const ProductSizeChart = ({
             aria-label="Close size guide"
             onClick={onClose}
           >
-            <i className="bi bi-x-lg" aria-hidden="true" />
+            <CloseIcon />
           </button>
         </header>
 
-        {/* Tabs */}
         <div
           ref={tabListRef}
           className="size-chart-tabs"
@@ -442,21 +446,20 @@ const ProductSizeChart = ({
                 id={`size-chart-${tab.id}-tab`}
                 type="button"
                 role="tab"
-                className={`nav-link ${isActive ? "active" : ""}`}
+                className={`size-chart-tab ${isActive ? "is-active" : ""}`}
                 aria-selected={isActive}
                 aria-controls={`size-chart-${tab.id}-panel`}
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
               >
-                <i className={`${tab.icon} me-2`} aria-hidden="true" />
+                {tab.icon}
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Size Chart Panel */}
         {activeTab === "chart" ? (
           <section
             id="size-chart-chart-panel"
@@ -468,7 +471,6 @@ const ProductSizeChart = ({
             <div className="size-chart-content-header">
               <div>
                 <h3 className="size-chart-section-title">Size Chart</h3>
-
                 <p className="size-chart-section-description">
                   Measurements are displayed in{" "}
                   {getMeasurementUnitDescription(measurementUnit)}.
@@ -478,33 +480,32 @@ const ProductSizeChart = ({
               {hasMeasurementColumns ? (
                 <div
                   className="size-unit-toggle"
+                  data-unit={measurementUnit}
                   role="group"
                   aria-label="Measurement unit"
                 >
-                  <button
-                    type="button"
-                    className={`btn ${
-                      measurementUnit === "cm"
-                        ? "btn-primary active"
-                        : "btn-outline-secondary"
-                    }`}
-                    aria-pressed={measurementUnit === "cm"}
-                    onClick={() => setMeasurementUnit("cm")}
-                  >
-                    CM
-                  </button>
+                  <span className="size-unit-thumb" aria-hidden="true" />
 
                   <button
                     type="button"
-                    className={`btn ${
-                      measurementUnit === "in"
-                        ? "btn-primary active"
-                        : "btn-outline-secondary"
+                    className={`size-unit-btn ${
+                      measurementUnit === "in" ? "is-active" : ""
                     }`}
                     aria-pressed={measurementUnit === "in"}
                     onClick={() => setMeasurementUnit("in")}
                   >
-                    IN
+                    in
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`size-unit-btn ${
+                      measurementUnit === "cm" ? "is-active" : ""
+                    }`}
+                    aria-pressed={measurementUnit === "cm"}
+                    onClick={() => setMeasurementUnit("cm")}
+                  >
+                    cm
                   </button>
                 </div>
               ) : null}
@@ -512,8 +513,8 @@ const ProductSizeChart = ({
 
             {sizeChart.rows.length > 0 ? (
               <div className="size-chart-table-wrapper">
-                <table className="table size-chart-table">
-                  <caption className="visually-hidden">
+                <table className="size-chart-table">
+                  <caption className="pdp-sr-only">
                     Product size measurements in{" "}
                     {getMeasurementUnitDescription(measurementUnit)}
                   </caption>
@@ -521,47 +522,39 @@ const ProductSizeChart = ({
                   <thead>
                     <tr>
                       <th scope="col">Size</th>
-
                       {availableColumns.hasChest ? (
                         <th scope="col">
                           Chest ({getMeasurementUnitLabel(measurementUnit)})
                         </th>
                       ) : null}
-
                       {availableColumns.hasWaist ? (
                         <th scope="col">
                           Waist ({getMeasurementUnitLabel(measurementUnit)})
                         </th>
                       ) : null}
-
                       {availableColumns.hasHip ? (
                         <th scope="col">
                           Hip ({getMeasurementUnitLabel(measurementUnit)})
                         </th>
                       ) : null}
-
                       {availableColumns.hasShoulder ? (
                         <th scope="col">
                           Shoulder ({getMeasurementUnitLabel(measurementUnit)})
                         </th>
                       ) : null}
-
                       {availableColumns.hasLength ? (
                         <th scope="col">
                           Length ({getMeasurementUnitLabel(measurementUnit)})
                         </th>
                       ) : null}
-
                       {availableColumns.hasFootLength ? (
                         <th scope="col">
                           Foot Length ({getMeasurementUnitLabel(measurementUnit)})
                         </th>
                       ) : null}
-
                       {availableColumns.hasUkSize ? <th scope="col">UK</th> : null}
                       {availableColumns.hasUsSize ? <th scope="col">US</th> : null}
                       {availableColumns.hasEuSize ? <th scope="col">EU</th> : null}
-
                       {availableColumns.hasCircumference ? (
                         <th scope="col">
                           Circumference ({getMeasurementUnitLabel(measurementUnit)})
@@ -575,7 +568,7 @@ const ProductSizeChart = ({
               </div>
             ) : (
               <div className="size-chart-empty">
-                <i className="bi bi-rulers" aria-hidden="true" />
+                <RulerIcon size={26} />
                 <p>Size measurements are not available for this product.</p>
               </div>
             )}
@@ -583,16 +576,17 @@ const ProductSizeChart = ({
             {hasMeasurementColumns &&
             sourceMeasurementUnit !== measurementUnit ? (
               <p className="size-chart-conversion-note">
-                <i className="bi bi-info-circle me-2" aria-hidden="true" />
-                Values were converted from{" "}
-                {getMeasurementUnitDescription(sourceMeasurementUnit)} and
-                rounded to one decimal place.
+                <InfoCircleIcon size={15} />
+                <span>
+                  Values were converted from{" "}
+                  {getMeasurementUnitDescription(sourceMeasurementUnit)} and
+                  rounded to one decimal place.
+                </span>
               </p>
             ) : null}
           </section>
         ) : null}
 
-        {/* How to Measure Panel */}
         {activeTab === "measure" ? (
           <section
             id="size-chart-measure-panel"
@@ -603,7 +597,6 @@ const ProductSizeChart = ({
           >
             <div className="size-chart-measure-header">
               <h3 className="size-chart-section-title">How to Measure</h3>
-
               <p className="size-chart-section-description">
                 Use a flexible measuring tape and keep the tape level while
                 measuring.
@@ -626,7 +619,7 @@ const ProductSizeChart = ({
               </ol>
             ) : (
               <div className="size-chart-empty">
-                <i className="bi bi-info-circle" aria-hidden="true" />
+                <InfoCircleIcon size={26} />
                 <p>
                   Measurement instructions are not available for this product.
                 </p>
@@ -635,13 +628,11 @@ const ProductSizeChart = ({
           </section>
         ) : null}
 
-        {/* Footer */}
         <footer className="size-chart-footer">
           <p>Size measurements may vary slightly by brand and product style.</p>
-
           <button
             type="button"
-            className="btn btn-primary"
+            className="pdp-flat-btn pdp-flat-btn-primary"
             onClick={onClose}
           >
             Done

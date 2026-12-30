@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
+
 import ProductCard from "./ProductCard";
 import Loader from "../common/Loader";
 import { useAuth } from "../../context/useAuth";
 import { useCart } from "../../context/useCart";
 import { personalizationService } from "../../services/personalizationService";
 import type { Product } from "../../types/product";
+
+import "./productShelvesFlat.css";
 
 interface PersonalizedRecommendationsSectionProps {
   title?: string;
@@ -20,6 +23,7 @@ const PersonalizedRecommendationsSection = ({
   limit = 8,
   showViewAllLink = true
 }: PersonalizedRecommendationsSectionProps) => {
+  const titleId = useId();
   const { currentUser } = useAuth();
   const { cartItems } = useCart();
 
@@ -27,6 +31,8 @@ const PersonalizedRecommendationsSection = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const loadRecommendations = async (): Promise<void> => {
       try {
         setIsLoading(true);
@@ -39,28 +45,42 @@ const PersonalizedRecommendationsSection = ({
               limit
             );
 
-          setProducts(result.products);
+          if (isMounted) {
+            setProducts(result.products);
+          }
           return;
         }
 
         const allProducts =
           await personalizationService.getRecommendationsFromProducts([], limit);
 
-        setProducts(allProducts);
+        if (isMounted) {
+          setProducts(allProducts);
+        }
       } catch {
-        setProducts([]);
+        if (isMounted) {
+          setProducts([]);
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
 
     void loadRecommendations();
+
+    return () => {
+      isMounted = false;
+    };
   }, [currentUser, cartItems, limit]);
 
   if (isLoading) {
     return (
-      <section className="personalized-recommendations-section my-5">
-        <Loader message="Loading recommendations..." />
+      <section className="mshf-section" aria-busy="true">
+        <div className="mshf-loader-wrap">
+          <Loader message="Loading recommendations..." />
+        </div>
       </section>
     );
   }
@@ -70,23 +90,25 @@ const PersonalizedRecommendationsSection = ({
   }
 
   return (
-    <section className="personalized-recommendations-section my-5">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-          <h3 className="fw-bold mb-1">{title}</h3>
-          <p className="text-muted mb-0">{subtitle}</p>
+    <section className="mshf-section" aria-labelledby={titleId}>
+      <div className="mshf-header">
+        <div className="mshf-heading-group">
+          <h3 id={titleId} className="mshf-title">
+            {title}
+          </h3>
+          {subtitle ? <p className="mshf-subtitle">{subtitle}</p> : null}
         </div>
 
         {showViewAllLink ? (
-          <Link to="/recommended" className="btn btn-outline-primary">
+          <Link to="/recommended" className="mshf-view-all">
             View All
           </Link>
         ) : null}
       </div>
 
-      <div className="row g-4">
+      <div className="mshf-grid">
         {products.map((product) => (
-          <div className="col-sm-6 col-lg-3" key={product.id}>
+          <div className="mshf-grid-item" key={product.id}>
             <ProductCard product={product} />
           </div>
         ))}

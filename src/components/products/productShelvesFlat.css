@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Myntra Flat UI — Product Shelf Sections
+   Shared by:
+     - PersonalizedRecommendationsSection.tsx
+     - RecentlyViewedProductsSection.tsx
+     - RecommendedProductsSection.tsx
+   Uses local Figtree tokens from src/styles/fonts.css
+   Tokens: #282c3f | #ff3f6c | #7e818c | #eaeaec | 2px radius | Flat
+   ========================================================================== */
+
+@import "../../styles/fonts.css";
+
+.mshf-section {
+  font-family: var(--font-body);
+  color: #282c3f;
+  margin: 40px 0;
+}
+
+.mshf-section-compact {
+  margin: 40px 0 0;
+}
+
+.mshf-loader-wrap {
+  padding: 24px 0;
+}
+
+.mshf-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mshf-heading-group {
+  min-width: 0;
+}
+
+.mshf-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: #282c3f;
+}
+
+.mshf-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-regular, 400);
+  line-height: 1.45;
+  color: #7e818c;
+}
+
+.mshf-view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 9px 18px;
+  background-color: #ffffff;
+  border: 1px solid #ff3f6c;
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #ff3f6c;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mshf-view-all:hover {
+  background-color: #fff0f3;
+  border-color: #e63562;
+  color: #e63562;
+}
+
+.mshf-view-all:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.mshf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mshf-grid-item {
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .mshf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mshf-section {
+    margin: 28px 0;
+  }
+
+  .mshf-section-compact {
+    margin: 28px 0 0;
+  }
+
+  .mshf-header {
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .mshf-title {
+    font-size: 14px;
+  }
+
+  .mshf-subtitle {
+    font-size: 12px;
+  }
+
+  .mshf-view-all {
+    padding: 7px 14px;
+    font-size: 11px;
+  }
+
+  .mshf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .mshf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mshf-view-all {
+    transition: none;
+  }
+}

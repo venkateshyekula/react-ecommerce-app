@@ -1,8 +1,9 @@
 import type {
   OrderStatus,
   TrackingEvent,
-  TrackingStep
+  TrackingStep,
 } from "../../types/order";
+import "./orderCardsFlat.css";
 
 interface OrderTrackingTimelineProps {
   steps: TrackingStep[];
@@ -10,103 +11,135 @@ interface OrderTrackingTimelineProps {
   events?: TrackingEvent[];
 }
 
+const CheckIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const MapPinIcon = () => (
+  <svg
+    width="11"
+    height="11"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 1 1 18 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg
+    width="11"
+    height="11"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <polyline points="12 7 12 12 15.5 14" />
+  </svg>
+);
+
 const OrderTrackingTimeline = ({
   steps,
   currentStatus,
-  events = []
+  events = [],
 }: OrderTrackingTimelineProps) => {
   const getEventForStep = (stepLabel: string): TrackingEvent | undefined => {
     return events.find((event) => event.status === stepLabel);
   };
 
   return (
-    <div className="order-timeline-container py-3">
+    <div className="mord-tt-container">
       {steps.map((step, index) => {
         const stepEvent = getEventForStep(step.label);
         const isCurrent = step.label === currentStatus;
         const isLast = index === steps.length - 1;
-
-        let stepClass = "timeline-item";
-
-        if (step.isCompleted) {
-          stepClass += " is-completed";
-        }
-
-        if (isCurrent) {
-          stepClass += " is-current";
-        }
+        const isReached = step.isCompleted || isCurrent;
 
         return (
-          <div
-            key={`${step.label}-${index}`}
-            className={stepClass}
-          >
+          <div key={`${step.label}-${index}`} className="mord-tt-item">
             {!isLast ? (
               <div
-                className={`timeline-line ${
+                className={`mord-tt-line${
                   step.isCompleted && steps[index + 1]?.isCompleted
-                    ? "line-active"
+                    ? " is-active"
                     : ""
                 }`}
               />
             ) : null}
 
-            <div className="timeline-icon-box">
+            <div className="mord-tt-icon-box">
               {isCurrent ? (
-                <div className="icon-circle current-circle">
-                  <span className="pulse-dot" />
+                <div className="mord-tt-circle mord-tt-circle--current">
+                  <span className="mord-tt-dot-current" />
                 </div>
               ) : step.isCompleted ? (
-                <div className="icon-circle completed-circle">
-                  <i className="bi bi-check-lg" />
+                <div className="mord-tt-circle mord-tt-circle--completed">
+                  <CheckIcon />
                 </div>
               ) : (
-                <div className="icon-circle pending-circle">
-                  <span className="small-dot" />
+                <div className="mord-tt-circle mord-tt-circle--pending">
+                  <span className="mord-tt-dot-pending" />
                 </div>
               )}
             </div>
 
-            <div className="timeline-text-content w-100">
-              <div className="d-flex align-items-center gap-2 mb-1">
+            <div className="mord-tt-content">
+              <div className="mord-tt-title-row">
                 <h6
-                  className={`status-title mb-0 ${
-                    step.isCompleted || isCurrent
-                      ? "fw-bold text-dark"
-                      : "text-muted"
+                  className={`mord-tt-status-title${
+                    isReached ? " is-reached" : ""
                   }`}
                 >
                   {step.label}
                 </h6>
 
                 {isCurrent ? (
-                  <span className="badge bg-light-success text-success border border-success-subtle small-badge">
+                  <span className="mord-pill mord-pill--success">
                     Active Status
                   </span>
                 ) : null}
               </div>
 
               {stepEvent ? (
-                <div className="timeline-event-details mb-2">
-                  <p className="small fw-semibold text-dark mb-1">
-                    {stepEvent.title}
-                  </p>
+                <div className="mord-tt-event">
+                  <p className="mord-tt-event-title">{stepEvent.title}</p>
 
-                  <p className="small text-muted mb-1">
-                    {stepEvent.description}
-                  </p>
+                  <p className="mord-tt-event-desc">{stepEvent.description}</p>
 
-                  <div className="d-flex flex-wrap gap-2 small text-muted">
+                  <div className="mord-tt-event-meta">
                     {stepEvent.location ? (
                       <span>
-                        <i className="bi bi-geo-alt me-1" />
+                        <MapPinIcon />
                         {stepEvent.location}
                       </span>
                     ) : null}
 
                     {stepEvent.timestamp ? (
                       <span>
-                        <i className="bi bi-clock me-1" />
+                        <ClockIcon />
                         {new Date(stepEvent.timestamp).toLocaleString("en-IN")}
                       </span>
                     ) : null}
@@ -115,36 +148,32 @@ const OrderTrackingTimeline = ({
               ) : null}
 
               {step.subSteps && step.subSteps.length > 0 ? (
-                <div className="transit-logs-container mt-3 mb-2">
+                <div className="mord-tt-logs">
                   {step.subSteps.map((sub, subIdx) => (
                     <div
                       key={`${step.label}-substep-${subIdx}-${sub.title}`}
-                      className="transit-log-row position-relative ps-3 pb-3"
+                      className="mord-tt-log-row"
                     >
                       {subIdx !== step.subSteps!.length - 1 ? (
-                        <div className="transit-log-subline" />
+                        <div className="mord-tt-log-subline" />
                       ) : null}
 
                       <span
-                        className={`transit-log-dot ${
-                          subIdx === 0 && isCurrent ? "latest" : ""
+                        className={`mord-tt-log-dot${
+                          subIdx === 0 && isCurrent ? " is-latest" : ""
                         }`}
                       />
 
-                      <div className="transit-log-details">
+                      <div>
                         <p
-                          className={`small mb-0 ${
-                            subIdx === 0
-                              ? "fw-semibold text-dark"
-                              : "text-muted"
+                          className={`mord-tt-log-title${
+                            subIdx === 0 ? " is-first" : ""
                           }`}
                         >
                           {sub.title}
                         </p>
 
-                        <span className="transit-log-time text-muted">
-                          {sub.timestamp}
-                        </span>
+                        <span className="mord-tt-log-time">{sub.timestamp}</span>
                       </div>
                     </div>
                   ))}

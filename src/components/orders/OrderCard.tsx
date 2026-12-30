@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
 import type { Order } from "../../types/order";
 import type { ReturnPolicyRule } from "../../types/returnPolicy";
 import type { ReturnRequest } from "../../types/returnRequest";
+
 import { returnPolicyService } from "../../services/returnPolicyService";
 import { returnRequestService } from "../../services/returnRequestService";
+
 import {
   getFallbackFulfillmentStatus,
   getFulfillmentStatusClass,
@@ -16,13 +19,15 @@ import {
   canReturnOrder,
   getOrderStatusBadgeClass,
 } from "../../utils/orderUtils";
-import Button from "../common/Button";
+
 import OrderDeliveryPromiseCard from "./OrderDeliveryPromiseCard";
 import OrderFulfillmentTimeline from "./OrderFulfillmentTimeline";
 import OrderReturnEligibilityCard from "./OrderReturnEligibilityCard";
 import OrderRewardRedemptionCard from "./OrderRewardRedemptionCard";
 import OrderWalletPaymentCard from "./OrderWalletPaymentCard";
 import ReturnRequestModal from "./ReturnRequestModal";
+
+import "./ordersFlat.css";
 
 interface OrderCardProps {
   order: Order;
@@ -95,7 +100,7 @@ const OrderCard = ({
 
   const handleSubmitReturnRequest = async (
     reason: string,
-    comments: string,
+    comments: string
   ): Promise<void> => {
     try {
       setIsSubmittingReturn(true);
@@ -124,93 +129,87 @@ const OrderCard = ({
   };
 
   return (
-    <div className="order-card bg-white p-4 mb-4 shopease-brand-card">
-      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <article className="myn-ord-card">
+      <div className="myn-ord-header">
         <div>
-          <h5 className="fw-bold mb-1">Order #{order.orderId}</h5>
-
-          <p className="text-muted mb-0">
-            <i className="bi bi-calendar3 me-2" />
+          <h5 className="myn-ord-title">Order #{order.orderId}</h5>
+          <p className="myn-ord-date">
+            <i className="bi bi-calendar3" aria-hidden="true" />
             {formattedDate}
           </p>
         </div>
 
-        <div className="text-lg-end">
-          <span
-            className={`badge mb-2 ${getOrderStatusBadgeClass(
-              order.orderStatus,
-            )}`}
-          >
-            {order.orderStatus}
-          </span>
+        <div className="myn-ord-header-right">
+          <div className="myn-ord-badges">
+            <span className={`badge ${getOrderStatusBadgeClass(order.orderStatus)}`}>
+              {order.orderStatus}
+            </span>
 
-          <span
-            className={`fulfillment-status-pill ${getFulfillmentStatusClass(
-              order.fulfillmentStatus,
-            )}`}
-          >
-            {getFulfillmentStatusLabel(
-              order.fulfillmentStatus,
-              order.orderStatus,
-            )}
-          </span>
+            <span
+              className={`fulfillment-status-pill ${getFulfillmentStatusClass(
+                order.fulfillmentStatus
+              )}`}
+            >
+              {getFulfillmentStatusLabel(
+                order.fulfillmentStatus,
+                order.orderStatus
+              )}
+            </span>
+          </div>
 
-          <h5 className="fw-bold mb-0">{formatCurrency(order.totalAmount)}</h5>
+          <p className="myn-ord-total">{formatCurrency(order.totalAmount)}</p>
         </div>
       </div>
 
-      <div className="row g-4">
-        <div className="col-lg">
-          <h6 className="fw-bold mb-3">Items</h6>
+      <div className="myn-ord-grid">
+        <div className="myn-ord-stack">
+          <div>
+            <h6 className="myn-ord-section-title">Items</h6>
 
-          <div className="order-items-list">
-            {order.items.map((item) => (
-              <div
-                key={`${order.orderId}-${item.productId}-${
-                  item.selectedSize ?? "no-size"
-                }`}
-                className="order-item-row d-flex align-items-center gap-3 mb-3"
-              >
-                <img
-                  src={item.image}
-                  alt={item.image}
-                  className="rounded-3 border object-fit-cover"
-                  style={{ width: "100px", height: "100px" }}
-                />
+            <div className="myn-ord-items">
+              {order.items.map((item) => (
+                <div
+                  key={`${order.orderId}-${item.productId}-${
+                    item.selectedSize ?? "no-size"
+                  }`}
+                  className="myn-ord-item"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="myn-ord-item-img"
+                  />
 
-                <div className="flex-grow-1">
-                  <h6 className="mb-1 fw-semibold">{item.name}</h6>
-                  <p className="text-muted small mb-1">{item.brand}</p>
+                  <div className="myn-ord-item-body">
+                    <h6 className="myn-ord-item-name">{item.name}</h6>
+                    <p className="myn-ord-item-brand">{item.brand}</p>
 
-                  {item.selectedSize ? (
-                    <span className="order-size-badge">
-                      Size: {item.selectedSize}
-                    </span>
-                  ) : null}
+                    {item.selectedSize ? (
+                      <span className="myn-ord-size-badge">
+                        Size: {item.selectedSize}
+                      </span>
+                    ) : null}
 
-                  <p className="small mb-0 mt-1">
-                    {formatCurrency(item.price)} × {item.quantity}
-                  </p>
+                    <p className="myn-ord-item-price">
+                      {formatCurrency(item.price)} × {item.quantity}
+                    </p>
+                  </div>
+
+                  <div className="myn-ord-item-subtotal">
+                    {formatCurrency(item.subtotal)}
+                  </div>
                 </div>
-
-                <div className="fw-bold">{formatCurrency(item.subtotal)}</div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          <div className="mb-4">
-            <OrderDeliveryPromiseCard deliveryPromise={order.deliveryPromise} />
-          </div>
+          <OrderDeliveryPromiseCard deliveryPromise={order.deliveryPromise} />
 
-          <div className="mb-4">
-            <OrderRewardRedemptionCard
-              rewardRedemption={order.rewardRedemption}
-            />
-          </div>
+          <OrderRewardRedemptionCard
+            rewardRedemption={order.rewardRedemption}
+          />
 
-          <div className="mb-4">
-            <OrderWalletPaymentCard walletRedemption={order.walletRedemption} />
-          </div>
+          <OrderWalletPaymentCard walletRedemption={order.walletRedemption} />
 
           <OrderReturnEligibilityCard
             order={order}
@@ -228,10 +227,10 @@ const OrderCard = ({
             />
           ) : null}
 
-          <div className="mt-3">
-            <h6 className="fw-bold mb-2">Delivery Address</h6>
+          <div className="myn-ord-address">
+            <h6 className="myn-ord-section-title">Delivery Address</h6>
 
-            <p className="text-muted mb-0">
+            <p>
               {order.deliveryAddress.fullName}, {order.deliveryAddress.mobile}
               <br />
               {order.deliveryAddress.addressLine}, {order.deliveryAddress.city},{" "}
@@ -240,180 +239,187 @@ const OrderCard = ({
           </div>
 
           {order.cancellationReason ? (
-            <div className="alert alert-danger mt-3 mb-0" role="alert">
+            <div className="myn-ord-notice myn-ord-notice-danger" role="alert">
               <strong>Cancellation Reason:</strong> {order.cancellationReason}
             </div>
           ) : null}
 
           {order.returnReason ? (
-            <div className="alert alert-warning mt-3 mb-0" role="alert">
+            <div className="myn-ord-notice myn-ord-notice-warning" role="alert">
               <strong>Return Reason:</strong> {order.returnReason}
             </div>
           ) : null}
         </div>
 
-        <div className="col-lg">
+        <div>
           <OrderFulfillmentTimeline
             fulfillmentStatus={getFallbackFulfillmentStatus(
               order.orderStatus,
-              order.fulfillmentStatus,
+              order.fulfillmentStatus
             )}
             orderStatus={order.orderStatus}
             events={order.trackingEvents}
           />
 
-          <div className="payment-summary bg-light rounded-4 p-3 mt-4">
-            <div className="d-flex justify-content-between mb-2">
-              <span className="text-muted">Payment Method</span>
-              <span className="fw-semibold">{order.paymentMethod}</span>
+          <div className="myn-ord-summary">
+            <div className="myn-ord-summary-row">
+              <span>Payment Method</span>
+              <strong>{order.paymentMethod}</strong>
             </div>
 
             {order.subtotalAmount !== undefined ? (
-              <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">Subtotal</span>
-                <span className="fw-semibold">
-                  {formatCurrency(order.subtotalAmount)}
-                </span>
+              <div className="myn-ord-summary-row">
+                <span>Subtotal</span>
+                <strong>{formatCurrency(order.subtotalAmount)}</strong>
               </div>
             ) : null}
 
             {order.discountAmount !== undefined && order.discountAmount > 0 ? (
-              <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">Discount</span>
-                <span className="fw-semibold text-success">
-                  - {formatCurrency(order.discountAmount)}
-                </span>
+              <div className="myn-ord-summary-row is-discount">
+                <span>Discount</span>
+                <strong>- {formatCurrency(order.discountAmount)}</strong>
               </div>
             ) : null}
 
             {order.couponCode ? (
-              <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">Coupon</span>
-                <span className="fw-semibold">{order.couponCode}</span>
+              <div className="myn-ord-summary-row">
+                <span>Coupon</span>
+                <strong>{order.couponCode}</strong>
               </div>
             ) : null}
 
             {order.rewardRedemption?.rewardsApplied ? (
-              <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">Reward Discount</span>
-                <span className="fw-semibold text-success">
+              <div className="myn-ord-summary-row is-discount">
+                <span>Reward Discount</span>
+                <strong>
                   -{" "}
                   {formatCurrency(order.rewardRedemption.rewardDiscountAmount)}
-                </span>
+                </strong>
               </div>
             ) : null}
 
             {order.walletRedemption?.walletApplied ? (
-              <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">Wallet Used</span>
-                <span className="fw-semibold text-success">
+              <div className="myn-ord-summary-row is-discount">
+                <span>Wallet Used</span>
+                <strong>
                   - {formatCurrency(order.walletRedemption.walletAmountUsed)}
-                </span>
+                </strong>
               </div>
             ) : null}
 
-            <div className="d-flex justify-content-between">
-              <span className="text-muted">Total Amount</span>
-              <span className="fw-bold">
-                {formatCurrency(order.totalAmount)}
-              </span>
+            <div className="myn-ord-summary-row is-total">
+              <span>Total Amount</span>
+              <strong>{formatCurrency(order.totalAmount)}</strong>
             </div>
           </div>
 
-          <div className="d-grid gap-2 mt-3">
-            <Button
-              variant="outline-primary"
-              fullWidth
-              isLoading={isReordering}
-              disabled={order.orderStatus === "Cancelled"}
+          <div className="myn-ord-actions">
+            <button
+              type="button"
+              className="myn-ord-btn myn-ord-btn-outline"
+              disabled={isReordering || order.orderStatus === "Cancelled"}
               onClick={() => onReorder(order)}
             >
-              <i className="bi bi-arrow-repeat me-2" />
-              Reorder
-            </Button>
+              <i className="bi bi-arrow-repeat" aria-hidden="true" />
+              {isReordering ? "Reordering..." : "Reorder"}
+            </button>
+
             <Link
               to={`/invoice/${order.orderId}`}
-              className="btn btn-outline-primary"
+              className="myn-ord-btn myn-ord-btn-outline"
             >
-              <i className="bi bi-receipt me-2" />
+              <i className="bi bi-receipt" aria-hidden="true" />
               Invoice
             </Link>
 
             {canCancelOrder(order.orderStatus) ? (
-              <Button
-                variant="outline-danger"
-                fullWidth
+              <button
+                type="button"
+                className="myn-ord-btn myn-ord-btn-danger-outline"
                 disabled={isUpdating}
                 onClick={() => setShowCancelBox((previous) => !previous)}
               >
-                <i className="bi bi-x-circle me-2" />
+                <i className="bi bi-x-circle" aria-hidden="true" />
                 Cancel Order
-              </Button>
+              </button>
             ) : null}
 
             {canReturnOrder(order.orderStatus) ? (
-              <Button
-                variant="warning"
-                fullWidth
+              <button
+                type="button"
+                className="myn-ord-btn myn-ord-btn-warning"
                 disabled={isUpdating}
                 onClick={() => setShowReturnBox((previous) => !previous)}
               >
-                <i className="bi bi-arrow-counterclockwise me-2" />
+                <i
+                  className="bi bi-arrow-counterclockwise"
+                  aria-hidden="true"
+                />
                 Return Order
-              </Button>
+              </button>
             ) : null}
           </div>
 
           {showCancelBox ? (
-            <div className="order-action-box mt-3">
-              <label className="form-label fw-semibold">
+            <div className="myn-ord-action-box">
+              <label
+                htmlFor={`cancel-reason-${order.orderId}`}
+                className="myn-ord-label"
+              >
                 Cancellation Reason
               </label>
 
               <textarea
-                className="form-control mb-2"
+                id={`cancel-reason-${order.orderId}`}
+                className="myn-ord-textarea"
                 rows={3}
                 value={cancelReason}
                 placeholder="Enter cancellation reason"
                 onChange={(event) => setCancelReason(event.target.value)}
               />
 
-              <Button
-                variant="danger"
-                fullWidth
-                isLoading={isUpdating}
+              <button
+                type="button"
+                className="myn-ord-btn myn-ord-btn-primary"
+                disabled={isUpdating}
                 onClick={handleCancelSubmit}
               >
-                Confirm Cancellation
-              </Button>
+                {isUpdating ? "Cancelling..." : "Confirm Cancellation"}
+              </button>
             </div>
           ) : null}
 
           {showReturnBox ? (
-            <div className="order-action-box mt-3">
-              <label className="form-label fw-semibold">Return Reason</label>
+            <div className="myn-ord-action-box">
+              <label
+                htmlFor={`return-reason-${order.orderId}`}
+                className="myn-ord-label"
+              >
+                Return Reason
+              </label>
 
               <textarea
-                className="form-control mb-2"
+                id={`return-reason-${order.orderId}`}
+                className="myn-ord-textarea"
                 rows={3}
                 value={returnReason}
                 placeholder="Enter return reason"
                 onChange={(event) => setReturnReason(event.target.value)}
               />
 
-              <Button
-                variant="warning"
-                fullWidth
-                isLoading={isUpdating}
+              <button
+                type="button"
+                className="myn-ord-btn myn-ord-btn-warning"
+                disabled={isUpdating}
                 onClick={handleReturnSubmit}
               >
-                Confirm Return Request
-              </Button>
+                {isUpdating ? "Submitting..." : "Confirm Return Request"}
+              </button>
             </div>
           ) : null}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
