@@ -105,11 +105,13 @@ import DeleteAccountPage from "../pages/DeleteAccountPage";
 import SavedCardsPage from "../pages/SavedCardsPage";
 import SavedUpiPage from "../pages/SavedUpiPage";
 import SavedWalletsPage from "../pages/SavedWalletsPage";
+import MenPage from "../pages/MenPage";
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="/shop/men" element={<MenPage />} />
 
       {/* Public routes */}
       <Route path="/home" element={<HomePage />} />

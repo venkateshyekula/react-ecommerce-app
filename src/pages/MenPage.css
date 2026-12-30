@@ -1,0 +1,539 @@
+/* ==========================================================================
+   Men Storefront (/shop/men) — Myntra Flat Design System
+   Zero Bootstrap, zero shadows/blur, 2px radius, hairline borders
+   ========================================================================== */
+
+@import "../styles/fonts.css";
+
+.myn-men-page {
+  font-family: var(--font-body);
+  background-color: #ffffff;
+  color: #282c3f;
+  padding-bottom: 48px;
+}
+
+/* Hero Carousel */
+
+.myn-men-hero {
+  position: relative;
+  width: 100%;
+  background-color: #f5f5f6;
+  border-bottom: 1px solid #eaeaec;
+  overflow: hidden;
+}
+
+.myn-men-hero-slide {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 5.4;
+  min-height: 280px;
+  max-height: 440px;
+}
+
+.myn-men-hero-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.myn-men-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px 64px;
+  max-width: 560px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.72) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.myn-men-hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 8px;
+  border: 1px solid #ffc6d3;
+  border-radius: 2px;
+  background-color: #fff0f3;
+  color: #ff3f6c;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.myn-men-hero-title {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  color: #282c3f;
+}
+
+.myn-men-hero-subtitle {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #535766;
+  line-height: 1.45;
+}
+
+.myn-men-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid #ff3f6c;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.myn-men-hero-cta:hover {
+  background-color: #e63562;
+  border-color: #e63562;
+}
+
+.myn-men-hero-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #282c3f;
+  cursor: pointer;
+}
+
+.myn-men-hero-nav:hover {
+  border-color: #282c3f;
+  color: #ff3f6c;
+}
+
+.myn-men-hero-nav.is-prev {
+  left: 14px;
+}
+
+.myn-men-hero-nav.is-next {
+  right: 14px;
+}
+
+.myn-men-hero-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.myn-men-hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1px solid #282c3f;
+  border-radius: 50%;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+.myn-men-hero-dot.is-active {
+  background-color: #ff3f6c;
+  border-color: #ff3f6c;
+}
+
+/* Promo Offer Strip */
+
+.myn-men-offer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  padding: 12px 24px;
+  background-color: #fafafa;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-men-offer-tag {
+  padding: 2px 8px;
+  border: 1px solid #b8e9df;
+  border-radius: 2px;
+  background-color: #e6f7f4;
+  color: #03a685;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.myn-men-offer-text {
+  margin: 0;
+  font-size: 13px;
+  color: #282c3f;
+}
+
+.myn-men-offer-link {
+  color: #ff3f6c;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.myn-men-offer-link:hover {
+  text-decoration: underline;
+}
+
+/* Section Container */
+
+.myn-men-section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 32px 0;
+}
+
+.myn-men-section-title {
+  margin: 0 0 22px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: #3e4152;
+}
+
+/* Brand Grids (4-col & 5-col) */
+
+.myn-men-brand-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.myn-men-brand-grid.is-4-col {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.myn-men-brand-grid.is-5-col {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.myn-men-brand-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #fafafa;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-decoration: none;
+  color: #282c3f;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.myn-men-brand-card:hover {
+  border-color: #d4d5d9;
+}
+
+.myn-men-brand-media {
+  aspect-ratio: 4 / 4.2;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.myn-men-brand-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+
+.myn-men-brand-body {
+  padding: 12px;
+  text-align: center;
+  background-color: #ffffff;
+  border-top: 1px solid #eaeaec;
+}
+
+.myn-men-brand-name {
+  display: block;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #282c3f;
+}
+
+.myn-men-brand-offer {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: #535766;
+}
+
+/* Categories To Bag (6 circular cards) */
+
+.myn-men-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.myn-men-cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 12px;
+  background-color: #fafafa;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-decoration: none;
+  color: #282c3f;
+  transition: border-color 0.15s ease;
+}
+
+.myn-men-cat-card:hover {
+  border-color: #ff3f6c;
+}
+
+.myn-men-cat-circle {
+  width: 100%;
+  max-width: 136px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #eaeaec;
+  margin-bottom: 10px;
+}
+
+.myn-men-cat-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.myn-men-cat-label {
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  color: #282c3f;
+  text-align: center;
+}
+
+/* ShopEase Luxe (6 dark editorial cards) */
+
+.myn-men-luxe-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.myn-men-luxe-card {
+  position: relative;
+  aspect-ratio: 3 / 3.9;
+  border: 2px solid #282c3f;
+  border-radius: 2px;
+  overflow: hidden;
+  background-color: #161822;
+  text-decoration: none;
+}
+
+.myn-men-luxe-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.78;
+}
+
+.myn-men-luxe-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 24, 34, 0.25) 0%,
+    rgba(22, 24, 34, 0.88) 100%
+  );
+  color: #ffffff;
+  text-align: center;
+}
+
+.myn-men-luxe-kicker {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #ff3f6c;
+}
+
+.myn-men-luxe-brand {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  background-color: #ffffff;
+  color: #282c3f;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+}
+
+.myn-men-luxe-tagline {
+  font-size: 12px;
+  color: #f5f5f6;
+}
+
+/* Editorial Grids (5-col) */
+
+.myn-men-editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.myn-men-editorial-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #ffffff;
+  text-decoration: none;
+  color: #282c3f;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.myn-men-editorial-card:hover {
+  border-color: #d4d5d9;
+}
+
+.myn-men-editorial-media {
+  position: relative;
+  aspect-ratio: 4 / 3.8;
+  background-color: #f5f5f6;
+  overflow: hidden;
+}
+
+.myn-men-editorial-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.myn-men-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.myn-men-editorial-body {
+  padding: 12px;
+}
+
+.myn-men-editorial-body h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+}
+
+.myn-men-editorial-body p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #7e818c;
+  line-height: 1.4;
+}
+
+.myn-men-explore-link {
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #535766;
+}
+
+/* Responsive */
+
+@media (max-width: 1199.98px) {
+  .myn-men-cat-grid,
+  .myn-men-luxe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .myn-men-brand-grid.is-5-col,
+  .myn-men-editorial-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .myn-men-brand-grid.is-4-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .myn-men-hero-overlay {
+    padding: 20px 44px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .myn-men-section {
+    padding: 28px 16px 0;
+  }
+
+  .myn-men-section-title {
+    font-size: 16px;
+    letter-spacing: 1.4px;
+  }
+
+  .myn-men-brand-grid.is-4-col,
+  .myn-men-brand-grid.is-5-col,
+  .myn-men-cat-grid,
+  .myn-men-luxe-grid,
+  .myn-men-editorial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .myn-men-hero-overlay {
+    padding: 16px;
+    max-width: 100%;
+    background: rgba(255, 255, 255, 0.88);
+  }
+}
