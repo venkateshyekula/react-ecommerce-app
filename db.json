@@ -43075,6 +43075,4298 @@
       "sizeOptions": [
         "One Size"
       ]
+    },
+    {
+      "id": "prod-women-001",
+      "name": "Dressberry Pleated Metallic Party Dress",
+      "category": "Women",
+      "subcategory": "Western Wear > Dresses",
+      "brand": "Dressberry",
+      "price": 1599,
+      "originalPrice": 3553,
+      "discount": 55,
+      "rating": 4.4,
+      "stock": 34,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+      "description": "Dressberry Pleated Metallic Party Dress by Dressberry. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-dressberry",
+      "sellerName": "Dressberry Official Store",
+      "hsnCode": "62044390",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-002",
+      "name": "Vero Moda Floral Wrap Midi Dress",
+      "category": "Women",
+      "subcategory": "Western Wear > Dresses",
+      "brand": "Vero Moda",
+      "price": 1999,
+      "originalPrice": 3998,
+      "discount": 50,
+      "rating": 4.5,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Vero+Moda+Floral+Wrap+Midi",
+      "description": "Vero Moda Floral Wrap Midi Dress by Vero Moda. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-vero-moda",
+      "sellerName": "Vero Moda Official Store",
+      "hsnCode": "62044390",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Viscose",
+        "Fit": "Regular",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-women-002-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Vero+Moda+Floral+Wrap+Midi",
+          "alt": "Vero Moda Floral Wrap Midi Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-002-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-003",
+      "name": "ONLY Striped Cropped Shirt",
+      "category": "Women",
+      "subcategory": "Western Wear > Tops",
+      "brand": "ONLY",
+      "price": 1199,
+      "originalPrice": 2398,
+      "discount": 50,
+      "rating": 4.3,
+      "stock": 42,
+      "image": "https://placehold.co/600x800/f4f5f7/282c3f?text=ONLY+Striped+Cropped+Shirt",
+      "description": "ONLY Striped Cropped Shirt by ONLY. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-only",
+      "sellerName": "ONLY Official Store",
+      "hsnCode": "62063090",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Cotton Blend",
+        "Pattern": "Striped",
+        "Sleeve": "Full"
+      },
+      "media": [
+        {
+          "id": "prod-women-003-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f4f5f7/282c3f?text=ONLY+Striped+Cropped+Shirt",
+          "alt": "ONLY Striped Cropped Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-003-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-004",
+      "name": "Marks & Spencer Pure Cotton White Blouse",
+      "category": "Women",
+      "subcategory": "Western Wear > Tops",
+      "brand": "Marks & Spencer",
+      "price": 1799,
+      "originalPrice": 2998,
+      "discount": 40,
+      "rating": 4.6,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/f4f5f7/282c3f?text=Marks+%26+Spencer+Pure+Cotto",
+      "description": "Marks & Spencer Pure Cotton White Blouse by Marks & Spencer. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-marks--spencer",
+      "sellerName": "Marks & Spencer Official Store",
+      "hsnCode": "62063090",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Pure Cotton",
+        "Fit": "Relaxed",
+        "Occasion": "Workwear"
+      },
+      "media": [
+        {
+          "id": "prod-women-004-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f4f5f7/282c3f?text=Marks+%26+Spencer+Pure+Cotto",
+          "alt": "Marks & Spencer Pure Cotton White Blouse",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-004-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-005",
+      "name": "Forever 21 High-Rise Wide Leg Jeans",
+      "category": "Women",
+      "subcategory": "Western Wear > Jeans",
+      "brand": "Forever 21",
+      "price": 1699,
+      "originalPrice": 2614,
+      "discount": 35,
+      "rating": 4.2,
+      "stock": 36,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=Forever+21+High-Rise+Wide+",
+      "description": "Forever 21 High-Rise Wide Leg Jeans by Forever 21. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-forever-21",
+      "sellerName": "Forever 21 Official Store",
+      "hsnCode": "62046200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Denim",
+        "Rise": "High-Rise",
+        "Fit": "Wide Leg"
+      },
+      "media": [
+        {
+          "id": "prod-women-005-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=Forever+21+High-Rise+Wide+",
+          "alt": "Forever 21 High-Rise Wide Leg Jeans",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-005-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "26",
+        "28",
+        "30",
+        "32",
+        "34"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "26",
+            "waist": "66",
+            "hip": "91",
+            "inseam": "74"
+          },
+          {
+            "size": "28",
+            "waist": "71",
+            "hip": "96",
+            "inseam": "75"
+          },
+          {
+            "size": "30",
+            "waist": "76",
+            "hip": "101",
+            "inseam": "76"
+          },
+          {
+            "size": "32",
+            "waist": "81",
+            "hip": "106",
+            "inseam": "76"
+          },
+          {
+            "size": "34",
+            "waist": "86",
+            "hip": "111",
+            "inseam": "77"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure snugly around where your jeans or trousers sit.",
+          "Hip: Measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam down to the ankle hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-006",
+      "name": "Mango Moss Green Belted Utility Dress",
+      "category": "Women",
+      "subcategory": "Western Wear > Dresses",
+      "brand": "Mango",
+      "price": 2499,
+      "originalPrice": 4165,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 22,
+      "image": "https://placehold.co/600x800/edf5ef/282c3f?text=Mango+Moss+Green+Belted+Ut",
+      "description": "Mango Moss Green Belted Utility Dress by Mango. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-mango",
+      "sellerName": "Mango Official Store",
+      "hsnCode": "62044290",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Lyocell",
+        "Color": "Moss Green",
+        "Occasion": "Smart Casual"
+      },
+      "media": [
+        {
+          "id": "prod-women-006-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/edf5ef/282c3f?text=Mango+Moss+Green+Belted+Ut",
+          "alt": "Mango Moss Green Belted Utility Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-006-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-007",
+      "name": "Dorothy Perkins Colourblocked Camisole Top",
+      "category": "Women",
+      "subcategory": "Western Wear > Tops",
+      "brand": "Dorothy Perkins",
+      "price": 999,
+      "originalPrice": 1816,
+      "discount": 45,
+      "rating": 4.1,
+      "stock": 48,
+      "image": "https://placehold.co/600x800/f6f1ee/282c3f?text=Dorothy+Perkins+Colourbloc",
+      "description": "Dorothy Perkins Colourblocked Camisole Top by Dorothy Perkins. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-dorothy-perkins",
+      "sellerName": "Dorothy Perkins Official Store",
+      "hsnCode": "62064000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Crepe",
+        "Pattern": "Colourblocked",
+        "Neck": "V-Neck"
+      },
+      "media": [
+        {
+          "id": "prod-women-007-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f6f1ee/282c3f?text=Dorothy+Perkins+Colourbloc",
+          "alt": "Dorothy Perkins Colourblocked Camisole Top",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-007-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-008",
+      "name": "H&M Graphic Cotton Everyday T-Shirt",
+      "category": "Women",
+      "subcategory": "Western Wear > T-Shirts",
+      "brand": "H&M",
+      "price": 599,
+      "originalPrice": 799,
+      "discount": 25,
+      "rating": 4.4,
+      "stock": 65,
+      "image": "https://placehold.co/600x800/fff5f7/282c3f?text=H%26M+Graphic+Cotton+Everyda",
+      "description": "H&M Graphic Cotton Everyday T-Shirt by H&M. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-h-m",
+      "sellerName": "H&M Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Organic Cotton",
+        "Pattern": "Printed",
+        "Fit": "Regular"
+      },
+      "media": [
+        {
+          "id": "prod-women-008-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff5f7/282c3f?text=H%26M+Graphic+Cotton+Everyda",
+          "alt": "H&M Graphic Cotton Everyday T-Shirt",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-008-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-009",
+      "name": "GAP Printed Cotton Lounge Shorts",
+      "category": "Women",
+      "subcategory": "Western Wear > Shorts",
+      "brand": "GAP",
+      "price": 899,
+      "originalPrice": 1498,
+      "discount": 40,
+      "rating": 4.3,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=GAP+Printed+Cotton+Lounge+",
+      "description": "GAP Printed Cotton Lounge Shorts by GAP. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-gap",
+      "sellerName": "GAP Official Store",
+      "hsnCode": "62046290",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Cotton",
+        "Closure": "Drawstring",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-women-009-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=GAP+Printed+Cotton+Lounge+",
+          "alt": "GAP Printed Cotton Lounge Shorts",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-009-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "26",
+        "28",
+        "30",
+        "32",
+        "34"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "26",
+            "waist": "66",
+            "hip": "91",
+            "inseam": "74"
+          },
+          {
+            "size": "28",
+            "waist": "71",
+            "hip": "96",
+            "inseam": "75"
+          },
+          {
+            "size": "30",
+            "waist": "76",
+            "hip": "101",
+            "inseam": "76"
+          },
+          {
+            "size": "32",
+            "waist": "81",
+            "hip": "106",
+            "inseam": "76"
+          },
+          {
+            "size": "34",
+            "waist": "86",
+            "hip": "111",
+            "inseam": "77"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure snugly around where your jeans or trousers sit.",
+          "Hip: Measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam down to the ankle hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-010",
+      "name": "Levi's 721 High-Rise Skinny Jeans",
+      "category": "Women",
+      "subcategory": "Western Wear > Jeans",
+      "brand": "Levi's",
+      "price": 2199,
+      "originalPrice": 3665,
+      "discount": 40,
+      "rating": 4.6,
+      "stock": 38,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=Levi%27s+721+High-Rise+Skinn",
+      "description": "Levi's 721 High-Rise Skinny Jeans by Levi's. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-levi-s",
+      "sellerName": "Levi's Official Store",
+      "hsnCode": "62046200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Cotton Elastane",
+        "Rise": "High-Rise",
+        "Fit": "Skinny"
+      },
+      "media": [
+        {
+          "id": "prod-women-010-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=Levi%27s+721+High-Rise+Skinn",
+          "alt": "Levi's 721 High-Rise Skinny Jeans",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-010-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "26",
+        "28",
+        "30",
+        "32",
+        "34"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "26",
+            "waist": "66",
+            "hip": "91",
+            "inseam": "74"
+          },
+          {
+            "size": "28",
+            "waist": "71",
+            "hip": "96",
+            "inseam": "75"
+          },
+          {
+            "size": "30",
+            "waist": "76",
+            "hip": "101",
+            "inseam": "76"
+          },
+          {
+            "size": "32",
+            "waist": "81",
+            "hip": "106",
+            "inseam": "76"
+          },
+          {
+            "size": "34",
+            "waist": "86",
+            "hip": "111",
+            "inseam": "77"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure snugly around where your jeans or trousers sit.",
+          "Hip: Measure around the fullest part of your hips.",
+          "Inseam: Measure from the crotch seam down to the ankle hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-011",
+      "name": "Biba Yellow Embroidered Kurta & Palazzo Set",
+      "category": "Women",
+      "subcategory": "Indian Wear > Kurta Sets",
+      "brand": "Biba",
+      "price": 2599,
+      "originalPrice": 4725,
+      "discount": 45,
+      "rating": 4.6,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/fff8e6/282c3f?text=Biba+Yellow+Embroidered+Ku",
+      "description": "Biba Yellow Embroidered Kurta & Palazzo Set by Biba. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-biba",
+      "sellerName": "Biba Official Store",
+      "hsnCode": "62042290",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Cotton Blend",
+        "Work": "Zari Embroidery",
+        "Occasion": "Festive"
+      },
+      "media": [
+        {
+          "id": "prod-women-011-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff8e6/282c3f?text=Biba+Yellow+Embroidered+Ku",
+          "alt": "Biba Yellow Embroidered Kurta & Palazzo Set",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-011-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-012",
+      "name": "W for Woman Pastel Anarkali Fusion Dress",
+      "category": "Women",
+      "subcategory": "Indian Wear > Ethnic Dresses",
+      "brand": "W for Woman",
+      "price": 2399,
+      "originalPrice": 3998,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 25,
+      "image": "https://placehold.co/600x800/f6eef8/282c3f?text=W+for+Woman+Pastel+Anarkal",
+      "description": "W for Woman Pastel Anarkali Fusion Dress by W for Woman. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-w-for-woman",
+      "sellerName": "W for Woman Official Store",
+      "hsnCode": "62044290",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Viscose",
+        "Silhouette": "Anarkali",
+        "Occasion": "Festive"
+      },
+      "media": [
+        {
+          "id": "prod-women-012-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f6eef8/282c3f?text=W+for+Woman+Pastel+Anarkal",
+          "alt": "W for Woman Pastel Anarkali Fusion Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-012-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-013",
+      "name": "Anouk Printed Straight Cotton Kurta",
+      "category": "Women",
+      "subcategory": "Indian Wear > Kurtas",
+      "brand": "Anouk",
+      "price": 899,
+      "originalPrice": 1998,
+      "discount": 55,
+      "rating": 4.3,
+      "stock": 55,
+      "image": "https://placehold.co/600x800/fdf1e8/282c3f?text=Anouk+Printed+Straight+Cot",
+      "description": "Anouk Printed Straight Cotton Kurta by Anouk. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-anouk",
+      "sellerName": "Anouk Official Store",
+      "hsnCode": "62044220",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Pure Cotton",
+        "Pattern": "Block Print",
+        "Length": "Calf"
+      },
+      "media": [
+        {
+          "id": "prod-women-013-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdf1e8/282c3f?text=Anouk+Printed+Straight+Cot",
+          "alt": "Anouk Printed Straight Cotton Kurta",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-013-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-014",
+      "name": "Sangria Magenta Festive Kurta & Dupatta Set",
+      "category": "Women",
+      "subcategory": "Indian Wear > Kurta Sets",
+      "brand": "Sangria",
+      "price": 1699,
+      "originalPrice": 4248,
+      "discount": 60,
+      "rating": 4.4,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Sangria+Magenta+Festive+Ku",
+      "description": "Sangria Magenta Festive Kurta & Dupatta Set by Sangria. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-sangria",
+      "sellerName": "Sangria Official Store",
+      "hsnCode": "62042290",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Rayon",
+        "Pattern": "Floral Print",
+        "Occasion": "Festive"
+      },
+      "media": [
+        {
+          "id": "prod-women-014-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Sangria+Magenta+Festive+Ku",
+          "alt": "Sangria Magenta Festive Kurta & Dupatta Set",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-014-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-015",
+      "name": "Suta Handloom Ivory & Gold Silk Saree",
+      "category": "Women",
+      "subcategory": "Indian Wear > Sarees",
+      "brand": "Suta",
+      "price": 3899,
+      "originalPrice": 4874,
+      "discount": 20,
+      "rating": 4.7,
+      "stock": 18,
+      "image": "https://placehold.co/600x800/fbf6ee/282c3f?text=Suta+Handloom+Ivory+%26+Gold",
+      "description": "Suta Handloom Ivory & Gold Silk Saree by Suta. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-suta",
+      "sellerName": "Suta Official Store",
+      "hsnCode": "50072090",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Mulmul Silk",
+        "Blouse Piece": "Unstitched",
+        "Occasion": "Wedding"
+      },
+      "media": [
+        {
+          "id": "prod-women-015-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fbf6ee/282c3f?text=Suta+Handloom+Ivory+%26+Gold",
+          "alt": "Suta Handloom Ivory & Gold Silk Saree",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-015-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-016",
+      "name": "Biba Regal Mustard Yoke Design Kurta",
+      "category": "Women",
+      "subcategory": "Indian Wear > Kurtas",
+      "brand": "Biba",
+      "price": 1499,
+      "originalPrice": 2998,
+      "discount": 50,
+      "rating": 4.5,
+      "stock": 44,
+      "image": "https://placehold.co/600x800/fff8e6/282c3f?text=Biba+Regal+Mustard+Yoke+De",
+      "description": "Biba Regal Mustard Yoke Design Kurta by Biba. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-biba",
+      "sellerName": "Biba Official Store",
+      "hsnCode": "62044220",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Cotton Silk",
+        "Color": "Mustard",
+        "Sleeve": "Three-Quarter"
+      },
+      "media": [
+        {
+          "id": "prod-women-016-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff8e6/282c3f?text=Biba+Regal+Mustard+Yoke+De",
+          "alt": "Biba Regal Mustard Yoke Design Kurta",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-016-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-017",
+      "name": "Anouk Embroidered Festive Lehenga Choli",
+      "category": "Women",
+      "subcategory": "Indian Wear > Lehenga Cholis",
+      "brand": "Anouk",
+      "price": 3299,
+      "originalPrice": 7331,
+      "discount": 55,
+      "rating": 4.4,
+      "stock": 20,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Anouk+Embroidered+Festive+",
+      "description": "Anouk Embroidered Festive Lehenga Choli by Anouk. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-anouk",
+      "sellerName": "Anouk Official Store",
+      "hsnCode": "62041990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Georgette",
+        "Work": "Thread & Mirror",
+        "Occasion": "Wedding"
+      },
+      "media": [
+        {
+          "id": "prod-women-017-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Anouk+Embroidered+Festive+",
+          "alt": "Anouk Embroidered Festive Lehenga Choli",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-017-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-018",
+      "name": "W for Woman Organza Floral Dupatta",
+      "category": "Women",
+      "subcategory": "Indian Wear > Dupattas",
+      "brand": "W for Woman",
+      "price": 799,
+      "originalPrice": 1229,
+      "discount": 35,
+      "rating": 4.2,
+      "stock": 50,
+      "image": "https://placehold.co/600x800/f6eef8/282c3f?text=W+for+Woman+Organza+Floral",
+      "description": "W for Woman Organza Floral Dupatta by W for Woman. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-w-for-woman",
+      "sellerName": "W for Woman Official Store",
+      "hsnCode": "62149090",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Organza",
+        "Length": "2.25 m",
+        "Border": "Scalloped"
+      },
+      "media": [
+        {
+          "id": "prod-women-018-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f6eef8/282c3f?text=W+for+Woman+Organza+Floral",
+          "alt": "W for Woman Organza Floral Dupatta",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-018-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-019",
+      "name": "Skechers Go Walk Slate Mesh Sneakers",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sports Shoes",
+      "brand": "Skechers",
+      "price": 3499,
+      "originalPrice": 5383,
+      "discount": 35,
+      "rating": 4.6,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/edf4f6/282c3f?text=Skechers+Go+Walk+Slate+Mes",
+      "description": "Skechers Go Walk Slate Mesh Sneakers by Skechers. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-skechers",
+      "sellerName": "Skechers Official Store",
+      "hsnCode": "64041190",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Walking Shoes",
+        "Upper": "Breathable Mesh",
+        "Cushioning": "Memory Foam"
+      },
+      "media": [
+        {
+          "id": "prod-women-019-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/edf4f6/282c3f?text=Skechers+Go+Walk+Slate+Mes",
+          "alt": "Skechers Go Walk Slate Mesh Sneakers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-019-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-020",
+      "name": "Under Armour Rush High-Support Sports Bra",
+      "category": "Women",
+      "subcategory": "Activewear > Sports Bras",
+      "brand": "Under Armour",
+      "price": 1999,
+      "originalPrice": 2856,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 36,
+      "image": "https://placehold.co/600x800/f1f3f5/282c3f?text=Under+Armour+Rush+High-Sup",
+      "description": "Under Armour Rush High-Support Sports Bra by Under Armour. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-under-armour",
+      "sellerName": "Under Armour Official Store",
+      "hsnCode": "62121000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester Elastane",
+        "Support": "High",
+        "Fit": "Compression"
+      },
+      "media": [
+        {
+          "id": "prod-women-020-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f1f3f5/282c3f?text=Under+Armour+Rush+High-Sup",
+          "alt": "Under Armour Rush High-Support Sports Bra",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-020-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-021",
+      "name": "Under Armour Meridian Training Joggers",
+      "category": "Women",
+      "subcategory": "Activewear > Track Pants",
+      "brand": "Under Armour",
+      "price": 2299,
+      "originalPrice": 3537,
+      "discount": 35,
+      "rating": 4.5,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/f1f3f5/282c3f?text=Under+Armour+Meridian+Trai",
+      "description": "Under Armour Meridian Training Joggers by Under Armour. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-under-armour",
+      "sellerName": "Under Armour Official Store",
+      "hsnCode": "61046300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "French Terry",
+        "Fit": "Tapered",
+        "Occasion": "Training"
+      },
+      "media": [
+        {
+          "id": "prod-women-021-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f1f3f5/282c3f?text=Under+Armour+Meridian+Trai",
+          "alt": "Under Armour Meridian Training Joggers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-021-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-022",
+      "name": "Nike Downshifter Women Running Shoes",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sports Shoes",
+      "brand": "Nike",
+      "price": 3799,
+      "originalPrice": 5427,
+      "discount": 30,
+      "rating": 4.6,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/eef0f6/282c3f?text=Nike+Downshifter+Women+Run",
+      "description": "Nike Downshifter Women Running Shoes by Nike. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-nike",
+      "sellerName": "Nike Official Store",
+      "hsnCode": "64041190",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Running Shoes",
+        "Upper": "Mesh",
+        "Sole": "Rubber"
+      },
+      "media": [
+        {
+          "id": "prod-women-022-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef0f6/282c3f?text=Nike+Downshifter+Women+Run",
+          "alt": "Nike Downshifter Women Running Shoes",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-022-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-023",
+      "name": "Puma Studio Ribbed Training Tights",
+      "category": "Women",
+      "subcategory": "Activewear > Tights",
+      "brand": "Puma",
+      "price": 1499,
+      "originalPrice": 2725,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 42,
+      "image": "https://placehold.co/600x800/f2eef7/282c3f?text=Puma+Studio+Ribbed+Trainin",
+      "description": "Puma Studio Ribbed Training Tights by Puma. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-puma",
+      "sellerName": "Puma Official Store",
+      "hsnCode": "61046300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Nylon Elastane",
+        "Rise": "High-Rise",
+        "Length": "Full"
+      },
+      "media": [
+        {
+          "id": "prod-women-023-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f2eef7/282c3f?text=Puma+Studio+Ribbed+Trainin",
+          "alt": "Puma Studio Ribbed Training Tights",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-023-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-024",
+      "name": "HRX Seamless Athleisure Crop Top",
+      "category": "Women",
+      "subcategory": "Activewear > Tops",
+      "brand": "HRX",
+      "price": 699,
+      "originalPrice": 1398,
+      "discount": 50,
+      "rating": 4.3,
+      "stock": 55,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=HRX+Seamless+Athleisure+Cr",
+      "description": "HRX Seamless Athleisure Crop Top by HRX. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-hrx",
+      "sellerName": "HRX Official Store",
+      "hsnCode": "61099090",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Nylon Blend",
+        "Technology": "Rapid-Dry",
+        "Fit": "Slim"
+      },
+      "media": [
+        {
+          "id": "prod-women-024-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff0f3/282c3f?text=HRX+Seamless+Athleisure+Cr",
+          "alt": "HRX Seamless Athleisure Crop Top",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-024-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-025",
+      "name": "Rocia Metallic Rose Gold Strappy Block Heels",
+      "category": "Footwear",
+      "subcategory": "Footwear > Heels",
+      "brand": "Rocia",
+      "price": 1899,
+      "originalPrice": 3165,
+      "discount": 40,
+      "rating": 4.4,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Rocia+Metallic+Rose+Gold+S",
+      "description": "Rocia Metallic Rose Gold Strappy Block Heels by Rocia. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-rocia",
+      "sellerName": "Rocia Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Block Heels",
+        "Heel Height": "2.5 in",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-025-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Rocia+Metallic+Rose+Gold+S",
+          "alt": "Rocia Metallic Rose Gold Strappy Block Heels",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-025-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-026",
+      "name": "Rocia Classic Black Office Pumps",
+      "category": "Footwear",
+      "subcategory": "Footwear > Heels",
+      "brand": "Rocia",
+      "price": 1799,
+      "originalPrice": 2768,
+      "discount": 35,
+      "rating": 4.5,
+      "stock": 34,
+      "image": "https://placehold.co/600x800/f1f1f3/282c3f?text=Rocia+Classic+Black+Office",
+      "description": "Rocia Classic Black Office Pumps by Rocia. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-rocia",
+      "sellerName": "Rocia Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Pumps",
+        "Heel Height": "2 in",
+        "Occasion": "Formal"
+      },
+      "media": [
+        {
+          "id": "prod-women-026-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f1f1f3/282c3f?text=Rocia+Classic+Black+Office",
+          "alt": "Rocia Classic Black Office Pumps",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-026-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-027",
+      "name": "Dressberry Cream Colourblocked Flatform Sneakers",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sneakers",
+      "brand": "Dressberry",
+      "price": 1499,
+      "originalPrice": 2998,
+      "discount": 50,
+      "rating": 4.3,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/f8f5f0/282c3f?text=Dressberry+Cream+Colourblo",
+      "description": "Dressberry Cream Colourblocked Flatform Sneakers by Dressberry. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-dressberry",
+      "sellerName": "Dressberry Official Store",
+      "hsnCode": "64041990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Flatform Sneakers",
+        "Upper": "Synthetic",
+        "Closure": "Lace-Up"
+      },
+      "media": [
+        {
+          "id": "prod-women-027-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f8f5f0/282c3f?text=Dressberry+Cream+Colourblo",
+          "alt": "Dressberry Cream Colourblocked Flatform Sneakers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-027-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-028",
+      "name": "Mast & Harbour Printed Slip-On Sneakers",
+      "category": "Footwear",
+      "subcategory": "Footwear > Sneakers",
+      "brand": "Mast & Harbour",
+      "price": 1299,
+      "originalPrice": 2362,
+      "discount": 45,
+      "rating": 4.2,
+      "stock": 38,
+      "image": "https://placehold.co/600x800/f4f5f7/282c3f?text=Mast+%26+Harbour+Printed+Sli",
+      "description": "Mast & Harbour Printed Slip-On Sneakers by Mast & Harbour. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-mast--harbour",
+      "sellerName": "Mast & Harbour Official Store",
+      "hsnCode": "64041990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Sneakers",
+        "Pattern": "Printed",
+        "Sole": "TPR"
+      },
+      "media": [
+        {
+          "id": "prod-women-028-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f4f5f7/282c3f?text=Mast+%26+Harbour+Printed+Sli",
+          "alt": "Mast & Harbour Printed Slip-On Sneakers",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-028-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-029",
+      "name": "Kook N Keech Open-Toe Metallic Flats",
+      "category": "Footwear",
+      "subcategory": "Footwear > Flats",
+      "brand": "Kook N Keech",
+      "price": 799,
+      "originalPrice": 1598,
+      "discount": 50,
+      "rating": 4.2,
+      "stock": 52,
+      "image": "https://placehold.co/600x800/fff8f0/282c3f?text=Kook+N+Keech+Open-Toe+Meta",
+      "description": "Kook N Keech Open-Toe Metallic Flats by Kook N Keech. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-kook-n-keech",
+      "sellerName": "Kook N Keech Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Flats",
+        "Toe": "Open Toe",
+        "Occasion": "Casual"
+      },
+      "media": [
+        {
+          "id": "prod-women-029-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff8f0/282c3f?text=Kook+N+Keech+Open-Toe+Meta",
+          "alt": "Kook N Keech Open-Toe Metallic Flats",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-029-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-030",
+      "name": "Rocia Comfort Cushioned Mule Sandals",
+      "category": "Footwear",
+      "subcategory": "Footwear > Flats",
+      "brand": "Rocia",
+      "price": 1299,
+      "originalPrice": 1856,
+      "discount": 30,
+      "rating": 4.4,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/edf5f4/282c3f?text=Rocia+Comfort+Cushioned+Mu",
+      "description": "Rocia Comfort Cushioned Mule Sandals by Rocia. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-rocia",
+      "sellerName": "Rocia Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Footwear",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Comfort Flats",
+        "Sole": "Cushioned",
+        "Occasion": "Everyday"
+      },
+      "media": [
+        {
+          "id": "prod-women-030-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/edf5f4/282c3f?text=Rocia+Comfort+Cushioned+Mu",
+          "alt": "Rocia Comfort Cushioned Mule Sandals",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-030-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3",
+            "footLength": "22.0",
+            "ukSize": "3",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "4",
+            "footLength": "22.9",
+            "ukSize": "4",
+            "usSize": "6",
+            "euSize": "37"
+          },
+          {
+            "size": "5",
+            "footLength": "23.7",
+            "ukSize": "5",
+            "usSize": "7",
+            "euSize": "38"
+          },
+          {
+            "size": "6",
+            "footLength": "24.6",
+            "ukSize": "6",
+            "usSize": "8",
+            "euSize": "39"
+          },
+          {
+            "size": "7",
+            "footLength": "25.4",
+            "ukSize": "7",
+            "usSize": "9",
+            "euSize": "40"
+          },
+          {
+            "size": "8",
+            "footLength": "26.2",
+            "ukSize": "8",
+            "usSize": "10",
+            "euSize": "41"
+          }
+        ],
+        "howToMeasure": [
+          "Place your foot flat on a plain sheet of paper.",
+          "Mark the tip of your longest toe and the back of your heel.",
+          "Measure the distance between the marks in centimeters.",
+          "Select the closest UK size; size up if between two sizes."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-031",
+      "name": "Imittire Kundan & Pearl Drop Earrings",
+      "category": "Accessories",
+      "subcategory": "Jewellery > Earrings",
+      "brand": "Imittire",
+      "price": 899,
+      "originalPrice": 1798,
+      "discount": 50,
+      "rating": 4.6,
+      "stock": 48,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Imittire+Kundan+%26+Pearl+Dr",
+      "description": "Imittire Kundan & Pearl Drop Earrings by Imittire. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-imittire",
+      "sellerName": "Imittire Official Store",
+      "hsnCode": "71179090",
+      "gstRate": 3,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Jewellery",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Drop Earrings",
+        "Plating": "Gold-Toned",
+        "Stone": "Kundan & Pearl"
+      },
+      "media": [
+        {
+          "id": "prod-women-031-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Imittire+Kundan+%26+Pearl+Dr",
+          "alt": "Imittire Kundan & Pearl Drop Earrings",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-031-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-032",
+      "name": "Imittire Oxidised Silver Handcrafted Studs",
+      "category": "Accessories",
+      "subcategory": "Jewellery > Earrings",
+      "brand": "Imittire",
+      "price": 599,
+      "originalPrice": 1089,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 60,
+      "image": "https://placehold.co/600x800/f7f0f0/282c3f?text=Imittire+Oxidised+Silver+H",
+      "description": "Imittire Oxidised Silver Handcrafted Studs by Imittire. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-imittire",
+      "sellerName": "Imittire Official Store",
+      "hsnCode": "71179090",
+      "gstRate": 3,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Jewellery",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Stud Earrings",
+        "Finish": "Oxidised Silver",
+        "Occasion": "Ethnic"
+      },
+      "media": [
+        {
+          "id": "prod-women-032-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f7f0f0/282c3f?text=Imittire+Oxidised+Silver+H",
+          "alt": "Imittire Oxidised Silver Handcrafted Studs",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-032-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-033",
+      "name": "Imittire Gold-Plated Minimal Mangalsutra",
+      "category": "Accessories",
+      "subcategory": "Jewellery > Mangalsutra",
+      "brand": "Imittire",
+      "price": 1099,
+      "originalPrice": 1832,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 35,
+      "image": "https://placehold.co/600x800/fbf2ee/282c3f?text=Imittire+Gold-Plated+Minim",
+      "description": "Imittire Gold-Plated Minimal Mangalsutra by Imittire. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-imittire",
+      "sellerName": "Imittire Official Store",
+      "hsnCode": "71179090",
+      "gstRate": 3,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Jewellery",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Mangalsutra",
+        "Chain": "Beaded",
+        "Closure": "S-Hook"
+      },
+      "media": [
+        {
+          "id": "prod-women-033-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fbf2ee/282c3f?text=Imittire+Gold-Plated+Minim",
+          "alt": "Imittire Gold-Plated Minimal Mangalsutra",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-033-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-034",
+      "name": "Daniel Wellington Rose Gold Mesh Watch",
+      "category": "Accessories",
+      "subcategory": "Watches",
+      "brand": "Daniel Wellington",
+      "price": 6999,
+      "originalPrice": 9332,
+      "discount": 25,
+      "rating": 4.7,
+      "stock": 18,
+      "image": "https://placehold.co/600x800/fdf3f0/282c3f?text=Daniel+Wellington+Rose+Gol",
+      "description": "Daniel Wellington Rose Gold Mesh Watch by Daniel Wellington. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-daniel-wellington",
+      "sellerName": "Daniel Wellington Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Watches",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Display": "Analog",
+        "Strap": "Rose Gold Mesh",
+        "Water Resistance": "30m"
+      },
+      "media": [
+        {
+          "id": "prod-women-034-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdf3f0/282c3f?text=Daniel+Wellington+Rose+Gol",
+          "alt": "Daniel Wellington Rose Gold Mesh Watch",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-034-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "14-15"
+          },
+          {
+            "size": "M",
+            "circumference": "16-17"
+          },
+          {
+            "size": "L",
+            "circumference": "18-19"
+          }
+        ],
+        "howToMeasure": [
+          "Wrap a flexible measuring tape around your wrist just below the wrist bone.",
+          "Note the measurement in centimeters with a small comfort allowance.",
+          "Match with the strap range above before ordering."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-035",
+      "name": "Fossil Minimalist White Dial Analog Watch",
+      "category": "Accessories",
+      "subcategory": "Watches",
+      "brand": "Fossil",
+      "price": 5499,
+      "originalPrice": 7856,
+      "discount": 30,
+      "rating": 4.6,
+      "stock": 22,
+      "image": "https://placehold.co/600x800/f4f5f7/282c3f?text=Fossil+Minimalist+White+Di",
+      "description": "Fossil Minimalist White Dial Analog Watch by Fossil. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-fossil",
+      "sellerName": "Fossil Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Watches",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Display": "Analog",
+        "Dial Color": "White",
+        "Strap": "Stainless Steel"
+      },
+      "media": [
+        {
+          "id": "prod-women-035-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f4f5f7/282c3f?text=Fossil+Minimalist+White+Di",
+          "alt": "Fossil Minimalist White Dial Analog Watch",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-035-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size",
+        "S",
+        "M",
+        "L"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "One Size",
+            "circumference": "Adjustable"
+          },
+          {
+            "size": "S",
+            "circumference": "14-15"
+          },
+          {
+            "size": "M",
+            "circumference": "16-17"
+          },
+          {
+            "size": "L",
+            "circumference": "18-19"
+          }
+        ],
+        "howToMeasure": [
+          "Wrap a flexible measuring tape around your wrist just below the wrist bone.",
+          "Note the measurement in centimeters with a small comfort allowance.",
+          "Match with the strap range above before ordering."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-036",
+      "name": "Michael Kors Structured Dusty Blue Tote Bag",
+      "category": "Accessories",
+      "subcategory": "Bags > Handbags",
+      "brand": "Michael Kors",
+      "price": 8999,
+      "originalPrice": 11249,
+      "discount": 20,
+      "rating": 4.8,
+      "stock": 14,
+      "image": "https://placehold.co/600x800/eef3f8/282c3f?text=Michael+Kors+Structured+Du",
+      "description": "Michael Kors Structured Dusty Blue Tote Bag by Michael Kors. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-michael-kors",
+      "sellerName": "Michael Kors Official Store",
+      "hsnCode": "42022290",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Accessories",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Tote Handbag",
+        "Material": "Pebbled Leather",
+        "Compartments": "3"
+      },
+      "media": [
+        {
+          "id": "prod-women-036-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/eef3f8/282c3f?text=Michael+Kors+Structured+Du",
+          "alt": "Michael Kors Structured Dusty Blue Tote Bag",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-036-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-037",
+      "name": "Dressberry Blush Quilted Sling Bag",
+      "category": "Accessories",
+      "subcategory": "Bags > Handbags",
+      "brand": "Dressberry",
+      "price": 1199,
+      "originalPrice": 2398,
+      "discount": 50,
+      "rating": 4.3,
+      "stock": 45,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Blush+Quilted+S",
+      "description": "Dressberry Blush Quilted Sling Bag by Dressberry. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-dressberry",
+      "sellerName": "Dressberry Official Store",
+      "hsnCode": "42022290",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Accessories",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Type": "Sling Bag",
+        "Material": "PU",
+        "Closure": "Magnetic Snap"
+      },
+      "media": [
+        {
+          "id": "prod-women-037-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Blush+Quilted+S",
+          "alt": "Dressberry Blush Quilted Sling Bag",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-037-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-038",
+      "name": "M.A.C Matte Lipstick - Ruby Woo",
+      "category": "Beauty",
+      "subcategory": "Makeup > Lipstick",
+      "brand": "M.A.C",
+      "price": 1950,
+      "originalPrice": 2167,
+      "discount": 10,
+      "rating": 4.8,
+      "stock": 50,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=M.A.C+Matte+Lipstick+-+Rub",
+      "description": "M.A.C Matte Lipstick - Ruby Woo by M.A.C. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-m-a-c",
+      "sellerName": "M.A.C Official Store",
+      "hsnCode": "33041000",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Beauty",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Finish": "Retro Matte",
+        "Shade": "Ruby Woo",
+        "Net Quantity": "3 g"
+      },
+      "media": [
+        {
+          "id": "prod-women-038-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=M.A.C+Matte+Lipstick+-+Rub",
+          "alt": "M.A.C Matte Lipstick - Ruby Woo",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-038-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 7,
+        "exchangeAvailable": false
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-039",
+      "name": "M.A.C Studio Fix Powder Plus Foundation",
+      "category": "Beauty",
+      "subcategory": "Makeup > Compact",
+      "brand": "M.A.C",
+      "price": 3400,
+      "originalPrice": 3778,
+      "discount": 10,
+      "rating": 4.7,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/f7f1ea/282c3f?text=M.A.C+Studio+Fix+Powder+Pl",
+      "description": "M.A.C Studio Fix Powder Plus Foundation by M.A.C. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-m-a-c",
+      "sellerName": "M.A.C Official Store",
+      "hsnCode": "33049990",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Beauty",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Finish": "Matte",
+        "Coverage": "Medium to Full",
+        "Net Quantity": "15 g"
+      },
+      "media": [
+        {
+          "id": "prod-women-039-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f7f1ea/282c3f?text=M.A.C+Studio+Fix+Powder+Pl",
+          "alt": "M.A.C Studio Fix Powder Plus Foundation",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-039-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 7,
+        "exchangeAvailable": false
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-women-040",
+      "name": "Dressberry Cotton Printed Sleepwear Night Suit",
+      "category": "Women",
+      "subcategory": "Loungewear > Night Suits",
+      "brand": "Dressberry",
+      "price": 1099,
+      "originalPrice": 1998,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 42,
+      "image": "https://placehold.co/600x800/fff5f7/282c3f?text=Dressberry+Cotton+Printed+",
+      "description": "Dressberry Cotton Printed Sleepwear Night Suit by Dressberry. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-dressberry",
+      "sellerName": "Dressberry Official Store",
+      "hsnCode": "62082100",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Pure Cotton",
+        "Set": "Shirt & Pyjama",
+        "Pattern": "Printed"
+      },
+      "media": [
+        {
+          "id": "prod-women-040-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fff5f7/282c3f?text=Dressberry+Cotton+Printed+",
+          "alt": "Dressberry Cotton Printed Sleepwear Night Suit",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-040-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-041",
+      "name": "Marks & Spencer Seamless Everyday Bra",
+      "category": "Women",
+      "subcategory": "Lingerie > Bras",
+      "brand": "Marks & Spencer",
+      "price": 1199,
+      "originalPrice": 1713,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 46,
+      "image": "https://placehold.co/600x800/f6f1f3/282c3f?text=Marks+%26+Spencer+Seamless+E",
+      "description": "Marks & Spencer Seamless Everyday Bra by Marks & Spencer. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-marks--spencer",
+      "sellerName": "Marks & Spencer Official Store",
+      "hsnCode": "62121000",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Cotton Elastane",
+        "Coverage": "Full",
+        "Wiring": "Non-Wired"
+      },
+      "media": [
+        {
+          "id": "prod-women-041-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/f6f1f3/282c3f?text=Marks+%26+Spencer+Seamless+E",
+          "alt": "Marks & Spencer Seamless Everyday Bra",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-041-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-women-042",
+      "name": "Marks & Spencer Soft Satin Loungewear Robe",
+      "category": "Women",
+      "subcategory": "Loungewear > Robes",
+      "brand": "Marks & Spencer",
+      "price": 1899,
+      "originalPrice": 2922,
+      "discount": 35,
+      "rating": 4.5,
+      "stock": 26,
+      "image": "https://placehold.co/600x800/fdf3f0/282c3f?text=Marks+%26+Spencer+Soft+Satin",
+      "description": "Marks & Spencer Soft Satin Loungewear Robe by Marks & Spencer. Curated for the ShopEase Women storefront with quality-checked finish and comfortable fit.",
+      "sellerId": "seller-marks--spencer",
+      "sellerName": "Marks & Spencer Official Store",
+      "hsnCode": "62089200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Satin",
+        "Tie": "Waist Belt",
+        "Length": "Knee"
+      },
+      "media": [
+        {
+          "id": "prod-women-042-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdf3f0/282c3f?text=Marks+%26+Spencer+Soft+Satin",
+          "alt": "Marks & Spencer Soft Satin Loungewear Robe",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-042-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "XS",
+            "chest": "81-84",
+            "waist": "64-67",
+            "hip": "89-92",
+            "length": "60"
+          },
+          {
+            "size": "S",
+            "chest": "86-89",
+            "waist": "69-72",
+            "hip": "94-97",
+            "length": "62"
+          },
+          {
+            "size": "M",
+            "chest": "91-94",
+            "waist": "74-77",
+            "hip": "99-102",
+            "length": "64"
+          },
+          {
+            "size": "L",
+            "chest": "97-102",
+            "waist": "80-85",
+            "hip": "105-110",
+            "length": "66"
+          },
+          {
+            "size": "XL",
+            "chest": "104-109",
+            "waist": "87-92",
+            "hip": "112-117",
+            "length": "68"
+          },
+          {
+            "size": "XXL",
+            "chest": "111-116",
+            "waist": "94-99",
+            "hip": "119-124",
+            "length": "70"
+          }
+        ],
+        "howToMeasure": [
+          "Bust: Measure around the fullest part of your bust keeping the tape level.",
+          "Waist: Measure around the narrowest part of your natural waistline.",
+          "Hip: Measure around the fullest part of your hips standing straight.",
+          "Length: Measure from the highest shoulder point down to the hem."
+        ]
+      }
     }
   ],
   "users": [
