@@ -1,0 +1,220 @@
+@import "../../styles/fonts.css";
+
+.myn-cmpbar-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  padding: 0 16px 14px;
+  pointer-events: none;
+  font-family: var(--font-body);
+}
+
+.myn-cmpbar {
+  max-width: 1140px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  border: 1px solid #d4d5d9;
+  border-top: 2px solid #282c3f;
+  border-radius: 2px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.myn-cmpbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.myn-cmpbar-heading {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid #eaeaec;
+}
+
+.myn-cmpbar-title {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: #282c3f;
+  line-height: 1.2;
+}
+
+.myn-cmpbar-count {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: #7e818c;
+}
+
+.myn-cmpbar-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.myn-cmpbar-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 165px;
+  max-width: 210px;
+  padding: 5px 28px 5px 6px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #fafafa;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.myn-cmpbar-thumb {
+  width: 32px;
+  height: 40px;
+  object-fit: cover;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+
+.myn-cmpbar-thumb-fallback {
+  width: 32px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #f5f5f6;
+  color: #7e818c;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.myn-cmpbar-name {
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: #282c3f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.myn-cmpbar-remove {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 2px;
+  background-color: transparent;
+  color: #7e818c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.myn-cmpbar-remove:hover {
+  background-color: #fff0f3;
+  color: #ff3f6c;
+}
+
+.myn-cmpbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.myn-cmpbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 2px;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.myn-cmpbar-btn-primary {
+  background-color: #ff3f6c;
+  border: 1px solid #ff3f6c;
+  color: #ffffff;
+}
+
+.myn-cmpbar-btn-primary:hover:not(.is-disabled) {
+  background-color: #e63562;
+  border-color: #e63562;
+  color: #ffffff;
+}
+
+.myn-cmpbar-btn-primary.is-disabled {
+  background-color: #f5f5f6;
+  border-color: #d4d5d9;
+  color: #94969f;
+  cursor: not-allowed;
+}
+
+.myn-cmpbar-btn-outline {
+  background-color: #ffffff;
+  border: 1px solid #d4d5d9;
+  color: #535766;
+}
+
+.myn-cmpbar-btn-outline:hover {
+  border-color: #282c3f;
+  color: #282c3f;
+}
+
+@media (max-width: 768px) {
+  .myn-cmpbar-wrap {
+    padding: 0;
+  }
+
+  .myn-cmpbar {
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .myn-cmpbar-actions {
+    width: 100%;
+  }
+
+  .myn-cmpbar-btn {
+    flex: 1 1 auto;
+  }
+}

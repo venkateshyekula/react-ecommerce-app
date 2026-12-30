@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../components/common/EmptyState";
 import CartItem from "../components/cart/CartItem";
 import { useCart } from "../context/useCart";
-import { useCustomToast } from "../context/useCustomToast";
+import { useToast } from "../context/useToast";
 import { useWishlist } from "../context/useWishlist";
 import { productService } from "../services/productService";
 import {
@@ -21,7 +21,7 @@ const CartPage = () => {
     removeFromCart,
   } = useCart();
   const { addToWishlist } = useWishlist();
-  const { showToast } = useCustomToast();
+  const { showToast } = useToast();
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(
     () => new Set(cartItems.map((item) => item.cartItemId)),
   );
@@ -31,6 +31,7 @@ const CartPage = () => {
   );
   const allItemsSelected =
     cartItems.length > 0 && selectedItems.length === cartItems.length;
+
   const cartSubtotal = cartItems.reduce(
     (total, item) =>
       total +
@@ -147,64 +148,73 @@ const CartPage = () => {
   };
 
   return (
-    <main className="cart-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container-fluid py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Shopping Cart</h1>
-              <p className="text-muted mb-0">
-                Review your cart items before checkout.
-              </p>
-            </div>
-
-            <Link to="/products" className="btn btn-outline-primary">
-              <i className="bi bi-arrow-left me-2" />
-              Continue Shopping
-            </Link>
+    <main className="myn-cart-page">
+      <section className="myn-cart-header">
+        <div className="myn-cart-header-inner">
+          <div className="myn-cart-title-wrap">
+            <h1 className="myn-cart-title">Shopping Bag</h1>
+            <p className="myn-cart-subtitle">
+              Review your selected items and price details before checkout.
+            </p>
           </div>
+
+          <Link to="/products" className="myn-cart-btn myn-cart-btn-outline">
+            <i className="bi bi-arrow-left" aria-hidden="true" />
+            Continue Shopping
+          </Link>
         </div>
       </section>
 
-      <section className="container-fluid py-4">
+      <section className="myn-cart-body">
         {cartItems.length === 0 ? (
-          <EmptyState
-            title="Your cart is empty"
-            message="Looks like you haven't added any products to your cart yet."
-            action={
-              <Link to="/products" className="btn btn-primary">
-                Start Shopping
-              </Link>
-            }
-          />
+          <div className="myn-cart-empty-wrap">
+            <EmptyState
+              iconClassName="bi bi-bag"
+              title="Your bag is empty"
+              message="Looks like you haven't added any products to your bag yet."
+              action={
+                <Link
+                  to="/products"
+                  className="myn-cart-btn myn-cart-btn-primary"
+                >
+                  Start Shopping
+                </Link>
+              }
+            />
+          </div>
         ) : (
-          <div className="row g-4">
-            <div className="col-lg-8">
-              <div className="cart-page-selection-bar">
-                <label className="cart-page-select-all">
+          <div className="myn-cart-layout">
+            <div className="myn-cart-main-col">
+              <div className="myn-cart-selection-bar">
+                <label className="myn-cart-select-all">
                   <input
                     type="checkbox"
-                    className="form-check-input"
+                    className="myn-cart-checkbox"
                     checked={allItemsSelected}
                     onChange={handleToggleSelectAll}
                     aria-label="Select all cart items"
                   />
                   <span>
-                    {selectedItems.length}/{cartItems.length} ITEMS SELECTED
+                    {selectedItems.length} / {cartItems.length} items selected
                   </span>
                 </label>
 
-                <div className="cart-page-selection-actions">
+                <div className="myn-cart-selection-actions">
                   <button
                     type="button"
+                    className="myn-cart-selection-btn"
                     onClick={handleRemoveSelected}
                     disabled={selectedItems.length === 0}
                   >
                     Remove
                   </button>
-                  <span aria-hidden="true" />
+                  <span
+                    className="myn-cart-selection-divider"
+                    aria-hidden="true"
+                  />
                   <button
                     type="button"
+                    className="myn-cart-selection-btn"
                     onClick={() => void handleMoveSelectedToWishlist()}
                     disabled={selectedItems.length === 0}
                   >
@@ -213,7 +223,7 @@ const CartPage = () => {
                 </div>
               </div>
 
-              <div className="cart-page-items">
+              <div className="myn-cart-items">
                 {cartItems.map((item) => (
                   <CartItem
                     key={item.cartItemId}
@@ -228,69 +238,66 @@ const CartPage = () => {
               </div>
             </div>
 
-            <div className="col-lg-4">
-              <div className="cart-summary-card sticky-lg-top">
-                <div className="cart-summary-price-block">
-                  <div className="cart-summary-label">
-                    PRICE DETAILS ({cartItems.length}{" "}
-                    {cartItems.length === 1 ? "Item" : "Items"})
-                  </div>
+            <aside className="myn-cart-summary" aria-label="Price summary">
+              <div className="myn-cart-summary-label">
+                Price Details ({cartItems.length}{" "}
+                {cartItems.length === 1 ? "Item" : "Items"})
+              </div>
 
-                  <div className="cart-summary-price-row">
-                    <span>Total MRP</span>
-                    <span>{formatCurrency(totalMrp)}</span>
-                  </div>
-
-                  <div className="cart-summary-price-row">
-                    <span>Discount on MRP</span>
-                    <span className="cart-summary-discount">
-                      − {formatCurrency(discountOnMrp)}
-                    </span>
-                  </div>
-
-                  <div className="cart-summary-price-row">
-                    <span>Coupon Discount</span>
-                    <Link to="/checkout" className="cart-summary-action">
-                      Apply Coupon
-                    </Link>
-                  </div>
-
-                  <div className="cart-summary-price-row">
-                    <span>Platform Fee</span>
-                    <span
-                      className={
-                        platformFee === 0 ? "cart-summary-discount" : undefined
-                      }
-                    >
-                      {platformFee === 0
-                        ? "FREE"
-                        : formatCurrency(platformFee)}
-                    </span>
-                  </div>
-
-                  <div className="cart-summary-total">
-                    <span>Total Amount</span>
-                    <span>{formatCurrency(totalAmount)}</span>
-                  </div>
+              <div className="myn-cart-summary-rows">
+                <div className="myn-cart-summary-row">
+                  <span>Total MRP</span>
+                  <span>{formatCurrency(totalMrp)}</span>
                 </div>
 
-                <p className="cart-summary-terms">
-                  By placing the order, you agree to ShopEase&apos;s{" "}
-                  <Link to="/terms-and-conditions" target="_blank">
-                    Terms of Use
-                  </Link>{" "}
-                  and{" "}
-                  <Link to="/privacy-policy" target="_blank">
-                    Privacy Policy
-                  </Link>
-                </p>
+                <div className="myn-cart-summary-row">
+                  <span>Discount on MRP</span>
+                  <span className="myn-cart-summary-discount">
+                    − {formatCurrency(discountOnMrp)}
+                  </span>
+                </div>
 
-                <Link to="/checkout" className="cart-summary-place-order">
-                  <i className="bi bi-shield-check me-2" aria-hidden="true" />
-                  Proceed to Checkout
-                </Link>
+                <div className="myn-cart-summary-row">
+                  <span>Coupon Discount</span>
+                  <Link to="/checkout" className="myn-cart-summary-link">
+                    Apply Coupon
+                  </Link>
+                </div>
+
+                <div className="myn-cart-summary-row">
+                  <span>Platform Fee</span>
+                  <span
+                    className={
+                      platformFee === 0 ? "myn-cart-summary-free" : undefined
+                    }
+                  >
+                    {platformFee === 0 ? "FREE" : formatCurrency(platformFee)}
+                  </span>
+                </div>
               </div>
-            </div>
+
+              <div className="myn-cart-summary-total">
+                <span>Total Amount</span>
+                <span>{formatCurrency(totalAmount)}</span>
+              </div>
+
+              <p className="myn-cart-summary-terms">
+                By placing the order, you agree to ShopEase&apos;s{" "}
+                <Link to="/terms-and-conditions" target="_blank">
+                  Terms of Use
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy-policy" target="_blank">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+
+              <Link to="/checkout" className="myn-cart-place-order">
+                <i className="bi bi-shield-check" aria-hidden="true" />
+                Place Order
+              </Link>
+            </aside>
           </div>
         )}
       </section>

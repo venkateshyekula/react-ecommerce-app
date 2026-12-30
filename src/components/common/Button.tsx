@@ -1,22 +1,23 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import "./Button.css";
 
-type ButtonVariant =
+export type ButtonVariant =
   | "primary"
   | "secondary"
   | "success"
   | "danger"
   | "warning"
+  | "info"
+  | "light"
+  | "dark"
   | "outline-primary"
-  | "outline-success"
-  | "outline-warning"
   | "outline-secondary"
+  | "outline-success"
   | "outline-danger"
-  | "outline-dark"
+  | "outline-warning"
   | "outline-info"
   | "outline-light"
-  | "light"
-  | "Info"
-  | "dark";
+  | "outline-dark";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
@@ -35,20 +36,26 @@ const Button = ({
   type = "button",
   ...rest
 }: ButtonProps) => {
+  const classes = [
+    "myn-btn",
+    `myn-btn-${variant}`,
+    fullWidth ? "myn-btn-full" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <button
       type={type}
-      className={`btn btn-${variant} ${fullWidth ? "w-100" : ""} ${className}`}
+      className={classes}
       disabled={disabled || isLoading}
       {...rest}
     >
       {isLoading ? (
         <>
-          <span
-            className="spinner-border spinner-border-sm me-2"
-            aria-hidden="true"
-          />
-          Please wait...
+          <span className="myn-btn-spinner" aria-hidden="true" />
+          <span>Please wait...</span>
         </>
       ) : (
         children

@@ -644,6 +644,22 @@
       "isRead": false,
       "createdAt": "2026-07-24T10:00:00.000Z",
       "updatedAt": "2026-07-24T10:00:00.000Z"
+    },
+    {
+      "recipientUserId": "admin-001",
+      "recipientRole": "ADMIN",
+      "title": "Pickup completed",
+      "message": "Pickup completed successfully for RET-20260717-1784300001002.",
+      "severity": "success",
+      "entityType": "RETURN_PICKUP",
+      "entityId": "AGT-ASG-20260723-1001",
+      "entityDbId": "agent-assignment-db-1001",
+      "actionUrl": "/admin/agent-workload-dashboard",
+      "id": "notification-agent-db-1798640635398-2p2zdl",
+      "notificationId": "AGT-NOTIF-20261230-1798640635398",
+      "isRead": false,
+      "createdAt": "2026-12-30T14:23:55.398Z",
+      "updatedAt": "2026-12-30T14:23:55.398Z"
     }
   ],
   "reviews": [
@@ -39943,6 +39959,133 @@
       "subtotalAmount": 1499,
       "discountAmount": 0,
       "deliveryFee": 0
+    },
+    {
+      "id": "order-db-1798641316897",
+      "userId": "user-001",
+      "orderId": "ORD-20261230-3792",
+      "orderDate": "2026-12-30T14:35:16.897Z",
+      "items": [
+        {
+          "id": "prod-006__size__M",
+          "productId": "prod-006",
+          "name": "Levi's Slim Fit Jeans",
+          "brand": "Levi's",
+          "price": 2399,
+          "image": "https://placehold.co/600x400/e8eaed/3c4043?text=Levis+Jeans",
+          "quantity": 1,
+          "subtotal": 2399,
+          "selectedSize": "M",
+          "category": "Clothing",
+          "sellerId": "seller-006",
+          "sellerName": "Levi's Fashion Store"
+        }
+      ],
+      "totalAmount": 2452,
+      "paymentMethod": "Cash on Delivery",
+      "deliveryAddress": {
+        "fullName": "Test User",
+        "mobile": "9876543210",
+        "addressLine": "MG Road, Near Metro Station",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001"
+      },
+      "deliveryPromise": {
+        "pincode": "560001",
+        "zoneId": 3,
+        "zoneName": "Karnataka",
+        "warehouseId": 3,
+        "warehouseName": "Bengaluru Fulfillment Center",
+        "sellerId": "seller-006",
+        "sellerName": "Levi's Fashion Store",
+        "estimatedDeliveryDate": "2027-01-04T14:35:03.046Z",
+        "finalDeliveryDays": 5,
+        "cashOnDelivery": true,
+        "freeDelivery": true,
+        "fulfillmentMessage": "Seller ships from the mapped zone warehouse.",
+        "categorySlaApplied": {
+          "category": "Clothing",
+          "handlingDays": 1,
+          "additionalDays": 1
+        }
+      },
+      "rewardRedemption": null,
+      "walletRedemption": null,
+      "orderStatus": "Order Placed",
+      "fulfillmentStatus": "PENDING",
+      "trackingSteps": [
+        {
+          "label": "Order Placed",
+          "isCompleted": true
+        },
+        {
+          "label": "Packed",
+          "isCompleted": false
+        },
+        {
+          "label": "Shipped",
+          "isCompleted": false
+        },
+        {
+          "label": "Out for Delivery",
+          "isCompleted": false
+        },
+        {
+          "label": "Delivered",
+          "isCompleted": false
+        }
+      ],
+      "trackingEvents": [
+        {
+          "id": "track-1798641316897-001",
+          "status": "Order Placed",
+          "title": "Order placed successfully",
+          "description": "Your order has been received and payment details have been confirmed.",
+          "location": "ShopEase Order System",
+          "timestamp": "2026-12-30T14:35:16.897Z",
+          "isCompleted": true
+        },
+        {
+          "id": "track-1798641316897-002",
+          "status": "Packed",
+          "title": "Packing pending",
+          "description": "Your order will be packed at the seller warehouse.",
+          "location": "Seller Warehouse",
+          "timestamp": "",
+          "isCompleted": false
+        },
+        {
+          "id": "track-1798641316897-003",
+          "status": "Shipped",
+          "title": "Shipment pending",
+          "description": "Your package will be handed over to the logistics partner.",
+          "location": "Logistics Hub",
+          "timestamp": "",
+          "isCompleted": false
+        },
+        {
+          "id": "track-1798641316897-004",
+          "status": "Out for Delivery",
+          "title": "Out for delivery pending",
+          "description": "Your package will be assigned to a delivery partner.",
+          "location": "Nearest Delivery Hub",
+          "timestamp": "",
+          "isCompleted": false
+        },
+        {
+          "id": "track-1798641316897-005",
+          "status": "Delivered",
+          "title": "Delivery pending",
+          "description": "Your package will be delivered to the selected address.",
+          "location": "Customer Address",
+          "timestamp": "",
+          "isCompleted": false
+        }
+      ],
+      "subtotalAmount": 2399,
+      "discountAmount": 0,
+      "deliveryFee": 53
     }
   ],
   "invoices": [
@@ -40216,6 +40359,59 @@
       "id": "invoice-db-1784231248942-8dy79t",
       "createdAt": "2026-07-16T19:47:28.942Z",
       "updatedAt": "2026-07-16T19:47:28.942Z"
+    },
+    {
+      "invoiceNumber": "INV-20261230-1798641316951",
+      "orderId": "ORD-20261230-3792",
+      "orderDbId": "order-db-1798641316897",
+      "userId": "user-001",
+      "userName": "Test User",
+      "userEmail": "test@example.com",
+      "invoiceDate": "2026-12-30T14:35:16.951Z",
+      "billingAddress": {
+        "fullName": "Test User",
+        "mobile": "9876543210",
+        "addressLine": "MG Road, Near Metro Station",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001"
+      },
+      "shippingAddress": {
+        "fullName": "Test User",
+        "mobile": "9876543210",
+        "addressLine": "MG Road, Near Metro Station",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001"
+      },
+      "items": [
+        {
+          "productId": "prod-006",
+          "name": "Levi's Slim Fit Jeans",
+          "brand": "Levi's",
+          "image": "https://placehold.co/600x400/e8eaed/3c4043?text=Levis+Jeans",
+          "price": 2399,
+          "quantity": 1,
+          "subtotal": 2399,
+          "selectedSize": "M",
+          "category": "Clothing",
+          "sellerId": "seller-006",
+          "sellerName": "Levi's Fashion Store"
+        }
+      ],
+      "paymentMethod": "Cash on Delivery",
+      "paymentBreakup": {
+        "subtotalAmount": 2399,
+        "couponDiscountAmount": 0,
+        "deliveryFee": 53,
+        "rewardDiscountAmount": 0,
+        "walletAmountUsed": 0,
+        "totalAmount": 2452,
+        "payableAmount": 2452
+      },
+      "id": "invoice-db-1798641316951-3j69v6",
+      "createdAt": "2026-12-30T14:35:16.951Z",
+      "updatedAt": "2026-12-30T14:35:16.951Z"
     }
   ],
   "deliveryZones": [
@@ -42387,6 +42583,19 @@
       "description": "Expired reward points from RWD-PROMO-20260708-001",
       "createdAt": "2026-12-25T18:07:00.097Z",
       "referenceId": "reward-expiry-reward-db-004"
+    },
+    {
+      "id": "reward-db-1798641317186",
+      "transactionId": "RWD-1798641317186",
+      "userId": "user-001",
+      "type": "EARNED",
+      "source": "ORDER",
+      "points": 240,
+      "description": "Reward points earned for order ORD-20261230-3792",
+      "createdAt": "2026-12-30T14:35:17.186Z",
+      "orderId": "ORD-20261230-3792",
+      "referenceId": "reward-order-ORD-20261230-3792",
+      "expiresAt": "2027-12-30T14:35:17.186Z"
     }
   ],
   "supportTickets": [
@@ -43035,6 +43244,23 @@
       "customerRemarks": "Package handed over.",
       "agentRemarks": "Product picked up in sealed package.",
       "capturedAt": "2026-07-23T12:30:00.000Z"
+    },
+    {
+      "assignmentId": "AGT-ASG-20260723-1001",
+      "taskId": "RET-20260717-1784300001002",
+      "returnRequestId": "RET-20260717-1784300001002",
+      "orderId": "ORD-20260713-7542",
+      "agentId": "RPP-001",
+      "agentName": "Naveen Pickup Services",
+      "proofType": "PHOTO",
+      "proofUrl": "data:image/png;base64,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AAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAkE84BAAAgmXAOAAAAyYRzAAAASCacAwAAQDLhHAAAAJIJ5wAAAJBMOAcAAIBkwjkAAAAk+/9FnbBkjQOOEgAAAABJRU5ErkJggg==",
+      "otpVerified": true,
+      "customerRemarks": "Received damaged product",
+      "agentRemarks": "Product is damaged",
+      "id": "pickup-proof-db-1798640635121-ls49n6",
+      "proofId": "PKP-PRF-20261230-1798640635121",
+      "capturedAt": "2026-12-30T14:23:55.121Z",
+      "createdAt": "2026-12-30T14:23:55.121Z"
     }
   ],
   "agentTaskLogs": [
@@ -43119,6 +43345,18 @@
       "createdByUserId": "RPP-001",
       "createdByName": "Naveen Pickup Services",
       "createdAt": "2026-08-05T14:32:25.197Z"
+    },
+    {
+      "id": "agent-task-log-db-1798640635303-1u3ae3",
+      "assignmentId": "AGT-ASG-20260723-1001",
+      "taskType": "RETURN_PICKUP",
+      "taskId": "RET-20260717-1784300001002",
+      "agentId": "RPP-001",
+      "status": "PICKUP_COMPLETED",
+      "remarks": "Product is damaged",
+      "createdByUserId": "RPP-001",
+      "createdByName": "Naveen Pickup Services",
+      "createdAt": "2026-12-30T14:23:55.303Z"
     }
   ],
   "agentAssignments": [
@@ -43136,14 +43374,14 @@
       "agentId": "RPP-001",
       "agentName": "Naveen Pickup Services",
       "agentPhone": "9876500101",
-      "status": "OUT_FOR_PICKUP",
+      "status": "PICKUP_COMPLETED",
       "priority": "MEDIUM",
       "scheduledDate": "2026-07-20T00:00:00.000Z",
       "scheduledSlot": "1 PM - 4 PM",
       "attemptCount": 1,
       "createdAt": "2026-07-23T10:00:00.000Z",
-      "updatedAt": "2026-08-05T14:32:25.102Z",
-      "remarks": "Pickup agent started the return pickup.",
+      "updatedAt": "2026-12-30T14:23:55.221Z",
+      "remarks": "Product is damaged",
       "lastAttemptAt": "2026-07-24T08:17:41.238Z"
     },
     {

@@ -1,5 +1,5 @@
-import type { ChangeEvent, FC } from "react";
-import { useMemo, useState } from "react";
+import type { ChangeEvent, DragEvent, FC } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   agentMobileExperienceService,
   getCurrentCoordinates,
@@ -13,10 +13,17 @@ import type {
 } from "../../types/agentMobileExperience";
 import { resolveCoordinates } from "../../utils/geocoding";
 import ResponsiveDropdown from "../common/ResponsiveDropdown";
-
-/* ==========================================================================
-   Types
-   ========================================================================== */
+import {
+  AlertCircleIcon,
+  CameraIcon,
+  CheckCircleIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  TrashIcon,
+  UploadCloudIcon,
+  XCircleIcon,
+} from "./AgentMobileIcons";
 
 export interface AgentMobileTaskCardProps {
   task: AgentMobileTask;
@@ -37,10 +44,6 @@ interface FailureReasonOption {
   label: string;
 }
 
-/* ==========================================================================
-   Constants
-   ========================================================================== */
-
 const MAX_PROOF_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_PROOF_NOTES_LENGTH = 500;
 const MAX_FAILURE_NOTES_LENGTH = 500;
@@ -60,10 +63,6 @@ const failureReasonDropdownOptions = [
   { value: "", label: "Select reason" },
   ...failureReasonOptions,
 ];
-
-/* ==========================================================================
-   Formatting Helpers
-   ========================================================================== */
 
 const formatEnumLabel = (value: string): string => {
   return value
@@ -111,10 +110,6 @@ const formatTravelTime = (minutes?: number): string => {
     : `${hours} hr`;
 };
 
-/* ==========================================================================
-   Pill Helpers
-   ========================================================================== */
-
 const getPriorityPillClass = (priority: AgentMobileTaskPriority): string => {
   switch (priority) {
     case "CRITICAL":
@@ -137,7 +132,6 @@ const getStatusPillClass = (status: AgentMobileTaskStatus): string => {
       return "is-success";
     case "IN_PROGRESS":
     case "REACHED_LOCATION":
-      return "is-info";
     case "ACCEPTED":
       return "is-info";
     case "RESCHEDULED":
@@ -169,10 +163,6 @@ const getProofStatusPillClass = (
   }
 };
 
-/* ==========================================================================
-   File Helpers
-   ========================================================================== */
-
 const convertFileToDataUrl = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -196,10 +186,6 @@ const convertFileToDataUrl = (file: File): Promise<string> => {
 const isSupportedImageFile = (file: File): boolean => {
   return ["image/jpeg", "image/png", "image/webp"].includes(file.type);
 };
-
-/* ==========================================================================
-   Task Workflow Helpers
-   ========================================================================== */
 
 const getSuccessfulStatus = (
   taskType: AgentMobileTask["taskType"],
@@ -239,10 +225,6 @@ const requiresLiveCoordinates = (
   return ["REACHED_LOCATION", "PICKED_UP", "DELIVERED"].includes(nextStatus);
 };
 
-/* ==========================================================================
-   Agent Mobile Task Card
-   ========================================================================== */
-
 export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
   task,
   onUpdateStatus,
@@ -250,6 +232,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
   disabled = false,
 }) => {
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [showProofForm, setShowProofForm] = useState<boolean>(false);
   const [showFailureForm, setShowFailureForm] = useState<boolean>(false);
@@ -262,7 +245,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
   >("");
   const [failureNotes, setFailureNotes] = useState<string>("");
 
-  /* Derived Values */
   const fullAddress = useMemo(() => {
     const addressParts = [
       task.address.addressLine1,
@@ -304,13 +286,13 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
 
   const isActionDisabled = disabled || isSaving;
 
-  /* Form Reset Helpers */
   const resetProofForm = (): void => {
     setShowProofForm(false);
     setProofOtp("");
     setProofNotes("");
     setProofImageUrl("");
     setProofFileName("");
+    setIsDragOver(false);
   };
 
   const resetFailureForm = (): void => {
@@ -324,7 +306,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     resetFailureForm();
   };
 
-  /* Coordinate Capture */
   const captureCoordinates = async (
     required: boolean,
   ): Promise<{ latitude: number; longitude: number } | undefined> => {
@@ -343,7 +324,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     }
   };
 
-  /* Status Update */
   const handleStatusTransition = async (
     nextStatus: AgentMobileTaskStatus,
     options?: StatusTransitionOptions,
@@ -382,40 +362,69 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     }
   };
 
-  /* Proof Image */
-  const handleProofImageChange = async (
-    event: ChangeEvent<HTMLInputElement>,
-  ): Promise<void> => {
-    setErrorMessage("");
-
-    const file = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
+  const processProofFile = async (file: File): Promise<boolean> => {
     if (!isSupportedImageFile(file)) {
       setErrorMessage("Select a JPG, PNG, or WEBP image.");
-      event.target.value = "";
-      return;
+      return false;
     }
 
     if (file.size > MAX_PROOF_IMAGE_BYTES) {
       setErrorMessage("Proof image must not exceed 3 MB.");
-      event.target.value = "";
-      return;
+      return false;
     }
 
     try {
       const dataUrl = await convertFileToDataUrl(file);
       setProofImageUrl(dataUrl);
       setProofFileName(file.name);
+      return true;
     } catch (caughtError) {
       setErrorMessage(
         caughtError instanceof Error
           ? caughtError.message
           : "Unable to process the selected proof image.",
       );
+      return false;
+    }
+  };
+
+  const handleProofImageChange = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ): Promise<void> => {
+    setErrorMessage("");
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    const ok = await processProofFile(file);
+    if (!ok) {
       event.target.value = "";
+    }
+  };
+
+  const handleProofDragOver = (event: DragEvent<HTMLLabelElement>): void => {
+    event.preventDefault();
+    if (!isActionDisabled) {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleProofDragLeave = (): void => {
+    setIsDragOver(false);
+  };
+
+  const handleProofDrop = (event: DragEvent<HTMLLabelElement>): void => {
+    event.preventDefault();
+    setIsDragOver(false);
+    if (isActionDisabled) {
+      return;
+    }
+
+    setErrorMessage("");
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      void processProofFile(file);
     }
   };
 
@@ -425,7 +434,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     setErrorMessage("");
   };
 
-  /* Proof Completion */
   const handleSuccessfulCompletion = async (): Promise<void> => {
     if (task.proofRequired && !canFinishProofRequiredTask) {
       setShowProofForm(true);
@@ -451,7 +459,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     await handleSuccessfulCompletion();
   };
 
-  /* Failure Submission */
   const handleFailureSubmit = async (): Promise<void> => {
     if (!failureReason) {
       setErrorMessage("Select a failure reason.");
@@ -469,7 +476,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     });
   };
 
-  /* Toggle Handlers */
   const handleToggleProofForm = (): void => {
     setShowProofForm((currentValue) => !currentValue);
     setShowFailureForm(false);
@@ -482,13 +488,18 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
     setErrorMessage("");
   };
 
-  /* Render */
+  const [hasSubmittedProofError, setHasSubmittedProofError] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    setHasSubmittedProofError(false);
+  }, [task.proofImageUrl]);
+
   return (
     <article
       className={`myn-agent-mcard${disabled ? " is-disabled" : ""}`}
       onClick={() => onSelectTask?.(task)}
     >
-      {/* Header */}
       <header className="myn-agent-mcard-head">
         <div className="myn-agent-mcard-pills">
           <span
@@ -509,7 +520,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         <span className="myn-agent-mcard-id myn-agent-mono">{task.taskId}</span>
       </header>
 
-      {/* Product and Tracking */}
       <section>
         <h2 className="myn-agent-mcard-title">
           {task.productName || "General Pickup or Delivery"}
@@ -518,8 +528,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         <div className="myn-agent-mcard-refs">
           {task.trackingId ? (
             <span>
-              AWB:{" "}
-              <strong className="myn-agent-mono">{task.trackingId}</strong>
+              AWB: <strong className="myn-agent-mono">{task.trackingId}</strong>
             </span>
           ) : null}
 
@@ -538,15 +547,14 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         </div>
       </section>
 
-      {/* Customer and Address */}
       <section className="myn-agent-mcard-box">
         <div className="myn-agent-mcard-box-head">
           <div>
-            <div style={{ fontWeight: 700, color: "#282c3f" }}>
+            <div className="myn-agent-text-strong">
               {task.customer.customerName || "Customer"}
             </div>
             {task.customer.customerPhone ? (
-              <div style={{ color: "#7e818c", marginTop: 2 }}>
+              <div className="myn-agent-text-muted myn-agent-mt-2">
                 {task.customer.customerPhone}
               </div>
             ) : null}
@@ -561,7 +569,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
                 href={phoneLink}
                 className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-outline"
               >
-                <i className="bi bi-telephone-fill" aria-hidden="true" />
+                <PhoneIcon size={12} />
                 Call
               </a>
             ) : null}
@@ -571,22 +579,21 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
                 href={emailLink}
                 className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-outline"
               >
-                <i className="bi bi-envelope" aria-hidden="true" />
+                <MailIcon size={12} />
                 Email
               </a>
             ) : null}
           </div>
         </div>
 
-        <p style={{ margin: 0, color: "#535766", lineHeight: 1.45 }}>
+        <p className="myn-agent-m-0 myn-agent-text-soft">
           {fullAddress || "Address unavailable"}
         </p>
 
         <div className="myn-agent-mcard-box-foot">
           <div className="myn-agent-mcard-refs">
             <span>
-              Distance:{" "}
-              <strong>{formatDistance(task.routeDistanceKm)}</strong>
+              Distance: <strong>{formatDistance(task.routeDistanceKm)}</strong>
             </span>
             <span>
               ETA:{" "}
@@ -602,18 +609,13 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
               className="myn-agent-btn myn-agent-btn-sm myn-agent-btn-outline"
               onClick={(event) => event.stopPropagation()}
             >
-              <i
-                className="bi bi-geo-alt-fill"
-                style={{ color: "#ff3f6c" }}
-                aria-hidden="true"
-              />
+              <MapPinIcon size={12} className="myn-agent-pin-icon" />
               Navigate
             </a>
           ) : null}
         </div>
       </section>
 
-      {/* Task Information */}
       <section className="myn-agent-mcard-meta-grid">
         <div>
           <span className="myn-agent-mcard-meta-label">Scheduled</span>
@@ -650,7 +652,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         </div>
       </section>
 
-      {/* Attempts and Failure */}
       {task.attemptCount > 0 || task.failureReason ? (
         <section className="myn-agent-mcard-box is-plain">
           <div className="myn-agent-mcard-refs">
@@ -660,7 +661,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
             {task.failureReason ? (
               <span>
                 Last Failure:{" "}
-                <strong style={{ color: "#e63562" }}>
+                <strong className="myn-agent-text-danger">
                   {formatEnumLabel(task.failureReason)}
                 </strong>
               </span>
@@ -668,29 +669,28 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
           </div>
 
           {task.failureNotes ? (
-            <p style={{ margin: "8px 0 0", color: "#535766" }}>
+            <p className="myn-agent-m-0 myn-agent-mt-8 myn-agent-text-soft">
               {task.failureNotes}
             </p>
           ) : null}
         </section>
       ) : null}
 
-      {/* Customer Instructions */}
       {task.customerInstructions ? (
         <div
-          className="myn-agent-notice is-warning"
-          style={{ marginBottom: 12 }}
+          className="myn-agent-notice is-warning myn-agent-mb-12"
           role="note"
         >
-          <strong>Customer instructions:</strong> {task.customerInstructions}
+          <span>
+            <strong>Customer instructions:</strong> {task.customerInstructions}
+          </span>
         </div>
       ) : null}
 
-      {/* Existing Proof */}
       {task.proofImageUrl ? (
         <section className="myn-agent-mcard-box is-plain">
           <div className="myn-agent-mcard-box-head">
-            <h3 className="myn-agent-mcard-subtitle" style={{ margin: 0 }}>
+            <h3 className="myn-agent-mcard-subtitle is-flush">
               Submitted Proof
             </h3>
             <span
@@ -702,24 +702,36 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
             </span>
           </div>
 
-          <img
-            src={task.proofImageUrl}
-            alt="Submitted Proof"
-            className="myn-agent-mcard-proof-img"
-          />
+          {hasSubmittedProofError ? (
+            <div
+              className="myn-agent-mcard-proof-fallback"
+              role="img"
+              aria-label="Submitted proof image unavailable"
+            >
+              <CameraIcon size={15} />
+              <span>Proof image unavailable</span>
+            </div>
+          ) : (
+            <img
+              src={task.proofImageUrl}
+              alt="Submitted Proof"
+              className="myn-agent-mcard-proof-img"
+              loading="lazy"
+              onError={() => setHasSubmittedProofError(true)}
+            />
+          )}
 
           {task.proofNotes ? (
-            <p style={{ margin: "6px 0 0", color: "#535766" }}>
+            <p className="myn-agent-m-0 myn-agent-mt-6 myn-agent-text-soft">
               {task.proofNotes}
             </p>
           ) : null}
         </section>
       ) : null}
 
-      {/* Proof Toggle */}
       {task.proofRequired && (task.canSubmitProof || task.canComplete) ? (
         <div
-          style={{ marginBottom: 12 }}
+          className="myn-agent-mb-12"
           onClick={(event) => event.stopPropagation()}
         >
           <button
@@ -729,7 +741,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
             aria-expanded={showProofForm}
             onClick={handleToggleProofForm}
           >
-            <i className="bi bi-camera-fill" aria-hidden="true" />
+            <CameraIcon size={13} />
             {showProofForm
               ? "Hide Proof Form"
               : hasExistingAcceptableProof
@@ -739,7 +751,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         </div>
       ) : null}
 
-      {/* Proof Form */}
       {showProofForm ? (
         <section
           className="myn-agent-mcard-box"
@@ -748,26 +759,37 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
           <h3 className="myn-agent-mcard-subtitle">Completion Proof</h3>
 
           <div className="myn-agent-mcard-field">
+            <span className="myn-agent-label">Capture or upload image</span>
+
             <label
               htmlFor={`proof-image-${task.id}`}
-              className="myn-agent-label"
+              className={`myn-agent-dropzone${
+                isDragOver ? " is-dragover" : ""
+              }${isActionDisabled ? " is-disabled" : ""}`}
+              onDragOver={handleProofDragOver}
+              onDragLeave={handleProofDragLeave}
+              onDrop={handleProofDrop}
             >
-              Capture or upload image
+              <UploadCloudIcon size={22} className="myn-agent-pin-icon" />
+              <span className="myn-agent-dropzone-title">
+                {proofFileName
+                  ? "Replace Proof Photo"
+                  : "Tap or Drag & Drop Proof Photo"}
+              </span>
+              <span className="myn-agent-dropzone-sub">
+                JPG, PNG, or WEBP up to 3 MB
+              </span>
+
+              <input
+                id={`proof-image-${task.id}`}
+                className="myn-agent-dropzone-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                disabled={isActionDisabled}
+                onChange={(event) => void handleProofImageChange(event)}
+              />
             </label>
-
-            <input
-              id={`proof-image-${task.id}`}
-              className="myn-agent-mcard-file"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              capture="environment"
-              disabled={isActionDisabled}
-              onChange={(event) => void handleProofImageChange(event)}
-            />
-
-            <div className="myn-agent-helper-text">
-              JPG, PNG, or WEBP image up to 3 MB.
-            </div>
           </div>
 
           {proofImageUrl ? (
@@ -778,10 +800,8 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
                 className="myn-agent-mcard-proof-img"
               />
 
-              <div className="myn-agent-mcard-box-head" style={{ margin: 0 }}>
-                <small style={{ color: "#7e818c", wordBreak: "break-word" }}>
-                  {proofFileName}
-                </small>
+              <div className="myn-agent-mcard-box-head is-flush">
+                <small className="myn-agent-text-muted">{proofFileName}</small>
 
                 <button
                   type="button"
@@ -789,7 +809,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
                   disabled={isActionDisabled}
                   onClick={handleRemoveProofImage}
                 >
-                  <i className="bi bi-trash" aria-hidden="true" />
+                  <TrashIcon size={12} />
                   Remove
                 </button>
               </div>
@@ -862,7 +882,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
                 </>
               ) : (
                 <>
-                  <i className="bi bi-check-circle" aria-hidden="true" />
+                  <CheckCircleIcon size={13} />
                   {getSuccessfulButtonLabel(task.taskType)}
                 </>
               )}
@@ -880,7 +900,6 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         </section>
       ) : null}
 
-      {/* Failure Form */}
       {showFailureForm ? (
         <section
           className="myn-agent-mcard-box is-danger"
@@ -947,7 +966,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
                 </>
               ) : (
                 <>
-                  <i className="bi bi-exclamation-circle" aria-hidden="true" />
+                  <AlertCircleIcon size={13} />
                   Confirm Failure
                 </>
               )}
@@ -965,19 +984,16 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
         </section>
       ) : null}
 
-      {/* Error */}
       {errorMessage ? (
         <div
-          className="myn-agent-notice is-danger"
-          style={{ marginBottom: 12 }}
+          className="myn-agent-notice is-danger myn-agent-mb-12"
           role="alert"
         >
-          <i className="bi bi-exclamation-circle" aria-hidden="true" />{" "}
-          {errorMessage}
+          <AlertCircleIcon size={14} />
+          <span>{errorMessage}</span>
         </div>
       ) : null}
 
-      {/* Workflow Actions */}
       <footer
         className="myn-agent-mcard-footer"
         onClick={(event) => event.stopPropagation()}
@@ -1022,7 +1038,9 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
             disabled={isActionDisabled}
             onClick={() => void handleSuccessfulCompletion()}
           >
-            {isSaving ? "Processing..." : getSuccessfulButtonLabel(task.taskType)}
+            {isSaving
+              ? "Processing..."
+              : getSuccessfulButtonLabel(task.taskType)}
           </button>
         ) : null}
 
@@ -1035,7 +1053,9 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
             disabled={isActionDisabled}
             onClick={() => void handleSuccessfulCompletion()}
           >
-            {isSaving ? "Processing..." : getSuccessfulButtonLabel(task.taskType)}
+            {isSaving
+              ? "Processing..."
+              : getSuccessfulButtonLabel(task.taskType)}
           </button>
         ) : null}
 
@@ -1047,7 +1067,7 @@ export const AgentMobileTaskCard: FC<AgentMobileTaskCardProps> = ({
             aria-expanded={showFailureForm}
             onClick={handleToggleFailureForm}
           >
-            <i className="bi bi-x-circle" aria-hidden="true" />
+            <XCircleIcon size={13} />
             Mark Failed
           </button>
         ) : null}

@@ -1,4 +1,14 @@
 import type { AgentMobileSummary } from "../../types/agentMobileExperience";
+import {
+  AlertTriangleIcon,
+  CameraIcon,
+  CheckCircleIcon,
+  ListTaskIcon,
+  MapPinIcon,
+  RepeatIcon,
+  UserCheckIcon,
+  XCircleIcon,
+} from "./AgentMobileIcons";
 
 type AgentMobileSummaryCardsProps = {
   summary: AgentMobileSummary;
@@ -9,43 +19,43 @@ const AgentMobileSummaryCards = ({ summary }: AgentMobileSummaryCardsProps) => {
     {
       label: "Tasks",
       value: summary.totalTasks,
-      iconClassName: "bi bi-list-task",
+      icon: <ListTaskIcon size={15} />,
       iconTone: "is-pink",
     },
     {
       label: "Assigned",
       value: summary.assignedTasks,
-      iconClassName: "bi bi-person-check",
+      icon: <UserCheckIcon size={15} />,
       iconTone: "is-info",
     },
     {
       label: "In Progress",
       value: summary.inProgressTasks,
-      iconClassName: "bi bi-arrow-repeat",
+      icon: <RepeatIcon size={15} />,
       iconTone: "is-warning",
     },
     {
       label: "Reached",
       value: summary.reachedLocationTasks,
-      iconClassName: "bi bi-geo-alt",
+      icon: <MapPinIcon size={15} />,
       iconTone: "is-pink",
     },
     {
       label: "Completed",
       value: summary.completedTasks,
-      iconClassName: "bi bi-check-circle",
+      icon: <CheckCircleIcon size={15} />,
       iconTone: "is-success",
     },
     {
       label: "Failed",
       value: summary.failedTasks,
-      iconClassName: "bi bi-x-circle",
+      icon: <XCircleIcon size={15} />,
       iconTone: "is-danger",
     },
     {
       label: "Proof Pending",
       value: summary.proofPendingTasks,
-      iconClassName: "bi bi-camera",
+      icon: <CameraIcon size={15} />,
       iconTone: "is-warning",
     },
     {
@@ -55,7 +65,7 @@ const AgentMobileSummaryCards = ({ summary }: AgentMobileSummaryCardsProps) => {
         summary.criticalPriorityTasks > 0
           ? `${summary.criticalPriorityTasks} Critical`
           : undefined,
-      iconClassName: "bi bi-exclamation-triangle",
+      icon: <AlertTriangleIcon size={15} />,
       iconTone: "is-danger",
     },
   ];
@@ -68,13 +78,13 @@ const AgentMobileSummaryCards = ({ summary }: AgentMobileSummaryCardsProps) => {
             <div>
               <span className="myn-agent-kpi-label">{card.label}</span>
               <strong className="myn-agent-kpi-value">{card.value}</strong>
-              {card.subValue && (
+              {card.subValue ? (
                 <span className="myn-agent-kpi-sub">{card.subValue}</span>
-              )}
+              ) : null}
             </div>
 
             <span className={`myn-agent-kpi-icon ${card.iconTone}`}>
-              <i className={card.iconClassName} aria-hidden="true" />
+              {card.icon}
             </span>
           </div>
         </div>

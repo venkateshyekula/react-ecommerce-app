@@ -1,0 +1,463 @@
+@import "../styles/fonts.css";
+
+.myn-cmp-page {
+  min-height: 70vh;
+  background-color: #fafafa;
+  font-family: var(--font-body);
+  color: #282c3f;
+  padding-bottom: 56px;
+}
+
+/* Header Band */
+.myn-cmp-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid #eaeaec;
+}
+
+.myn-cmp-header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.myn-cmp-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.myn-cmp-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #282c3f;
+}
+
+.myn-cmp-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-regular);
+  color: #7e818c;
+}
+
+.myn-cmp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.myn-cmp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 2px;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.myn-cmp-btn-primary {
+  background-color: #ff3f6c;
+  border: 1px solid #ff3f6c;
+  color: #ffffff;
+}
+
+.myn-cmp-btn-primary:hover {
+  background-color: #e63562;
+  border-color: #e63562;
+  color: #ffffff;
+}
+
+.myn-cmp-btn-outline {
+  background-color: #ffffff;
+  border: 1px solid #d4d5d9;
+  color: #282c3f;
+}
+
+.myn-cmp-btn-outline:hover {
+  border-color: #282c3f;
+  background-color: #fafafa;
+  color: #282c3f;
+}
+
+.myn-cmp-btn-danger-outline {
+  background-color: #ffffff;
+  border: 1px solid #ffc6d3;
+  color: #ff3f6c;
+}
+
+.myn-cmp-btn-danger-outline:hover {
+  background-color: #fff0f3;
+  border-color: #ff3f6c;
+  color: #e63562;
+}
+
+.myn-cmp-btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+  width: 100%;
+}
+
+/* Body Container */
+.myn-cmp-body {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.myn-cmp-empty-wrap {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 0 24px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #ffffff;
+}
+
+/* Filter Strip */
+.myn-cmp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.myn-cmp-count {
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: #535766;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.myn-cmp-diff-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: #282c3f;
+  cursor: pointer;
+  user-select: none;
+}
+
+.myn-cmp-diff-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: #ffffff;
+  cursor: pointer;
+  position: relative;
+}
+
+.myn-cmp-diff-checkbox:checked {
+  background-color: #ff3f6c;
+  border-color: #ff3f6c;
+}
+
+.myn-cmp-diff-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Table Card */
+.myn-cmp-table-card {
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.myn-cmp-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.myn-cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 680px;
+}
+
+.myn-cmp-table th,
+.myn-cmp-table td {
+  border-bottom: 1px solid #eaeaec;
+  border-right: 1px solid #eaeaec;
+  padding: 14px 16px;
+  vertical-align: top;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.myn-cmp-table th:last-child,
+.myn-cmp-table td:last-child {
+  border-right: none;
+}
+
+.myn-cmp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Feature Label Column */
+.myn-cmp-label-col {
+  width: 190px;
+  background-color: #fafafa;
+  color: #535766;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.myn-cmp-product-col {
+  min-width: 220px;
+  background-color: #ffffff;
+  vertical-align: top;
+}
+
+/* Difference Highlight Row */
+.myn-cmp-row-diff td {
+  background-color: #fff9fb;
+}
+
+.myn-cmp-row-diff .myn-cmp-label-col {
+  background-color: #fff0f3;
+  color: #282c3f;
+}
+
+/* Section Divider Row */
+.myn-cmp-section-row td {
+  background-color: #f5f5f6;
+  color: #282c3f;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 10px 16px;
+}
+
+/* Product Header Card */
+.myn-cmp-product-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.myn-cmp-img-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 220px;
+  background-color: #f5f5f6;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.myn-cmp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.myn-cmp-img-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #7e818c;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.myn-cmp-img-fallback i {
+  font-size: 22px;
+}
+
+.myn-cmp-product-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.myn-cmp-brand {
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.myn-cmp-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-regular);
+  color: #535766;
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 36px;
+}
+
+.myn-cmp-name:hover {
+  color: #ff3f6c;
+}
+
+.myn-cmp-head-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+/* Data Cells */
+.myn-cmp-price-wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.myn-cmp-price-current {
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+}
+
+.myn-cmp-price-mrp {
+  font-size: 12px;
+  color: #7e818c;
+  text-decoration: line-through;
+}
+
+.myn-cmp-discount {
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  color: #ff3f6c;
+}
+
+.myn-cmp-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #ffffff;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+}
+
+.myn-cmp-rating-pill i {
+  font-size: 11px;
+  color: #03a685;
+}
+
+.myn-cmp-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.myn-cmp-status-in {
+  background-color: #e6f7f4;
+  border: 1px solid #b8e9df;
+  color: #03a685;
+}
+
+.myn-cmp-status-out {
+  background-color: #fff0f3;
+  border: 1px solid #ffc6d3;
+  color: #ff3f6c;
+}
+
+.myn-cmp-value {
+  color: #282c3f;
+  font-weight: var(--font-weight-regular);
+  word-break: break-word;
+}
+
+.myn-cmp-value-muted {
+  color: #94969f;
+}
+
+@media (max-width: 768px) {
+  .myn-cmp-header-inner,
+  .myn-cmp-body {
+    padding: 16px;
+  }
+
+  .myn-cmp-label-col {
+    width: 130px;
+    font-size: 11px;
+  }
+
+  .myn-cmp-product-col {
+    min-width: 185px;
+  }
+
+  .myn-cmp-title {
+    font-size: 17px;
+  }
+}

@@ -129,6 +129,9 @@ const Navbar = () => {
   const canSeeCustomerOrders = isCustomer || isAdmin;
   const canSeeAddressBook = isCustomer || isAdmin;
 
+  const isLoginPage = location.pathname.toLowerCase() === "/login";
+  const showActionBadges = isAuthenticated && !isLoginPage;
+
   const hasOperationalRole =
     isAdmin ||
     isSeller ||
@@ -650,7 +653,7 @@ const Navbar = () => {
                   height="20"
                   className="desktop-actionIcon"
                 />
-                {wishlistCount > 0 ? (
+                {showActionBadges && wishlistCount > 0 ? (
                   <span className="desktop-badge">{wishlistCount}</span>
                 ) : null}
                 <span className="desktop-userTitle">Wishlist</span>
@@ -676,13 +679,9 @@ const Navbar = () => {
                   height="20"
                   className="desktop-actionIcon"
                 />
-                <span
-                  className={`desktop-badge ${
-                    cartCount === 0 ? "desktop-grey" : ""
-                  }`.trim()}
-                >
-                  {cartCount}
-                </span>
+                {showActionBadges && cartCount > 0 ? (
+                  <span className="desktop-badge">{cartCount}</span>
+                ) : null}
                 <span className="desktop-userTitle">Bag</span>
               </NavLink>
             ) : null}

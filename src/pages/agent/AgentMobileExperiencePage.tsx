@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BellIcon, RefreshCwIcon } from "../../components/agent/AgentMobileIcons";
 import AgentMobileSummaryCards from "../../components/agent/AgentMobileSummaryCards";
 import AgentMobileTaskCard from "../../components/agent/AgentMobileTaskCard";
 import AgentMobileTaskFilters from "../../components/agent/AgentMobileTaskFilters";
@@ -54,7 +55,6 @@ const AgentMobileExperiencePage = () => {
   const { showToast } = useToast();
   const auth = useAuth();
 
-  // Guard against null/undefined auth context
   const authenticatedUser = (
     auth && typeof auth === "object"
       ? "user" in auth
@@ -73,19 +73,15 @@ const AgentMobileExperiencePage = () => {
 
   const [dashboardData, setDashboardData] =
     useState<AgentMobileDashboardData | null>(null);
-
   const [filters, setFilters] = useState<AgentMobileFilters>(defaultFilters);
-
   const [agentIdInput, setAgentIdInput] = useState<string>(
     authenticatedAgentId ||
       agentMobileExperienceService.getCurrentAgentId() ||
       "",
   );
-
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [savingTaskId, setSavingTaskId] = useState<string>("");
 
-  // Safe lazy initialization for SSR / browser environments
   const [notificationPermission, setNotificationPermission] = useState<
     NotificationPermission | "unsupported"
   >(() => {
@@ -113,21 +109,14 @@ const AgentMobileExperiencePage = () => {
     }
   }, [showToast]);
 
-  // Synchronize authenticated agent ID and trigger reload when auth resolves
   useEffect(() => {
-    if (!authenticatedAgentId) {
-      return;
+    if (authenticatedAgentId) {
+      agentMobileExperienceService.setCurrentAgentId(authenticatedAgentId);
+      setAgentIdInput(authenticatedAgentId);
     }
 
-    agentMobileExperienceService.setCurrentAgentId(authenticatedAgentId);
-    setAgentIdInput(authenticatedAgentId);
     void loadDashboard();
   }, [authenticatedAgentId, loadDashboard]);
-
-  // Initial dashboard load
-  useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
 
   const filteredTasks = useMemo(() => {
     const tasks = dashboardData?.tasks ?? [];
@@ -179,8 +168,6 @@ const AgentMobileExperiencePage = () => {
   const handleEnableNotifications = async (): Promise<void> => {
     try {
       const isGranted = await requestNotificationPermission();
-
-      // Map boolean to NotificationPermission
       const permissionState: NotificationPermission = isGranted
         ? "granted"
         : "denied";
@@ -266,7 +253,7 @@ const AgentMobileExperiencePage = () => {
         <EmptyState
           title="Agent mobile dashboard unavailable"
           message="Assigned agent tasks could not be loaded."
-          iconClassName="bi bi-phone"
+          iconClassName=""
         />
       </div>
     );
@@ -292,7 +279,7 @@ const AgentMobileExperiencePage = () => {
                 disabled={Boolean(savingTaskId)}
                 onClick={() => void handleEnableNotifications()}
               >
-                <i className="bi bi-bell" aria-hidden="true" />
+                <BellIcon size={13} />
                 Enable Notifications
               </button>
             )}
@@ -303,18 +290,18 @@ const AgentMobileExperiencePage = () => {
             disabled={Boolean(savingTaskId)}
             onClick={() => void loadDashboard()}
           >
-            <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+            <RefreshCwIcon size={13} />
             Refresh
           </button>
         </div>
       </header>
 
       {isFieldAgent ? (
-        <div className="myn-agent-panel" style={{ marginBottom: 16 }}>
-          <div className="myn-agent-kpi-head" style={{ alignItems: "center" }}>
+        <div className="myn-agent-panel myn-agent-mb-16">
+          <div className="myn-agent-kpi-head is-centered">
             <div>
               <span className="myn-agent-kpi-label">Logged-in agent</span>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#282c3f" }}>
+              <div className="myn-agent-agent-name">
                 {authenticatedUser?.name || "Field Agent"}
               </div>
             </div>
@@ -325,7 +312,7 @@ const AgentMobileExperiencePage = () => {
           </div>
         </div>
       ) : (
-        <div className="myn-agent-panel" style={{ marginBottom: 16 }}>
+        <div className="myn-agent-panel myn-agent-mb-16">
           <label htmlFor="agentIdFilterInput" className="myn-agent-label">
             Agent ID Filter
           </label>
@@ -371,7 +358,7 @@ const AgentMobileExperiencePage = () => {
           <EmptyState
             title="No mobile tasks found"
             message="No assigned tasks match the selected filters."
-            iconClassName="bi bi-phone"
+            iconClassName=""
           />
         </div>
       ) : (

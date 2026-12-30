@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 import type { Order } from "../../types/order";
-
-import "./ordersFlat.css";
+import "./ReturnRequestModal.css";
 
 interface ReturnRequestModalProps {
   order: Order;
@@ -26,41 +31,55 @@ const ReturnRequestModal = ({
   onClose,
   onSubmit,
 }: ReturnRequestModalProps) => {
+  const titleId = useId();
+  const reasonLabelId = useId();
+  const commentsId = useId();
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
   const [reason, setReason] = useState<string>("");
   const [comments, setComments] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [isReasonOpen, setIsReasonOpen] = useState<boolean>(false);
-
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent): void => {
+    const handleClickOutside = (event: globalThis.MouseEvent): void => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        setIsReasonOpen(false);
+        setIsDropdownOpen(false);
       }
     };
 
-    const handleEscape = (event: KeyboardEvent): void => {
+    const handleEscape = (event: globalThis.KeyboardEvent): void => {
       if (event.key === "Escape") {
-        if (isReasonOpen) {
-          setIsReasonOpen(false);
+        if (isDropdownOpen) {
+          setIsDropdownOpen(false);
         } else {
           onClose();
         }
       }
     };
 
-    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
-
     return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [isReasonOpen, onClose]);
+  }, [isDropdownOpen, onClose]);
+
+  const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>): void => {
+    if (event.target === event.currentTarget && !isSubmitting) {
+      onClose();
+    }
+  };
+
+  const handleSelectReason = (value: string): void => {
+    setReason(value);
+    setErrorMessage("");
+    setIsDropdownOpen(false);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -74,16 +93,16 @@ const ReturnRequestModal = ({
   };
 
   return (
-    <div
-      className="myn-ret-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="returnRequestModalTitle"
-    >
-      <div className="myn-ret-modal">
+    <div className="myn-ret-overlay" onMouseDown={handleBackdropMouseDown}>
+      <div
+        className="myn-ret-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
         <div className="myn-ret-header">
           <div>
-            <h5 id="returnRequestModalTitle" className="myn-ret-title">
+            <h5 id={titleId} className="myn-ret-title">
               Request Return
             </h5>
             <p className="myn-ret-order-id">
@@ -95,77 +114,66 @@ const ReturnRequestModal = ({
             type="button"
             className="myn-ret-close"
             onClick={onClose}
+            disabled={isSubmitting}
             aria-label="Close return request modal"
           >
             <i className="bi bi-x-lg" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form className="myn-ret-form" onSubmit={handleSubmit}>
           <div className="myn-ret-body">
             {errorMessage ? (
-              <div
-                className="myn-ord-notice myn-ord-notice-danger"
-                role="alert"
-                style={{ marginTop: 0 }}
-              >
-                {errorMessage}
+              <div className="myn-ret-alert" role="alert">
+                <i className="bi bi-exclamation-circle" aria-hidden="true" />
+                <span>{errorMessage}</span>
               </div>
             ) : null}
 
-            <div>
-              <span id="returnReasonLabel" className="myn-ord-label">
+            <div className="myn-ret-field">
+              <label id={reasonLabelId} className="myn-ret-label">
                 Reason
-              </span>
+              </label>
 
-              <div className="myn-ret-select" ref={dropdownRef}>
+              <div className="myn-ret-dd" ref={dropdownRef}>
                 <button
-                  id="returnReasonTrigger"
                   type="button"
-                  className={`myn-ret-select-trigger${
+                  className={`myn-ret-dd-trigger${
                     !reason ? " is-placeholder" : ""
-                  }${isReasonOpen ? " is-open" : ""}`}
-                  aria-labelledby="returnReasonLabel returnReasonTrigger"
+                  }${errorMessage && !reason ? " is-invalid" : ""}`}
                   aria-haspopup="listbox"
-                  aria-expanded={isReasonOpen}
-                  onClick={() => setIsReasonOpen((prev) => !prev)}
+                  aria-expanded={isDropdownOpen}
+                  aria-labelledby={reasonLabelId}
+                  onClick={() => setIsDropdownOpen((prev) => !prev)}
                 >
                   <span>{reason || "Select reason"}</span>
                   <i
-                    className={`bi ${
-                      isReasonOpen ? "bi-chevron-up" : "bi-chevron-down"
-                    }`}
+                    className="bi bi-chevron-down myn-ret-dd-chevron"
                     aria-hidden="true"
                   />
                 </button>
 
-                {isReasonOpen ? (
+                {isDropdownOpen ? (
                   <ul
-                    className="myn-ret-select-menu"
+                    className="myn-ret-dd-menu"
                     role="listbox"
-                    aria-labelledby="returnReasonLabel"
+                    aria-labelledby={reasonLabelId}
                   >
                     {returnReasons.map((item) => {
                       const isSelected = reason === item;
-
                       return (
-                        <li
-                          key={item}
-                          role="option"
-                          aria-selected={isSelected}
-                        >
+                        <li key={item} role="option" aria-selected={isSelected}>
                           <button
                             type="button"
-                            className={`myn-ret-select-option${
+                            className={`myn-ret-dd-option${
                               isSelected ? " is-selected" : ""
                             }`}
-                            onClick={() => {
-                              setReason(item);
-                              setErrorMessage("");
-                              setIsReasonOpen(false);
-                            }}
+                            onClick={() => handleSelectReason(item)}
                           >
-                            {item}
+                            <span>{item}</span>
+                            {isSelected ? (
+                              <i className="bi bi-check2" aria-hidden="true" />
+                            ) : null}
                           </button>
                         </li>
                       );
@@ -175,14 +183,14 @@ const ReturnRequestModal = ({
               </div>
             </div>
 
-            <div>
-              <label htmlFor="returnComments" className="myn-ord-label">
+            <div className="myn-ret-field">
+              <label htmlFor={commentsId} className="myn-ret-label">
                 Additional Comments
               </label>
 
               <textarea
-                id="returnComments"
-                className="myn-ord-textarea"
+                id={commentsId}
+                className="myn-ret-textarea"
                 rows={4}
                 value={comments}
                 onChange={(event) => setComments(event.target.value)}
@@ -191,17 +199,22 @@ const ReturnRequestModal = ({
             </div>
 
             <div className="myn-ret-items">
-              <h6 className="myn-ord-section-title" style={{ marginBottom: 4 }}>
-                Items in this return
-              </h6>
+              <h6 className="myn-ret-items-title">Items in this return</h6>
 
               {order.items.map((item) => (
                 <div className="myn-ret-item" key={item.productId}>
-                  <img src={item.image} alt={item.name} />
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="myn-ret-item-img"
+                    loading="lazy"
+                  />
 
-                  <div>
-                    <strong>{item.name}</strong>
-                    <p>
+                  <div className="myn-ret-item-info">
+                    <span className="myn-ret-item-name" title={item.name}>
+                      {item.name}
+                    </span>
+                    <p className="myn-ret-item-meta">
                       {item.brand} • Qty: {item.quantity}
                     </p>
                   </div>
@@ -213,18 +226,26 @@ const ReturnRequestModal = ({
           <div className="myn-ret-footer">
             <button
               type="button"
-              className="myn-ord-btn myn-ord-btn-outline"
+              className="myn-ret-btn myn-ret-btn-outline"
               onClick={onClose}
+              disabled={isSubmitting}
             >
               Cancel
             </button>
 
             <button
               type="submit"
-              className="myn-ord-btn myn-ord-btn-primary"
+              className="myn-ret-btn myn-ret-btn-primary"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Submitting..." : "Submit Return Request"}
+              {isSubmitting ? (
+                <>
+                  <span className="myn-ret-spinner" aria-hidden="true" />
+                  <span>Submitting...</span>
+                </>
+              ) : (
+                "Submit Return Request"
+              )}
             </button>
           </div>
         </form>

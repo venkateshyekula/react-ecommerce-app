@@ -1,34 +1,51 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
 import { useComparison } from "../context/useComparison";
 import { formatCurrency, getDiscountedPrice } from "../utils/currencyFormatter";
+import "./ComparePage.css";
 
 const ComparePage = () => {
   const { compareItems, removeFromCompare, clearCompare } = useComparison();
+  const [showDifferencesOnly, setShowDifferencesOnly] = useState(false);
 
-  // OPTIMIZED: Memoized computation loop and added fallback to protect against crash if specifications are missing
   const allSpecificationKeys = useMemo(() => {
     return Array.from(
       new Set(
-        compareItems.flatMap((product) => 
-          product.specifications ? Object.keys(product.specifications) : []
-        )
-      )
+        compareItems.flatMap((product) =>
+          product.specifications ? Object.keys(product.specifications) : [],
+        ),
+      ),
     );
   }, [compareItems]);
 
-  // FIXED: Integrated the imported EmptyState component correctly for low-item count states
+  const hasDifference = (values: (string | number | undefined)[]) => {
+    const normalized = values.map((v) =>
+      v === undefined || v === null || v === "" ? "-" : String(v).trim().toLowerCase(),
+    );
+    return new Set(normalized).size > 1;
+  };
+
+  const visibleSpecKeys = useMemo(() => {
+    if (!showDifferencesOnly) {
+      return allSpecificationKeys;
+    }
+
+    return allSpecificationKeys.filter((key) =>
+      hasDifference(compareItems.map((product) => product.specifications?.[key])),
+    );
+  }, [allSpecificationKeys, compareItems, showDifferencesOnly]);
+
   if (compareItems.length < 2) {
     return (
-      <main className="compare-page bg-light py-5">
-        <div className="container">
+      <main className="myn-cmp-page">
+        <div className="myn-cmp-empty-wrap">
           <EmptyState
+            iconClassName="bi bi-layout-split"
             title="Compare Products"
-            message="Select at least two items to unlock side-by-side technical comparison details."
+            message="Select at least two items to unlock side-by-side comparison details."
             action={
-              <Link to="/products" className="btn btn-primary px-4 rounded-3">
+              <Link to="/products" className="myn-cmp-btn myn-cmp-btn-primary">
                 Browse Products
               </Link>
             }
@@ -38,57 +55,127 @@ const ComparePage = () => {
     );
   }
 
-  return (
-    <main className="compare-page bg-light">
-      <section className="page-header bg-white border-bottom">
-        <div className="container py-4">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="fw-bold mb-1">Product Comparison</h1>
-              <p className="text-muted mb-0">
-                Compare selected products side by side.
-              </p>
-            </div>
+  const priceDiffers = hasDifference(
+    compareItems.map((p) => getDiscountedPrice(p.price, p.discount)),
+  );
+  const ratingDiffers = hasDifference(compareItems.map((p) => p.rating));
+  const categoryDiffers = hasDifference(compareItems.map((p) => p.category));
+  const stockDiffers = hasDifference(
+    compareItems.map((p) => (p.stock <= 0 ? "Out of Stock" : p.stock)),
+  );
+  const sellerDiffers = hasDifference(compareItems.map((p) => p.sellerName));
 
-            <Button variant="outline-danger" onClick={clearCompare}>
-              <i className="bi bi-trash me-2" />
+  const showPriceRow = !showDifferencesOnly || priceDiffers;
+  const showRatingRow = !showDifferencesOnly || ratingDiffers;
+  const showCategoryRow = !showDifferencesOnly || categoryDiffers;
+  const showStockRow = !showDifferencesOnly || stockDiffers;
+  const showSellerRow = !showDifferencesOnly || sellerDiffers;
+
+  return (
+    <main className="myn-cmp-page">
+      <section className="myn-cmp-header">
+        <div className="myn-cmp-header-inner">
+          <div className="myn-cmp-title-wrap">
+            <h1 className="myn-cmp-title">Product Comparison</h1>
+            <p className="myn-cmp-subtitle">
+              Compare selected products side by side across price, ratings, and specs.
+            </p>
+          </div>
+
+          <div className="myn-cmp-header-actions">
+            <Link to="/products" className="myn-cmp-btn myn-cmp-btn-outline">
+              <i className="bi bi-plus-lg" aria-hidden="true" />
+              Add Products
+            </Link>
+
+            <button
+              type="button"
+              className="myn-cmp-btn myn-cmp-btn-danger-outline"
+              onClick={clearCompare}
+            >
+              <i className="bi bi-trash" aria-hidden="true" />
               Clear Comparison
-            </Button>
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="container py-4 py-md-5">
-        <div className="compare-table-card bg-white rounded-4 shadow-sm">
-          <div className="table-responsive">
-            <table className="table compare-table align-middle mb-0">
+      <section className="myn-cmp-body">
+        <div className="myn-cmp-toolbar">
+          <span className="myn-cmp-count">
+            Comparing {compareItems.length} / 4 Products
+          </span>
+
+          <label className="myn-cmp-diff-toggle">
+            <input
+              type="checkbox"
+              className="myn-cmp-diff-checkbox"
+              checked={showDifferencesOnly}
+              onChange={(e) => setShowDifferencesOnly(e.target.checked)}
+            />
+            <span>Show differences only</span>
+          </label>
+        </div>
+
+        <div className="myn-cmp-table-card">
+          <div className="myn-cmp-table-scroll">
+            <table className="myn-cmp-table">
               <thead>
                 <tr>
-                  <th className="compare-label-cell fw-bold text-secondary">Feature</th>
+                  <th className="myn-cmp-label-col" scope="col">
+                    Feature
+                  </th>
 
                   {compareItems.map((product) => (
-                    <th key={product.id} style={{ minWidth: "220px" }}>
-                      <div className="compare-product-heading text-center p-2">
-                        {/* FIXED: Turned potential raw string path into an HTML image object structure */}
-                        {product.image && (
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="img-fluid rounded-3 mb-3"
-                            style={{ height: "120px", objectFit: "contain" }}
-                          />
-                        )}
-
-                        <h6 className="fw-bold mb-1 text-dark text-truncate">{product.name}</h6>
-                        <p className="small text-muted mb-3">{product.brand}</p>
-
-                        <button
-                          type="button"
-                          className="btn btn-outline-danger btn-sm w-100"
-                          onClick={() => removeFromCompare(product.id)}
+                    <th key={product.id} className="myn-cmp-product-col" scope="col">
+                      <div className="myn-cmp-product-head">
+                        <Link
+                          to={`/products/${product.id}`}
+                          className="myn-cmp-img-link"
+                          aria-label={`View ${product.name}`}
                         >
-                          Remove
-                        </button>
+                          {product.image ? (
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              className="myn-cmp-img"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="myn-cmp-img-fallback">
+                              <i className="bi bi-image" aria-hidden="true" />
+                              No Image
+                            </span>
+                          )}
+                        </Link>
+
+                        <div className="myn-cmp-product-meta">
+                          <p className="myn-cmp-brand">{product.brand}</p>
+                          <Link
+                            to={`/products/${product.id}`}
+                            className="myn-cmp-name"
+                            title={product.name}
+                          >
+                            {product.name}
+                          </Link>
+                        </div>
+
+                        <div className="myn-cmp-head-actions">
+                          <Link
+                            to={`/products/${product.id}`}
+                            className="myn-cmp-btn myn-cmp-btn-primary myn-cmp-btn-sm"
+                          >
+                            View Product
+                          </Link>
+
+                          <button
+                            type="button"
+                            className="myn-cmp-btn myn-cmp-btn-outline myn-cmp-btn-sm"
+                            onClick={() => removeFromCompare(product.id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </div>
                     </th>
                   ))}
@@ -96,84 +183,144 @@ const ComparePage = () => {
               </thead>
 
               <tbody>
-                <tr>
-                  <td className="compare-label-cell fw-semibold">Price</td>
-                  {compareItems.map((product) => (
-                    <td key={`${product.id}-price`}>
-                      <span className="fs-6 fw-bold text-dark">
-                        {formatCurrency(
-                          getDiscountedPrice(product.price, product.discount)
-                        )}
-                      </span>
-
-                      {product.discount > 0 && (
-                        <span className="badge bg-success-subtle text-success ms-2">
-                          {product.discount}% OFF
-                        </span>
-                      )}
-                    </td>
-                  ))}
+                <tr className="myn-cmp-section-row">
+                  <td colSpan={compareItems.length + 1}>Overview</td>
                 </tr>
 
-                <tr>
-                  <td className="compare-label-cell fw-semibold">Rating</td>
-                  {compareItems.map((product) => (
-                    <td key={`${product.id}-rating`}>
-                      <span className="rating-badge border px-2 py-1 rounded bg-light small">
-                        <i className="bi bi-star-fill text-warning me-1" />
-                        {product.rating}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-
-                <tr>
-                  <td className="compare-label-cell fw-semibold">Category</td>
-                  {compareItems.map((product) => (
-                    <td key={`${product.id}-category`} className="text-capitalize">
-                      {product.category}
-                    </td>
-                  ))}
-                </tr>
-
-                <tr>
-                  <td className="compare-label-cell fw-semibold">Stock</td>
-                  {compareItems.map((product) => (
-                    <td key={`${product.id}-stock`}>
-                      <span
-                        className={`badge ${
-                          product.stock <= 0 ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success"
-                        }`}
-                      >
-                        {product.stock <= 0
-                          ? "Out of Stock"
-                          : `${product.stock} Units`}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-
-                <tr>
-                  <td className="compare-label-cell fw-semibold">Seller</td>
-                  {compareItems.map((product) => (
-                    <td key={`${product.id}-seller`}>
-                      {product.sellerName ?? "-"}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* Dynamic Specifications Mapping Fields */}
-                {allSpecificationKeys.map((specificationKey) => (
-                  <tr key={specificationKey}>
-                    <td className="compare-label-cell text-muted text-capitalize">{specificationKey}</td>
-
+                {showPriceRow && (
+                  <tr className={showDifferencesOnly ? undefined : priceDiffers ? "myn-cmp-row-diff" : undefined}>
+                    <td className="myn-cmp-label-col">Price</td>
                     {compareItems.map((product) => (
-                      <td key={`${product.id}-${specificationKey}`}>
-                        {product.specifications?.[specificationKey] ?? "-"}
+                      <td key={`${product.id}-price`}>
+                        <div className="myn-cmp-price-wrap">
+                          <span className="myn-cmp-price-current">
+                            {formatCurrency(
+                              getDiscountedPrice(product.price, product.discount),
+                            )}
+                          </span>
+                          {product.discount > 0 && (
+                            <>
+                              <span className="myn-cmp-price-mrp">
+                                {formatCurrency(product.price)}
+                              </span>
+                              <span className="myn-cmp-discount">
+                                ({product.discount}% OFF)
+                              </span>
+                            </>
+                          )}
+                        </div>
                       </td>
                     ))}
                   </tr>
-                ))}
+                )}
+
+                {showRatingRow && (
+                  <tr className={showDifferencesOnly ? undefined : ratingDiffers ? "myn-cmp-row-diff" : undefined}>
+                    <td className="myn-cmp-label-col">Rating</td>
+                    {compareItems.map((product) => (
+                      <td key={`${product.id}-rating`}>
+                        <span className="myn-cmp-rating-pill">
+                          {product.rating}
+                          <i className="bi bi-star-fill" aria-hidden="true" />
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                )}
+
+                {showCategoryRow && (
+                  <tr className={showDifferencesOnly ? undefined : categoryDiffers ? "myn-cmp-row-diff" : undefined}>
+                    <td className="myn-cmp-label-col">Category</td>
+                    {compareItems.map((product) => (
+                      <td key={`${product.id}-category`}>
+                        <span className="myn-cmp-value">{product.category}</span>
+                      </td>
+                    ))}
+                  </tr>
+                )}
+
+                {showStockRow && (
+                  <tr className={showDifferencesOnly ? undefined : stockDiffers ? "myn-cmp-row-diff" : undefined}>
+                    <td className="myn-cmp-label-col">Availability</td>
+                    {compareItems.map((product) => (
+                      <td key={`${product.id}-stock`}>
+                        <span
+                          className={`myn-cmp-status-pill ${
+                            product.stock <= 0
+                              ? "myn-cmp-status-out"
+                              : "myn-cmp-status-in"
+                          }`}
+                        >
+                          {product.stock <= 0
+                            ? "Out of Stock"
+                            : `${product.stock} in stock`}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                )}
+
+                {showSellerRow && (
+                  <tr className={showDifferencesOnly ? undefined : sellerDiffers ? "myn-cmp-row-diff" : undefined}>
+                    <td className="myn-cmp-label-col">Seller</td>
+                    {compareItems.map((product) => (
+                      <td key={`${product.id}-seller`}>
+                        <span
+                          className={
+                            product.sellerName
+                              ? "myn-cmp-value"
+                              : "myn-cmp-value-muted"
+                          }
+                        >
+                          {product.sellerName ?? "—"}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                )}
+
+                {visibleSpecKeys.length > 0 && (
+                  <>
+                    <tr className="myn-cmp-section-row">
+                      <td colSpan={compareItems.length + 1}>Specifications</td>
+                    </tr>
+
+                    {visibleSpecKeys.map((specificationKey) => {
+                      const differs = hasDifference(
+                        compareItems.map(
+                          (product) => product.specifications?.[specificationKey],
+                        ),
+                      );
+
+                      return (
+                        <tr
+                          key={specificationKey}
+                          className={
+                            !showDifferencesOnly && differs
+                              ? "myn-cmp-row-diff"
+                              : undefined
+                          }
+                        >
+                          <td className="myn-cmp-label-col">{specificationKey}</td>
+                          {compareItems.map((product) => {
+                            const val = product.specifications?.[specificationKey];
+                            return (
+                              <td key={`${product.id}-${specificationKey}`}>
+                                <span
+                                  className={
+                                    val ? "myn-cmp-value" : "myn-cmp-value-muted"
+                                  }
+                                >
+                                  {val ?? "—"}
+                                </span>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
               </tbody>
             </table>
           </div>

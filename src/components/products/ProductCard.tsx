@@ -312,51 +312,36 @@ const ProductCard = ({ product }: ProductCardProps) => {
             aria-label={`View products similar to ${product.name}`}
           >
             <svg
-              width="13"
-              height="13"
-              viewBox="0 0 16 16"
+              className="product-similarItemCta-icon"
+              viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              <rect
-                x="1.5"
-                y="2"
-                width="5"
-                height="5"
-                rx="0.8"
+              <path
+                d="M5 7L3 8.2V17.8L5 19"
                 stroke="currentColor"
-                strokeWidth="1.3"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M19 7L21 8.2V17.8L19 19"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
               <rect
-                x="9.5"
-                y="2"
-                width="5"
-                height="5"
-                rx="0.8"
-                stroke="currentColor"
-                strokeWidth="1.3"
-              />
-              <rect
-                x="1.5"
-                y="9"
-                width="5"
-                height="5"
-                rx="0.8"
-                stroke="currentColor"
-                strokeWidth="1.3"
-              />
-              <rect
-                x="9.5"
-                y="9"
-                width="5"
-                height="5"
-                rx="0.8"
-                stroke="currentColor"
-                strokeWidth="1.3"
+                x="7"
+                y="4.5"
+                width="10"
+                height="15"
+                rx="1.5"
+                fill="currentColor"
               />
             </svg>
-            <span>View Similar</span>
+            <span className="product-similarItemCta-label">View Similar</span>
           </button>
         </div>
 

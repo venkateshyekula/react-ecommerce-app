@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes } from "react";
+import "./FormInput.css";
 
 interface FormInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -14,21 +15,30 @@ const FormInput = ({
   ...rest
 }: FormInputProps) => {
   const inputId = `input-${name}`;
+  const errorId = `${inputId}-error`;
 
   return (
-    <div className="mb-3">
-      <label htmlFor={inputId} className="form-label fw-semibold">
+    <div className="myn-field">
+      <label htmlFor={inputId} className="myn-field-label">
         {label}
       </label>
 
       <input
         id={inputId}
         name={name}
-        className={`form-control ${error ? "is-invalid" : ""} ${className}`}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        className={`myn-field-input${error ? " is-invalid" : ""}${
+          className ? ` ${className}` : ""
+        }`}
         {...rest}
       />
 
-      {error ? <div className="invalid-feedback">{error}</div> : null}
+      {error ? (
+        <p id={errorId} className="myn-field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 };

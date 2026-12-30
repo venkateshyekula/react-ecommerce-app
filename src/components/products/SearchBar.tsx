@@ -1,3 +1,5 @@
+import "./SearchBar.css";
+
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -7,19 +9,31 @@ interface SearchBarProps {
 const SearchBar = ({
   value,
   onChange,
-  placeholder = "Search products by name, category, or brand..."
+  placeholder = "Search products by name, category, or brand...",
 }: SearchBarProps) => {
   return (
-    <div className="search-bar position-relative">
-      <i className="bi bi-search search-icon text-muted" />
+    <div className="myn-search">
+      <i className="bi bi-search myn-search-icon" aria-hidden="true" />
 
       <input
         type="search"
-        className="form-control search-input"
+        className="myn-search-input"
         value={value}
         placeholder={placeholder}
+        aria-label={placeholder}
         onChange={(event) => onChange(event.target.value)}
       />
+
+      {value ? (
+        <button
+          type="button"
+          className="myn-search-clear"
+          onClick={() => onChange("")}
+          aria-label="Clear search"
+        >
+          <i className="bi bi-x-lg" aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 };

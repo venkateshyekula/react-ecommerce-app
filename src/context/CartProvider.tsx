@@ -1,26 +1,35 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useReducer,
-  type ReactNode
+  useRef,
+  type ReactNode,
 } from "react";
 import type { Product } from "../types/product";
 import type {
   CartAction,
   CartContextValue,
   CartItem,
-  CartState
+  CartState,
 } from "../types/cart";
 import {
   getFromStorage,
+  removeFromStorage,
   setToStorage,
-  STORAGE_KEYS
+  STORAGE_KEYS,
 } from "../utils/storage";
+import { useAuth } from "./useAuth";
 import { CartContext } from "./CartContextObject";
 
 interface CartProviderProps {
   children: ReactNode;
 }
+
+const getUserCartKey = (userId?: string): string | null => {
+  const normalizedId = userId?.trim();
+  return normalizedId ? `${STORAGE_KEYS.CART_ITEMS}_${normalizedId}` : null;
+};
 
 const createCartItemId = (
   productId: string,
@@ -46,7 +55,7 @@ const mapProductToCartItem = (
     selectedSize,
     category: product.category,
     sellerId: product.sellerId,
-    sellerName: product.sellerName
+    sellerName: product.sellerName,
   };
 };
 
@@ -54,26 +63,11 @@ const normalizeStoredCartItems = (items: CartItem[]): CartItem[] => {
   return items.map((item) => ({
     ...item,
     cartItemId:
-      item.cartItemId ??
-      createCartItemId(item.productId, item.selectedSize)
+      item.cartItemId ?? createCartItemId(item.productId, item.selectedSize),
   }));
 };
 
-const getInitialCartState = (): CartState => {
-  const storedItems = getFromStorage<CartItem[]>(
-    STORAGE_KEYS.CART_ITEMS,
-    []
-  );
-
-  return {
-    items: normalizeStoredCartItems(storedItems)
-  };
-};
-
-const cartReducer = (
-  state: CartState,
-  action: CartAction
-): CartState => {
+const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
     case "ADD_TO_CART": {
       const { product, selectedSize } = action.payload;
@@ -89,15 +83,15 @@ const cartReducer = (
             item.cartItemId === cartItemId
               ? {
                   ...item,
-                  quantity: Math.min(item.quantity + 1, item.stock)
+                  quantity: Math.min(item.quantity + 1, item.stock),
                 }
               : item
-          )
+          ),
         };
       }
 
       return {
-        items: [...state.items, mapProductToCartItem(product, selectedSize)]
+        items: [...state.items, mapProductToCartItem(product, selectedSize)],
       };
     }
 
@@ -105,7 +99,7 @@ const cartReducer = (
       return {
         items: state.items.filter(
           (item) => item.cartItemId !== action.payload.cartItemId
-        )
+        ),
       };
 
     case "INCREASE_QUANTITY":
@@ -114,10 +108,10 @@ const cartReducer = (
           item.cartItemId === action.payload.cartItemId
             ? {
                 ...item,
-                quantity: Math.min(item.quantity + 1, item.stock)
+                quantity: Math.min(item.quantity + 1, item.stock),
               }
             : item
-        )
+        ),
       };
 
     case "DECREASE_QUANTITY":
@@ -126,20 +120,20 @@ const cartReducer = (
           item.cartItemId === action.payload.cartItemId
             ? {
                 ...item,
-                quantity: Math.max(item.quantity - 1, 1)
+                quantity: Math.max(item.quantity - 1, 1),
               }
             : item
-        )
+        ),
       };
 
     case "CLEAR_CART":
       return {
-        items: []
+        items: [],
       };
 
     case "RESTORE_CART":
       return {
-        items: normalizeStoredCartItems(action.payload)
+        items: normalizeStoredCartItems(action.payload),
       };
 
     default:
@@ -148,67 +142,143 @@ const cartReducer = (
 };
 
 export const CartProvider = ({ children }: CartProviderProps) => {
+  const { currentUser, isAuthenticated } = useAuth();
+  const userId = isAuthenticated ? currentUser?.id : undefined;
+  const storageKey = getUserCartKey(userId);
+
+  // Tracks which user's cart is currently loaded in `state.items`
+  // so account switches never overwrite the next user's stored cart.
+  const loadedKeyRef = useRef<string | null>(storageKey);
+
   const [state, dispatch] = useReducer(
     cartReducer,
-    undefined,
-    getInitialCartState
+    storageKey,
+    (initialKey): CartState => {
+      if (!initialKey) {
+        return { items: [] };
+      }
+
+      const storedItems = getFromStorage<CartItem[]>(initialKey, []);
+      return { items: normalizeStoredCartItems(storedItems) };
+    }
   );
 
+  // Remove legacy shared cart key so old items cannot leak across users.
   useEffect(() => {
-    setToStorage<CartItem[]>(STORAGE_KEYS.CART_ITEMS, state.items);
-  }, [state.items]);
+    removeFromStorage(STORAGE_KEYS.CART_ITEMS);
+  }, []);
 
-  const addToCart = (product: Product, selectedSize?: string): void => {
-    dispatch({
-      type: "ADD_TO_CART",
-      payload: {
-        product,
-        selectedSize
+  // Load the active user's cart whenever login state or user changes.
+  useEffect(() => {
+    if (loadedKeyRef.current === storageKey) {
+      return;
+    }
+
+    loadedKeyRef.current = storageKey;
+
+    if (!storageKey) {
+      dispatch({ type: "CLEAR_CART" });
+      return;
+    }
+
+    const storedItems = getFromStorage<CartItem[]>(storageKey, []);
+    dispatch({ type: "RESTORE_CART", payload: storedItems });
+  }, [storageKey]);
+
+  // Persist changes only when `state.items` belongs to the active `storageKey`.
+  useEffect(() => {
+    if (!storageKey || loadedKeyRef.current !== storageKey) {
+      return;
+    }
+
+    setToStorage<CartItem[]>(storageKey, state.items);
+  }, [storageKey, state.items]);
+
+  const addToCart = useCallback(
+    (product: Product, selectedSize?: string): void => {
+      if (!storageKey) {
+        return;
       }
-    });
-  };
 
-  const removeFromCart = (cartItemId: string): void => {
-    dispatch({
-      type: "REMOVE_FROM_CART",
-      payload: {
-        cartItemId
+      dispatch({
+        type: "ADD_TO_CART",
+        payload: {
+          product,
+          selectedSize,
+        },
+      });
+    },
+    [storageKey]
+  );
+
+  const removeFromCart = useCallback(
+    (cartItemId: string): void => {
+      if (!storageKey) {
+        return;
       }
-    });
-  };
 
-  const increaseQuantity = (cartItemId: string): void => {
-    dispatch({
-      type: "INCREASE_QUANTITY",
-      payload: {
-        cartItemId
+      dispatch({
+        type: "REMOVE_FROM_CART",
+        payload: {
+          cartItemId,
+        },
+      });
+    },
+    [storageKey]
+  );
+
+  const increaseQuantity = useCallback(
+    (cartItemId: string): void => {
+      if (!storageKey) {
+        return;
       }
-    });
-  };
 
-  const decreaseQuantity = (cartItemId: string): void => {
-    dispatch({
-      type: "DECREASE_QUANTITY",
-      payload: {
-        cartItemId
+      dispatch({
+        type: "INCREASE_QUANTITY",
+        payload: {
+          cartItemId,
+        },
+      });
+    },
+    [storageKey]
+  );
+
+  const decreaseQuantity = useCallback(
+    (cartItemId: string): void => {
+      if (!storageKey) {
+        return;
       }
-    });
-  };
 
-  const clearCart = (): void => {
+      dispatch({
+        type: "DECREASE_QUANTITY",
+        payload: {
+          cartItemId,
+        },
+      });
+    },
+    [storageKey]
+  );
+
+  const clearCart = useCallback((): void => {
+    if (!storageKey) {
+      return;
+    }
+
     dispatch({
-      type: "CLEAR_CART"
+      type: "CLEAR_CART",
     });
-  };
+  }, [storageKey]);
 
-  const value = useMemo<CartContextValue>(
-    () => ({
-      cartItems: state.items,
-      cartCount: state.items.reduce(
+  const value = useMemo<CartContextValue>(() => {
+    const visibleItems = storageKey ? state.items : [];
+
+    return {
+      cartItems: visibleItems,
+      cartCount: visibleItems.reduce(
         (total, item) => total + item.quantity,
         0
       ),
-      cartTotal: state.items.reduce(
+      cartTotal: visibleItems.reduce(
         (total, item) => total + item.price * item.quantity,
         0
       ),
@@ -216,12 +286,17 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       removeFromCart,
       increaseQuantity,
       decreaseQuantity,
-      clearCart
-    }),
-    [state.items]
-  );
+      clearCart,
+    };
+  }, [
+    storageKey,
+    state.items,
+    addToCart,
+    removeFromCart,
+    increaseQuantity,
+    decreaseQuantity,
+    clearCart,
+  ]);
 
-  return (
-    <CartContext.Provider value={value}>{children}</CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

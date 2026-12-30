@@ -225,6 +225,7 @@ interface ExistingProofRecord {
   capturedAt?: string;
   deliveredAt?: string;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 interface PickupProofRecord {
@@ -422,6 +423,60 @@ const parseTimestamp = (value?: string): number => {
 
   const parsedTime = new Date(value).getTime();
   return Number.isNaN(parsedTime) ? Number.MAX_SAFE_INTEGER : parsedTime;
+};
+
+const getProofTimestamp = (record: ExistingProofRecord): number => {
+  const raw =
+    record.updatedAt ??
+    record.capturedAt ??
+    record.deliveredAt ??
+    record.createdAt;
+  const parsedTime = raw ? Date.parse(raw) : 0;
+  return Number.isNaN(parsedTime) ? 0 : parsedTime;
+};
+
+const isValidImageUrlOrDataUri = (url?: string): boolean => {
+  const trimmedUrl = normalizeString(url);
+  if (!trimmedUrl) {
+    return false;
+  }
+
+  if (
+    trimmedUrl.startsWith("http://") ||
+    trimmedUrl.startsWith("https://") ||
+    trimmedUrl.startsWith("/")
+  ) {
+    return true;
+  }
+
+  if (trimmedUrl.startsWith("data:image/")) {
+    const [meta, payload] = trimmedUrl.split(",", 2);
+    if (!meta || !payload) {
+      return false;
+    }
+
+    const cleanedPayload = payload.trim();
+    return (
+      cleanedPayload.length >= 16 &&
+      cleanedPayload !== "..." &&
+      /^[A-Za-z0-9+/=]+$/.test(cleanedPayload.slice(0, 64))
+    );
+  }
+
+  return false;
+};
+
+const resolveFirstValidProofImage = (
+  ...candidates: Array<string | undefined>
+): string | undefined => {
+  for (const candidate of candidates) {
+    const normalized = normalizeString(candidate);
+    if (normalized && isValidImageUrlOrDataUri(normalized)) {
+      return normalized;
+    }
+  }
+
+  return undefined;
 };
 
 const isValidLatitude = (value: unknown): value is number => {
@@ -701,13 +756,17 @@ const findReturnRequest = (
   records: ReturnRequestRecord[],
   assignment: AgentAssignmentRecord
 ): ReturnRequestRecord | undefined => {
+  const dbId = normalizeString(assignment.returnRequestDbId);
+  const rId = normalizeString(assignment.returnRequestId);
+  const tId = normalizeString(assignment.taskId);
+
   return records.find((record) => {
-    return (
-      record.id === assignment.returnRequestDbId ||
-      record.requestId === assignment.returnRequestId ||
-      record.returnRequestId === assignment.returnRequestId ||
-      record.requestId === assignment.taskId ||
-      record.returnRequestId === assignment.taskId
+    return Boolean(
+      (dbId && record.id === dbId) ||
+        (rId && record.requestId === rId) ||
+        (rId && record.returnRequestId === rId) ||
+        (tId && record.requestId === tId) ||
+        (tId && record.returnRequestId === tId)
     );
   });
 };
@@ -716,29 +775,59 @@ const findOrder = (
   records: OrderRecord[],
   assignment: AgentAssignmentRecord
 ): OrderRecord | undefined => {
+  const dbId = normalizeString(assignment.orderDbId);
+  const oId = normalizeString(assignment.orderId);
+  const tId = normalizeString(assignment.taskId);
+
   return records.find((record) => {
-    return (
-      record.id === assignment.orderDbId ||
-      record.orderId === assignment.orderId ||
-      record.orderId === assignment.taskId
+    return Boolean(
+      (dbId && record.id === dbId) ||
+        (oId && record.orderId === oId) ||
+        (tId && record.orderId === tId)
     );
   });
+};
+
+const hasValidProofImage = (record: ExistingProofRecord): boolean => {
+  return Boolean(
+    resolveFirstValidProofImage(record.proofImageUrl, record.proofUrl)
+  );
 };
 
 const findExistingProof = (
   records: ExistingProofRecord[],
   assignment: AgentAssignmentRecord
 ): ExistingProofRecord | undefined => {
-  return records.find((record) => {
-    return (
-      record.assignmentId === assignment.assignmentId ||
-      record.taskId === assignment.taskId ||
-      record.returnRequestId === assignment.returnRequestId ||
-      record.returnRequestId === assignment.taskId ||
-      record.orderId === assignment.orderId ||
-      record.orderId === assignment.taskId
+  const aId = normalizeString(assignment.assignmentId);
+  const tId = normalizeString(assignment.taskId);
+  const rId = normalizeString(assignment.returnRequestId);
+  const oId = normalizeString(assignment.orderId);
+
+  const matches = records.filter((record) => {
+    return Boolean(
+      (aId && record.assignmentId === aId) ||
+        (tId && record.taskId === tId) ||
+        (rId && record.returnRequestId === rId) ||
+        (tId && record.returnRequestId === tId) ||
+        (oId && record.orderId === oId) ||
+        (tId && record.orderId === tId)
     );
   });
+
+  if (matches.length === 0) {
+    return undefined;
+  }
+
+  return matches.sort((first, second) => {
+    const firstValid = hasValidProofImage(first) ? 1 : 0;
+    const secondValid = hasValidProofImage(second) ? 1 : 0;
+
+    if (secondValid !== firstValid) {
+      return secondValid - firstValid;
+    }
+
+    return getProofTimestamp(second) - getProofTimestamp(first);
+  })[0];
 };
 
 const resolveDestinationCoordinates = (
@@ -893,10 +982,11 @@ const mapAssignmentToTask = (
     assignment.lastLongitude
   );
 
-  const proofImageUrl =
-    normalizeString(assignment.proofImageUrl) ??
-    normalizeString(existingProof?.proofImageUrl) ??
-    normalizeString(existingProof?.proofUrl);
+  const proofImageUrl = resolveFirstValidProofImage(
+    assignment.proofImageUrl,
+    existingProof?.proofImageUrl,
+    existingProof?.proofUrl
+  );
 
   const amountToCollect =
     normalizeNumber(assignment.amountToCollect) ??
@@ -1147,7 +1237,10 @@ const getDashboardData = async (): Promise<AgentMobileDashboardData> => {
 
     const sortedActivityLogs = [...activityLogs].sort(
       (firstLog, secondLog) => {
-        return parseTimestamp(secondLog.createdAt) - parseTimestamp(firstLog.createdAt);
+        return (
+          parseTimestamp(secondLog.createdAt) -
+          parseTimestamp(firstLog.createdAt)
+        );
       }
     );
 
@@ -1875,14 +1968,20 @@ export const requestNotificationPermission =
       return "denied";
     }
 
-    // Handles promise-based and legacy callback-based implementations (e.g., Safari)
-    const result = Notification.requestPermission();
-    if (result && typeof (result as Promise<NotificationPermission>).then === "function") {
-      return await result;
-    }
-
     return new Promise((resolve) => {
-      Notification.requestPermission((permission) => resolve(permission));
+      const maybePromise = Notification.requestPermission((permission) => {
+        resolve(permission);
+      });
+
+      if (
+        maybePromise &&
+        typeof (maybePromise as Promise<NotificationPermission>).then ===
+          "function"
+      ) {
+        (maybePromise as Promise<NotificationPermission>)
+          .then(resolve)
+          .catch(() => resolve("denied"));
+      }
     });
   };
 

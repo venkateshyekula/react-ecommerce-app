@@ -5,6 +5,7 @@ import type {
   AgentMobileTaskType,
 } from "../../types/agentMobileExperience";
 import ResponsiveDropdown from "../common/ResponsiveDropdown";
+import { XCircleIcon } from "./AgentMobileIcons";
 
 type AgentMobileTaskFiltersProps = {
   filters: AgentMobileFilters;
@@ -80,7 +81,7 @@ const AgentMobileTaskFilters = ({
     filters.priority !== "ALL";
 
   return (
-    <div className="myn-agent-panel" style={{ marginBottom: 16 }}>
+    <div className="myn-agent-panel myn-agent-mb-16">
       <div>
         <label htmlFor="agentTaskSearchInput" className="myn-agent-label">
           Search
@@ -166,7 +167,8 @@ const AgentMobileTaskFilters = ({
             })
           }
         >
-          <i className="bi bi-x-circle" aria-hidden="true" />
+          <XCircleIcon size={15} />
+          <span className="myn-agent-filter-clear-text">Clear Filters</span>
         </button>
       </div>
     </div>

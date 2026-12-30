@@ -14,11 +14,7 @@ import {
   getFulfillmentStatusLabel,
 } from "../../utils/fulfillmentUtils";
 import { formatCurrency } from "../../utils/currencyFormatter";
-import {
-  canCancelOrder,
-  canReturnOrder,
-  getOrderStatusBadgeClass,
-} from "../../utils/orderUtils";
+import { canCancelOrder, canReturnOrder } from "../../utils/orderUtils";
 
 import OrderDeliveryPromiseCard from "./OrderDeliveryPromiseCard";
 import OrderFulfillmentTimeline from "./OrderFulfillmentTimeline";
@@ -37,6 +33,115 @@ interface OrderCardProps {
   isReordering?: boolean;
   isUpdating?: boolean;
 }
+
+const getOrderStatusToneClass = (status: string): string => {
+  const normalized = status.trim().toLowerCase();
+
+  if (normalized.includes("deliver") || normalized.includes("complet")) {
+    return "is-success";
+  }
+
+  if (normalized.includes("cancel") || normalized.includes("fail")) {
+    return "is-danger";
+  }
+
+  if (normalized.includes("return") || normalized.includes("pending")) {
+    return "is-warning";
+  }
+
+  if (
+    normalized.includes("ship") ||
+    normalized.includes("out for") ||
+    normalized.includes("process") ||
+    normalized.includes("confirm")
+  ) {
+    return "is-info";
+  }
+
+  return "is-neutral";
+};
+
+const CalendarIcon = () => (
+  <svg
+    className="myn-ord-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="2" y="3" width="12" height="11" rx="1" />
+    <path d="M5 1.5v3M11 1.5v3M2 6.5h12" />
+  </svg>
+);
+
+const ReorderIcon = () => (
+  <svg
+    className="myn-ord-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M13 6A5.2 5.2 0 0 0 3.7 4.4L2.5 5.6" />
+    <path d="M2.5 2.5v3.1h3.1" />
+    <path d="M3 10a5.2 5.2 0 0 0 9.3 1.6l1.2-1.2" />
+    <path d="M13.5 13.5v-3.1h-3.1" />
+  </svg>
+);
+
+const ReceiptIcon = () => (
+  <svg
+    className="myn-ord-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 2h10v12l-2-1.3L9 14l-1-1.3L7 14l-2-1.3L3 14V2z" />
+    <path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3" />
+  </svg>
+);
+
+const CancelCircleIcon = () => (
+  <svg
+    className="myn-ord-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="8" cy="8" r="6" />
+    <path d="M6 6l4 4M10 6l-4 4" />
+  </svg>
+);
+
+const ReturnArrowIcon = () => (
+  <svg
+    className="myn-ord-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 6h7a3.5 3.5 0 1 1 0 7H6" />
+    <path d="M5.5 3.5L3 6l2.5 2.5" />
+  </svg>
+);
 
 const OrderCard = ({
   order,
@@ -134,14 +239,18 @@ const OrderCard = ({
         <div>
           <h5 className="myn-ord-title">Order #{order.orderId}</h5>
           <p className="myn-ord-date">
-            <i className="bi bi-calendar3" aria-hidden="true" />
+            <CalendarIcon />
             {formattedDate}
           </p>
         </div>
 
         <div className="myn-ord-header-right">
           <div className="myn-ord-badges">
-            <span className={`badge ${getOrderStatusBadgeClass(order.orderStatus)}`}>
+            <span
+              className={`myn-ord-badge ${getOrderStatusToneClass(
+                order.orderStatus
+              )}`}
+            >
               {order.orderStatus}
             </span>
 
@@ -292,8 +401,7 @@ const OrderCard = ({
               <div className="myn-ord-summary-row is-discount">
                 <span>Reward Discount</span>
                 <strong>
-                  -{" "}
-                  {formatCurrency(order.rewardRedemption.rewardDiscountAmount)}
+                  - {formatCurrency(order.rewardRedemption.rewardDiscountAmount)}
                 </strong>
               </div>
             ) : null}
@@ -320,7 +428,7 @@ const OrderCard = ({
               disabled={isReordering || order.orderStatus === "Cancelled"}
               onClick={() => onReorder(order)}
             >
-              <i className="bi bi-arrow-repeat" aria-hidden="true" />
+              <ReorderIcon />
               {isReordering ? "Reordering..." : "Reorder"}
             </button>
 
@@ -328,7 +436,7 @@ const OrderCard = ({
               to={`/invoice/${order.orderId}`}
               className="myn-ord-btn myn-ord-btn-outline"
             >
-              <i className="bi bi-receipt" aria-hidden="true" />
+              <ReceiptIcon />
               Invoice
             </Link>
 
@@ -339,7 +447,7 @@ const OrderCard = ({
                 disabled={isUpdating}
                 onClick={() => setShowCancelBox((previous) => !previous)}
               >
-                <i className="bi bi-x-circle" aria-hidden="true" />
+                <CancelCircleIcon />
                 Cancel Order
               </button>
             ) : null}
@@ -351,10 +459,7 @@ const OrderCard = ({
                 disabled={isUpdating}
                 onClick={() => setShowReturnBox((previous) => !previous)}
               >
-                <i
-                  className="bi bi-arrow-counterclockwise"
-                  aria-hidden="true"
-                />
+                <ReturnArrowIcon />
                 Return Order
               </button>
             ) : null}

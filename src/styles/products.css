@@ -1101,7 +1101,7 @@
   color: var(--m-text);
 }
 
-/* View Similar CTA */
+/* View Similar — Myntra two-stage expanding pill */
 .product-similarItemCta {
   position: absolute;
   right: 10px;
@@ -1109,33 +1109,90 @@
   z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 9px;
-  border: 1px solid var(--m-border-light);
-  border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.96);
-  color: var(--m-text);
+  justify-content: center;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 7px;
+  border: 1px solid #eaeaec;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #ff3f6c;
+  font-family: var(--font-heading);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.4px;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
+  overflow: hidden;
   opacity: 0;
+  pointer-events: none;
   transform: translateY(4px);
-  transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    padding 0.22s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
 }
 
+/* Stacked-cards icon */
+.product-similarItemCta-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  display: block;
+}
+
+/* Label starts collapsed */
+.product-similarItemCta-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1;
+  transition:
+    max-width 0.24s ease,
+    opacity 0.18s ease,
+    margin-left 0.24s ease;
+}
+
+/* Stage 1: Card hover reveals circular icon button */
 .product-base:hover .product-similarItemCta,
-.product-similarItemCta:focus-visible {
+.product-base:focus-within .product-similarItemCta,
+.myntra-product-card:hover .product-similarItemCta,
+.myntra-product-card:focus-within .product-similarItemCta {
   opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
 }
 
-.product-similarItemCta:hover {
-  border-color: var(--m-pink);
-  color: var(--m-pink);
+/* Stage 2: Button hover expands pill to the left */
+.product-similarItemCta:hover,
+.product-similarItemCta:focus-visible {
+  padding: 0 12px 0 9px;
+  border-color: #ffc6d3;
+  background-color: #ffffff;
+  color: #ff3f6c;
+  outline: none;
+}
+
+.product-similarItemCta:hover .product-similarItemCta-label,
+.product-similarItemCta:focus-visible .product-similarItemCta-label {
+  max-width: 104px;
+  opacity: 1;
+  margin-left: 6px;
+}
+
+/* Mobile: always show compact icon circle */
+@media (max-width: 767.98px) {
+  .product-similarItemCta {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
 }
 
 /* Desktop Hover Wishlist Panel */

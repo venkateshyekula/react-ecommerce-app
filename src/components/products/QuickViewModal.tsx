@@ -5,12 +5,9 @@ import {
   useRef,
   useState,
   type MouseEvent,
-  type SyntheticEvent
 } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-
-import Button from "../common/Button";
 
 import ProductSizeChart from "./ProductSizeChart";
 import ProductSizeSelector from "./ProductSizeSelector";
@@ -23,23 +20,14 @@ import type { Product, ProductSizeOption } from "../../types/product";
 
 import {
   formatCurrency,
-  getDiscountedPrice
+  getDiscountedPrice,
 } from "../../utils/currencyFormatter";
-
-/* ==========================================================================
-   Types
-   ========================================================================== */
+import "./QuickViewModal.css";
 
 interface QuickViewModalProps {
   product: Product;
   onClose: () => void;
 }
-
-/* ==========================================================================
-   Constants
-   ========================================================================== */
-
-const FALLBACK_PRODUCT_IMAGE = "/placeholder-image.png";
 
 const FOCUSABLE_ELEMENT_SELECTOR = [
   "a[href]",
@@ -47,17 +35,13 @@ const FOCUSABLE_ELEMENT_SELECTOR = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
-  ':not([tabindex="-1"])'
+  ':not([tabindex="-1"])',
 ].join(",");
-
-/* ==========================================================================
-   Product Media Helpers
-   ========================================================================== */
 
 const getProductImage = (product: Product): string => {
   const firstProductImage = product.media?.find(
     (mediaItem) =>
-      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim())
+      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim()),
   );
 
   if (firstProductImage?.url?.trim()) {
@@ -68,40 +52,17 @@ const getProductImage = (product: Product): string => {
     return product.image.trim();
   }
 
-  return FALLBACK_PRODUCT_IMAGE;
+  return "";
 };
 
 const getProductImageAlt = (product: Product): string => {
   const firstProductImage = product.media?.find(
     (mediaItem) =>
-      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim())
+      mediaItem.type === "IMAGE" && Boolean(mediaItem.url?.trim()),
   );
 
-  const mediaAlt = firstProductImage?.alt?.trim();
-
-  return mediaAlt || product.name;
+  return firstProductImage?.alt?.trim() || product.name;
 };
-
-const handleProductImageError = (
-  event: SyntheticEvent<HTMLImageElement>
-): void => {
-  const imageElement = event.currentTarget;
-
-  const currentSource = imageElement.getAttribute("src");
-
-  if (
-    currentSource === FALLBACK_PRODUCT_IMAGE ||
-    currentSource?.endsWith(FALLBACK_PRODUCT_IMAGE)
-  ) {
-    return;
-  }
-
-  imageElement.src = FALLBACK_PRODUCT_IMAGE;
-};
-
-/* ==========================================================================
-   Product Helpers
-   ========================================================================== */
 
 const hasProductSizeOptions = (product: Product): boolean => {
   if (!product.sizeOptions || product.sizeOptions.length === 0) {
@@ -119,21 +80,15 @@ const formatProductRating = (rating: number): string => {
     return "0.0";
   }
 
-  const normalizedRating = Math.min(5, Math.max(0, rating));
-
-  return normalizedRating.toFixed(1);
+  return Math.min(5, Math.max(0, rating)).toFixed(1);
 };
 
 const formatRatingCount = (count: number): string => {
   return new Intl.NumberFormat("en-IN", {
     notation: count >= 1000 ? "compact" : "standard",
-    maximumFractionDigits: 1
+    maximumFractionDigits: 1,
   }).format(Math.max(0, count));
 };
-
-/* ==========================================================================
-   Quick View Modal
-   ========================================================================== */
 
 const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
   const generatedId = useId();
@@ -150,31 +105,22 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [sizeError, setSizeError] = useState<string>("");
   const [isSizeChartOpen, setIsSizeChartOpen] = useState<boolean>(false);
+  const [hasImageError, setHasImageError] = useState<boolean>(false);
 
   const modalTitleId = `${generatedId}-title`;
   const modalDescriptionId = `${generatedId}-description`;
 
-  /* ==========================================================================
-     Product Information
-     ========================================================================== */
-
-  const productImage = useMemo(
-    () => getProductImage(product),
-    [product]
-  );
-
-  const productImageAlt = useMemo(
-    () => getProductImageAlt(product),
-    [product]
-  );
+  const productImage = useMemo(() => getProductImage(product), [product]);
+  const productImageAlt = useMemo(() => getProductImageAlt(product), [product]);
 
   const discountedPrice = useMemo(
     () => getDiscountedPrice(product.price, product.discount),
-    [product.discount, product.price]
+    [product.discount, product.price],
   );
 
   const savedAmount = Math.max(0, product.price - discountedPrice);
   const isOutOfStock = product.stock <= 0;
+  const isLowStock = !isOutOfStock && product.stock <= 5;
   const hasSizeOptions = hasProductSizeOptions(product);
   const isWishlisted = isInWishlist(product.id);
 
@@ -184,31 +130,18 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
     Number.isFinite(genuineRatingCount) &&
     genuineRatingCount >= 0;
 
-  /* ==========================================================================
-     Role-Based Shopping Access
-     ========================================================================== */
-
   const userRole = currentUser?.role;
-
   const canUseShoppingFeatures =
     !currentUser || userRole === "CUSTOMER" || userRole === "ADMIN";
-
   const canUseWishlist =
     !currentUser || userRole === "CUSTOMER" || userRole === "ADMIN";
-
-  /* ==========================================================================
-     Reset State When Product Changes
-     ========================================================================== */
 
   useEffect(() => {
     setSelectedSize("");
     setSizeError("");
     setIsSizeChartOpen(false);
+    setHasImageError(false);
   }, [product.id]);
-
-  /* ==========================================================================
-     Body Scroll Lock and Focus Restoration
-     ========================================================================== */
 
   useEffect(() => {
     previouslyFocusedElementRef.current =
@@ -232,17 +165,8 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
     };
   }, []);
 
-  /* ==========================================================================
-     Escape Handling and Focus Trap
-     ========================================================================== */
-
   useEffect(() => {
     const handleDocumentKeyDown = (event: globalThis.KeyboardEvent): void => {
-      /*
-       * ProductSizeChart manages Escape while it is open.
-       * This prevents one Escape press from closing both
-       * the chart and the Quick View modal.
-       */
       if (isSizeChartOpen) {
         return;
       }
@@ -258,13 +182,12 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
       }
 
       const dialogElement = dialogRef.current;
-
       if (!dialogElement) {
         return;
       }
 
       const focusableElements = Array.from(
-        dialogElement.querySelectorAll<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)
+        dialogElement.querySelectorAll<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR),
       ).filter((element) => {
         const isDisabled = element.hasAttribute("disabled");
         const isAriaHidden = element.getAttribute("aria-hidden") === "true";
@@ -282,7 +205,6 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
       const firstFocusableElement = focusableElements[0];
       const lastFocusableElement =
         focusableElements[focusableElements.length - 1];
-
       const activeElement = document.activeElement;
 
       if (
@@ -302,15 +224,10 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
     };
 
     document.addEventListener("keydown", handleDocumentKeyDown);
-
     return () => {
       document.removeEventListener("keydown", handleDocumentKeyDown);
     };
   }, [isSizeChartOpen, onClose]);
-
-  /* ==========================================================================
-     Validation
-     ========================================================================== */
 
   const validateSelectedSize = (): boolean => {
     if (hasSizeOptions && !selectedSize) {
@@ -333,10 +250,6 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
     return true;
   };
 
-  /* ==========================================================================
-     Modal Handlers
-     ========================================================================== */
-
   const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>): void => {
     if (event.target === event.currentTarget && !isSizeChartOpen) {
       onClose();
@@ -349,11 +262,7 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
   };
 
   const handleAddToCart = (): void => {
-    if (isOutOfStock || !canUseShoppingFeatures) {
-      return;
-    }
-
-    if (!validateSelectedSize()) {
+    if (isOutOfStock || !canUseShoppingFeatures || !validateSelectedSize()) {
       return;
     }
 
@@ -361,11 +270,7 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
   };
 
   const handleBuyNow = (): void => {
-    if (isOutOfStock || !canUseShoppingFeatures) {
-      return;
-    }
-
-    if (!validateSelectedSize()) {
+    if (isOutOfStock || !canUseShoppingFeatures || !validateSelectedSize()) {
       return;
     }
 
@@ -398,38 +303,37 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
     });
   };
 
-  /* ==========================================================================
-     Quick View Content
-     ========================================================================== */
+  const stockClass = isOutOfStock ? "is-out" : isLowStock ? "is-low" : "is-in";
+  const stockText = isOutOfStock
+    ? "Out of Stock"
+    : isLowStock
+      ? `Only ${product.stock} Left`
+      : "In Stock";
 
   const modalContent = (
     <>
-      <div
-        className="quick-view-overlay"
-        onMouseDown={handleBackdropMouseDown}
-      >
+      <div className="myn-qv-overlay" onMouseDown={handleBackdropMouseDown}>
         <section
           ref={dialogRef}
-          className="quick-view-modal"
+          className="myn-qv-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby={modalTitleId}
           aria-describedby={modalDescriptionId}
           tabIndex={-1}
         >
-          {/* Header */}
-          <header className="quick-view-header">
-            <div>
-              <p className="quick-view-eyebrow">
+          <header className="myn-qv-header">
+            <div className="myn-qv-header-text">
+              <p className="myn-qv-eyebrow">
                 <i className="bi bi-eye" aria-hidden="true" />
                 Quick View
               </p>
 
-              <h2 id={modalTitleId} className="quick-view-title">
+              <h2 id={modalTitleId} className="myn-qv-title">
                 {product.name}
               </h2>
 
-              <p id={modalDescriptionId} className="quick-view-description">
+              <p id={modalDescriptionId} className="myn-qv-sr-desc">
                 Preview product information, pricing, sizing, and shopping actions.
               </p>
             </div>
@@ -437,7 +341,7 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
             <button
               ref={closeButtonRef}
               type="button"
-              className="quick-view-close"
+              className="myn-qv-close"
               aria-label="Close quick view"
               onClick={onClose}
             >
@@ -445,77 +349,53 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
             </button>
           </header>
 
-          {/* Body */}
-          <div className="quick-view-body">
-            <div className="quick-view-layout">
-              {/* Product Media */}
-              <div className="quick-view-media-column">
-                <div className="quick-view-image-wrapper">
+          <div className="myn-qv-body">
+            <div className="myn-qv-layout">
+              <div className="myn-qv-media">
+                {productImage && !hasImageError ? (
                   <img
                     src={productImage}
                     alt={productImageAlt}
-                    onError={handleProductImageError}
-                    className="quick-view-image"
+                    onError={() => setHasImageError(true)}
+                    className="myn-qv-img"
                   />
+                ) : (
+                  <div className="myn-qv-img-fallback">
+                    <i className="bi bi-image" aria-hidden="true" />
+                    No Image
+                  </div>
+                )}
 
-                  {product.discount > 0 ? (
-                    <span className="quick-view-discount">
-                      {product.discount}% OFF
-                    </span>
-                  ) : null}
-
-                  <span
-                    className={`quick-view-stock-badge ${
-                      isOutOfStock
-                        ? "out-of-stock"
-                        : product.stock <= 5
-                        ? "low-stock"
-                        : "in-stock"
-                    }`.trim()}
-                  >
-                    {isOutOfStock
-                      ? "Out of Stock"
-                      : product.stock <= 5
-                      ? `Only ${product.stock} Left`
-                      : "In Stock"}
+                {product.discount > 0 ? (
+                  <span className="myn-qv-discount-tag">
+                    {product.discount}% OFF
                   </span>
-                </div>
+                ) : null}
+
+                <span className={`myn-qv-stock-tag ${stockClass}`}>
+                  {stockText}
+                </span>
               </div>
 
-              {/* Product Information */}
-              <div className="quick-view-information">
-                {/* Metadata */}
-                <div className="quick-view-product-badges">
-                  <span className="quick-view-product-badge">
-                    {product.category}
-                  </span>
-
-                  <span className="quick-view-product-badge">
-                    {product.brand}
-                  </span>
-
+              <div className="myn-qv-info">
+                <div className="myn-qv-badges">
+                  <span className="myn-qv-badge">{product.category}</span>
+                  <span className="myn-qv-badge">{product.brand}</span>
                   {product.sellerVerified ? (
-                    <span className="quick-view-product-badge verified">
-                      <i
-                        className="bi bi-patch-check-fill"
-                        aria-hidden="true"
-                      />
+                    <span className="myn-qv-badge is-verified">
+                      <i className="bi bi-patch-check-fill" aria-hidden="true" />
                       Verified Seller
                     </span>
                   ) : null}
                 </div>
 
-                <p className="quick-view-brand">{product.brand}</p>
+                <p className="myn-qv-brand">{product.brand}</p>
+                <h3 className="myn-qv-name">{product.name}</h3>
 
-                <h3 className="quick-view-product-name">{product.name}</h3>
-
-                {/* Rating */}
-                <div className="quick-view-rating-row">
+                <div className="myn-qv-rating-row">
                   <span
-                    className="quick-view-rating"
-                    aria-label={`${formatProductRating(
-                      product.rating
-                    )} out of 5 stars${
+                    className="myn-qv-rating-pill"
+                    aria-label={`${formatProductRating(product.rating)} out of 5 stars${
                       hasGenuineRatingCount
                         ? ` from ${genuineRatingCount} ratings`
                         : ""
@@ -526,50 +406,47 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
                   </span>
 
                   {hasGenuineRatingCount ? (
-                    <span className="quick-view-rating-count">
+                    <span className="myn-qv-rating-count">
                       {formatRatingCount(genuineRatingCount)} ratings
                     </span>
                   ) : null}
                 </div>
 
-                <p className="quick-view-product-description">
-                  {product.description}
-                </p>
+                {product.description ? (
+                  <p className="myn-qv-desc">{product.description}</p>
+                ) : null}
 
-                {/* Price */}
-                <div className="quick-view-price-section">
-                  <div className="quick-view-price-row">
-                    <strong className="quick-view-current-price">
+                <div className="myn-qv-price-box">
+                  <div className="myn-qv-price-row">
+                    <strong className="myn-qv-price-current">
                       {formatCurrency(discountedPrice)}
                     </strong>
 
                     {product.discount > 0 ? (
                       <>
-                        <span className="quick-view-original-price">
+                        <span className="myn-qv-price-mrp">
                           {formatCurrency(product.price)}
                         </span>
-
-                        <span className="quick-view-discount-label">
-                          {product.discount}% OFF
+                        <span className="myn-qv-price-off">
+                          ({product.discount}% OFF)
                         </span>
                       </>
                     ) : null}
                   </div>
 
                   {savedAmount > 0 ? (
-                    <p className="quick-view-savings">
-                      You save <strong>{formatCurrency(savedAmount)}</strong>
+                    <p className="myn-qv-savings">
+                      You save {formatCurrency(savedAmount)}
                     </p>
                   ) : null}
 
                   {product.isTaxInclusive ? (
-                    <p className="quick-view-tax-note">
-                      Inclusive of applicable taxes
+                    <p className="myn-qv-tax-note">
+                      inclusive of all taxes
                     </p>
                   ) : null}
                 </div>
 
-                {/* Size Selector */}
                 {hasSizeOptions ? (
                   <ProductSizeSelector
                     product={product}
@@ -580,45 +457,35 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
                   />
                 ) : null}
 
-                {/* Shopping Actions */}
                 {canUseShoppingFeatures ? (
-                  <div className="quick-view-shopping-actions">
-                    <Button
+                  <div className="myn-qv-actions">
+                    <button
                       type="button"
-                      variant="primary"
+                      className="myn-qv-btn myn-qv-btn-primary"
                       disabled={isOutOfStock}
                       onClick={handleAddToCart}
-                      className="quick-view-primary-action"
                     >
-                      <i
-                        className="bi bi-cart-plus me-2"
-                        aria-hidden="true"
-                      />
-                      {isOutOfStock ? "Out of Stock" : "Add to Cart"}
-                    </Button>
+                      <i className="bi bi-bag-plus" aria-hidden="true" />
+                      {isOutOfStock ? "Out of Stock" : "Add to Bag"}
+                    </button>
 
-                    <Button
+                    <button
                       type="button"
-                      variant="success"
+                      className="myn-qv-btn myn-qv-btn-success"
                       disabled={isOutOfStock}
                       onClick={handleBuyNow}
-                      className="quick-view-primary-action"
                     >
-                      <i
-                        className="bi bi-lightning-charge me-2"
-                        aria-hidden="true"
-                      />
+                      <i className="bi bi-lightning-charge" aria-hidden="true" />
                       Buy Now
-                    </Button>
+                    </button>
 
                     {canUseWishlist ? (
-                      <Button
+                      <button
                         type="button"
-                        variant={
-                          isWishlisted ? "danger" : "outline-danger"
-                        }
+                        className={`myn-qv-btn myn-qv-btn-outline myn-qv-btn-wishlist myn-qv-btn-full${
+                          isWishlisted ? " is-active" : ""
+                        }`}
                         onClick={handleWishlistClick}
-                        className="quick-view-wishlist-action"
                         aria-pressed={isWishlisted}
                         aria-label={
                           isWishlisted
@@ -628,51 +495,49 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
                       >
                         <i
                           className={
-                            isWishlisted
-                              ? "bi bi-heart-fill"
-                              : "bi bi-heart"
+                            isWishlisted ? "bi bi-heart-fill" : "bi bi-heart"
                           }
                           aria-hidden="true"
                         />
-
-                        <span className="quick-view-wishlist-text">
-                          {isWishlisted ? "Wishlisted" : "Wishlist"}
-                        </span>
-                      </Button>
+                        {isWishlisted ? "Wishlisted" : "Wishlist"}
+                      </button>
                     ) : null}
                   </div>
                 ) : (
-                  <div className="alert alert-info" role="status">
-                    <i
-                      className="bi bi-info-circle me-2"
-                      aria-hidden="true"
-                    />
-                    Shopping actions are available only for customer and administrator accounts.
+                  <div className="myn-qv-notice" role="status">
+                    <i className="bi bi-info-circle" aria-hidden="true" />
+                    <span>
+                      Shopping actions are available only for customer and
+                      administrator accounts.
+                    </span>
                   </div>
                 )}
 
-                {/* Full Details Link */}
                 <Link
                   to={`/products/${product.id}`}
-                  className="btn btn-outline-primary quick-view-details-link"
+                  className="myn-qv-btn myn-qv-btn-outline myn-qv-details-link"
                   onClick={onClose}
                 >
                   View Full Product Details
-                  <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
+                  <i className="bi bi-arrow-right" aria-hidden="true" />
                 </Link>
 
-                {/* Seller Summary */}
-                <div className="quick-view-seller-summary">
-                  <i className="bi bi-shop" aria-hidden="true" />
+                <div className="myn-qv-seller">
+                  <i
+                    className="bi bi-shop myn-qv-seller-icon"
+                    aria-hidden="true"
+                  />
 
-                  <div>
-                    <span>Sold by</span>
-                    <strong>{product.sellerName}</strong>
+                  <div className="myn-qv-seller-meta">
+                    <span className="myn-qv-seller-label">Sold by</span>
+                    <strong className="myn-qv-seller-name">
+                      {product.sellerName}
+                    </strong>
                   </div>
 
                   {typeof product.sellerRating === "number" &&
                   Number.isFinite(product.sellerRating) ? (
-                    <span className="quick-view-seller-rating">
+                    <span className="myn-qv-seller-rating">
                       {product.sellerRating.toFixed(1)}
                       <i className="bi bi-star-fill" aria-hidden="true" />
                     </span>
@@ -684,7 +549,6 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
         </section>
       </div>
 
-      {/* Nested Size Chart */}
       {isSizeChartOpen && product.sizeChart ? (
         <ProductSizeChart
           sizeChart={product.sizeChart}
