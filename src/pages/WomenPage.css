@@ -1,0 +1,758 @@
+/* ==========================================================================
+   Women Storefront (/shop/women) — Standalone Flat Design System
+   Zero HomePage.css import, zero Bootstrap, zero shadows/blur, 2px radius
+   ========================================================================== */
+
+@import "../styles/fonts.css";
+
+.myn-women-page {
+  min-height: 100vh;
+  margin-top: -2px;
+  width: 100%;
+  background-color: #ffffff;
+  color: #282c3f;
+  font-family: var(--font-body);
+  padding-bottom: 48px;
+  overflow-x: hidden;
+}
+
+.myn-women-inner {
+  width: 100%;
+  background-color: #ffffff;
+}
+
+/* ==========================================================================
+   1. Full-Bleed Split-Panel Hero Carousel (72% Left Image / 28% Right Copy)
+   ========================================================================== */
+
+.myn-women-hero-section {
+  width: 100%;
+}
+
+.myn-women-carousel {
+  position: relative;
+  width: 100%;
+  padding: 20px 0 12px;
+}
+
+.myn-women-carousel-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.myn-women-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.45s ease;
+}
+
+.myn-women-carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+}
+
+.myn-women-hero-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 72%) minmax(0, 28%);
+  width: 100%;
+  min-height: 340px;
+  height: 29vw;
+  max-height: 440px;
+  text-decoration: none;
+  overflow: hidden;
+  border-top: 1px solid #eaeaec;
+  border-bottom: 1px solid #eaeaec;
+  background-color: #ffffff;
+}
+
+.myn-women-hero-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-left: 0;
+  border-right: 0;
+  background-color: #f5f5f6;
+}
+
+.myn-women-hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.myn-women-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 64px 28px 32px;
+  background-color: #ffffff;
+}
+
+.myn-women-hero-banner.is-theme-pink .myn-women-hero-copy,
+.myn-women-hero-banner.is-theme-teal .myn-women-hero-copy,
+.myn-women-hero-banner.is-theme-charcoal .myn-women-hero-copy,
+.myn-women-hero-banner.is-theme-sand .myn-women-hero-copy {
+  background-color: #ffffff;
+}
+
+.myn-women-hero-tag {
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #535766;
+}
+
+.myn-women-hero-banner.is-theme-pink .myn-women-hero-tag {
+  color: #ff3f6c;
+}
+
+.myn-women-hero-banner.is-theme-teal .myn-women-hero-tag {
+  color: #03a685;
+}
+
+.myn-women-hero-banner.is-theme-sand .myn-women-hero-tag {
+  color: #b77900;
+}
+
+.myn-women-hero-headline {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  letter-spacing: 0.4px;
+  color: #282c3f;
+  text-transform: uppercase;
+}
+
+.myn-women-hero-offer {
+  margin-bottom: 10px;
+  font-size: clamp(18px, 1.8vw, 26px);
+  font-weight: var(--font-weight-bold);
+  color: #ff3f6c;
+  letter-spacing: 0.3px;
+}
+
+.myn-women-hero-banner.is-theme-teal .myn-women-hero-offer {
+  color: #03a685;
+}
+
+.myn-women-hero-subtext {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #535766;
+  max-width: 340px;
+  line-height: 1.45;
+}
+
+.myn-women-hero-cta {
+  display: inline-block;
+  width: fit-content;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #282c3f;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.2px;
+  color: #282c3f;
+  text-transform: uppercase;
+}
+
+/* Carousel Prev / Next Arrows */
+
+.myn-women-carousel-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #282c3f;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.myn-women-carousel-nav:hover {
+  border-color: #282c3f;
+  color: #ff3f6c;
+}
+
+.myn-women-carousel-nav:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+.myn-women-carousel-nav.is-prev {
+  left: 16px;
+}
+
+.myn-women-carousel-nav.is-next {
+  right: 56px;
+}
+
+/* Carousel Dots */
+
+.myn-women-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.myn-women-carousel-dots li {
+  display: flex;
+  align-items: center;
+}
+
+.myn-women-carousel-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #d4d5d9;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.myn-women-carousel-dots li.is-active button {
+  background-color: #535766;
+}
+
+/* ==========================================================================
+   2. Thin Horizontal Offer Strip Banner
+   ========================================================================== */
+
+.myn-women-promo-wrap {
+  width: 100%;
+}
+
+.myn-women-promo-strip {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background-color: #282c3f;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.myn-women-promo-strip:hover {
+  background-color: #1f2232;
+  color: #ffffff;
+}
+
+.myn-women-promo-strip-inner {
+  max-width: 1440px;
+  min-height: 70px;
+  margin: 0 auto;
+  padding: 16px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.myn-women-promo-strip-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.myn-women-promo-strip-text {
+  flex: 1 1 auto;
+  font-size: 15px;
+  color: #f5f5f6;
+  text-align: center;
+}
+
+.myn-women-promo-strip-text strong {
+  color: #ffffff;
+  letter-spacing: 0.6px;
+}
+
+.myn-women-promo-strip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   3. Shared Sections & Grids (56px right padding clears fixed sidebar handle)
+   ========================================================================== */
+
+.myn-women-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 56px 0 30px;
+}
+
+.myn-women-section-title {
+  margin: 0 0 24px;
+  color: #3e4152;
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.myn-women-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.myn-women-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.myn-women-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* ==========================================================================
+   4. Deal & Brand Cards
+   ========================================================================== */
+
+.myn-women-deal-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #fafafa;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  color: #282c3f;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.myn-women-deal-card:hover {
+  border-color: #282c3f;
+}
+
+.myn-women-deal-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background-color: #f5f5f6;
+  overflow: hidden;
+}
+
+.myn-women-deal-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.myn-women-deal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 12px;
+  text-align: center;
+  background-color: #ffffff;
+  border-top: 1px solid #eaeaec;
+}
+
+.myn-women-deal-brand {
+  color: #282c3f;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.myn-women-deal-offer {
+  color: #535766;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* ==========================================================================
+   5. Categories To Bag (Circular)
+   ========================================================================== */
+
+.myn-women-cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  background-color: #fafafa;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  color: #282c3f;
+  text-decoration: none;
+  text-align: center;
+  transition: border-color 0.15s ease;
+}
+
+.myn-women-cat-card:hover {
+  border-color: #282c3f;
+}
+
+.myn-women-cat-circle {
+  width: 100%;
+  max-width: 140px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1px solid #d4d5d9;
+  background-color: #f5f5f6;
+  overflow: hidden;
+}
+
+.myn-women-cat-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.myn-women-cat-label {
+  color: #282c3f;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ==========================================================================
+   6. Editorial / Trending Cards
+   ========================================================================== */
+
+.myn-women-editorial-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  color: #282c3f;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.myn-women-editorial-card:hover {
+  border-color: #282c3f;
+}
+
+.myn-women-editorial-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #f5f5f6;
+  overflow: hidden;
+}
+
+.myn-women-editorial-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.myn-women-editorial-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  background-color: #ff3f6c;
+  border-radius: 2px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.myn-women-editorial-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 14px;
+  flex: 1;
+}
+
+.myn-women-editorial-body h3 {
+  margin: 0;
+  color: #282c3f;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+.myn-women-editorial-body p {
+  margin: 0 0 8px;
+  color: #535766;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.myn-women-editorial-link {
+  margin-top: auto;
+  color: #7e818c;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.myn-women-editorial-card:hover .myn-women-editorial-link {
+  color: #ff3f6c;
+}
+
+/* ==========================================================================
+   7. Fixed Right-Edge Collapsible Special Discount Sidebar
+   ========================================================================== */
+
+.myn-women-offer-sidebar {
+  position: fixed;
+  right: 0;
+  bottom: 130px;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+}
+
+.myn-women-offer-sidebar-handle {
+  width: 40px;
+  height: 236px;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #535766;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.myn-women-offer-sidebar-handle:hover {
+  background-color: #3e4152;
+}
+
+.myn-women-offer-sidebar-arrow {
+  width: 0;
+  height: 0;
+  margin-top: 8px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 9px solid #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.myn-women-offer-sidebar-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.myn-women-offer-sidebar-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  color: #fcfcfc;
+  white-space: nowrap;
+}
+
+.myn-women-offer-sidebar-panel {
+  width: 280px;
+  padding: 24px 20px;
+  background-color: #fff9eb;
+  border: 1px solid #eaeaec;
+  border-right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.myn-women-offer-sidebar-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  color: #535766;
+  text-transform: uppercase;
+}
+
+.myn-women-offer-sidebar-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+  line-height: 1.15;
+}
+
+.myn-women-offer-sidebar-code-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-women-offer-sidebar-code-row strong {
+  font-size: 15px;
+  color: #282c3f;
+  letter-spacing: 0.6px;
+}
+
+.myn-women-offer-sidebar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 8px 18px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* Focus states */
+
+.myn-women-deal-card:focus-visible,
+.myn-women-cat-card:focus-visible,
+.myn-women-editorial-card:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1199.98px) {
+  .myn-women-hero-copy {
+    padding: 24px 56px 24px 24px;
+  }
+
+  .myn-women-section {
+    padding: 32px 48px 0 20px;
+  }
+
+  .myn-women-grid-6,
+  .myn-women-grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .myn-women-hero-banner {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .myn-women-hero-media {
+    height: 280px;
+  }
+
+  .myn-women-hero-copy {
+    padding: 20px;
+  }
+
+  .myn-women-carousel-nav.is-next {
+    right: 16px;
+  }
+
+  .myn-women-section {
+    padding: 28px 20px 0;
+  }
+
+  .myn-women-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .myn-women-offer-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .myn-women-promo-strip-inner {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .myn-women-section {
+    padding: 28px 16px 0;
+  }
+
+  .myn-women-section-title {
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .myn-women-grid-4,
+  .myn-women-grid-5,
+  .myn-women-grid-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .myn-women-carousel-track,
+  .myn-women-carousel-nav,
+  .myn-women-carousel-dots button,
+  .myn-women-offer-sidebar-arrow,
+  .myn-women-deal-card,
+  .myn-women-cat-card,
+  .myn-women-editorial-card {
+    transition: none;
+  }
+}

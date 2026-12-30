@@ -2,6 +2,14 @@ import { Link, useLocation } from "react-router-dom";
 
 import { useAuth } from "../../context/useAuth";
 import { MEN_POPULAR_SEARCHES, MEN_SEO_CONTENT } from "../../data/menPageData";
+import {
+  WOMEN_POPULAR_SEARCHES,
+  WOMEN_SEO_CONTENT,
+} from "../../data/womenPageData";
+import {
+  KIDS_POPULAR_SEARCHES,
+  KIDS_SEO_CONTENT,
+} from "../../data/kidsPageData";
 
 import "./footer.css";
 
@@ -13,6 +21,8 @@ interface FooterLink {
   label: string;
   path: string;
 }
+
+type PopularSearchItem = string | FooterLink;
 
 interface RoleBasedFooterLinks {
   heading: string;
@@ -317,12 +327,34 @@ const Footer = () => {
   const { isAuthenticated, currentUser } = useAuth();
   const location = useLocation();
 
-  const isMenStorefront = location.pathname
-    .toLowerCase()
-    .startsWith("/shop/men");
-  const activePopularSearches = isMenStorefront
+  const pathname = location.pathname.toLowerCase();
+  const isMenStorefront = pathname.startsWith("/shop/men");
+  const isWomenStorefront = pathname.startsWith("/shop/women");
+  const isKidsStorefront = pathname.startsWith("/shop/kids");
+
+  const activePopularSearches: PopularSearchItem[] = isMenStorefront
     ? MEN_POPULAR_SEARCHES
-    : popularSearches;
+    : isWomenStorefront
+      ? WOMEN_POPULAR_SEARCHES
+      : isKidsStorefront
+        ? KIDS_POPULAR_SEARCHES
+        : popularSearches;
+
+  const activeSeoContent = isMenStorefront
+    ? MEN_SEO_CONTENT
+    : isWomenStorefront
+      ? WOMEN_SEO_CONTENT
+      : isKidsStorefront
+        ? KIDS_SEO_CONTENT
+        : null;
+
+  const seoHeadingId = isMenStorefront
+    ? "footer-men-shopping-title"
+    : isWomenStorefront
+      ? "footer-women-shopping-title"
+      : isKidsStorefront
+        ? "footer-kids-shopping-title"
+        : "footer-shopping-made-easy-title";
 
   const roleBasedLinks = getRoleBasedPrimaryLinks(currentUser?.role);
 
@@ -522,14 +554,19 @@ const Footer = () => {
             </h2>
 
             <div className="myn-footer-search-tags">
-              {activePopularSearches.map((searchText) => (
-                <Link
-                  to={`/products?search=${encodeURIComponent(searchText)}`}
-                  key={searchText}
-                >
-                  {searchText}
-                </Link>
-              ))}
+              {activePopularSearches.map((item) => {
+                const label = typeof item === "string" ? item : item.label;
+                const path =
+                  typeof item === "string"
+                    ? `/products?search=${encodeURIComponent(item)}`
+                    : item.path;
+
+                return (
+                  <Link to={path} key={label}>
+                    {label}
+                  </Link>
+                );
+              })}
             </div>
           </section>
         ) : null}
@@ -551,8 +588,8 @@ const Footer = () => {
           <p className="myn-footer-muted">A ShopEase Commerce Platform</p>
         </div>
 
-        {/* Registered Office Address */}
-        {!isMenStorefront ? (
+        {/* Registered Office Address (hidden on /shop/men, /shop/women, /shop/kids) */}
+        {!activeSeoContent ? (
           <section
             className="myn-footer-section myn-footer-registered-office"
             aria-labelledby="footer-registered-office-title"
@@ -608,32 +645,25 @@ const Footer = () => {
         {/* Detailed Storefront / Platform Information */}
         <section
           className="myn-footer-section myn-footer-content-section"
-          aria-labelledby={
-            isMenStorefront
-              ? "footer-men-shopping-title"
-              : "footer-shopping-made-easy-title"
-          }
+          aria-labelledby={seoHeadingId}
         >
-          {isMenStorefront ? (
+          {activeSeoContent ? (
             <>
               <div className="myn-footer-content-block">
-                <h2
-                  id="footer-men-shopping-title"
-                  className="myn-footer-content-title"
-                >
-                  {MEN_SEO_CONTENT.heading}
+                <h2 id={seoHeadingId} className="myn-footer-content-title">
+                  {activeSeoContent.heading}
                 </h2>
-                <p>{MEN_SEO_CONTENT.intro}</p>
+                <p>{activeSeoContent.intro}</p>
               </div>
 
               <div className="myn-footer-content-block">
                 <h3 className="myn-footer-content-subtitle">
-                  {MEN_SEO_CONTENT.subHeading}
+                  {activeSeoContent.subHeading}
                 </h3>
-                <p>{MEN_SEO_CONTENT.subIntro}</p>
+                <p>{activeSeoContent.subIntro}</p>
 
                 <ol className="myn-footer-content-list">
-                  {MEN_SEO_CONTENT.items.map((item) => {
+                  {activeSeoContent.items.map((item) => {
                     const colonIndex = item.indexOf(":");
                     if (colonIndex === -1) return <li key={item}>{item}</li>;
                     return (
@@ -645,16 +675,16 @@ const Footer = () => {
                   })}
                 </ol>
 
-                {MEN_SEO_CONTENT.paragraphs.map((text) => (
+                {activeSeoContent.paragraphs.map((text) => (
                   <p key={text}>{text}</p>
                 ))}
               </div>
 
               <div className="myn-footer-content-block">
                 <h3 className="myn-footer-content-subtitle">
-                  {MEN_SEO_CONTENT.closingHeading}
+                  {activeSeoContent.closingHeading}
                 </h3>
-                <p>{MEN_SEO_CONTENT.closingBody}</p>
+                <p>{activeSeoContent.closingBody}</p>
               </div>
             </>
           ) : (

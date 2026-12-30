@@ -1,224 +1,330 @@
 /* ==========================================================================
-   Men Storefront (/shop/men) — Myntra Flat Design System
-   Zero Bootstrap, zero shadows/blur, 2px radius, hairline borders
+   Men Storefront (/shop/men) — Standalone Flat Design System
+   Zero HomePage.css import, zero Bootstrap, zero shadows/blur, 2px radius
    ========================================================================== */
 
 @import "../styles/fonts.css";
 
 .myn-men-page {
+  min-height: 100vh;
+  margin-top: -2px;
   font-family: var(--font-body);
   background-color: #ffffff;
   color: #282c3f;
   padding-bottom: 48px;
+  overflow-x: hidden;
 }
 
-/* Hero Carousel */
+.myn-men-inner {
+  width: 100%;
+  background-color: #ffffff;
+}
 
-.myn-men-hero {
+/* ==========================================================================
+   1. Full-Bleed Split-Panel Hero Carousel (72% Left Image / 28% Right Copy)
+   ========================================================================== */
+
+.myn-men-hero-section {
+  width: 100%;
+}
+
+.myn-men-carousel {
   position: relative;
   width: 100%;
-  background-color: #f5f5f6;
-  border-bottom: 1px solid #eaeaec;
+  padding: 20px 0 12px;
+}
+
+.myn-men-carousel-viewport {
+  position: relative;
+  width: 100%;
   overflow: hidden;
 }
 
-.myn-men-hero-slide {
+.myn-men-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.45s ease;
+}
+
+.myn-men-carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+}
+
+.myn-men-hero-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 72%) minmax(0, 28%);
+  width: 100%;
+  min-height: 340px;
+  height: 29vw;
+  max-height: 440px;
+  text-decoration: none;
+  overflow: hidden;
+  border-top: 1px solid #eaeaec;
+  border-bottom: 1px solid #eaeaec;
+  background-color: #ffffff;
+}
+
+.myn-men-hero-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 5.4;
-  min-height: 280px;
-  max-height: 440px;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-left: 0;
+  border-right: 0;
+  background-color: #f5f5f6;
 }
 
 .myn-men-hero-img {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
+  max-width: none;
+  max-height: none;
   object-fit: cover;
   object-position: center 20%;
 }
 
-.myn-men-hero-overlay {
-  position: absolute;
-  inset: 0;
+.myn-men-hero-copy {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  padding: 24px 64px;
-  max-width: 560px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.72) 60%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  padding: 28px 64px 28px 32px;
+  background-color: #ffffff;
 }
 
-.myn-men-hero-eyebrow {
+.myn-men-hero-banner.is-theme-pink .myn-men-hero-copy,
+.myn-men-hero-banner.is-theme-teal .myn-men-hero-copy,
+.myn-men-hero-banner.is-theme-charcoal .myn-men-hero-copy,
+.myn-men-hero-banner.is-theme-sand .myn-men-hero-copy {
+  background-color: #ffffff;
+}
+
+.myn-men-hero-tag {
   display: inline-block;
-  margin-bottom: 8px;
-  padding: 3px 8px;
-  border: 1px solid #ffc6d3;
-  border-radius: 2px;
-  background-color: #fff0f3;
-  color: #ff3f6c;
-  font-size: 11px;
+  width: fit-content;
+  margin-bottom: 10px;
+  font-size: 12px;
   font-weight: var(--font-weight-bold);
-  letter-spacing: 0.6px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #535766;
+}
+
+.myn-men-hero-banner.is-theme-pink .myn-men-hero-tag {
+  color: #ff3f6c;
+}
+
+.myn-men-hero-banner.is-theme-teal .myn-men-hero-tag {
+  color: #03a685;
+}
+
+.myn-men-hero-banner.is-theme-sand .myn-men-hero-tag {
+  color: #b77900;
+}
+
+.myn-men-hero-headline {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  letter-spacing: 0.4px;
+  color: #282c3f;
   text-transform: uppercase;
 }
 
-.myn-men-hero-title {
-  margin: 0 0 8px;
-  font-family: var(--font-heading);
-  font-size: clamp(22px, 3vw, 36px);
+.myn-men-hero-offer {
+  margin-bottom: 10px;
+  font-size: clamp(18px, 1.8vw, 26px);
   font-weight: var(--font-weight-bold);
-  line-height: 1.15;
-  color: #282c3f;
+  color: #ff3f6c;
+  letter-spacing: 0.3px;
 }
 
-.myn-men-hero-subtitle {
+.myn-men-hero-banner.is-theme-teal .myn-men-hero-offer {
+  color: #03a685;
+}
+
+.myn-men-hero-subtext {
   margin: 0 0 18px;
   font-size: 14px;
   color: #535766;
+  max-width: 340px;
   line-height: 1.45;
 }
 
 .myn-men-hero-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 22px;
-  border: 1px solid #ff3f6c;
-  border-radius: 2px;
-  background-color: #ff3f6c;
-  color: #ffffff;
+  display: inline-block;
+  width: fit-content;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #282c3f;
   font-size: 12px;
   font-weight: var(--font-weight-bold);
-  letter-spacing: 0.6px;
+  letter-spacing: 1.2px;
+  color: #282c3f;
   text-transform: uppercase;
-  text-decoration: none;
 }
 
-.myn-men-hero-cta:hover {
-  background-color: #e63562;
-  border-color: #e63562;
-}
+/* Carousel Prev / Next Arrows */
 
-.myn-men-hero-nav {
+.myn-men-carousel-nav {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
+  z-index: 3;
   width: 36px;
   height: 36px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 1px solid #d4d5d9;
   border-radius: 2px;
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.94);
   color: #282c3f;
   cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.myn-men-hero-nav:hover {
+.myn-men-carousel-nav:hover {
   border-color: #282c3f;
   color: #ff3f6c;
 }
 
-.myn-men-hero-nav.is-prev {
-  left: 14px;
+.myn-men-carousel-nav:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
 }
 
-.myn-men-hero-nav.is-next {
-  right: 14px;
+.myn-men-carousel-nav.is-prev {
+  left: 16px;
 }
 
-.myn-men-hero-dots {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+.myn-men-carousel-nav.is-next {
+  right: 56px;
+}
+
+/* Carousel Dots */
+
+.myn-men-carousel-dots {
   display: flex;
-  gap: 8px;
-}
-
-.myn-men-hero-dot {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: 1px solid #282c3f;
-  border-radius: 50%;
-  background-color: #ffffff;
-  cursor: pointer;
-}
-
-.myn-men-hero-dot.is-active {
-  background-color: #ff3f6c;
-  border-color: #ff3f6c;
-}
-
-/* Promo Offer Strip */
-
-.myn-men-offer-strip {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 16px;
-  padding: 12px 24px;
-  background-color: #fafafa;
-  border: 1px solid #eaeaec;
-  margin: 12px 0 12px 0;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
 }
 
-.myn-men-offer-tag {
-  padding: 2px 8px;
-  border: 1px solid #b8e9df;
-  border-radius: 2px;
-  background-color: #e6f7f4;
-  color: #03a685;
-  font-size: 11px;
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+.myn-men-carousel-dots li {
+  display: flex;
+  align-items: center;
 }
 
-.myn-men-offer-text {
-  margin: 0;
-  font-size: 13px;
-  color: #282c3f;
+.myn-men-carousel-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #d4d5d9;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.myn-men-offer-link {
-  color: #ff3f6c;
-  font-size: 12px;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+.myn-men-carousel-dots li.is-active button {
+  background-color: #535766;
+}
+
+/* ==========================================================================
+   2. Thin Horizontal Offer Strip Banner
+   ========================================================================== */
+
+.myn-men-promo-wrap {
+  width: 100%;
+}
+
+.myn-men-promo-strip {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background-color: #282c3f;
+  color: #ffffff;
   text-decoration: none;
 }
 
-.myn-men-offer-link:hover {
-  text-decoration: underline;
+.myn-men-promo-strip:hover {
+  background-color: #1f2232;
+  color: #ffffff;
 }
 
-/* Section Container */
+.myn-men-promo-strip-inner {
+  max-width: 1440px;
+  min-height: 70px;
+  margin: 0 auto;
+  padding: 16px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.myn-men-promo-strip-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.myn-men-promo-strip-text {
+  flex: 1 1 auto;
+  font-size: 15px;
+  color: #f5f5f6;
+  text-align: center;
+}
+
+.myn-men-promo-strip-text strong {
+  color: #ffffff;
+  letter-spacing: 0.6px;
+}
+
+.myn-men-promo-strip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   3. Section Container (56px right padding clears fixed 40px sidebar handle)
+   ========================================================================== */
 
 .myn-men-section {
-  max-width: 1320px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 36px 32px 0;
+  padding: 36px 56px 0 30px;
 }
 
 .myn-men-section-title {
   margin: 0 0 22px;
   font-family: var(--font-heading);
-  font-size: 20px;
+  font-size: clamp(20px, 2vw, 26px);
   font-weight: var(--font-weight-bold);
-  letter-spacing: 2.2px;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #3e4152;
 }
@@ -489,9 +595,145 @@
   color: #535766;
 }
 
-/* Responsive */
+/* ==========================================================================
+   4. Fixed Right-Edge Collapsible Special Discount Sidebar
+   ========================================================================== */
+
+.myn-men-offer-sidebar {
+  position: fixed;
+  right: 0;
+  bottom: 130px;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+}
+
+.myn-men-offer-sidebar-handle {
+  width: 40px;
+  height: 236px;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #535766;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.myn-men-offer-sidebar-handle:hover {
+  background-color: #3e4152;
+}
+
+.myn-men-offer-sidebar-arrow {
+  width: 0;
+  height: 0;
+  margin-top: 8px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 9px solid #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.myn-men-offer-sidebar-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.myn-men-offer-sidebar-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  color: #fcfcfc;
+  white-space: nowrap;
+}
+
+.myn-men-offer-sidebar-panel {
+  width: 280px;
+  padding: 24px 20px;
+  background-color: #fff9eb;
+  border: 1px solid #eaeaec;
+  border-right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.myn-men-offer-sidebar-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  color: #535766;
+  text-transform: uppercase;
+}
+
+.myn-men-offer-sidebar-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+  line-height: 1.15;
+}
+
+.myn-men-offer-sidebar-code-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-men-offer-sidebar-code-row strong {
+  font-size: 15px;
+  color: #282c3f;
+  letter-spacing: 0.6px;
+}
+
+.myn-men-offer-sidebar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 8px 18px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* Focus states */
+
+.myn-men-brand-card:focus-visible,
+.myn-men-cat-card:focus-visible,
+.myn-men-luxe-card:focus-visible,
+.myn-men-editorial-card:focus-visible {
+  outline: 2px solid #ff3f6c;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
 
 @media (max-width: 1199.98px) {
+  .myn-men-hero-copy {
+    padding: 24px 56px 24px 24px;
+  }
+
+  .myn-men-section {
+    padding: 32px 48px 0 20px;
+  }
+
   .myn-men-cat-grid,
   .myn-men-luxe-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -504,23 +746,53 @@
 }
 
 @media (max-width: 991.98px) {
+  .myn-men-hero-banner {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .myn-men-hero-media {
+    height: 280px;
+  }
+
+  .myn-men-hero-copy {
+    padding: 20px;
+  }
+
+  .myn-men-carousel-nav.is-next {
+    right: 16px;
+  }
+
+  .myn-men-section {
+    padding: 28px 20px 0;
+  }
+
   .myn-men-brand-grid.is-4-col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .myn-men-hero-overlay {
-    padding: 20px 44px;
+  .myn-men-offer-sidebar {
+    display: none;
   }
 }
 
-@media (max-width: 575.98px) {
+@media (max-width: 639.98px) {
+  .myn-men-promo-strip-inner {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
   .myn-men-section {
     padding: 28px 16px 0;
   }
 
   .myn-men-section-title {
     font-size: 16px;
-    letter-spacing: 1.4px;
+    letter-spacing: 0.1em;
   }
 
   .myn-men-brand-grid.is-4-col,
@@ -531,10 +803,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
+}
 
-  .myn-men-hero-overlay {
-    padding: 16px;
-    max-width: 100%;
-    background: rgba(255, 255, 255, 0.88);
+@media (prefers-reduced-motion: reduce) {
+  .myn-men-carousel-track,
+  .myn-men-carousel-nav,
+  .myn-men-carousel-dots button,
+  .myn-men-offer-sidebar-arrow,
+  .myn-men-brand-card,
+  .myn-men-cat-card,
+  .myn-men-editorial-card {
+    transition: none;
   }
 }

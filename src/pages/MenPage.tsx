@@ -16,7 +16,50 @@ import {
 
 import "./MenPage.css";
 
-const HERO_AUTOPLAY_MS = 4500;
+const HERO_AUTOPLAY_MS = 5000;
+
+type HeroTheme = "pink" | "teal" | "charcoal" | "sand";
+
+const HERO_THEMES: HeroTheme[] = ["charcoal", "teal", "sand", "pink"];
+
+const HERO_OFFERS: string[] = [
+  "40–70% OFF",
+  "30–60% OFF",
+  "UP TO 55% OFF",
+  "MIN. 40% OFF",
+];
+
+const ChevronLeftIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 18 18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M11 4L6 9l5 5" />
+  </svg>
+);
+
+const ChevronRightIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 18 18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M7 4l5 5-5 5" />
+  </svg>
+);
 
 interface EditorialSectionProps {
   title: string;
@@ -48,12 +91,13 @@ const EditorialSection = ({ title, items }: EditorialSectionProps) => (
 
 const MenPage = () => {
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [isCarouselPaused, setIsCarouselPaused] = useState<boolean>(false);
+  const [isOfferSidebarOpen, setIsOfferSidebarOpen] = useState<boolean>(false);
 
   const slideCount = MEN_HERO_SLIDES.length;
 
   useEffect(() => {
-    if (isPaused || slideCount <= 1) {
+    if (isCarouselPaused || slideCount <= 1) {
       return;
     }
 
@@ -62,208 +106,282 @@ const MenPage = () => {
     }, HERO_AUTOPLAY_MS);
 
     return () => window.clearInterval(timerId);
-  }, [isPaused, slideCount]);
+  }, [isCarouselPaused, slideCount]);
 
-  const handlePrev = (): void => {
+  const showPreviousSlide = (): void => {
     setActiveSlideIndex((prev) => (prev - 1 + slideCount) % slideCount);
   };
 
-  const handleNext = (): void => {
+  const showNextSlide = (): void => {
     setActiveSlideIndex((prev) => (prev + 1) % slideCount);
   };
 
-  const activeSlide = MEN_HERO_SLIDES[activeSlideIndex];
-
   return (
     <main className="myn-men-page">
-      {/* Hero Carousel */}
-      <section
-        className="myn-men-hero"
-        aria-label="Featured Men collections"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+      <div className="myn-men-inner">
+        {/* 1. Full-Bleed Split-Panel Hero Carousel */}
+        <section
+          className="myn-men-hero-section"
+          aria-label="Featured Men collections"
+          onMouseEnter={() => setIsCarouselPaused(true)}
+          onMouseLeave={() => setIsCarouselPaused(false)}
+        >
+          <div className="myn-men-carousel">
+            <div className="myn-men-carousel-viewport">
+              <div
+                className="myn-men-carousel-track"
+                style={{
+                  transform: `translate3d(-${activeSlideIndex * 100}%, 0, 0)`,
+                }}
+              >
+                {MEN_HERO_SLIDES.map((slide, index) => {
+                  const theme = HERO_THEMES[index % HERO_THEMES.length];
+                  const offer = HERO_OFFERS[index % HERO_OFFERS.length];
+
+                  return (
+                    <div className="myn-men-carousel-slide" key={slide.id}>
+                      <Link
+                        to={slide.to}
+                        className={`myn-men-hero-banner is-theme-${theme}`}
+                        aria-label={`${slide.eyebrow} — ${offer}`}
+                      >
+                        <div className="myn-men-hero-media">
+                          <img
+                            src={slide.image}
+                            alt={slide.imageAlt}
+                            className="myn-men-hero-img"
+                          />
+                        </div>
+
+                        <div className="myn-men-hero-copy">
+                          <span className="myn-men-hero-tag">
+                            {slide.eyebrow}
+                          </span>
+                          <h1 className="myn-men-hero-headline">
+                            {slide.title}
+                          </h1>
+                          <div className="myn-men-hero-offer">{offer}</div>
+                          <p className="myn-men-hero-subtext">
+                            {slide.subtitle}
+                          </p>
+                          <span className="myn-men-hero-cta">
+                            {slide.ctaLabel
+                              ? `+ ${slide.ctaLabel}`
+                              : "+ EXPLORE"}
+                          </span>
+                        </div>
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {slideCount > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    className="myn-men-carousel-nav is-prev"
+                    aria-label="Previous slide"
+                    onClick={showPreviousSlide}
+                  >
+                    <ChevronLeftIcon />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="myn-men-carousel-nav is-next"
+                    aria-label="Next slide"
+                    onClick={showNextSlide}
+                  >
+                    <ChevronRightIcon />
+                  </button>
+                </>
+              ) : null}
+            </div>
+
+            {slideCount > 1 ? (
+              <ul
+                className="myn-men-carousel-dots"
+                role="group"
+                aria-label="Featured Men slides"
+              >
+                {MEN_HERO_SLIDES.map((slide, index) => {
+                  const isActive = index === activeSlideIndex;
+
+                  return (
+                    <li key={slide.id} className={isActive ? "is-active" : ""}>
+                      <button
+                        type="button"
+                        aria-label={`Show slide ${index + 1}: ${slide.eyebrow}`}
+                        aria-pressed={isActive}
+                        onClick={() => setActiveSlideIndex(index)}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        </section>
+
+        {/* 2. Thin Horizontal Offer Strip Banner */}
+        <section
+          className="myn-men-promo-wrap"
+          aria-label="Current offer for men"
+        >
+          <Link to="/products?gender=men" className="myn-men-promo-strip">
+            <div className="myn-men-promo-strip-inner">
+              <span className="myn-men-promo-strip-badge">FLAT ₹400 OFF</span>
+              <span className="myn-men-promo-strip-text">
+                On your first men&apos;s order above ₹1,999 — Use code{" "}
+                <strong>SHOPEASE400</strong>
+              </span>
+              <span className="myn-men-promo-strip-action">
+                SHOP NOW
+                <ChevronRightIcon />
+              </span>
+            </div>
+          </Link>
+        </section>
+
+        {/* 3. Biggest Deals On Top Brands */}
+        <section className="myn-men-section">
+          <h2 className="myn-men-section-title">Biggest Deals On Top Brands</h2>
+          <div className="myn-men-brand-grid is-4-col">
+            {MEN_BIGGEST_BRAND_DEALS.map((deal) => (
+              <Link key={deal.id} to={deal.to} className="myn-men-brand-card">
+                <div
+                  className="myn-men-brand-media"
+                  style={{ backgroundColor: deal.tone }}
+                >
+                  <img src={deal.image} alt={deal.brand} loading="lazy" />
+                </div>
+                <div className="myn-men-brand-body">
+                  <strong className="myn-men-brand-name">{deal.brand}</strong>
+                  <span className="myn-men-brand-offer">{deal.offerText}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. Categories To Bag */}
+        <section className="myn-men-section">
+          <h2 className="myn-men-section-title">Categories To Bag</h2>
+          <div className="myn-men-cat-grid">
+            {MEN_CATEGORIES_TO_BAG.map((cat) => (
+              <Link key={cat.id} to={cat.to} className="myn-men-cat-card">
+                <div
+                  className="myn-men-cat-circle"
+                  style={{ backgroundColor: cat.tone }}
+                >
+                  <img src={cat.image} alt={cat.label} loading="lazy" />
+                </div>
+                <span className="myn-men-cat-label">{cat.label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Explore Top Brands */}
+        <section className="myn-men-section">
+          <h2 className="myn-men-section-title">Explore Top Brands</h2>
+          <div className="myn-men-brand-grid is-5-col">
+            {MEN_EXPLORE_TOP_BRANDS.map((deal) => (
+              <Link key={deal.id} to={deal.to} className="myn-men-brand-card">
+                <div
+                  className="myn-men-brand-media"
+                  style={{ backgroundColor: deal.tone }}
+                >
+                  <img src={deal.image} alt={deal.brand} loading="lazy" />
+                </div>
+                <div className="myn-men-brand-body">
+                  <strong className="myn-men-brand-name">{deal.brand}</strong>
+                  <span className="myn-men-brand-offer">{deal.offerText}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. ShopEase Luxe */}
+        <section className="myn-men-section">
+          <h2 className="myn-men-section-title">ShopEase Luxe</h2>
+          <div className="myn-men-luxe-grid">
+            {MEN_LUXE_BRANDS.map((item) => (
+              <Link key={item.id} to={item.to} className="myn-men-luxe-card">
+                <img src={item.image} alt={item.brand} loading="lazy" />
+                <div className="myn-men-luxe-overlay">
+                  <span className="myn-men-luxe-kicker">ShopEase Luxe</span>
+                  <strong className="myn-men-luxe-brand">{item.brand}</strong>
+                  <span className="myn-men-luxe-tagline">{item.tagline}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. Trending Editorial Sections */}
+        <EditorialSection
+          title="Trending In Indian Wear"
+          items={MEN_TRENDING_INDIAN_WEAR}
+        />
+        <EditorialSection
+          title="Trending In Sports Wear"
+          items={MEN_TRENDING_SPORTS_WEAR}
+        />
+        <EditorialSection
+          title="Trending In Footwear"
+          items={MEN_TRENDING_FOOTWEAR}
+        />
+        <EditorialSection
+          title="Trending In Accessories"
+          items={MEN_TRENDING_ACCESSORIES}
+        />
+      </div>
+
+      {/* 8. Fixed Right-Edge Collapsible Special Discount Sidebar */}
+      <aside
+        className={`myn-men-offer-sidebar${
+          isOfferSidebarOpen ? " is-expanded" : ""
+        }`}
+        aria-label="Special discount banner"
       >
-        <div className="myn-men-hero-slide">
-          <img
-            src={activeSlide.image}
-            alt={activeSlide.imageAlt}
-            className="myn-men-hero-img"
+        <button
+          type="button"
+          className="myn-men-offer-sidebar-handle"
+          aria-expanded={isOfferSidebarOpen}
+          onClick={() => setIsOfferSidebarOpen((prev) => !prev)}
+        >
+          <span
+            className={`myn-men-offer-sidebar-arrow${
+              isOfferSidebarOpen ? " is-open" : ""
+            }`}
+            aria-hidden="true"
           />
-          <div className="myn-men-hero-overlay">
-            <span className="myn-men-hero-eyebrow">{activeSlide.eyebrow}</span>
-            <h1 className="myn-men-hero-title">{activeSlide.title}</h1>
-            <p className="myn-men-hero-subtitle">{activeSlide.subtitle}</p>
-            <Link to={activeSlide.to} className="myn-men-hero-cta">
-              {activeSlide.ctaLabel}
+          <span className="myn-men-offer-sidebar-label">UPTO ₹400 OFF</span>
+        </button>
+
+        {isOfferSidebarOpen ? (
+          <div className="myn-men-offer-sidebar-panel">
+            <p className="myn-men-offer-sidebar-eyebrow">
+              AVAILABLE ON FIRST ORDER
+            </p>
+            <h5 className="myn-men-offer-sidebar-title">UPTO ₹400 OFF</h5>
+            <div className="myn-men-offer-sidebar-code-row">
+              <span>Coupon Code:</span>
+              <strong>SHOPEASE400</strong>
+            </div>
+            <Link
+              to="/products?gender=men"
+              className="myn-men-offer-sidebar-cta"
+              onClick={() => setIsOfferSidebarOpen(false)}
+            >
+              SHOP NOW
             </Link>
           </div>
-        </div>
-
-        <button
-          type="button"
-          className="myn-men-hero-nav is-prev"
-          aria-label="Previous slide"
-          onClick={handlePrev}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M11 4L6 9l5 5" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          className="myn-men-hero-nav is-next"
-          aria-label="Next slide"
-          onClick={handleNext}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M7 4l5 5-5 5" />
-          </svg>
-        </button>
-
-        <div className="myn-men-hero-dots" role="tablist" aria-label="Slides">
-          {MEN_HERO_SLIDES.map((slide, index) => (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={index === activeSlideIndex}
-              aria-label={`Go to slide ${index + 1}`}
-              className={`myn-men-hero-dot ${
-                index === activeSlideIndex ? "is-active" : ""
-              }`}
-              onClick={() => setActiveSlideIndex(index)}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Bank / Store Offer Strip */}
-      <section className="myn-men-offer-strip">
-        <span className="myn-men-offer-tag">Limited Offer</span>
-        <p className="myn-men-offer-text">
-          Extra 10% instant discount on select men's essentials with ShopEase
-          partner cards.
-        </p>
-        <Link to="/products?gender=men" className="myn-men-offer-link">
-          Shop All Men
-        </Link>
-      </section>
-
-      {/* Biggest Deals On Top Brands */}
-      <section className="myn-men-section">
-        <h2 className="myn-men-section-title">Biggest Deals On Top Brands</h2>
-        <div className="myn-men-brand-grid is-4-col">
-          {MEN_BIGGEST_BRAND_DEALS.map((deal) => (
-            <Link key={deal.id} to={deal.to} className="myn-men-brand-card">
-              <div
-                className="myn-men-brand-media"
-                style={{ backgroundColor: deal.tone }}
-              >
-                <img src={deal.image} alt={deal.brand} loading="lazy" />
-              </div>
-              <div className="myn-men-brand-body">
-                <strong className="myn-men-brand-name">{deal.brand}</strong>
-                <span className="myn-men-brand-offer">{deal.offerText}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Categories To Bag */}
-      <section className="myn-men-section">
-        <h2 className="myn-men-section-title">Categories To Bag</h2>
-        <div className="myn-men-cat-grid">
-          {MEN_CATEGORIES_TO_BAG.map((cat) => (
-            <Link key={cat.id} to={cat.to} className="myn-men-cat-card">
-              <div
-                className="myn-men-cat-circle"
-                style={{ backgroundColor: cat.tone }}
-              >
-                <img src={cat.image} alt={cat.label} loading="lazy" />
-              </div>
-              <span className="myn-men-cat-label">{cat.label}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Explore Top Brands */}
-      <section className="myn-men-section">
-        <h2 className="myn-men-section-title">Explore Top Brands</h2>
-        <div className="myn-men-brand-grid is-5-col">
-          {MEN_EXPLORE_TOP_BRANDS.map((deal) => (
-            <Link key={deal.id} to={deal.to} className="myn-men-brand-card">
-              <div
-                className="myn-men-brand-media"
-                style={{ backgroundColor: deal.tone }}
-              >
-                <img src={deal.image} alt={deal.brand} loading="lazy" />
-              </div>
-              <div className="myn-men-brand-body">
-                <strong className="myn-men-brand-name">{deal.brand}</strong>
-                <span className="myn-men-brand-offer">{deal.offerText}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ShopEase Luxe */}
-      <section className="myn-men-section">
-        <h2 className="myn-men-section-title">ShopEase Luxe</h2>
-        <div className="myn-men-luxe-grid">
-          {MEN_LUXE_BRANDS.map((item) => (
-            <Link key={item.id} to={item.to} className="myn-men-luxe-card">
-              <img src={item.image} alt={item.brand} loading="lazy" />
-              <div className="myn-men-luxe-overlay">
-                <span className="myn-men-luxe-kicker">ShopEase Luxe</span>
-                <strong className="myn-men-luxe-brand">{item.brand}</strong>
-                <span className="myn-men-luxe-tagline">{item.tagline}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Trending Editorial Sections */}
-      <EditorialSection
-        title="Trending In Indian Wear"
-        items={MEN_TRENDING_INDIAN_WEAR}
-      />
-      <EditorialSection
-        title="Trending In Sports Wear"
-        items={MEN_TRENDING_SPORTS_WEAR}
-      />
-      <EditorialSection
-        title="Trending In Footwear"
-        items={MEN_TRENDING_FOOTWEAR}
-      />
-      <EditorialSection
-        title="Trending In Accessories"
-        items={MEN_TRENDING_ACCESSORIES}
-      />
+        ) : null}
+      </aside>
     </main>
   );
 };

@@ -368,7 +368,7 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   {
     id: "kids",
     label: "Kids",
-    path: "/products?category=Kids",
+    path: "/shop/kids",
     color: "#f26a10",
     columns: [
       {

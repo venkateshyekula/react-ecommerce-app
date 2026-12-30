@@ -110,10 +110,14 @@
   white-space: nowrap;
 }
 
+/* Keeps the underline on hover/open only, removed on clicked/active links */
 .desktop-navLink:hover > .desktop-main,
-.desktop-navLink--open > .desktop-main,
-.desktop-main--active {
+.desktop-navLink--open > .desktop-main {
   border-bottom-color: var(--nav-accent, var(--h-pink));
+}
+
+.desktop-main--active {
+  border-bottom-color: transparent;
 }
 
 .desktop-newNavLink {

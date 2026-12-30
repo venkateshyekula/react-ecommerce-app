@@ -47367,6 +47367,3647 @@
           "Length: Measure from the highest shoulder point down to the hem."
         ]
       }
+    },
+    {
+      "id": "prod-kids-001",
+      "name": "Allen Solly Junior Graphic Cotton T-Shirt",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > T-Shirts",
+      "brand": "Allen Solly Junior",
+      "price": 349,
+      "originalPrice": 635,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 62,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=Allen+Solly+Junior",
+      "description": "Allen Solly Junior Graphic Cotton T-Shirt by Allen Solly Junior. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-allen-solly-junior",
+      "sellerName": "Allen Solly Junior Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          },
+          {
+            "size": "10-12Y",
+            "chest": "79",
+            "waist": "67",
+            "length": "66"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-002",
+      "name": "UCB Kids Colorblock Polo T-Shirt",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > T-Shirts",
+      "brand": "United Colors of Benetton",
+      "price": 499,
+      "originalPrice": 832,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 48,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=UCB+Kids+Colorblock",
+      "description": "UCB Kids Colorblock Polo T-Shirt by United Colors of Benetton. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-united-colors-of-benetton",
+      "sellerName": "United Colors of Benetton Official Store",
+      "hsnCode": "61051010",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          },
+          {
+            "size": "9-10Y",
+            "chest": "74",
+            "waist": "64",
+            "length": "62"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-003",
+      "name": "U.S. Polo Assn. Kids Striped Tee",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > T-Shirts",
+      "brand": "U.S. Polo Assn. Kids",
+      "price": 449,
+      "originalPrice": 898,
+      "discount": 50,
+      "rating": 4.6,
+      "stock": 55,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=U.S.+Polo+Assn.",
+      "description": "U.S. Polo Assn. Kids Striped Tee by U.S. Polo Assn. Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-us-polo-assn-kids",
+      "sellerName": "U.S. Polo Assn. Kids Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-004",
+      "name": "YK Kids Everyday Printed T-Shirt Pack of 3",
+      "category": "Kids",
+      "subcategory": "Kids Packs > Value Packs",
+      "brand": "YK",
+      "price": 699,
+      "originalPrice": 1553,
+      "discount": 55,
+      "rating": 4.3,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=YK+Kids+Everyday",
+      "description": "YK Kids Everyday Printed T-Shirt Pack of 3 by YK. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-yk",
+      "sellerName": "YK Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-005",
+      "name": "H&M Kids Organic Cotton Jersey Top",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Tops",
+      "brand": "H&M Kids",
+      "price": 399,
+      "originalPrice": 570,
+      "discount": 30,
+      "rating": 4.5,
+      "stock": 50,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=H&M+Kids+Organic",
+      "description": "H&M Kids Organic Cotton Jersey Top by H&M Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-handm-kids",
+      "sellerName": "H&M Kids Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-4Y",
+        "4-6Y",
+        "6-8Y",
+        "8-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-4Y",
+            "chest": "57",
+            "waist": "52",
+            "length": "42"
+          },
+          {
+            "size": "4-6Y",
+            "chest": "62",
+            "waist": "56",
+            "length": "48"
+          },
+          {
+            "size": "6-8Y",
+            "chest": "67",
+            "waist": "59",
+            "length": "54"
+          },
+          {
+            "size": "8-10Y",
+            "chest": "73",
+            "waist": "63",
+            "length": "60"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-006",
+      "name": "Nauti Nati Floral Flutter Sleeve Dress",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Dresses",
+      "brand": "Nauti Nati",
+      "price": 749,
+      "originalPrice": 1498,
+      "discount": 50,
+      "rating": 4.5,
+      "stock": 36,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=Nauti+Nati+Floral",
+      "description": "Nauti Nati Floral Flutter Sleeve Dress by Nauti Nati. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-nauti-nati",
+      "sellerName": "Nauti Nati Official Store",
+      "hsnCode": "62044220",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "3-4Y",
+        "5-6Y",
+        "7-8Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-007",
+      "name": "Peppermint Tiered Cotton Party Dress",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Dresses",
+      "brand": "Peppermint",
+      "price": 799,
+      "originalPrice": 1453,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 29,
+      "image": "https://placehold.co/600x800/fdecef/282c3f?text=Peppermint+Tiered+Cotton",
+      "description": "Peppermint Tiered Cotton Party Dress by Peppermint. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-peppermint",
+      "sellerName": "Peppermint Official Store",
+      "hsnCode": "62044390",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          },
+          {
+            "size": "9-10Y",
+            "chest": "74",
+            "waist": "64",
+            "length": "62"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-008",
+      "name": "Mango Kids Denim Pinafore Dress",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Dresses",
+      "brand": "Mango Kids",
+      "price": 1299,
+      "originalPrice": 1998,
+      "discount": 35,
+      "rating": 4.6,
+      "stock": 22,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Mango+Kids+Denim",
+      "description": "Mango Kids Denim Pinafore Dress by Mango Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-mango-kids",
+      "sellerName": "Mango Kids Official Store",
+      "hsnCode": "62044220",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          },
+          {
+            "size": "10-12Y",
+            "chest": "79",
+            "waist": "67",
+            "length": "66"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-009",
+      "name": "Cherokee Pleated Check Mini Skirt",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Skirts",
+      "brand": "Cherokee",
+      "price": 549,
+      "originalPrice": 915,
+      "discount": 40,
+      "rating": 4.2,
+      "stock": 33,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Cherokee+Pleated+Check",
+      "description": "Cherokee Pleated Check Mini Skirt by Cherokee. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-cherokee",
+      "sellerName": "Cherokee Official Store",
+      "hsnCode": "62045200",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "waist": "53",
+            "hip": "58",
+            "length": "32"
+          },
+          {
+            "size": "5-6Y",
+            "waist": "57",
+            "hip": "64",
+            "length": "64"
+          },
+          {
+            "size": "7-8Y",
+            "waist": "60",
+            "hip": "70",
+            "length": "73"
+          },
+          {
+            "size": "9-10Y",
+            "waist": "64",
+            "hip": "76",
+            "length": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around the natural waistline where the shorts, jeans, or skirt sit comfortably.",
+          "Hip: Measure around the fullest part of the hips.",
+          "Length: Measure from the top of the waistband down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-010",
+      "name": "Sangria Girls Embroidered Lehenga Choli Set",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Ethnic Wear",
+      "brand": "Sangria",
+      "price": 999,
+      "originalPrice": 2220,
+      "discount": 55,
+      "rating": 4.7,
+      "stock": 25,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Sangria+Girls+Embroidered",
+      "description": "Sangria Girls Embroidered Lehenga Choli Set by Sangria. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-sangria",
+      "sellerName": "Sangria Official Store",
+      "hsnCode": "62042290",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          },
+          {
+            "size": "9-10Y",
+            "chest": "74",
+            "waist": "64",
+            "length": "62"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-011",
+      "name": "LilPicks Festive Silk Kurta Pyjama Set",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > Ethnic Wear",
+      "brand": "LilPicks",
+      "price": 899,
+      "originalPrice": 1798,
+      "discount": 50,
+      "rating": 4.5,
+      "stock": 31,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=LilPicks+Festive+Silk",
+      "description": "LilPicks Festive Silk Kurta Pyjama Set by LilPicks. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-lilpicks",
+      "sellerName": "LilPicks Official Store",
+      "hsnCode": "62032200",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-012",
+      "name": "YK Boys Bandhgala Sherwani Set",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > Ethnic Wear",
+      "brand": "YK",
+      "price": 1499,
+      "originalPrice": 3331,
+      "discount": 55,
+      "rating": 4.6,
+      "stock": 18,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=YK+Boys+Bandhgala",
+      "description": "YK Boys Bandhgala Sherwani Set by YK. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-yk",
+      "sellerName": "YK Official Store",
+      "hsnCode": "62031200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          },
+          {
+            "size": "9-10Y",
+            "chest": "74",
+            "waist": "64",
+            "length": "62"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-013",
+      "name": "Nauti Nati Printed Kurta & Patiala Set",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Ethnic Wear",
+      "brand": "Nauti Nati",
+      "price": 949,
+      "originalPrice": 1725,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 27,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=Nauti+Nati+Printed",
+      "description": "Nauti Nati Printed Kurta & Patiala Set by Nauti Nati. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-nauti-nati",
+      "sellerName": "Nauti Nati Official Store",
+      "hsnCode": "62042290",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-014",
+      "name": "Gini & Jony Stretch Denim Shorts",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > Shorts",
+      "brand": "Gini & Jony",
+      "price": 499,
+      "originalPrice": 907,
+      "discount": 45,
+      "rating": 4.3,
+      "stock": 44,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Gini+&+Jony",
+      "description": "Gini & Jony Stretch Denim Shorts by Gini & Jony. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-gini-and-jony",
+      "sellerName": "Gini & Jony Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "waist": "51",
+            "hip": "56",
+            "length": "30"
+          },
+          {
+            "size": "4-5Y",
+            "waist": "55",
+            "hip": "62",
+            "length": "60"
+          },
+          {
+            "size": "6-7Y",
+            "waist": "58",
+            "hip": "67",
+            "length": "68"
+          },
+          {
+            "size": "8-9Y",
+            "waist": "61",
+            "hip": "73",
+            "length": "78"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around the natural waistline where the shorts, jeans, or skirt sit comfortably.",
+          "Hip: Measure around the fullest part of the hips.",
+          "Length: Measure from the top of the waistband down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-015",
+      "name": "Pepe Jeans Kids Regular Fit Indigo Jeans",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > Jeans",
+      "brand": "Pepe Jeans",
+      "price": 1099,
+      "originalPrice": 1832,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 30,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=Pepe+Jeans+Kids",
+      "description": "Pepe Jeans Kids Regular Fit Indigo Jeans by Pepe Jeans. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-pepe-jeans",
+      "sellerName": "Pepe Jeans Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "4-5Y",
+            "waist": "55",
+            "hip": "62",
+            "length": "60"
+          },
+          {
+            "size": "6-7Y",
+            "waist": "58",
+            "hip": "67",
+            "length": "68"
+          },
+          {
+            "size": "8-9Y",
+            "waist": "61",
+            "hip": "73",
+            "length": "78"
+          },
+          {
+            "size": "10-12Y",
+            "waist": "67",
+            "hip": "81",
+            "length": "88"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around the natural waistline where the shorts, jeans, or skirt sit comfortably.",
+          "Hip: Measure around the fullest part of the hips.",
+          "Length: Measure from the top of the waistband down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-016",
+      "name": "Marks & Spencer Girls Cotton Jeggings 2-Pack",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Jeggings",
+      "brand": "Marks & Spencer",
+      "price": 799,
+      "originalPrice": 1229,
+      "discount": 35,
+      "rating": 4.6,
+      "stock": 38,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Marks+&+Spencer",
+      "description": "Marks & Spencer Girls Cotton Jeggings 2-Pack by Marks & Spencer. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-marks-and-spencer",
+      "sellerName": "Marks & Spencer Official Store",
+      "hsnCode": "61046200",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "waist": "53",
+            "hip": "58",
+            "length": "32"
+          },
+          {
+            "size": "5-6Y",
+            "waist": "57",
+            "hip": "64",
+            "length": "64"
+          },
+          {
+            "size": "7-8Y",
+            "waist": "60",
+            "hip": "70",
+            "length": "73"
+          },
+          {
+            "size": "9-10Y",
+            "waist": "64",
+            "hip": "76",
+            "length": "82"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around the natural waistline where the shorts, jeans, or skirt sit comfortably.",
+          "Hip: Measure around the fullest part of the hips.",
+          "Length: Measure from the top of the waistband down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-017",
+      "name": "Allen Solly Junior Chino Shorts",
+      "category": "Kids",
+      "subcategory": "Boys Clothing > Shorts",
+      "brand": "Allen Solly Junior",
+      "price": 549,
+      "originalPrice": 915,
+      "discount": 40,
+      "rating": 4.4,
+      "stock": 41,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Allen+Solly+Junior",
+      "description": "Allen Solly Junior Chino Shorts by Allen Solly Junior. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-allen-solly-junior",
+      "sellerName": "Allen Solly Junior Official Store",
+      "hsnCode": "62034200",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "waist": "51",
+            "hip": "56",
+            "length": "30"
+          },
+          {
+            "size": "4-5Y",
+            "waist": "55",
+            "hip": "62",
+            "length": "60"
+          },
+          {
+            "size": "6-7Y",
+            "waist": "58",
+            "hip": "67",
+            "length": "68"
+          },
+          {
+            "size": "8-9Y",
+            "waist": "61",
+            "hip": "73",
+            "length": "78"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around the natural waistline where the shorts, jeans, or skirt sit comfortably.",
+          "Hip: Measure around the fullest part of the hips.",
+          "Length: Measure from the top of the waistband down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-018",
+      "name": "Tommy Hilfiger Kids Quilted Puffer Jacket",
+      "category": "Kids",
+      "subcategory": "Winterwear > Jackets",
+      "brand": "Tommy Hilfiger",
+      "price": 2299,
+      "originalPrice": 3537,
+      "discount": 35,
+      "rating": 4.7,
+      "stock": 16,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Tommy+Hilfiger+Kids",
+      "description": "Tommy Hilfiger Kids Quilted Puffer Jacket by Tommy Hilfiger. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-tommy-hilfiger",
+      "sellerName": "Tommy Hilfiger Official Store",
+      "hsnCode": "62019300",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          },
+          {
+            "size": "10-12Y",
+            "chest": "79",
+            "waist": "67",
+            "length": "66"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-019",
+      "name": "UCB Kids Knitted Crewneck Sweater",
+      "category": "Kids",
+      "subcategory": "Winterwear > Sweaters",
+      "brand": "United Colors of Benetton",
+      "price": 999,
+      "originalPrice": 1816,
+      "discount": 45,
+      "rating": 4.5,
+      "stock": 24,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=UCB+Kids+Knitted",
+      "description": "UCB Kids Knitted Crewneck Sweater by United Colors of Benetton. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-united-colors-of-benetton",
+      "sellerName": "United Colors of Benetton Official Store",
+      "hsnCode": "61102000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          },
+          {
+            "size": "9-10Y",
+            "chest": "74",
+            "waist": "64",
+            "length": "62"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-020",
+      "name": "HRX Kids Fleece Hooded Sweatshirt",
+      "category": "Kids",
+      "subcategory": "Activewear > Sweatshirts",
+      "brand": "HRX Kids",
+      "price": 699,
+      "originalPrice": 1398,
+      "discount": 50,
+      "rating": 4.4,
+      "stock": 35,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=HRX+Kids+Fleece",
+      "description": "HRX Kids Fleece Hooded Sweatshirt by HRX Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-hrx-kids",
+      "sellerName": "HRX Kids Official Store",
+      "hsnCode": "61102000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          },
+          {
+            "size": "10-12Y",
+            "chest": "79",
+            "waist": "67",
+            "length": "66"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-021",
+      "name": "Peppermint Girls Cropped Shrug",
+      "category": "Kids",
+      "subcategory": "Girls Clothing > Shrugs",
+      "brand": "Peppermint",
+      "price": 599,
+      "originalPrice": 1089,
+      "discount": 45,
+      "rating": 4.3,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=Peppermint+Girls+Cropped",
+      "description": "Peppermint Girls Cropped Shrug by Peppermint. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-peppermint",
+      "sellerName": "Peppermint Official Store",
+      "hsnCode": "61102000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "3-4Y",
+        "5-6Y",
+        "7-8Y",
+        "9-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "3-4Y",
+            "chest": "58",
+            "waist": "53",
+            "length": "43"
+          },
+          {
+            "size": "5-6Y",
+            "chest": "64",
+            "waist": "57",
+            "length": "50"
+          },
+          {
+            "size": "7-8Y",
+            "chest": "69",
+            "waist": "60",
+            "length": "56"
+          },
+          {
+            "size": "9-10Y",
+            "chest": "74",
+            "waist": "64",
+            "length": "62"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-022",
+      "name": "Mini Klub Organic Cotton Sleepsuit Onesie",
+      "category": "Kids",
+      "subcategory": "Infants > Onesies & Rompers",
+      "brand": "Mini Klub",
+      "price": 499,
+      "originalPrice": 832,
+      "discount": 40,
+      "rating": 4.6,
+      "stock": 52,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=Mini+Klub+Organic",
+      "description": "Mini Klub Organic Cotton Sleepsuit Onesie by Mini Klub. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-mini-klub",
+      "sellerName": "Mini Klub Official Store",
+      "hsnCode": "61112000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "0-3M",
+        "3-6M",
+        "6-9M",
+        "9-12M",
+        "12-18M"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "0-3M",
+            "height": "56-62",
+            "chest": "41",
+            "length": "52"
+          },
+          {
+            "size": "3-6M",
+            "height": "62-68",
+            "chest": "44",
+            "length": "57"
+          },
+          {
+            "size": "6-9M",
+            "height": "68-74",
+            "chest": "47",
+            "length": "62"
+          },
+          {
+            "size": "9-12M",
+            "height": "74-80",
+            "chest": "49",
+            "length": "67"
+          },
+          {
+            "size": "12-18M",
+            "height": "80-86",
+            "chest": "51",
+            "length": "72"
+          }
+        ],
+        "howToMeasure": [
+          "Age & Height: Choose based on your baby's current height and weight rather than age alone.",
+          "Chest: Measure gently around the widest part of the chest.",
+          "Length: Measure from the shoulder down to the ankle or snap closure."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-023",
+      "name": "Chicco Newborn Soft Romper 2-Pack",
+      "category": "Kids",
+      "subcategory": "Infants > Onesies & Rompers",
+      "brand": "Chicco",
+      "price": 899,
+      "originalPrice": 1284,
+      "discount": 30,
+      "rating": 4.7,
+      "stock": 34,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Chicco+Newborn+Soft",
+      "description": "Chicco Newborn Soft Romper 2-Pack by Chicco. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-chicco",
+      "sellerName": "Chicco Official Store",
+      "hsnCode": "61112000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "0-3M",
+        "3-6M",
+        "6-9M",
+        "12-18M"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "0-3M",
+            "height": "56-62",
+            "chest": "41",
+            "length": "52"
+          },
+          {
+            "size": "3-6M",
+            "height": "62-68",
+            "chest": "44",
+            "length": "57"
+          },
+          {
+            "size": "6-9M",
+            "height": "68-74",
+            "chest": "47",
+            "length": "62"
+          },
+          {
+            "size": "12-18M",
+            "height": "80-86",
+            "chest": "51",
+            "length": "72"
+          }
+        ],
+        "howToMeasure": [
+          "Age & Height: Choose based on your baby's current height and weight rather than age alone.",
+          "Chest: Measure gently around the widest part of the chest.",
+          "Length: Measure from the shoulder down to the ankle or snap closure."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-024",
+      "name": "SuperBottoms Reusable Organic Cotton Cloth Nappy",
+      "category": "Kids",
+      "subcategory": "Infants > Baby Care",
+      "brand": "SuperBottoms",
+      "price": 599,
+      "originalPrice": 799,
+      "discount": 25,
+      "rating": 4.8,
+      "stock": 45,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=SuperBottoms+Reusable+Organic",
+      "description": "SuperBottoms Reusable Organic Cotton Cloth Nappy by SuperBottoms. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-superbottoms",
+      "sellerName": "SuperBottoms Official Store",
+      "hsnCode": "96190090",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "0-12M",
+        "6-24M"
+      ]
+    },
+    {
+      "id": "prod-kids-025",
+      "name": "Marks & Spencer Baby Gentle Care Gift Set",
+      "category": "Kids",
+      "subcategory": "Infants > Baby Care",
+      "brand": "Marks & Spencer",
+      "price": 949,
+      "originalPrice": 1186,
+      "discount": 20,
+      "rating": 4.6,
+      "stock": 26,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Marks+&+Spencer",
+      "description": "Marks & Spencer Baby Gentle Care Gift Set by Marks & Spencer. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-marks-and-spencer",
+      "sellerName": "Marks & Spencer Official Store",
+      "hsnCode": "33049990",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "Standard"
+      ]
+    },
+    {
+      "id": "prod-kids-026",
+      "name": "Mini Klub Boys Cotton Night Suit Set",
+      "category": "Kids",
+      "subcategory": "Innerwear & Sleepwear > Night Suits",
+      "brand": "Mini Klub",
+      "price": 599,
+      "originalPrice": 998,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Mini+Klub+Boys",
+      "description": "Mini Klub Boys Cotton Night Suit Set by Mini Klub. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-mini-klub",
+      "sellerName": "Mini Klub Official Store",
+      "hsnCode": "61072100",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-027",
+      "name": "YK Girls Printed Innerwear Briefs Pack of 5",
+      "category": "Kids",
+      "subcategory": "Innerwear & Sleepwear > Briefs",
+      "brand": "YK",
+      "price": 399,
+      "originalPrice": 725,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 65,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=YK+Girls+Printed",
+      "description": "YK Girls Printed Innerwear Briefs Pack of 5 by YK. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-yk",
+      "sellerName": "YK Official Store",
+      "hsnCode": "61082100",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-3Y",
+            "chest": "56",
+            "waist": "51",
+            "length": "40"
+          },
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-028",
+      "name": "H&M Kids Cotton Vest & Shorts Value Pack",
+      "category": "Kids",
+      "subcategory": "Innerwear & Sleepwear > Value Packs",
+      "brand": "H&M Kids",
+      "price": 649,
+      "originalPrice": 998,
+      "discount": 35,
+      "rating": 4.5,
+      "stock": 50,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=H&M+Kids+Cotton",
+      "description": "H&M Kids Cotton Vest & Shorts Value Pack by H&M Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-handm-kids",
+      "sellerName": "H&M Kids Official Store",
+      "hsnCode": "61091000",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "2-4Y",
+        "4-6Y",
+        "6-8Y",
+        "8-10Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "2-4Y",
+            "chest": "57",
+            "waist": "52",
+            "length": "42"
+          },
+          {
+            "size": "4-6Y",
+            "chest": "62",
+            "waist": "56",
+            "length": "48"
+          },
+          {
+            "size": "6-8Y",
+            "chest": "67",
+            "waist": "59",
+            "length": "54"
+          },
+          {
+            "size": "8-10Y",
+            "chest": "73",
+            "waist": "63",
+            "length": "60"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-029",
+      "name": "HRX Kids Dry-Fit Tracksuit Set",
+      "category": "Kids",
+      "subcategory": "Activewear > Tracksuits",
+      "brand": "HRX Kids",
+      "price": 1199,
+      "originalPrice": 2398,
+      "discount": 50,
+      "rating": 4.6,
+      "stock": 28,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=HRX+Kids+Dry-Fit",
+      "description": "HRX Kids Dry-Fit Tracksuit Set by HRX Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-hrx-kids",
+      "sellerName": "HRX Kids Official Store",
+      "hsnCode": "61121100",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "4-5Y",
+            "chest": "61",
+            "waist": "55",
+            "length": "46"
+          },
+          {
+            "size": "6-7Y",
+            "chest": "66",
+            "waist": "58",
+            "length": "52"
+          },
+          {
+            "size": "8-9Y",
+            "chest": "71",
+            "waist": "61",
+            "length": "58"
+          },
+          {
+            "size": "10-12Y",
+            "chest": "79",
+            "waist": "67",
+            "length": "66"
+          }
+        ],
+        "howToMeasure": [
+          "Chest: Measure around the fullest part of the chest with the tape kept horizontal.",
+          "Waist: Measure around the child's natural waistline without pulling the tape tight.",
+          "Length: Measure straight down from the highest point of the shoulder to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-030",
+      "name": "Puma Kids Active Training Shorts",
+      "category": "Kids",
+      "subcategory": "Activewear > Shorts",
+      "brand": "Puma Kids",
+      "price": 599,
+      "originalPrice": 998,
+      "discount": 40,
+      "rating": 4.5,
+      "stock": 37,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Puma+Kids+Active",
+      "description": "Puma Kids Active Training Shorts by Puma Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-puma-kids",
+      "sellerName": "Puma Kids Official Store",
+      "hsnCode": "62034300",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "4-5Y",
+        "6-7Y",
+        "8-9Y",
+        "10-12Y"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "4-5Y",
+            "waist": "55",
+            "hip": "62",
+            "length": "60"
+          },
+          {
+            "size": "6-7Y",
+            "waist": "58",
+            "hip": "67",
+            "length": "68"
+          },
+          {
+            "size": "8-9Y",
+            "waist": "61",
+            "hip": "73",
+            "length": "78"
+          },
+          {
+            "size": "10-12Y",
+            "waist": "67",
+            "hip": "81",
+            "length": "88"
+          }
+        ],
+        "howToMeasure": [
+          "Waist: Measure around the natural waistline where the shorts, jeans, or skirt sit comfortably.",
+          "Hip: Measure around the fullest part of the hips.",
+          "Length: Measure from the top of the waistband down to the hem."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-031",
+      "name": "ADIDAS Kids Lightweight Running Shoes",
+      "category": "Kids",
+      "subcategory": "Footwear > Sports Shoes",
+      "brand": "ADIDAS Kids",
+      "price": 1499,
+      "originalPrice": 2498,
+      "discount": 40,
+      "rating": 4.7,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=ADIDAS+Kids+Lightweight",
+      "description": "ADIDAS Kids Lightweight Running Shoes by ADIDAS Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-adidas-kids",
+      "sellerName": "ADIDAS Kids Official Store",
+      "hsnCode": "64041190",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "UK 1",
+        "UK 2",
+        "UK 3",
+        "UK 4",
+        "UK 5"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "UK 1",
+            "footLength": "20.0",
+            "ukSize": "1",
+            "usSize": "2",
+            "euSize": "33"
+          },
+          {
+            "size": "UK 2",
+            "footLength": "20.8",
+            "ukSize": "2",
+            "usSize": "3",
+            "euSize": "34"
+          },
+          {
+            "size": "UK 3",
+            "footLength": "21.6",
+            "ukSize": "3",
+            "usSize": "4",
+            "euSize": "35"
+          },
+          {
+            "size": "UK 4",
+            "footLength": "22.5",
+            "ukSize": "4",
+            "usSize": "5",
+            "euSize": "36"
+          },
+          {
+            "size": "UK 5",
+            "footLength": "23.3",
+            "ukSize": "5",
+            "usSize": "6",
+            "euSize": "37"
+          }
+        ],
+        "howToMeasure": [
+          "Place the child's foot flat on a sheet of paper against a wall.",
+          "Mark the tip of the longest toe and measure the straight-line distance from wall to mark in cm.",
+          "Add 0.5–1.0 cm of growing room and compare with the Foot Length column."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-032",
+      "name": "Crocs Kids Classic Slip-On Clogs",
+      "category": "Kids",
+      "subcategory": "Footwear > Clogs & Sandals",
+      "brand": "Crocs",
+      "price": 1299,
+      "originalPrice": 1856,
+      "discount": 30,
+      "rating": 4.6,
+      "stock": 40,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Crocs+Kids+Classic",
+      "description": "Crocs Kids Classic Slip-On Clogs by Crocs. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-crocs",
+      "sellerName": "Crocs Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "UK 10C",
+        "UK 11C",
+        "UK 12C",
+        "UK 13C",
+        "UK 1"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "UK 10C",
+            "footLength": "16.5",
+            "ukSize": "10C",
+            "usSize": "11C",
+            "euSize": "28"
+          },
+          {
+            "size": "UK 11C",
+            "footLength": "17.4",
+            "ukSize": "11C",
+            "usSize": "12C",
+            "euSize": "29"
+          },
+          {
+            "size": "UK 12C",
+            "footLength": "18.2",
+            "ukSize": "12C",
+            "usSize": "13C",
+            "euSize": "30"
+          },
+          {
+            "size": "UK 13C",
+            "footLength": "19.1",
+            "ukSize": "13C",
+            "usSize": "1Y",
+            "euSize": "31"
+          },
+          {
+            "size": "UK 1",
+            "footLength": "20.0",
+            "ukSize": "1",
+            "usSize": "2",
+            "euSize": "33"
+          }
+        ],
+        "howToMeasure": [
+          "Place the child's foot flat on a sheet of paper against a wall.",
+          "Mark the tip of the longest toe and measure the straight-line distance from wall to mark in cm.",
+          "Add 0.5–1.0 cm of growing room and compare with the Foot Length column."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-033",
+      "name": "Puma Kids Hook-and-Loop Casual Sneakers",
+      "category": "Kids",
+      "subcategory": "Footwear > Casual Shoes",
+      "brand": "Puma Kids",
+      "price": 1199,
+      "originalPrice": 2180,
+      "discount": 45,
+      "rating": 4.5,
+      "stock": 29,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=Puma+Kids+Hook-and-Loop",
+      "description": "Puma Kids Hook-and-Loop Casual Sneakers by Puma Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-puma-kids",
+      "sellerName": "Puma Kids Official Store",
+      "hsnCode": "64041990",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "UK 1",
+        "UK 2",
+        "UK 3",
+        "UK 4"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "UK 1",
+            "footLength": "20.0",
+            "ukSize": "1",
+            "usSize": "2",
+            "euSize": "33"
+          },
+          {
+            "size": "UK 2",
+            "footLength": "20.8",
+            "ukSize": "2",
+            "usSize": "3",
+            "euSize": "34"
+          },
+          {
+            "size": "UK 3",
+            "footLength": "21.6",
+            "ukSize": "3",
+            "usSize": "4",
+            "euSize": "35"
+          },
+          {
+            "size": "UK 4",
+            "footLength": "22.5",
+            "ukSize": "4",
+            "usSize": "5",
+            "euSize": "36"
+          }
+        ],
+        "howToMeasure": [
+          "Place the child's foot flat on a sheet of paper against a wall.",
+          "Mark the tip of the longest toe and measure the straight-line distance from wall to mark in cm.",
+          "Add 0.5–1.0 cm of growing room and compare with the Foot Length column."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-034",
+      "name": "YK Girls Bow Detail Ballerina Flats",
+      "category": "Kids",
+      "subcategory": "Footwear > Flats & Ballerinas",
+      "brand": "YK",
+      "price": 599,
+      "originalPrice": 1198,
+      "discount": 50,
+      "rating": 4.3,
+      "stock": 35,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=YK+Girls+Bow",
+      "description": "YK Girls Bow Detail Ballerina Flats by YK. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-yk",
+      "sellerName": "YK Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "UK 10C",
+        "UK 11C",
+        "UK 12C",
+        "UK 1"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "UK 10C",
+            "footLength": "16.5",
+            "ukSize": "10C",
+            "usSize": "11C",
+            "euSize": "28"
+          },
+          {
+            "size": "UK 11C",
+            "footLength": "17.4",
+            "ukSize": "11C",
+            "usSize": "12C",
+            "euSize": "29"
+          },
+          {
+            "size": "UK 12C",
+            "footLength": "18.2",
+            "ukSize": "12C",
+            "usSize": "13C",
+            "euSize": "30"
+          },
+          {
+            "size": "UK 1",
+            "footLength": "20.0",
+            "ukSize": "1",
+            "usSize": "2",
+            "euSize": "33"
+          }
+        ],
+        "howToMeasure": [
+          "Place the child's foot flat on a sheet of paper against a wall.",
+          "Mark the tip of the longest toe and measure the straight-line distance from wall to mark in cm.",
+          "Add 0.5–1.0 cm of growing room and compare with the Foot Length column."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-035",
+      "name": "Cherokee Kids Water-Ready Outdoor Sandals",
+      "category": "Kids",
+      "subcategory": "Footwear > Sandals",
+      "brand": "Cherokee",
+      "price": 649,
+      "originalPrice": 1180,
+      "discount": 45,
+      "rating": 4.4,
+      "stock": 38,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=Cherokee+Kids+Water-Ready",
+      "description": "Cherokee Kids Water-Ready Outdoor Sandals by Cherokee. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-cherokee",
+      "sellerName": "Cherokee Official Store",
+      "hsnCode": "64029990",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "UK 11C",
+        "UK 12C",
+        "UK 13C",
+        "UK 1",
+        "UK 2"
+      ],
+      "sizeChart": {
+        "unit": "cm",
+        "rows": [
+          {
+            "size": "UK 11C",
+            "footLength": "17.4",
+            "ukSize": "11C",
+            "usSize": "12C",
+            "euSize": "29"
+          },
+          {
+            "size": "UK 12C",
+            "footLength": "18.2",
+            "ukSize": "12C",
+            "usSize": "13C",
+            "euSize": "30"
+          },
+          {
+            "size": "UK 13C",
+            "footLength": "19.1",
+            "ukSize": "13C",
+            "usSize": "1Y",
+            "euSize": "31"
+          },
+          {
+            "size": "UK 1",
+            "footLength": "20.0",
+            "ukSize": "1",
+            "usSize": "2",
+            "euSize": "33"
+          },
+          {
+            "size": "UK 2",
+            "footLength": "20.8",
+            "ukSize": "2",
+            "usSize": "3",
+            "euSize": "34"
+          }
+        ],
+        "howToMeasure": [
+          "Place the child's foot flat on a sheet of paper against a wall.",
+          "Mark the tip of the longest toe and measure the straight-line distance from wall to mark in cm.",
+          "Add 0.5–1.0 cm of growing room and compare with the Foot Length column."
+        ]
+      }
+    },
+    {
+      "id": "prod-kids-036",
+      "name": "U.S. Polo Assn. Kids Ergonomic School Backpack",
+      "category": "Kids",
+      "subcategory": "Accessories > School Bags",
+      "brand": "U.S. Polo Assn. Kids",
+      "price": 899,
+      "originalPrice": 1635,
+      "discount": 45,
+      "rating": 4.5,
+      "stock": 34,
+      "image": "https://placehold.co/600x800/f5f5f6/282c3f?text=U.S.+Polo+Assn.",
+      "description": "U.S. Polo Assn. Kids Ergonomic School Backpack by U.S. Polo Assn. Kids. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-us-polo-assn-kids",
+      "sellerName": "U.S. Polo Assn. Kids Official Store",
+      "hsnCode": "42029200",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "18L",
+        "22L"
+      ]
+    },
+    {
+      "id": "prod-kids-037",
+      "name": "Peppermint Girls Pastel Hairband & Clips Set",
+      "category": "Kids",
+      "subcategory": "Accessories > Hair Accessories",
+      "brand": "Peppermint",
+      "price": 299,
+      "originalPrice": 498,
+      "discount": 40,
+      "rating": 4.4,
+      "stock": 70,
+      "image": "https://placehold.co/600x800/fff0f3/282c3f?text=Peppermint+Girls+Pastel",
+      "description": "Peppermint Girls Pastel Hairband & Clips Set by Peppermint. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-peppermint",
+      "sellerName": "Peppermint Official Store",
+      "hsnCode": "96151900",
+      "gstRate": 12,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-kids-038",
+      "name": "Tommy Hilfiger Kids Analog Silicone Watch",
+      "category": "Kids",
+      "subcategory": "Accessories > Watches",
+      "brand": "Tommy Hilfiger",
+      "price": 1599,
+      "originalPrice": 2460,
+      "discount": 35,
+      "rating": 4.6,
+      "stock": 20,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Tommy+Hilfiger+Kids",
+      "description": "Tommy Hilfiger Kids Analog Silicone Watch by Tommy Hilfiger. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-tommy-hilfiger",
+      "sellerName": "Tommy Hilfiger Official Store",
+      "hsnCode": "91021100",
+      "gstRate": 18,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "One Size"
+      ]
+    },
+    {
+      "id": "prod-kids-039",
+      "name": "Mini Klub Hooded Organic Cotton Bath Towel",
+      "category": "Kids",
+      "subcategory": "The Kids Space > Bath Towels",
+      "brand": "Mini Klub",
+      "price": 699,
+      "originalPrice": 1075,
+      "discount": 35,
+      "rating": 4.6,
+      "stock": 32,
+      "image": "https://placehold.co/600x800/e6f7f4/282c3f?text=Mini+Klub+Hooded",
+      "description": "Mini Klub Hooded Organic Cotton Bath Towel by Mini Klub. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-mini-klub",
+      "sellerName": "Mini Klub Official Store",
+      "hsnCode": "63026090",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "Standard"
+      ]
+    },
+    {
+      "id": "prod-kids-040",
+      "name": "Marks & Spencer Kids Geometric Cotton Bedsheet Set",
+      "category": "Kids",
+      "subcategory": "The Kids Space > Bedsheets & Decor",
+      "brand": "Marks & Spencer",
+      "price": 1199,
+      "originalPrice": 1713,
+      "discount": 30,
+      "rating": 4.7,
+      "stock": 24,
+      "image": "https://placehold.co/600x800/fff9eb/282c3f?text=Marks+&+Spencer",
+      "description": "Marks & Spencer Kids Geometric Cotton Bedsheet Set by Marks & Spencer. Soft, durable, and quality-checked for the ShopEase Kids storefront.",
+      "sellerId": "seller-marks-and-spencer",
+      "sellerName": "Marks & Spencer Official Store",
+      "hsnCode": "63041910",
+      "gstRate": 5,
+      "cessRate": 0,
+      "unit": "PCS",
+      "isTaxInclusive": true,
+      "taxCategory": "Apparel",
+      "sellerRating": 4.6,
+      "sellerRatingCount": 1680,
+      "sellerSince": "2020-08-10",
+      "sellerReturnRate": 2.4,
+      "sellerVerified": true,
+      "qualityVerified": true,
+      "countryOfOrigin": "India",
+      "specifications": {
+        "Country of Origin": "India",
+        "Ideal For": "Women",
+        "Fabric": "Polyester",
+        "Length": "Midi",
+        "Occasion": "Party"
+      },
+      "media": [
+        {
+          "id": "prod-women-001-main-image",
+          "type": "IMAGE",
+          "url": "https://placehold.co/600x800/fdecef/282c3f?text=Dressberry+Pleated+Metalli",
+          "alt": "Dressberry Pleated Metallic Party Dress",
+          "label": "Main Image"
+        }
+      ],
+      "offers": [
+        {
+          "id": "prod-women-001-offer-1",
+          "title": "10% Instant Bank Discount",
+          "description": "Valid on select ShopEase partner cards"
+        }
+      ],
+      "deliveryInformation": {
+        "returnPeriodDays": 14,
+        "exchangeAvailable": true
+      },
+      "sizeOptions": [
+        "Single"
+      ]
     }
   ],
   "users": [

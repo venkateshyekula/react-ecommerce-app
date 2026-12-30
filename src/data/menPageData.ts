@@ -512,10 +512,10 @@ export const MEN_POPULAR_SEARCHES: string[] = [
 ];
 
 export const MEN_SEO_CONTENT = {
-  heading: "MEN’S SHOPPING AT SHOP EASE: A SUPERIOR EXPERIENCE",
+  heading: "Men's Shopping At ShopEase: A Superior Experience",
   intro:
     "ShopEase brings together curated menswear, footwear, accessories, and everyday essentials designed for sharp style and lasting comfort. Explore seasonal offers on casual wear, suits, blazers, sneakers, and ethnic favorites without stretching your budget.",
-  subHeading: "ONLINE SHOPPING FOR MEN: OPTIONS UNLIMITED",
+  subHeading: "Online Shopping For Men: Options Unlimited",
   subIntro:
     "Explore a versatile menswear edit at ShopEase designed to take you from relaxed weekends to office meetings and festive gatherings. Here are the key wardrobe categories to build around:",
   items: [

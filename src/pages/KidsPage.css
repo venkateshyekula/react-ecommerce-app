@@ -1,0 +1,865 @@
+/* ==========================================================================
+   Kids Storefront (/shop/kids) — Standalone Flat Design System
+   Zero HomePage.css import, zero Bootstrap, zero shadows/blur, 2px radius
+   ========================================================================== */
+
+@import "../styles/fonts.css";
+
+.myn-kids-page {
+  min-height: 100vh;
+  margin-top: -2px;
+  width: 100%;
+  background-color: #ffffff;
+  color: #282c3f;
+  font-family: var(--font-body);
+  padding-bottom: 48px;
+  overflow-x: hidden;
+}
+
+.myn-kids-inner {
+  width: 100%;
+  background-color: #ffffff;
+}
+
+/* ==========================================================================
+   1. Full-Bleed Split-Panel Hero Carousel (72% Left Image / 28% Right Copy)
+   ========================================================================== */
+
+.myn-kids-hero-section {
+  width: 100%;
+}
+
+.myn-kids-carousel {
+  position: relative;
+  width: 100%;
+  padding: 20px 0 12px;
+}
+
+.myn-kids-carousel-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.myn-kids-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.45s ease;
+}
+
+.myn-kids-carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+}
+
+.myn-kids-hero-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 72%) minmax(0, 28%);
+  width: 100%;
+  min-height: 340px;
+  height: 29vw;
+  max-height: 440px;
+  text-decoration: none;
+  overflow: hidden;
+  border-top: 1px solid #eaeaec;
+  border-bottom: 1px solid #eaeaec;
+  background-color: #ffffff;
+}
+
+.myn-kids-hero-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background-color: #f5f5f6;
+}
+
+.myn-kids-hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.myn-kids-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 64px 28px 32px;
+  background-color: #ffffff;
+}
+
+.myn-kids-hero-tag {
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #535766;
+}
+
+.myn-kids-hero-banner.is-theme-pink .myn-kids-hero-tag {
+  color: #ff3f6c;
+}
+
+.myn-kids-hero-banner.is-theme-teal .myn-kids-hero-tag {
+  color: #03a685;
+}
+
+.myn-kids-hero-banner.is-theme-sand .myn-kids-hero-tag {
+  color: #b77900;
+}
+
+.myn-kids-hero-headline {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  letter-spacing: 0.4px;
+  color: #282c3f;
+  text-transform: uppercase;
+}
+
+.myn-kids-hero-offer {
+  margin-bottom: 10px;
+  font-size: clamp(18px, 1.8vw, 26px);
+  font-weight: var(--font-weight-bold);
+  color: #ff3f6c;
+  letter-spacing: 0.3px;
+}
+
+.myn-kids-hero-banner.is-theme-teal .myn-kids-hero-offer {
+  color: #03a685;
+}
+
+.myn-kids-hero-banner.is-theme-sand .myn-kids-hero-offer {
+  color: #b77900;
+}
+
+.myn-kids-hero-subtext {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #535766;
+  max-width: 340px;
+  line-height: 1.45;
+}
+
+.myn-kids-hero-cta {
+  display: inline-block;
+  width: fit-content;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #282c3f;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.2px;
+  color: #282c3f;
+  text-transform: uppercase;
+}
+
+.myn-kids-carousel-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #282c3f;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.myn-kids-carousel-nav:hover {
+  border-color: #282c3f;
+  color: #ff3f6c;
+}
+
+.myn-kids-carousel-nav.is-prev {
+  left: 16px;
+}
+
+.myn-kids-carousel-nav.is-next {
+  right: 56px;
+}
+
+.myn-kids-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.myn-kids-carousel-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #d4d5d9;
+  cursor: pointer;
+}
+
+.myn-kids-carousel-dots li.is-active button {
+  background-color: #535766;
+}
+
+/* ==========================================================================
+   2. Thin Horizontal Offer Strip Banner
+   ========================================================================== */
+
+.myn-kids-promo-strip {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background-color: #282c3f;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.myn-kids-promo-strip:hover {
+  background-color: #1f2232;
+}
+
+.myn-kids-promo-strip-inner {
+  max-width: 1440px;
+  min-height: 70px;
+  margin: 0 auto;
+  padding: 16px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.myn-kids-promo-strip-badge {
+  padding: 5px 12px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.myn-kids-promo-strip-text {
+  flex: 1 1 auto;
+  font-size: 15px;
+  color: #f5f5f6;
+  text-align: center;
+}
+
+.myn-kids-promo-strip-text strong {
+  color: #ffffff;
+  letter-spacing: 0.6px;
+}
+
+.myn-kids-promo-strip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   3. Section Container & Grids (56px right padding clears sidebar handle)
+   ========================================================================== */
+
+.myn-kids-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 56px 0 30px;
+}
+
+.myn-kids-section-title {
+  margin: 0 0 22px;
+  color: #3e4152;
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.myn-kids-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.myn-kids-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.myn-kids-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Favourite Brands (9 circular badges) */
+
+.myn-kids-brand-circles {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.myn-kids-circle-link,
+.myn-kids-more-brand-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #282c3f;
+  text-align: center;
+}
+
+.myn-kids-circle-badge {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 2px solid #d4d5d9;
+  background-color: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  transition: background-color 0.15s ease;
+}
+
+.myn-kids-circle-link:hover .myn-kids-circle-badge {
+  background-color: #f5f5f6;
+}
+
+.myn-kids-circle-name {
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: #282c3f;
+}
+
+/* Standard Cards (Top Picks & Fashion Essentials) */
+
+.myn-kids-card,
+.myn-kids-iconic-card,
+.myn-kids-space-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-decoration: none;
+  color: #282c3f;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.myn-kids-card:hover,
+.myn-kids-iconic-card:hover,
+.myn-kids-space-card:hover {
+  border-color: #282c3f;
+}
+
+.myn-kids-card-media {
+  width: 100%;
+  background-color: #f5f5f6;
+  overflow: hidden;
+}
+
+.myn-kids-card-media.is-landscape {
+  aspect-ratio: 4 / 3;
+}
+
+.myn-kids-card-media.is-portrait {
+  aspect-ratio: 4 / 5;
+}
+
+.myn-kids-card-media.is-square {
+  aspect-ratio: 1 / 1;
+}
+
+.myn-kids-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.myn-kids-card-body {
+  padding: 12px;
+  border-top: 1px solid #eaeaec;
+}
+
+.myn-kids-card-body.is-centered {
+  text-align: center;
+}
+
+.myn-kids-card-body h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+}
+
+.myn-kids-card-body p {
+  margin: 0;
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-kids-iconic-footer {
+  padding: 12px 10px;
+  background-color: #fafafa;
+  border-top: 1px solid #eaeaec;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.myn-kids-iconic-footer strong {
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.myn-kids-iconic-footer span {
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-kids-essential-link {
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #282c3f;
+}
+
+/* Explore More (2-col Editorial Splits) */
+
+.myn-kids-explore-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-decoration: none;
+  color: #282c3f;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.myn-kids-explore-block:hover {
+  border-color: #282c3f;
+}
+
+.myn-kids-explore-copy {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.myn-kids-explore-num {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: #282c3f;
+}
+
+.myn-kids-explore-copy h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+}
+
+.myn-kids-explore-copy p {
+  margin: 0;
+  font-size: 13px;
+  color: #535766;
+  line-height: 1.45;
+}
+
+.myn-kids-explore-cta {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  color: #282c3f;
+  text-transform: uppercase;
+}
+
+.myn-kids-explore-media {
+  width: 100%;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.myn-kids-explore-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* The Kids Space */
+
+.myn-kids-space-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #f5f5f6;
+  overflow: hidden;
+}
+
+.myn-kids-space-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.myn-kids-space-body {
+  padding: 16px 20px;
+  border-top: 1px solid #eaeaec;
+}
+
+.myn-kids-space-body h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+}
+
+.myn-kids-space-body p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #535766;
+}
+
+/* Budget Buy (6-col Price-Cap Tiles) */
+
+.myn-kids-budget-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1 / 1;
+  padding: 16px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  text-decoration: none;
+  color: #282c3f;
+  text-align: center;
+  transition: border-color 0.15s ease;
+}
+
+.myn-kids-budget-tile:hover {
+  border-color: #282c3f;
+}
+
+.myn-kids-budget-label {
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+}
+
+.myn-kids-budget-under {
+  font-size: 11px;
+  color: #535766;
+  letter-spacing: 0.1em;
+}
+
+.myn-kids-budget-price {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+}
+
+/* Shop More Brands */
+
+.myn-kids-more-brand-card {
+  padding: 18px 12px;
+  border: 1px solid #eaeaec;
+  border-radius: 2px;
+  background-color: #fafafa;
+  transition: border-color 0.15s ease;
+}
+
+.myn-kids-more-brand-card:hover {
+  border-color: #282c3f;
+}
+
+.myn-kids-more-circle {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2px solid #d4d5d9;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   4. Fixed Right-Edge Collapsible Special Discount Sidebar
+   ========================================================================== */
+
+.myn-kids-offer-sidebar {
+  position: fixed;
+  right: 0;
+  bottom: 130px;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+}
+
+.myn-kids-offer-sidebar-handle {
+  width: 40px;
+  height: 236px;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #535766;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.myn-kids-offer-sidebar-handle:hover {
+  background-color: #3e4152;
+}
+
+.myn-kids-offer-sidebar-arrow {
+  width: 0;
+  height: 0;
+  margin-top: 8px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 9px solid #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.myn-kids-offer-sidebar-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.myn-kids-offer-sidebar-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  color: #fcfcfc;
+  white-space: nowrap;
+}
+
+.myn-kids-offer-sidebar-panel {
+  width: 280px;
+  padding: 24px 20px;
+  background-color: #fff9eb;
+  border: 1px solid #eaeaec;
+  border-right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.myn-kids-offer-sidebar-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  color: #535766;
+  text-transform: uppercase;
+}
+
+.myn-kids-offer-sidebar-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: #282c3f;
+  line-height: 1.15;
+}
+
+.myn-kids-offer-sidebar-code-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #535766;
+}
+
+.myn-kids-offer-sidebar-code-row strong {
+  font-size: 15px;
+  color: #282c3f;
+  letter-spacing: 0.6px;
+}
+
+.myn-kids-offer-sidebar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 8px 18px;
+  border-radius: 2px;
+  background-color: #ff3f6c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1199.98px) {
+  .myn-kids-hero-copy {
+    padding: 24px 56px 24px 24px;
+  }
+
+  .myn-kids-section {
+    padding: 32px 48px 0 20px;
+  }
+
+  .myn-kids-brand-circles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .myn-kids-grid-6,
+  .myn-kids-grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .myn-kids-hero-banner {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .myn-kids-hero-media {
+    height: 280px;
+  }
+
+  .myn-kids-hero-copy {
+    padding: 20px;
+  }
+
+  .myn-kids-carousel-nav.is-next {
+    right: 16px;
+  }
+
+  .myn-kids-section {
+    padding: 28px 20px 0;
+  }
+
+  .myn-kids-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .myn-kids-offer-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .myn-kids-promo-strip-inner {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .myn-kids-section {
+    padding: 28px 16px 0;
+  }
+
+  .myn-kids-section-title {
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .myn-kids-brand-circles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .myn-kids-grid-6,
+  .myn-kids-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .myn-kids-explore-block {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .myn-kids-carousel-track,
+  .myn-kids-carousel-nav,
+  .myn-kids-offer-sidebar-arrow,
+  .myn-kids-card,
+  .myn-kids-iconic-card,
+  .myn-kids-space-card,
+  .myn-kids-explore-block,
+  .myn-kids-budget-tile,
+  .myn-kids-more-brand-card {
+    transition: none;
+  }
+}
