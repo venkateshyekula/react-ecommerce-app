@@ -42596,6 +42596,19 @@
       "orderId": "ORD-20261230-3792",
       "referenceId": "reward-order-ORD-20261230-3792",
       "expiresAt": "2027-12-30T14:35:17.186Z"
+    },
+    {
+      "id": "reward-db-1798641317190",
+      "transactionId": "RWD-1798641317190",
+      "userId": "user-001",
+      "type": "EARNED",
+      "source": "ORDER",
+      "points": 240,
+      "description": "Reward points earned for order ORD-20261230-3792",
+      "createdAt": "2026-12-30T14:35:17.190Z",
+      "orderId": "ORD-20261230-3792",
+      "referenceId": "reward-order-ORD-20261230-3792",
+      "expiresAt": "2027-12-30T14:35:17.190Z"
     }
   ],
   "supportTickets": [
