@@ -97,6 +97,14 @@ img {
   flex-direction: column;
 }
 
+html,
+body,
+#root,
+.app-shell,
+.search-base {
+  overflow-anchor: none;
+}
+
 main {
   flex: 1;
 }
@@ -7624,43 +7632,43 @@ opacity: 0.72;
 
 /* ==========================================================================
    Enhancement Phase 11B Patch - Dynamic Flow Filter Modals
-   ========================================================================== */
+   ========================================================================== *
 
-/* 1. Page-Relative Layout Base Position Wrapper */
+/* 1. Page-Relative Layout Base Position Wrapper *
 .more-filter-overlay-base {
   position: absolute !important;
-  /* FIX: absolute allows moving with page layout scrolls */
+  /* FIX: absolute allows moving with page layout scrolls *
   left: 50px !important;
   right: 300px !important;
   bottom: auto !important;
   height: 340px !important;
-  /* Locks structural height to prevent spilling */
+  /* Locks structural height to prevent spilling *
   z-index: 1000;
   background-color: transparent !important;
-  /* Eliminates full-viewport darkening */
+  /* Eliminates full-viewport darkening *
   display: block;
   padding: 0;
   pointer-events: none;
-  /* Allows back-layer layouts to be hovered */
+  /* Allows back-layer layouts to be hovered *
 }
 
-/* Category panel: stops above the BRAND section */
+/* Category panel: stops above the BRAND section *
 .categories-filter-overlay-specific {
   top: 495px !important;
-  height: 340px !important; /* adjust 360px–400px to match your divider line */
+  height: 340px !important; /* adjust 360px–400px to match your divider line *
 }
 
-/* Brand panel — matches Categories height, stops above PRICE */
+/* Brand panel — matches Categories height, stops above PRICE *
 .brands-filter-overlay-specific {
-  top: 905px !important; /* nudged up from 890px so it sits right under BRAND */
+  top: 905px !important; /* nudged up from 890px so it sits right under BRAND *
   height: 340px !important;
 }
 
-/* 2. Floating Dropdown Container Content Frame */
+/* 2. Floating Dropdown Container Content Frame *
 .more-filter-modal {
   width: 980px;
   height: 100% !important;
-  /* Fully occupies the absolute bounding height */
+  /* Fully occupies the absolute bounding height *
   background-color: #ffffff;
   border: 1px solid #eaeaec;
   box-shadow: 0 1px 8px rgba(0, 0, 0, .1);
@@ -7668,10 +7676,10 @@ opacity: 0.72;
   flex-direction: column;
   overflow: hidden;
   pointer-events: auto;
-  /* Re-enables clicking for items inside the modal */
+  /* Re-enables clicking for items inside the modal *
 }
 
-/* 3. Balanced Toolbar Grid Layout */
+/* 3. Balanced Toolbar Grid Layout *
 .more-filter-toolbar {
   min-height: 74px;
   border-bottom: 1px solid #e9e9ed;
@@ -7698,14 +7706,14 @@ opacity: 0.72;
   border-color: var(--product-filter-accent);
 }
 
-/* Alphabet Area Compression Logic (Restores missing V through Z) */
+/* Alphabet Area Compression Logic (Restores missing V through Z) *
 .alphabet-row {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  /* Distributes items across available width evenly */
+  /* Distributes items across available width evenly *
   gap: 2px !important;
-  /* Keeps letter buttons tight without clipping text tracks */
+  /* Keeps letter buttons tight without clipping text tracks *
   overflow: visible !important;
   scrollbar-width: none;
 }
@@ -7714,7 +7722,7 @@ opacity: 0.72;
   border: 0;
   background-color: transparent;
   color: #dbdbdb !important;
-  /* Muted aesthetic */
+  /* Muted aesthetic *
   font-size: 0.85rem !important;
   padding: 2px 4px !important;
   cursor: pointer;
@@ -7725,7 +7733,7 @@ opacity: 0.72;
 .alphabet-row button:hover,
 .alphabet-row button.active {
   color: #282c3f !important;
-  /* Active indicator turns dark bold tracking text */
+  /* Active indicator turns dark bold tracking text *
 }
 
 .more-filter-close {
@@ -7745,27 +7753,27 @@ opacity: 0.72;
   color: var(--product-filter-accent);
 }
 
-/* 4. Horizontal Scroll Workspace Container */
+/* 4. Horizontal Scroll Workspace Container *
 .more-filter-content {
   overflow-x: auto !important;
-  /* Forces the native horizontal scrollbar to appear */
+  /* Forces the native horizontal scrollbar to appear *
   overflow-y: hidden !important;
-  /* Prevents vertical breaking or text overflow */
+  /* Prevents vertical breaking or text overflow *
   padding: 1.5rem 2rem !important;
   background-color: #ffffff;
   flex-grow: 1;
   height: calc(100% - 74px) !important;
-  /* Leaves dedicated pixel clearance for the toolbar */
+  /* Leaves dedicated pixel clearance for the toolbar *
 
-  /* Firefox Standard Scroll Tracker Coloration */
+  /* Firefox Standard Scroll Tracker Coloration *
   scrollbar-width: auto !important;
   scrollbar-color: #a9abb3 #f5f5f6 !important;
 }
 
-/* Webkit Scrollbar Styling Engine (Chrome, Edge, Safari Visibility) */
+/* Webkit Scrollbar Styling Engine (Chrome, Edge, Safari Visibility) *
 .more-filter-content::-webkit-scrollbar {
   height: 8px !important;
-  /* Thickness of the horizontal scroll track bar */
+  /* Thickness of the horizontal scroll track bar *
   display: block !important;
 }
 
@@ -7776,7 +7784,7 @@ opacity: 0.72;
 
 .more-filter-content::-webkit-scrollbar-thumb {
   background-color: #a9abb3 !important;
-  /* Visible slider capsule thumb */
+  /* Visible slider capsule thumb *
   border-radius: 4px;
 }
 
@@ -7784,23 +7792,23 @@ opacity: 0.72;
   background-color: var(--product-filter-accent) !important;
 }
 
-/* 5. Infinite Column Spreading Matrix Area */
+/* 5. Infinite Column Spreading Matrix Area *
 .more-filter-columns {
   display: flex !important;
   flex-direction: column !important;
   flex-wrap: wrap !important;
-  /* Directs filter groups to cascade into new columns on the right */
+  /* Directs filter groups to cascade into new columns on the right *
   height: 100% !important;
-  /* Necessary ceiling constraint for layout wrap checks */
+  /* Necessary ceiling constraint for layout wrap checks *
   width: max-content !important;
-  /* Forces horizontal block container width extensions */
+  /* Forces horizontal block container width extensions *
   gap: 0 4rem !important;
-  /* Distance lanes separating dynamic filter lanes */
+  /* Distance lanes separating dynamic filter lanes *
 }
 
 .more-filter-group {
   width: 220px !important;
-  /* Prevents letters or lists from getting squished together */
+  /* Prevents letters or lists from getting squished together *
   margin-bottom: 1.25rem !important;
   break-inside: avoid !important;
   display: inline-block !important;
@@ -7834,22 +7842,22 @@ opacity: 0.72;
   font-weight: 900;
 }
 
-/* Hide customized bottom helper track bars */
+/* Hide customized bottom helper track bars *
 .more-filter-bottom-scroll {
   display: none !important;
 }
 
-/* 6. ALLOW Natural Main Viewport Scroll Layouts */
+/* 6. ALLOW Natural Main Viewport Scroll Layouts *
 html.more-filter-open,
 body.more-filter-open {
   overflow: auto !important;
-  /* FIX: Allows main background context lists to scroll up/down */
+  /* FIX: Allows main background context lists to scroll up/down *
   height: auto !important;
 }
 
 /* ==========================================================================
    Responsive Adaptation Context Rules
-   ========================================================================== */
+   ========================================================================== *
 
 @media (max-width: 1199.98px) {
   .more-filter-overlay-base {
@@ -7860,14 +7868,14 @@ body.more-filter-open {
   .categories-filter-overlay-specific,
   .brands-filter-overlay-specific {
     top: 215px !important;
-    /* Sync layout positions on medium viewports */
+    /* Sync layout positions on medium viewports *
   }
 }
 
 @media (max-width: 991.98px) {
   .more-filter-overlay-base {
     position: fixed !important;
-    /* Falls back to centered configuration window targets on mobile viewports */
+    /* Falls back to centered configuration window targets on mobile viewports *
     top: 160px !important;
     left: 16px !important;
     right: 16px !important;
@@ -7891,9 +7899,9 @@ body.more-filter-open {
 
 /* ==========================================================================
    Final Patch - Myntra Filter Inline Search + Product Grid Overlay Modal
-   ========================================================================== */
+   ========================================================================== *
 
-/* Inline search inside filter heading */
+/* Inline search inside filter heading *
 .filter-section-header {
   min-height: 42px;
 }
@@ -7919,7 +7927,7 @@ body.more-filter-open {
   border-color: var(--product-filter-accent);
 }
 
-/* Make sure products do not cover modal */
+/* Make sure products do not cover modal *
 .fashion-product-card,
 .product-card,
 .product-list-card {
@@ -7927,7 +7935,7 @@ body.more-filter-open {
   z-index: 1;
 }
 
-/* Hide floating recently viewed while more filter modal is open */
+/* Hide floating recently viewed while more filter modal is open *
 body.more-filter-open .recent-drawer-floating-btn {
   display: none !important;
 }
@@ -7989,7 +7997,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Myntra Style Price Slider Filter - Fixed Thumb Alignment
-   ========================================================================== */
+   ========================================================================== *
 
 .price-slider {
   position: relative;
@@ -7998,7 +8006,7 @@ body.more-filter-open .recent-drawer-floating-btn {
   margin: 0.9rem 0 0.45rem;
 }
 
-/* Base grey track and active pink range */
+/* Base grey track and active pink range *
 .price-slider-track,
 .price-slider-range {
   position: absolute;
@@ -8020,7 +8028,7 @@ body.more-filter-open .recent-drawer-floating-btn {
   z-index: 2;
 }
 
-/* Range inputs */
+/* Range inputs *
 .price-range-input {
   position: absolute;
   top: 50%;
@@ -8037,7 +8045,7 @@ body.more-filter-open .recent-drawer-floating-btn {
   z-index: 3;
 }
 
-/* Chrome / Edge / Safari track */
+/* Chrome / Edge / Safari track *
 .price-range-input::-webkit-slider-runnable-track {
   width: 100%;
   height: 3px;
@@ -8045,7 +8053,7 @@ body.more-filter-open .recent-drawer-floating-btn {
   border: none;
 }
 
-/* Chrome / Edge / Safari thumb */
+/* Chrome / Edge / Safari thumb *
 .price-range-input::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
@@ -8060,7 +8068,7 @@ body.more-filter-open .recent-drawer-floating-btn {
   box-shadow: 0 2px 8px rgba(13, 110, 253, 0.28);
 }
 
-/* Firefox track */
+/* Firefox track *
 .price-range-input::-moz-range-track {
   width: 100%;
   height: 3px;
@@ -8068,7 +8076,7 @@ body.more-filter-open .recent-drawer-floating-btn {
   border: none;
 }
 
-/* Firefox thumb */
+/* Firefox thumb *
 .price-range-input::-moz-range-thumb {
   width: 18px;
   height: 18px;
@@ -8080,12 +8088,12 @@ body.more-filter-open .recent-drawer-floating-btn {
   box-shadow: 0 2px 8px rgba(13, 110, 253, 0.28);
 }
 
-/* Remove Firefox extra focus border */
+/* Remove Firefox extra focus border *
 .price-range-input::-moz-focus-outer {
   border: 0;
 }
 
-/* Keep both thumbs clickable */
+/* Keep both thumbs clickable *
 .price-range-input.min-range {
   z-index: 4;
 }
@@ -8104,7 +8112,7 @@ body.more-filter-open .recent-drawer-floating-btn {
    Product Listing Toolbar
    Compatible with ProductListingToolbar.tsx
    Bootstrap theme variables only
-   ========================================================================== */
+   ========================================================================== *
 
 .product-listing-toolbar {
   position: relative;
@@ -8214,7 +8222,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Mobile Filter Button
-   ========================================================================== */
+   ========================================================================== *
 
 .product-listing-mobile-filter-button {
   display: none;
@@ -8229,7 +8237,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Sort Dropdown
-   ========================================================================== */
+   ========================================================================== *
 
 .product-listing-sort-dropdown {
   position: relative;
@@ -8392,7 +8400,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Grid and List View Toggle
-   ========================================================================== */
+   ========================================================================== *
 
 .product-listing-view-toggle {
   flex: 0 0 auto;
@@ -8431,7 +8439,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Applied Filters
-   ========================================================================== */
+   ========================================================================== *
 
 .product-applied-filters {
   margin-bottom: 1rem;
@@ -8491,7 +8499,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Mobile Filter Drawer
-   ========================================================================== */
+   ========================================================================== *
 
 .marketplace-mobile-filter-overlay {
   position: fixed;
@@ -8525,7 +8533,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Responsive Toolbar
-   ========================================================================== */
+   ========================================================================== *
 
 @media (max-width: 991.98px) {
   .product-listing-toolbar {
@@ -8604,7 +8612,7 @@ body.more-filter-open .recent-drawer-floating-btn {
 
 /* ==========================================================================
    Reduced Motion
-   ========================================================================== */
+   ========================================================================== *
 
 @media (prefers-reduced-motion: reduce) {
   .product-listing-sort-toggle::after,

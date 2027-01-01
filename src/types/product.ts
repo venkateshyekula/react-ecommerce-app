@@ -146,6 +146,8 @@ export interface ProductFilters {
   sortBy: ProductSortOption;
   countryOfOrigin?: string;
   attributes?: Record<string, string[]>;
+  selectedCategories?: string[];
+  selectedBrands?: string[];
 }
 
 /* ==========================================================================

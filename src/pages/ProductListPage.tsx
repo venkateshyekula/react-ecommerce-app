@@ -17,7 +17,6 @@ import ProductFilter from "../components/products/ProductFilter";
 import ProductListingToolbar from "../components/products/ProductListingToolbar";
 
 import { usePagination } from "../hooks/usePagination";
-import { useStickyBottomSidebar } from "../hooks/useStickyBottomSidebar";
 
 import { productService } from "../services/productService";
 
@@ -29,7 +28,10 @@ import type {
 } from "../types/product";
 
 import { getDiscountedPrice } from "../utils/currencyFormatter";
-import { getProductFiltersFromSearchParams } from "../utils/productFilterUrl";
+import {
+  getProductFiltersFromSearchParams,
+  getSearchParamsFromProductFilters,
+} from "../utils/productFilterUrl";
 
 import "../styles/products.css";
 
@@ -41,14 +43,14 @@ const DEFAULT_ITEMS_PER_PAGE = 36;
 const DEFAULT_MAXIMUM_PRICE = 100000;
 const BASE_PAGE_SIZE_STEPS = [36, 48, 60, 100];
 
-/* Initial ATSA facets shown on load & direct navbar category navigation */
+/* Initial ATSA facets shown on load & direct navbar/carousel navigation */
 const BASE_ATSA_FACET_ORDER = ["Bundles", "Country of Origin", "Size"];
 
 const BASE_ATSA_FACET_KEYS = new Set(
   BASE_ATSA_FACET_ORDER.map((label) => label.toLowerCase()),
 );
 
-/* Prioritized facet order once a user selects a Category, Subcategory, or Brand in filters */
+/* Prioritized facet order once a user manually selects a Category, Subcategory, or Brand in filters */
 const PREFERRED_FACET_ORDER = [
   "Bundles",
   "Country of Origin",
@@ -209,6 +211,8 @@ const createInitialFilters = (searchText = ""): ProductFilters => {
     gender: "",
     category: "",
     brand: "",
+    selectedCategories: [],
+    selectedBrands: [],
     color: "",
     priceRange: "",
     priceMin: 0,
@@ -227,9 +231,7 @@ const createInitialFilters = (searchText = ""): ProductFilters => {
    ========================================================================== */
 
 const ProductListPage = () => {
-  const [searchParams] = useSearchParams();
-  const stickyFilterRef = useRef<HTMLDivElement | null>(null);
-  const stickyFilterTop = useStickyBottomSidebar(stickyFilterRef, 72);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState<Product[]>([]);
 
@@ -242,7 +244,13 @@ const ProductListPage = () => {
     );
   });
 
-  // Tracks whether the user actively picked Category, Subcategory, or Brand in the filter sidebar
+  const filtersRef = useRef<ProductFilters>(filters);
+  filtersRef.current = filters;
+
+  const isInternalUrlUpdateRef = useRef<boolean>(false);
+
+  /* Keeps atsa-base collapsed to Bundles / Country of Origin / Size on
+     carousel or direct URL loads; expands only after manual sidebar selection */
   const [hasUserSelectedCategoryOrBrand, setHasUserSelectedCategoryOrBrand] =
     useState<boolean>(false);
 
@@ -259,15 +267,20 @@ const ProductListPage = () => {
 
   /* ---------------- Synchronize URL Filters ---------------- */
   useEffect(() => {
-    const globalSearch = searchParams.get("search") ?? "";
+    if (isInternalUrlUpdateRef.current) {
+      isInternalUrlUpdateRef.current = false;
+      return;
+    }
 
-    setFilters(
-      getProductFiltersFromSearchParams(
-        searchParams,
-        createInitialFilters(globalSearch),
-      ),
+    const globalSearch = searchParams.get("search") ?? "";
+    const nextFilters = getProductFiltersFromSearchParams(
+      searchParams,
+      createInitialFilters(globalSearch),
     );
-    // Reset to base ATSA toolbar (Bundles, Country of Origin, Size) on navbar/URL navigation
+
+    filtersRef.current = nextFilters;
+    setFilters(nextFilters);
+    setSelectedAttributes({});
     setHasUserSelectedCategoryOrBrand(false);
   }, [searchParams]);
 
@@ -344,6 +357,20 @@ const ProductListPage = () => {
     const normalizedSearchText = filters.searchText.trim().toLowerCase();
     const normalizedQueryToken = normalizeSearchToken(normalizedSearchText);
 
+    const activeCategories =
+      filters.selectedCategories && filters.selectedCategories.length > 0
+        ? filters.selectedCategories
+        : filters.category
+          ? [filters.category]
+          : [];
+
+    const activeBrands =
+      filters.selectedBrands && filters.selectedBrands.length > 0
+        ? filters.selectedBrands
+        : filters.brand
+          ? [filters.brand]
+          : [];
+
     return products.filter((product) => {
       const sellingPrice = getProductSellingPrice(product);
       const searchableText = getProductSearchableText(product);
@@ -359,9 +386,21 @@ const ProductListPage = () => {
           filters.gender.toLowerCase();
 
       const matchesCategory =
-        !filters.category || product.category === filters.category;
+        activeCategories.length === 0 ||
+        activeCategories.some((cat) => {
+          const target = cat.toLowerCase();
+          return (
+            product.category.toLowerCase() === target ||
+            (product.subcategory ?? "").toLowerCase().includes(target) ||
+            product.name.toLowerCase().includes(target)
+          );
+        });
 
-      const matchesBrand = !filters.brand || product.brand === filters.brand;
+      const matchesBrand =
+        activeBrands.length === 0 ||
+        activeBrands.some(
+          (brand) => brand.toLowerCase() === product.brand.toLowerCase(),
+        );
 
       const matchesColor =
         !filters.color ||
@@ -400,10 +439,16 @@ const ProductListPage = () => {
     });
   }, [filters, products]);
 
-  /* ---------------- Myntra ATSA Mode: Base on Load/Navbar Click, Expanded on Sidebar Category/Subcategory/Brand Pick ---------------- */
+  /* ---------------- Myntra ATSA Mode: Collapsed on Initial URL Load, Expanded on Manual Sidebar Pick ---------------- */
   const isExpandedAtsaMode =
     hasUserSelectedCategoryOrBrand &&
-    Boolean(filters.category || filters.brand || filters.searchText);
+    Boolean(
+      (filters.selectedCategories?.length ?? 0) > 0 ||
+        (filters.selectedBrands?.length ?? 0) > 0 ||
+        filters.category ||
+        filters.brand ||
+        filters.searchText,
+    );
 
   /* Preserve base ATSA selections; prune extra attribute selections when exiting expanded mode */
   useEffect(() => {
@@ -578,39 +623,57 @@ const ProductListPage = () => {
   /* ---------------- Handlers ---------------- */
   const handleFilterChange = useCallback(
     <K extends keyof ProductFilters>(key: K, value: ProductFilters[K]): void => {
-      // Expand ATSA facets when user actively selects a Category, Subcategory (searchText), or Brand in filters
-      if (
-        (key === "category" || key === "brand" || key === "searchText") &&
-        value
-      ) {
-        setHasUserSelectedCategoryOrBrand(true);
+      const previousFilters = filtersRef.current;
+      const nextFilters: ProductFilters = {
+        ...previousFilters,
+        [key]: value,
+      };
+
+      if (key === "priceMin" && typeof value === "number") {
+        nextFilters.priceMin = Math.max(
+          0,
+          Math.min(value, previousFilters.priceMax),
+        );
+        nextFilters.priceRange = "";
       }
 
-      setFilters((previousFilters) => {
-        const nextFilters: ProductFilters = {
-          ...previousFilters,
-          [key]: value,
-        };
+      if (key === "priceMax" && typeof value === "number") {
+        nextFilters.priceMax = Math.max(value, previousFilters.priceMin);
+        nextFilters.priceRange = "";
+      }
 
-        if (key === "priceMin" && typeof value === "number") {
-          nextFilters.priceMin = Math.max(
-            0,
-            Math.min(value, previousFilters.priceMax),
-          );
-          nextFilters.priceRange = "";
-        }
+      if (
+        key === "category" ||
+        key === "brand" ||
+        key === "searchText" ||
+        key === "selectedCategories" ||
+        key === "selectedBrands"
+      ) {
+        const hasAny = Boolean(
+          (nextFilters.selectedCategories?.length ?? 0) > 0 ||
+            (nextFilters.selectedBrands?.length ?? 0) > 0 ||
+            nextFilters.category ||
+            nextFilters.brand ||
+            nextFilters.searchText,
+        );
+        setHasUserSelectedCategoryOrBrand(hasAny);
+      }
 
-        if (key === "priceMax" && typeof value === "number") {
-          nextFilters.priceMax = Math.max(value, previousFilters.priceMin);
-          nextFilters.priceRange = "";
-        }
+      filtersRef.current = nextFilters;
+      setFilters(nextFilters);
 
-        return nextFilters;
-      });
+      const nextParams = getSearchParamsFromProductFilters(nextFilters);
+      const preservedTitle = searchParams.get("title");
+      if (preservedTitle) {
+        nextParams.set("title", preservedTitle);
+      }
+
+      isInternalUrlUpdateRef.current = true;
+      setSearchParams(nextParams, { replace: true });
 
       resetPage();
     },
-    [resetPage],
+    [resetPage, searchParams, setSearchParams],
   );
 
   const handleToggleAttribute = useCallback(
@@ -650,12 +713,16 @@ const ProductListPage = () => {
   );
 
   const handleClearFilters = useCallback((): void => {
-    const globalSearch = searchParams.get("search") ?? "";
-    setFilters(createInitialFilters(globalSearch));
+    const initialFilters = createInitialFilters("");
+    filtersRef.current = initialFilters;
+    setFilters(initialFilters);
     setHasUserSelectedCategoryOrBrand(false);
     setSelectedAttributes({});
+
+    isInternalUrlUpdateRef.current = true;
+    setSearchParams(new URLSearchParams(), { replace: true });
     resetPage();
-  }, [searchParams, resetPage]);
+  }, [resetPage, setSearchParams]);
 
   const handleItemsPerPageChange = (newItemsPerPage: number): void => {
     setItemsPerPage(newItemsPerPage);
@@ -686,7 +753,9 @@ const ProductListPage = () => {
     return chips;
   }, [isExpandedAtsaMode, selectedAttributes]);
 
-  const pageTitle = filters.category || filters.searchText || "All Products";
+  const customTitle = searchParams.get("title")?.trim() ?? "";
+  const pageTitle =
+    customTitle || filters.category || filters.searchText || "All Products";
 
   /* ---------------- Render ---------------- */
   return (
@@ -703,7 +772,7 @@ const ProductListPage = () => {
             </span>
           </li>
 
-          {filters.category ? (
+          {filters.category || customTitle ? (
             <>
               <li className="breadcrumbs-item">
                 <Link to="/products" className="breadcrumbs-crumb">
@@ -715,7 +784,7 @@ const ProductListPage = () => {
               </li>
               <li className="breadcrumbs-item">
                 <span className="breadcrumbs-crumb breadcrumbs-crumb--current">
-                  {filters.category}
+                  {customTitle || filters.category}
                 </span>
               </li>
             </>
@@ -761,11 +830,7 @@ const ProductListPage = () => {
           <div className="row-base search-page-row">
             {/* Desktop Left Filter Sidebar */}
             <div className="search-leftContainer column-base">
-              <div
-                ref={stickyFilterRef}
-                className="search-stickyFilters"
-                style={{ top: `${stickyFilterTop}px` }}
-              >
+              <div className="search-stickyFilters">
                 <ProductFilter
                   filters={filters}
                   categories={categories}
@@ -782,67 +847,70 @@ const ProductListPage = () => {
               className="search-rightContainer column-base"
               id="desktopSearchResults"
             >
-              <ProductListingToolbar
-                title={pageTitle}
-                totalCount={products.length}
-                filteredCount={filteredProducts.length}
-                sortBy={filters.sortBy}
-                onSortChange={(sortBy) => handleFilterChange("sortBy", sortBy)}
-                onOpenMobileFilters={() => setIsMobileFilterOpen(true)}
-                attributeFacets={attributeFacets}
-                selectedAttributes={selectedAttributes}
-                onToggleAttribute={handleToggleAttribute}
-                onClearAttributeFacet={handleClearAttributeFacet}
-                isExpandedMode={isExpandedAtsaMode}
-              />
+              <div className="horizontal-filters-base">
+                <ProductListingToolbar
+                  title={pageTitle}
+                  totalCount={products.length}
+                  filteredCount={filteredProducts.length}
+                  sortBy={filters.sortBy}
+                  onSortChange={(sortBy) =>
+                    handleFilterChange("sortBy", sortBy)
+                  }
+                  onOpenMobileFilters={() => setIsMobileFilterOpen(true)}
+                  attributeFacets={attributeFacets}
+                  selectedAttributes={selectedAttributes}
+                  onToggleAttribute={handleToggleAttribute}
+                  onClearAttributeFacet={handleClearAttributeFacet}
+                  isExpandedMode={isExpandedAtsaMode}
+                />
 
-              <ProductAppliedFilters
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                onClearFilters={handleClearFilters}
-              />
+                <ProductAppliedFilters
+                  filters={filters}
+                  onFilterChange={handleFilterChange}
+                  onClearFilters={handleClearFilters}
+                />
 
-              {selectedAttributeChips.length > 0 ? (
-                <div className="filter-summary-selectedFilterContainer">
-                  <ul className="filter-summary-filterList">
-                    {selectedAttributeChips.map((chip) => (
-                      <li key={`${chip.key}-${chip.value}`}>
-                        <button
-                          type="button"
-                          className="filter-summary-filter"
-                          onClick={() =>
-                            handleToggleAttribute(chip.key, chip.value)
-                          }
-                          aria-label={`Remove ${chip.key}: ${chip.value}`}
-                        >
-                          <span>
-                            {chip.key}: {chip.value}
-                          </span>
-                          <span
-                            className="filter-summary-removeIcon"
-                            aria-hidden="true"
-                          >
-                            <svg
-                              width="10"
-                              height="10"
-                              viewBox="0 0 12 12"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
+                {selectedAttributeChips.length > 0 ? (
+                  <div className="filter-summary-selectedFilterContainer">
+                    <ul className="filter-summary-filterList">
+                      {selectedAttributeChips.map((chip) => (
+                        <li key={`${chip.key}-${chip.value}`}>
+                          <div className="filter-summary-filter">
+                            <span>
+                              {chip.key}: {chip.value}
+                            </span>
+                            <button
+                              type="button"
+                              className="filter-summary-removeFilter"
+                              onClick={() =>
+                                handleToggleAttribute(chip.key, chip.value)
+                              }
+                              aria-label={`Remove ${chip.key}: ${chip.value}`}
                             >
-                              <path
-                                d="M9 3L3 9M3 3L9 9"
-                                stroke="currentColor"
-                                strokeWidth="1.6"
-                                strokeLinecap="round"
-                              />
-                            </svg>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
+                              <svg
+                                className="filter-summary-removeIcon"
+                                width="10"
+                                height="10"
+                                viewBox="0 0 12 12"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M9 3L3 9M3 3L9 9"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
 
               {filteredProducts.length === 0 ? (
                 <div className="search-statusBox">

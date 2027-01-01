@@ -10,10 +10,13 @@ interface ProductAppliedFiltersProps {
 }
 
 interface FilterChip {
-  key: keyof ProductFilters;
+  id: string;
   label: string;
+  group: string;
+  onRemove: () => void;
 }
 
+const MIN_PRICE = 0;
 const MAX_PRICE = 100000;
 
 const priceRangeLabels: Record<
@@ -37,15 +40,15 @@ const discountLabels: Record<
   Exclude<ProductFilters["discount"], "">,
   string
 > = {
-  ABOVE_10: "10% and above",
-  ABOVE_20: "20% and above",
-  ABOVE_30: "30% and above",
-  ABOVE_40: "40% and above",
-  ABOVE_50: "50% and above",
-  ABOVE_60: "60% and above",
-  ABOVE_70: "70% and above",
-  ABOVE_80: "80% and above",
-  ABOVE_90: "90% and above",
+  ABOVE_10: "10 % and above",
+  ABOVE_20: "20 % and above",
+  ABOVE_30: "30 % and above",
+  ABOVE_40: "40 % and above",
+  ABOVE_50: "50 % and above",
+  ABOVE_60: "60 % and above",
+  ABOVE_70: "70 % and above",
+  ABOVE_80: "80 % and above",
+  ABOVE_90: "90 % and above",
 };
 
 const availabilityLabels: Record<
@@ -67,79 +70,121 @@ const formatPrice = (price: number): string => {
 const ProductAppliedFilters = ({
   filters,
   onFilterChange,
-  onClearFilters,
 }: ProductAppliedFiltersProps) => {
   const chips: FilterChip[] = [];
 
-  if (filters.searchText) {
+  const activeBrands =
+    filters.selectedBrands && filters.selectedBrands.length > 0
+      ? filters.selectedBrands
+      : filters.brand
+        ? [filters.brand]
+        : [];
+
+  const activeCategories =
+    filters.selectedCategories && filters.selectedCategories.length > 0
+      ? filters.selectedCategories
+      : filters.category
+        ? [filters.category]
+        : [];
+
+  /* 1. Brand chips first (matches reference order) */
+  activeBrands.forEach((brand) => {
     chips.push({
-      key: "searchText",
-      label: `Search: ${filters.searchText}`,
+      id: `brand-${brand}`,
+      label: brand,
+      group: "Brand",
+      onRemove: () => {
+        const next = activeBrands.filter(
+          (item) => item.toLowerCase() !== brand.toLowerCase(),
+        );
+        onFilterChange("selectedBrands", next);
+        onFilterChange("brand", next.length === 1 ? next[0] : "");
+      },
+    });
+  });
+
+  /* 2. Category chips second */
+  activeCategories.forEach((category) => {
+    chips.push({
+      id: `category-${category}`,
+      label: category,
+      group: "Categories",
+      onRemove: () => {
+        const next = activeCategories.filter(
+          (item) => item.toLowerCase() !== category.toLowerCase(),
+        );
+        onFilterChange("selectedCategories", next);
+        onFilterChange(
+          "category",
+          (next.length === 1 ? next[0] : "") as ProductFilters["category"],
+        );
+      },
+    });
+  });
+
+  /* 3. Discount chip */
+  if (filters.discount) {
+    chips.push({
+      id: `discount-${filters.discount}`,
+      label: discountLabels[filters.discount],
+      group: "Discount Range",
+      onRemove: () => onFilterChange("discount", ""),
     });
   }
 
-  if (filters.gender) {
-    chips.push({
-      key: "gender",
-      label: filters.gender,
-    });
-  }
-
-  if (filters.category) {
-    chips.push({
-      key: "category",
-      label: filters.category,
-    });
-  }
-
-  if (filters.brand) {
-    chips.push({
-      key: "brand",
-      label: filters.brand,
-    });
-  }
-
+  /* 4. Remaining optional filters (Color, Price, Rating, Availability, Search) */
   if (filters.color) {
     chips.push({
-      key: "color",
+      id: `color-${filters.color}`,
       label: filters.color,
-    });
-  }
-
-  if (filters.priceMin > 0 || filters.priceMax < MAX_PRICE) {
-    chips.push({
-      key: "priceMin",
-      label: `${formatPrice(filters.priceMin)} - ${formatPrice(
-        filters.priceMax,
-      )}`,
+      group: "Color",
+      onRemove: () => onFilterChange("color", ""),
     });
   }
 
   if (filters.priceRange) {
     chips.push({
-      key: "priceRange",
+      id: `priceRange-${filters.priceRange}`,
       label: priceRangeLabels[filters.priceRange],
+      group: "Price",
+      onRemove: () => onFilterChange("priceRange", ""),
+    });
+  } else if (filters.priceMin > MIN_PRICE || filters.priceMax < MAX_PRICE) {
+    chips.push({
+      id: "priceBounds",
+      label: `${formatPrice(filters.priceMin)} - ${formatPrice(filters.priceMax)}`,
+      group: "Price",
+      onRemove: () => {
+        onFilterChange("priceMin", MIN_PRICE);
+        onFilterChange("priceMax", MAX_PRICE);
+      },
     });
   }
 
   if (filters.rating) {
     chips.push({
-      key: "rating",
+      id: `rating-${filters.rating}`,
       label: ratingLabels[filters.rating],
-    });
-  }
-
-  if (filters.discount) {
-    chips.push({
-      key: "discount",
-      label: discountLabels[filters.discount],
+      group: "Rating",
+      onRemove: () => onFilterChange("rating", ""),
     });
   }
 
   if (filters.availability) {
     chips.push({
-      key: "availability",
+      id: `availability-${filters.availability}`,
       label: availabilityLabels[filters.availability],
+      group: "Availability",
+      onRemove: () => onFilterChange("availability", ""),
+    });
+  }
+
+  if (filters.searchText) {
+    chips.push({
+      id: "searchText",
+      label: filters.searchText,
+      group: "Search",
+      onRemove: () => onFilterChange("searchText", ""),
     });
   }
 
@@ -147,103 +192,38 @@ const ProductAppliedFilters = ({
     return null;
   }
 
-  const handleRemoveFilter = (key: keyof ProductFilters): void => {
-    if (key === "sortBy") {
-      return;
-    }
-
-    if (key === "priceMin" || key === "priceMax") {
-      onFilterChange("priceMin", 0);
-      onFilterChange("priceMax", MAX_PRICE);
-      onFilterChange("priceRange", "");
-      return;
-    }
-
-    if (key === "searchText") {
-      onFilterChange("searchText", "");
-      return;
-    }
-
-    if (key === "gender") {
-      onFilterChange("gender", "");
-      return;
-    }
-
-    if (key === "category") {
-      onFilterChange("category", "");
-      return;
-    }
-
-    if (key === "brand") {
-      onFilterChange("brand", "");
-      return;
-    }
-
-    if (key === "color") {
-      onFilterChange("color", "");
-      return;
-    }
-
-    if (key === "priceRange") {
-      onFilterChange("priceRange", "");
-      return;
-    }
-
-    if (key === "rating") {
-      onFilterChange("rating", "");
-      return;
-    }
-
-    if (key === "discount") {
-      onFilterChange("discount", "");
-      return;
-    }
-
-    if (key === "availability") {
-      onFilterChange("availability", "");
-    }
-  };
-
   return (
     <div className="filter-summary-selectedFilterContainer">
       <ul className="filter-summary-filterList">
         {chips.map((chip) => (
-          <li key={`${String(chip.key)}-${chip.label}`}>
-            <button
-              type="button"
-              className="filter-summary-filter"
-              onClick={() => handleRemoveFilter(chip.key)}
-              aria-label={`Remove filter ${chip.label}`}
-            >
+          <li key={chip.id}>
+            <div className="filter-summary-filter">
               <span>{chip.label}</span>
-              <span className="filter-summary-removeIcon" aria-hidden="true">
+              <button
+                type="button"
+                className="filter-summary-removeFilter"
+                data-group={chip.group}
+                aria-label={`Remove ${chip.label} filter`}
+                onClick={chip.onRemove}
+              >
                 <svg
+                  className="filter-summary-removeIcon"
+                  viewBox="0 0 12 12"
                   width="10"
                   height="10"
-                  viewBox="0 0 12 12"
                   fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  aria-hidden="true"
                 >
-                  <path
-                    d="M9 3L3 9M3 3L9 9"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
+                  <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" />
                 </svg>
-              </span>
-            </button>
+              </button>
+            </div>
           </li>
         ))}
       </ul>
-
-      <button
-        type="button"
-        className="filter-summary-clearBtn"
-        onClick={onClearFilters}
-      >
-        Clear All
-      </button>
     </div>
   );
 };

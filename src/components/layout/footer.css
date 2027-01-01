@@ -378,6 +378,8 @@
   color: #282c3f;
   font-size: 13px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 .myn-footer-content-list {

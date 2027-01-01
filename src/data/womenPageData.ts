@@ -4,6 +4,7 @@ import heroHandbagsFlats from "../assets/women/hero-handbags-flats.png";
 import indianWearMustardKurta from "../assets/women/indian-wear-mustard-kurta.png";
 import footwearPastelHeels from "../assets/women/footwear-pastel-heels.png";
 import accessoriesRoseGoldWatch from "../assets/women/accessories-rose-gold-watch.png";
+import { buildProductFilterUrl } from "../utils/productFilterUrl";
 
 export interface WomenHeroSlide {
   id: string;
@@ -58,7 +59,13 @@ export const WOMEN_HERO_SLIDES: WomenHeroSlide[] = [
     title: "Statement Party Dresses",
     subtitle: "Dressberry, Vero Moda & Mango — 50–70% Off",
     ctaLabel: "SHOP DRESSES",
-    path: "/products?search=Dresses&gender=women",
+    path: buildProductFilterUrl({
+      title: "Statement Party Dresses",
+      gender: "Women",
+      categories: ["Dresses"],
+      brands: ["Dressberry", "DressBerry", "Vero Moda", "Mango"],
+      discount: "ABOVE_50",
+    }),
     image: heroWesternDresses,
     alt: "Women's metallic gold and champagne pleated party dresses",
   },
@@ -68,7 +75,11 @@ export const WOMEN_HERO_SLIDES: WomenHeroSlide[] = [
     title: "Timeless Silk Sarees",
     subtitle: "Handloom drapes, embroidered kurtas & festive sets",
     ctaLabel: "SHOP ETHNIC",
-    path: "/products?search=Sarees&gender=women",
+    path: buildProductFilterUrl({
+      title: "Timeless Silk Sarees",
+      gender: "Women",
+      categories: ["Sarees", "Kurtas & Suits", "Kurta Sets", "Kurtas"],
+    }),
     image: heroIndianSarees,
     alt: "Woman wearing an ivory and pastel gold embroidered silk saree",
   },
@@ -78,7 +89,11 @@ export const WOMEN_HERO_SLIDES: WomenHeroSlide[] = [
     title: "Elevated Everyday Carry",
     subtitle: "Structured totes, sling bags & comfort block heels",
     ctaLabel: "SHOP ACCESSORIES",
-    path: "/products?category=Accessories&gender=women",
+    path: buildProductFilterUrl({
+      title: "Elevated Everyday Carry",
+      gender: "Women",
+      categories: ["Handbags", "Heels", "Flats"],
+    }),
     image: heroHandbagsFlats,
     alt: "Dusty blue structured tote handbag and blush pink block heels",
   },
@@ -88,7 +103,12 @@ export const WOMEN_HERO_SLIDES: WomenHeroSlide[] = [
     title: "Regal Kurta Sets",
     subtitle: "Biba, W for Woman, Anouk & Sangria",
     ctaLabel: "SHOP KURTAS",
-    path: "/products?search=Kurtas&gender=women",
+    path: buildProductFilterUrl({
+      title: "Regal Kurta Sets",
+      gender: "Women",
+      categories: ["Kurta Sets", "Kurtas", "Kurtas & Suits"],
+      brands: ["Biba", "W for Woman", "Anouk", "Sangria"],
+    }),
     image: indianWearMustardKurta,
     alt: "Mustard yellow embroidered cotton kurta set",
   },
@@ -98,7 +118,13 @@ export const WOMEN_HERO_SLIDES: WomenHeroSlide[] = [
     title: "Heels & Pastel Sneakers",
     subtitle: "Rocia, Dressberry & Kook N Keech — Up to 50% Off",
     ctaLabel: "SHOP FOOTWEAR",
-    path: "/products?category=Footwear&gender=women",
+    path: buildProductFilterUrl({
+      title: "Heels & Pastel Sneakers",
+      gender: "Women",
+      categories: ["Heels", "Flats", "Sneakers", "Sports Shoes"],
+      brands: ["Rocia", "Dressberry", "DressBerry"],
+      discount: "ABOVE_10",
+    }),
     image: footwearPastelHeels,
     alt: "Metallic rose gold strappy block heels and cream sneakers",
   },
@@ -108,7 +134,11 @@ export const WOMEN_HERO_SLIDES: WomenHeroSlide[] = [
     title: "Watches & Fine Jewellery",
     subtitle: "Rose gold dials, kundan drops & everyday accents",
     ctaLabel: "SHOP WATCHES",
-    path: "/products?category=Accessories&search=Watches&gender=women",
+    path: buildProductFilterUrl({
+      title: "Watches & Fine Jewellery",
+      gender: "Women",
+      categories: ["Watches & Wearables", "Watches", "Earrings", "Gold Rings"],
+    }),
     image: accessoriesRoseGoldWatch,
     alt: "Rose gold mesh watch and kundan pearl drop earrings",
   },
@@ -120,56 +150,97 @@ export const WOMEN_BIGGEST_DEALS: WomenDealCard[] = [
     brand: "BIBA",
     offer: "30–60% Off",
     image: indianWearMustardKurta,
-    path: "/products?search=Biba",
+    path: buildProductFilterUrl({
+      title: "BIBA",
+      gender: "Women",
+      brands: ["Biba"],
+      discount: "ABOVE_30",
+    }),
   },
   {
     id: "deal-w",
     brand: "W for Woman",
     offer: "30–60% Off",
     image: heroIndianSarees,
-    path: "/products?search=W+for+Woman",
+    path: buildProductFilterUrl({
+      title: "W for Woman",
+      gender: "Women",
+      brands: ["W for Woman"],
+      discount: "ABOVE_30",
+    }),
   },
   {
     id: "deal-marks-spencer",
     brand: "Marks & Spencer",
     offer: "Up To 60% Off",
     image: heroWesternDresses,
-    path: "/products?search=Marks+%26+Spencer",
+    path: buildProductFilterUrl({
+      title: "Marks & Spencer",
+      gender: "Women",
+      brands: ["Marks & Spencer"],
+      discount: "ABOVE_10",
+    }),
   },
   {
     id: "deal-vero-moda",
     brand: "Vero Moda",
     offer: "Min. 50% Off",
     image: heroWesternDresses,
-    path: "/products?search=Vero+Moda",
+    path: buildProductFilterUrl({
+      title: "Vero Moda",
+      gender: "Women",
+      brands: ["Vero Moda"],
+      discount: "ABOVE_50",
+    }),
   },
   {
     id: "deal-only",
     brand: "ONLY",
     offer: "Min. 50% Off",
     image: heroHandbagsFlats,
-    path: "/products?search=ONLY",
+    path: buildProductFilterUrl({
+      title: "ONLY",
+      gender: "Women",
+      brands: ["ONLY"],
+      discount: "ABOVE_50",
+    }),
   },
   {
     id: "deal-forever21",
     brand: "Forever 21",
     offer: "35–55% Off",
     image: heroWesternDresses,
-    path: "/products?search=Forever+21",
+    path: buildProductFilterUrl({
+      title: "Forever 21",
+      gender: "Women",
+      brands: ["Forever 21"],
+      discount: "ABOVE_30",
+    }),
   },
   {
     id: "deal-levis",
     brand: "Levi's",
     offer: "Min. 30% Off",
     image: footwearPastelHeels,
-    path: "/products?search=Levi%27s&gender=women",
+    path: buildProductFilterUrl({
+      title: "Levi's",
+      gender: "Women",
+      brands: ["Levi's", "Levis"],
+      discount: "ABOVE_30",
+    }),
   },
   {
     id: "deal-nike-puma",
     brand: "Nike & Puma",
     offer: "Up To 45% Off",
     image: footwearPastelHeels,
-    path: "/products?category=Footwear&gender=women",
+    path: buildProductFilterUrl({
+      title: "Nike & Puma Footwear",
+      gender: "Women",
+      brands: ["Nike", "Puma"],
+      categories: ["Sports Shoes", "Sneakers"],
+      discount: "ABOVE_10",
+    }),
   },
 ];
 
@@ -178,37 +249,61 @@ export const WOMEN_CATEGORIES_TO_BAG: WomenCategoryCard[] = [
     id: "cat-kurtas",
     label: "Kurtas & Sets",
     image: indianWearMustardKurta,
-    path: "/products?search=Kurtas&gender=women",
+    path: buildProductFilterUrl({
+      title: "Kurtas & Sets",
+      gender: "Women",
+      categories: ["Kurtas", "Kurta Sets", "Kurtas & Suits"],
+    }),
   },
   {
     id: "cat-sarees",
     label: "Sarees",
     image: heroIndianSarees,
-    path: "/products?search=Sarees&gender=women",
+    path: buildProductFilterUrl({
+      title: "Sarees",
+      gender: "Women",
+      categories: ["Sarees"],
+    }),
   },
   {
     id: "cat-dresses",
     label: "Dresses",
     image: heroWesternDresses,
-    path: "/products?search=Dresses&gender=women",
+    path: buildProductFilterUrl({
+      title: "Dresses",
+      gender: "Women",
+      categories: ["Dresses"],
+    }),
   },
   {
     id: "cat-heels",
     label: "Flats & Heels",
     image: footwearPastelHeels,
-    path: "/products?category=Footwear&search=Heels&gender=women",
+    path: buildProductFilterUrl({
+      title: "Flats & Heels",
+      gender: "Women",
+      categories: ["Flats", "Heels"],
+    }),
   },
   {
     id: "cat-handbags",
     label: "Handbags",
     image: heroHandbagsFlats,
-    path: "/products?category=Accessories&search=Handbags&gender=women",
+    path: buildProductFilterUrl({
+      title: "Handbags",
+      gender: "Women",
+      categories: ["Handbags"],
+    }),
   },
   {
     id: "cat-jewellery",
     label: "Jewellery",
     image: accessoriesRoseGoldWatch,
-    path: "/products?category=Accessories&search=Jewellery&gender=women",
+    path: buildProductFilterUrl({
+      title: "Jewellery",
+      gender: "Women",
+      categories: ["Earrings", "Gold Rings"],
+    }),
   },
 ];
 
@@ -218,35 +313,58 @@ export const WOMEN_TOP_BRANDS: WomenDealCard[] = [
     brand: "ONLY",
     offer: "Up To 60% Off",
     image: heroWesternDresses,
-    path: "/products?search=ONLY",
+    path: buildProductFilterUrl({
+      title: "ONLY",
+      gender: "Women",
+      brands: ["ONLY"],
+      discount: "ABOVE_10",
+    }),
   },
   {
     id: "top-anouk",
     brand: "Anouk",
     offer: "40–60% Off",
     image: indianWearMustardKurta,
-    path: "/products?search=Anouk",
+    path: buildProductFilterUrl({
+      title: "Anouk",
+      gender: "Women",
+      brands: ["Anouk"],
+      discount: "ABOVE_40",
+    }),
   },
   {
     id: "top-mac",
     brand: "M.A.C",
     offer: "Starting At ₹1950",
     image: accessoriesRoseGoldWatch,
-    path: "/products?search=M.A.C",
+    path: buildProductFilterUrl({
+      title: "M.A.C",
+      gender: "Women",
+      brands: ["M.A.C"],
+    }),
   },
   {
     id: "top-w",
     brand: "W for Woman",
     offer: "Up To 40% Off",
     image: heroIndianSarees,
-    path: "/products?search=W+for+Woman",
+    path: buildProductFilterUrl({
+      title: "W for Woman",
+      gender: "Women",
+      brands: ["W for Woman"],
+      discount: "ABOVE_10",
+    }),
   },
   {
     id: "top-hm",
     brand: "H&M",
     offer: "Starting At ₹599",
     image: heroWesternDresses,
-    path: "/products?search=H%26M",
+    path: buildProductFilterUrl({
+      title: "H&M",
+      gender: "Women",
+      brands: ["H&M"],
+    }),
   },
 ];
 
@@ -256,21 +374,33 @@ export const WOMEN_TRENDING_WESTERN: WomenEditorialCard[] = [
     title: "Moss & Melange",
     subtitle: "Earthy utility silhouettes for the season",
     image: heroWesternDresses,
-    path: "/products?search=Mango&gender=women",
+    path: buildProductFilterUrl({
+      title: "Moss & Melange",
+      gender: "Women",
+      brands: ["Mango"],
+    }),
   },
   {
     id: "west-colorblock",
     title: "Modern Colourblocking",
     subtitle: "Clean neutrals built for easy layering",
     image: heroHandbagsFlats,
-    path: "/products?search=Dorothy+Perkins",
+    path: buildProductFilterUrl({
+      title: "Modern Colourblocking",
+      gender: "Women",
+      brands: ["Dorothy Perkins"],
+    }),
   },
   {
     id: "west-red-tops",
     title: "Statement Tops & Tees",
     subtitle: "Bold everyday staples with crisp fits",
     image: heroWesternDresses,
-    path: "/products?search=Tops&gender=women",
+    path: buildProductFilterUrl({
+      title: "Statement Tops & Tees",
+      gender: "Women",
+      categories: ["Tops"],
+    }),
   },
   {
     id: "west-daily-tees",
@@ -278,14 +408,23 @@ export const WOMEN_TRENDING_WESTERN: WomenEditorialCard[] = [
     subtitle: "Breathable cotton basics you'll re-wear",
     badge: "BESTSELLER",
     image: heroWesternDresses,
-    path: "/products?search=H%26M",
+    path: buildProductFilterUrl({
+      title: "Smart Daily Wear Tees",
+      gender: "Women",
+      brands: ["H&M"],
+      categories: ["Tops"],
+    }),
   },
   {
     id: "west-wide-jeans",
     title: "High-Rise Denim",
     subtitle: "Relaxed wide-leg and skinny fits",
     image: heroHandbagsFlats,
-    path: "/products?search=Jeans&gender=women",
+    path: buildProductFilterUrl({
+      title: "High-Rise Denim",
+      gender: "Women",
+      categories: ["Jeans"],
+    }),
   },
 ];
 
@@ -295,21 +434,33 @@ export const WOMEN_TRENDING_INDIAN: WomenEditorialCard[] = [
     title: "Print Paradise",
     subtitle: "Block prints and playful floral drapes",
     image: heroIndianSarees,
-    path: "/products?search=Anouk",
+    path: buildProductFilterUrl({
+      title: "Print Paradise",
+      gender: "Women",
+      brands: ["Anouk"],
+    }),
   },
   {
     id: "ind-mustard",
     title: "Regal Mustard",
     subtitle: "Warm festive tones crafted in cotton silk",
     image: indianWearMustardKurta,
-    path: "/products?search=Mustard&gender=women",
+    path: buildProductFilterUrl({
+      title: "Regal Mustard",
+      gender: "Women",
+      categories: ["Kurta Sets", "Kurtas"],
+    }),
   },
   {
     id: "ind-fusion",
     title: "Fusion Dresses By W",
     subtitle: "Flowy silhouettes with ethnic detailing",
     image: heroIndianSarees,
-    path: "/products?search=W+for+Woman",
+    path: buildProductFilterUrl({
+      title: "Fusion Dresses By W",
+      gender: "Women",
+      brands: ["W for Woman"],
+    }),
   },
   {
     id: "ind-biba",
@@ -317,14 +468,23 @@ export const WOMEN_TRENDING_INDIAN: WomenEditorialCard[] = [
     subtitle: "Matched sets ready for every celebration",
     badge: "BESTSELLER",
     image: indianWearMustardKurta,
-    path: "/products?search=Biba",
+    path: buildProductFilterUrl({
+      title: "Kurta Sets By Biba",
+      gender: "Women",
+      brands: ["Biba"],
+      categories: ["Kurta Sets", "Kurtas"],
+    }),
   },
   {
     id: "ind-sangria",
     title: "Summer-Ready Ethnic",
     subtitle: "Light breathable weaves for daytime ease",
     image: heroIndianSarees,
-    path: "/products?search=Sangria",
+    path: buildProductFilterUrl({
+      title: "Summer-Ready Ethnic",
+      gender: "Women",
+      brands: ["Sangria"],
+    }),
   },
 ];
 
@@ -334,35 +494,56 @@ export const WOMEN_TRENDING_SPORTS: WomenEditorialCard[] = [
     title: "Skechers Go Walk",
     subtitle: "Memory-foam comfort for long walks",
     image: footwearPastelHeels,
-    path: "/products?search=Skechers",
+    path: buildProductFilterUrl({
+      title: "Skechers Go Walk",
+      gender: "Women",
+      brands: ["Skechers"],
+    }),
   },
   {
     id: "sport-ua-bra",
     title: "Under Armour Support",
     subtitle: "High-impact activewear built to move",
     image: heroWesternDresses,
-    path: "/products?search=Under+Armour",
+    path: buildProductFilterUrl({
+      title: "Under Armour Support",
+      gender: "Women",
+      brands: ["Under Armour"],
+    }),
   },
   {
     id: "sport-joggers",
     title: "Training Joggers",
     subtitle: "Tapered French terry fits for gym & travel",
     image: heroHandbagsFlats,
-    path: "/products?search=Joggers&gender=women",
+    path: buildProductFilterUrl({
+      title: "Training Joggers",
+      gender: "Women",
+      brands: ["Under Armour", "HRX", "Puma"],
+    }),
   },
   {
     id: "sport-athleisure",
     title: "Athleisure Apparel",
     subtitle: "Seamless tops and ribbed tights",
     image: heroWesternDresses,
-    path: "/products?search=HRX",
+    path: buildProductFilterUrl({
+      title: "Athleisure Apparel",
+      gender: "Women",
+      brands: ["HRX", "HRX by Hrithik Roshan"],
+    }),
   },
   {
     id: "sport-running",
     title: "Running Shoes",
     subtitle: "Responsive cushioning from Nike & Puma",
     image: footwearPastelHeels,
-    path: "/products?category=Footwear&search=Running&gender=women",
+    path: buildProductFilterUrl({
+      title: "Running Shoes",
+      gender: "Women",
+      brands: ["Nike", "Puma"],
+      categories: ["Sports Shoes"],
+    }),
   },
 ];
 
@@ -372,21 +553,34 @@ export const WOMEN_TRENDING_FOOTWEAR: WomenEditorialCard[] = [
     title: "Printed Sneakers",
     subtitle: "Playful slip-ons to lift casual denim",
     image: footwearPastelHeels,
-    path: "/products?search=Mast+%26+Harbour",
+    path: buildProductFilterUrl({
+      title: "Printed Sneakers",
+      gender: "Women",
+      brands: ["Mast & Harbour"],
+      categories: ["Sneakers"],
+    }),
   },
   {
     id: "foot-flats",
     title: "Everyday Flats",
     subtitle: "Minimal open-toe pairs for warm days",
     image: heroHandbagsFlats,
-    path: "/products?search=Flats&gender=women",
+    path: buildProductFilterUrl({
+      title: "Everyday Flats",
+      gender: "Women",
+      categories: ["Flats"],
+    }),
   },
   {
     id: "foot-flatforms",
     title: "Colourblocked Flatforms",
     subtitle: "Added height with everyday sneaker ease",
     image: footwearPastelHeels,
-    path: "/products?search=Flatform",
+    path: buildProductFilterUrl({
+      title: "Colourblocked Flatforms",
+      gender: "Women",
+      categories: ["Sneakers", "Heels"],
+    }),
   },
   {
     id: "foot-rocia",
@@ -394,14 +588,22 @@ export const WOMEN_TRENDING_FOOTWEAR: WomenEditorialCard[] = [
     subtitle: "Polished pumps and party block heels",
     badge: "BESTSELLER",
     image: footwearPastelHeels,
-    path: "/products?search=Rocia",
+    path: buildProductFilterUrl({
+      title: "Footwear By Rocia",
+      gender: "Women",
+      brands: ["Rocia"],
+    }),
   },
   {
     id: "foot-comfort",
     title: "Comfort Mules",
     subtitle: "Cushioned soles made for all-day wear",
     image: heroHandbagsFlats,
-    path: "/products?search=Mule",
+    path: buildProductFilterUrl({
+      title: "Comfort Mules",
+      gender: "Women",
+      categories: ["Flats", "Heels"],
+    }),
   },
 ];
 
@@ -411,21 +613,34 @@ export const WOMEN_TRENDING_ACCESSORIES: WomenEditorialCard[] = [
     title: "Best Of Imittire",
     subtitle: "Kundan and pearl drops for festive looks",
     image: accessoriesRoseGoldWatch,
-    path: "/products?search=Imittire",
+    path: buildProductFilterUrl({
+      title: "Best Of Imittire",
+      gender: "Women",
+      brands: ["Imittire"],
+    }),
   },
   {
     id: "acc-mangalsutra",
     title: "Minimal Mangalsutras",
     subtitle: "Delicate daily-wear beaded silhouettes",
     image: accessoriesRoseGoldWatch,
-    path: "/products?search=Mangalsutra",
+    path: buildProductFilterUrl({
+      title: "Minimal Mangalsutras",
+      gender: "Women",
+      categories: ["Earrings", "Gold Rings"],
+    }),
   },
   {
     id: "acc-handcrafted",
     title: "Handcrafted Jewellery",
     subtitle: "Oxidised studs and artisanal accents",
     image: accessoriesRoseGoldWatch,
-    path: "/products?search=Oxidised",
+    path: buildProductFilterUrl({
+      title: "Handcrafted Jewellery",
+      gender: "Women",
+      categories: ["Earrings", "Gold Rings"],
+      brands: ["Imittire", "Anouk"],
+    }),
   },
   {
     id: "acc-rosegold",
@@ -433,14 +648,23 @@ export const WOMEN_TRENDING_ACCESSORIES: WomenEditorialCard[] = [
     subtitle: "Sleek mesh dials that pair with everything",
     badge: "BESTSELLER",
     image: accessoriesRoseGoldWatch,
-    path: "/products?search=Rose+Gold",
+    path: buildProductFilterUrl({
+      title: "Rose Gold Watches",
+      gender: "Women",
+      categories: ["Watches & Wearables", "Watches"],
+    }),
   },
   {
     id: "acc-white",
     title: "White Dial Classics",
     subtitle: "Clean steel designs for work to weekend",
     image: heroHandbagsFlats,
-    path: "/products?search=Fossil",
+    path: buildProductFilterUrl({
+      title: "White Dial Classics",
+      gender: "Women",
+      brands: ["Fossil"],
+      categories: ["Watches & Wearables", "Watches"],
+    }),
   },
 ];
 

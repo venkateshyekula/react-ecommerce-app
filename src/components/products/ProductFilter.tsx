@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
   Product,
@@ -90,7 +90,7 @@ const colorOptions: Array<{
   { label: "Silver", hex: "#C0C0C0" },
   { label: "Yellow", hex: "#FFFF00" },
   { label: "Maroon", hex: "#800000" },
-  { label: "Multi", hex: "#B565D9" },
+  { label: "Multi", hex: "conic-gradient(#f15a5a 0deg 90deg, #f6d55c 90deg 180deg, #9b6bff 180deg 270deg, #4cd964 270deg 360deg)", },
   { label: "Off White", hex: "#FAF9F6" },
   { label: "Teal", hex: "#008080" },
   { label: "Peach", hex: "#FFE5B4" },
@@ -187,12 +187,18 @@ const PRODUCT_SUBCATEGORY_KEYWORDS: Array<{
   { pattern: /\bscarves?\b|\bscarf\b/i, label: "Scarves" },
   { pattern: /\bsocks?\b/i, label: "Socks" },
   { pattern: /\bnecklace\b|\bjewellery\b|\bearrings?\b/i, label: "Jewellery" },
-  { pattern: /\bheadphones?\b|\bearbuds?\b|\bairdopes?\b/i, label: "Headphones" },
+  {
+    pattern: /\bheadphones?\b|\bearbuds?\b|\bairdopes?\b/i,
+    label: "Headphones",
+  },
   { pattern: /\bspeakers?\b/i, label: "Speakers" },
   { pattern: /\blaptops?\b/i, label: "Laptops" },
   { pattern: /\btablets?\b|\btab\b/i, label: "Tablets" },
   { pattern: /\bmouse\b|\bkeyboard\b/i, label: "Computer Accessories" },
-  { pattern: /\bphone\b|\bgalaxy\b|\biphone\b|\boneplus\b/i, label: "Smartphones" },
+  {
+    pattern: /\bphone\b|\bgalaxy\b|\biphone\b|\boneplus\b/i,
+    label: "Smartphones",
+  },
   { pattern: /\bbooks?\b|\bnovel\b|\bguide\b/i, label: "Books" },
 ];
 
@@ -311,6 +317,15 @@ const groupItemsByAlphabet = (
     .filter((group) => group.items.length > 0);
 };
 
+const toggleValueInList = (list: string[], value: string): string[] => {
+  const exists = list.some(
+    (item) => item.toLowerCase() === value.toLowerCase(),
+  );
+  return exists
+    ? list.filter((item) => item.toLowerCase() !== value.toLowerCase())
+    : [...list, value];
+};
+
 const ProductFilter = ({
   filters,
   categories,
@@ -336,6 +351,7 @@ const ProductFilter = ({
   const [moreFilterSearch, setMoreFilterSearch] = useState<string>("");
   const [activeAlphabet, setActiveAlphabet] = useState<string>("");
   const moreFilterRef = useRef<HTMLDivElement | null>(null);
+  const colorSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!moreFilterType) return;
@@ -368,15 +384,30 @@ const ProductFilter = ({
     };
   }, [moreFilterType]);
 
+  const activeCategories = useMemo<string[]>(() => {
+    if (filters.selectedCategories?.length) return filters.selectedCategories;
+    return filters.category ? [filters.category] : [];
+  }, [filters.selectedCategories, filters.category]);
+
+  const activeBrands = useMemo<string[]>(() => {
+    if (filters.selectedBrands?.length) return filters.selectedBrands;
+    return filters.brand ? [filters.brand] : [];
+  }, [filters.selectedBrands, filters.brand]);
+
   const contextScopedProducts = useMemo<Product[]>(() => {
     if (!products?.length) return [];
 
     return products.filter((product) => {
-      if (
-        filters.category &&
-        product.category.toLowerCase() !== filters.category.toLowerCase()
-      ) {
-        return false;
+      if (activeCategories.length > 0) {
+        const cleanLabel = getCleanSubcategoryLabel(product, filters.category);
+        const matchesCategory = activeCategories.some(
+          (cat) =>
+            product.category.toLowerCase() === cat.toLowerCase() ||
+            cleanLabel.toLowerCase() === cat.toLowerCase(),
+        );
+        if (!matchesCategory) {
+          return false;
+        }
       }
       if (
         filters.gender &&
@@ -384,15 +415,72 @@ const ProductFilter = ({
       ) {
         return false;
       }
-      if (
-        filters.brand &&
-        product.brand.toLowerCase() !== filters.brand.toLowerCase()
-      ) {
-        return false;
+      if (activeBrands.length > 0) {
+        const matchesBrand = activeBrands.some(
+          (brand) => brand.toLowerCase() === product.brand.toLowerCase(),
+        );
+        if (!matchesBrand) {
+          return false;
+        }
       }
       return true;
     });
-  }, [products, filters.category, filters.gender, filters.brand]);
+  }, [
+    products,
+    activeCategories,
+    activeBrands,
+    filters.category,
+    filters.gender,
+  ]);
+
+  const activeParentMatchedLabels = useMemo<Set<string>>(() => {
+    const matched = new Set<string>();
+    if (!products?.length || activeCategories.length === 0) return matched;
+
+    const activeSet = new Set(activeCategories.map((cat) => cat.toLowerCase()));
+    const activeBrandSet = new Set(
+      activeBrands.map((brand) => brand.toLowerCase()),
+    );
+
+    products.forEach((product) => {
+      if (!activeSet.has(product.category.toLowerCase())) return;
+      if (
+        filters.gender &&
+        getProductGender(product).toLowerCase() !== filters.gender.toLowerCase()
+      ) {
+        return;
+      }
+      if (
+        activeBrandSet.size > 0 &&
+        !activeBrandSet.has(product.brand.toLowerCase())
+      ) {
+        return;
+      }
+      matched.add(
+        getCleanSubcategoryLabel(product, filters.category).toLowerCase(),
+      );
+    });
+
+    return matched;
+  }, [
+    products,
+    activeCategories,
+    activeBrands,
+    filters.gender,
+    filters.category,
+  ]);
+
+  const isCategoryItemActive = useCallback(
+    (label: string): boolean => {
+      const lower = label.toLowerCase();
+      return (
+        activeCategories.some((item) => item.toLowerCase() === lower) ||
+        activeParentMatchedLabels.has(lower) ||
+        filters.searchText.toLowerCase() === lower
+      );
+    },
+    [activeCategories, activeParentMatchedLabels, filters.searchText],
+  );
 
   const derivedCategoryLabels = useMemo<FilterModalItem[]>(() => {
     if (!products?.length) {
@@ -403,8 +491,14 @@ const ProductFilter = ({
       }));
     }
 
-    const sourceProducts =
-      contextScopedProducts.length > 0 ? contextScopedProducts : products;
+    const sourceProducts = filters.gender
+      ? products.filter(
+          (product) =>
+            getProductGender(product).toLowerCase() ===
+            filters.gender.toLowerCase(),
+        )
+      : products;
+
     const categoryMap = new Map<string, { label: string; count: number }>();
 
     sourceProducts.forEach((product) => {
@@ -426,15 +520,28 @@ const ProductFilter = ({
 
     return Array.from(categoryMap.values())
       .map(({ label, count }) => ({ label, value: label, count }))
-      .sort(
-        (first, second) =>
-          second.count - first.count || first.label.localeCompare(second.label),
-      );
-  }, [products, contextScopedProducts, categories, filters.category]);
+      .sort((first, second) => {
+        const firstActive = isCategoryItemActive(first.label) ? 1 : 0;
+        const secondActive = isCategoryItemActive(second.label) ? 1 : 0;
+        return (
+          secondActive - firstActive ||
+          second.count - first.count ||
+          first.label.localeCompare(second.label)
+        );
+      });
+  }, [
+    products,
+    categories,
+    filters.category,
+    filters.gender,
+    isCategoryItemActive,
+  ]);
 
   const brandItems = useMemo<FilterModalItem[]>(() => {
     const sourceProducts =
-      filters.category || filters.gender ? contextScopedProducts : products;
+      activeCategories.length > 0 || filters.gender
+        ? contextScopedProducts
+        : products;
 
     return brands
       .map((brand) => ({
@@ -446,13 +553,19 @@ const ProductFilter = ({
         ),
       }))
       .filter((item) =>
-        filters.category || filters.gender ? item.count > 0 : true,
+        activeCategories.length > 0 || filters.gender ? item.count > 0 : true,
       )
       .sort(
         (first, second) =>
           second.count - first.count || first.label.localeCompare(second.label),
       );
-  }, [brands, products, contextScopedProducts, filters.category, filters.gender]);
+  }, [
+    brands,
+    products,
+    contextScopedProducts,
+    activeCategories.length,
+    filters.gender,
+  ]);
 
   const filteredCategoryLabels = useMemo(() => {
     const query = categorySearch.trim().toLowerCase();
@@ -518,8 +631,8 @@ const ProductFilter = ({
   const hasAnyFilter =
     Boolean(filters.searchText) ||
     Boolean(filters.gender) ||
-    Boolean(filters.category) ||
-    Boolean(filters.brand) ||
+    activeCategories.length > 0 ||
+    activeBrands.length > 0 ||
     Boolean(filters.color) ||
     Boolean(filters.priceRange) ||
     filters.priceMin > MIN_PRICE ||
@@ -535,30 +648,42 @@ const ProductFilter = ({
   };
 
   const handleCategoryChange = (categoryLabel: string): void => {
-    if (!filters.category) {
-      const matchedCategory = categories.find(
-        (cat) => cat.toLowerCase() === categoryLabel.toLowerCase(),
-      );
-      if (matchedCategory) {
-        onFilterChange("category", matchedCategory);
-        return;
-      }
-    }
-
+    const updated = toggleValueInList(activeCategories, categoryLabel);
+    onFilterChange("selectedCategories", updated);
     onFilterChange(
-      "searchText",
-      filters.searchText.toLowerCase() === categoryLabel.toLowerCase()
-        ? ""
-        : categoryLabel,
+      "category",
+      updated.length === 1
+        ? (updated[0] as ProductFilters["category"])
+        : ("" as ProductFilters["category"]),
     );
   };
 
   const handleBrandChange = (brand: string): void => {
-    onFilterChange("brand", filters.brand === brand ? "" : brand);
+    const updated = toggleValueInList(activeBrands, brand);
+    onFilterChange("selectedBrands", updated);
+    onFilterChange("brand", updated.length === 1 ? updated[0] : "");
   };
 
   const handleColorChange = (color: ProductColorFilter): void => {
     onFilterChange("color", filters.color === color ? "" : color);
+  };
+
+  const handleToggleColors = (currentButton: HTMLButtonElement): void => {
+    currentButton.blur();
+    const section = colorSectionRef.current;
+    const beforeTop = section?.getBoundingClientRect().top ?? null;
+
+    setIsColorExpanded((prev) => !prev);
+
+    if (section && beforeTop !== null) {
+      requestAnimationFrame(() => {
+        const afterTop = section.getBoundingClientRect().top;
+        const delta = afterTop - beforeTop;
+        if (Math.abs(delta) > 1) {
+          window.scrollBy({ top: delta, behavior: "instant" });
+        }
+      });
+    }
   };
 
   const handleOpenMoreFilter = (type: MoreFilterType): void => {
@@ -586,18 +711,14 @@ const ProductFilter = ({
     setActiveAlphabet("");
   };
 
-  const isCategoryItemActive = (label: string): boolean => {
-    if (filters.category) {
-      return filters.searchText.toLowerCase() === label.toLowerCase();
-    }
-    return (
-      filters.category.toLowerCase() === label.toLowerCase() ||
-      filters.searchText.toLowerCase() === label.toLowerCase()
+  const isBrandItemActive = (brand: string): boolean => {
+    return activeBrands.some(
+      (item) => item.toLowerCase() === brand.toLowerCase(),
     );
   };
 
   const isMoreFilterItemActive = (item: FilterModalItem): boolean => {
-    if (moreFilterType === "brands") return filters.brand === item.value;
+    if (moreFilterType === "brands") return isBrandItemActive(item.value);
     return isCategoryItemActive(item.label);
   };
 
@@ -886,7 +1007,7 @@ const ProductFilter = ({
               <label className="common-customCheckbox vertical-filters-label">
                 <input
                   type="checkbox"
-                  checked={filters.brand === brand.label}
+                  checked={isBrandItemActive(brand.label)}
                   onChange={() => handleBrandChange(brand.label)}
                 />
                 <span className="common-checkboxIndicator" />
@@ -964,7 +1085,7 @@ const ProductFilter = ({
       </section>
 
       {/* Color Filter */}
-      <section className="vertical-filters-filters">
+      <section ref={colorSectionRef} className="vertical-filters-filters">
         <div className="vertical-filters-headerRow">
           {!isColorSearchOpen ? (
             <h6 className="vertical-filters-header">Color</h6>
@@ -1028,7 +1149,7 @@ const ProductFilter = ({
                   <span className="common-checkboxIndicator" />
                   <span
                     className="colour-colorDisplay"
-                    style={{ backgroundColor: color.hex }}
+                    style={{ background: color.hex }}
                   />
                   <span className="vertical-filters-labelText">
                     {color.label}
@@ -1046,7 +1167,10 @@ const ProductFilter = ({
           <button
             type="button"
             className="colour-more"
-            onClick={() => setIsColorExpanded((prev) => !prev)}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={(e) => {
+              handleToggleColors(e.currentTarget);
+            }}
           >
             {isColorExpanded ? "Show Less" : `+ ${hiddenColorCount} more`}
           </button>
