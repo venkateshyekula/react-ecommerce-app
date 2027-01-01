@@ -110,6 +110,7 @@ import WomenPage from "../pages/WomenPage";
 import KidsPage from "../pages/KidsPage";
 import HomeLivingPage from "../pages/HomeLivingPage";
 import GenZPage from "../pages/GenZPage";
+import CreditCardApplyPage from "../pages/CreditCardApplyPage";
 
 const AppRoutes = () => {
   return (
@@ -143,6 +144,7 @@ const AppRoutes = () => {
       {/* Authenticated common routes */}
       <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/credit-card/apply/*" element={<CreditCardApplyPage />} />
       </Route>
 
       {/* Customer/Admin shopping routes */}

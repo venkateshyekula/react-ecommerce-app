@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import OfferSidebarBanner from "../components/common/OfferSidebarBanner";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+
 import {
   MEN_BIGGEST_BRAND_DEALS,
   MEN_CATEGORIES_TO_BAG,
@@ -17,17 +20,6 @@ import {
 import "./MenPage.css";
 
 const HERO_AUTOPLAY_MS = 5000;
-
-type HeroTheme = "pink" | "teal" | "charcoal" | "sand";
-
-const HERO_THEMES: HeroTheme[] = ["charcoal", "teal", "sand", "pink"];
-
-const HERO_OFFERS: string[] = [
-  "40–70% OFF",
-  "30–60% OFF",
-  "UP TO 55% OFF",
-  "MIN. 40% OFF",
-];
 
 const ChevronLeftIcon = () => (
   <svg
@@ -61,6 +53,38 @@ const ChevronRightIcon = () => (
   </svg>
 );
 
+const CardGraphicIcon = () => (
+  <svg
+    width="76"
+    height="44"
+    viewBox="0 0 76 44"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect
+      x="2"
+      y="4"
+      width="44"
+      height="28"
+      rx="3"
+      transform="rotate(-8 2 4)"
+      fill="#2874f0"
+    />
+    <rect
+      x="4"
+      y="10"
+      width="40"
+      height="4"
+      transform="rotate(-8 4 10)"
+      fill="#ffe500"
+    />
+    <rect x="28" y="12" width="46" height="28" rx="3" fill="#1a1f36" />
+    <circle cx="62" cy="22" r="4" fill="#ff3f6c" />
+    <circle cx="66" cy="22" r="4" fill="#f5a623" fillOpacity="0.85" />
+    <rect x="34" y="29" width="18" height="3" rx="1" fill="#8b92a9" />
+  </svg>
+);
+
 interface EditorialSectionProps {
   title: string;
   items: MenEditorialCard[];
@@ -90,9 +114,10 @@ const EditorialSection = ({ title, items }: EditorialSectionProps) => (
 );
 
 const MenPage = () => {
+  useDocumentTitle("Men Shopping Online - Shop for Mens Fashion & Lifestyle - ShopEase");
+
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState<boolean>(false);
-  const [isOfferSidebarOpen, setIsOfferSidebarOpen] = useState<boolean>(false);
 
   const slideCount = MEN_HERO_SLIDES.length;
 
@@ -134,46 +159,34 @@ const MenPage = () => {
                   transform: `translate3d(-${activeSlideIndex * 100}%, 0, 0)`,
                 }}
               >
-                {MEN_HERO_SLIDES.map((slide, index) => {
-                  const theme = HERO_THEMES[index % HERO_THEMES.length];
-                  const offer = HERO_OFFERS[index % HERO_OFFERS.length];
+                {MEN_HERO_SLIDES.map((slide) => (
+                  <div className="myn-men-carousel-slide" key={slide.id}>
+                    <Link
+                      to={slide.to}
+                      className={`myn-men-hero-banner is-theme-${slide.theme}`}
+                      aria-label={`${slide.eyebrow} — ${slide.title} — ${slide.offer}`}
+                    >
+                      <div className="myn-men-hero-media">
+                        <img
+                          src={slide.image}
+                          alt={slide.imageAlt}
+                          className="myn-men-hero-img"
+                          loading="lazy"
+                        />
+                      </div>
 
-                  return (
-                    <div className="myn-men-carousel-slide" key={slide.id}>
-                      <Link
-                        to={slide.to}
-                        className={`myn-men-hero-banner is-theme-${theme}`}
-                        aria-label={`${slide.eyebrow} — ${offer}`}
-                      >
-                        <div className="myn-men-hero-media">
-                          <img
-                            src={slide.image}
-                            alt={slide.imageAlt}
-                            className="myn-men-hero-img"
-                          />
-                        </div>
-
-                        <div className="myn-men-hero-copy">
-                          <span className="myn-men-hero-tag">
-                            {slide.eyebrow}
-                          </span>
-                          <h1 className="myn-men-hero-headline">
-                            {slide.title}
-                          </h1>
-                          <div className="myn-men-hero-offer">{offer}</div>
-                          <p className="myn-men-hero-subtext">
-                            {slide.subtitle}
-                          </p>
-                          <span className="myn-men-hero-cta">
-                            {slide.ctaLabel
-                              ? `+ ${slide.ctaLabel}`
-                              : "+ EXPLORE"}
-                          </span>
-                        </div>
-                      </Link>
-                    </div>
-                  );
-                })}
+                      <div className="myn-men-hero-copy">
+                        <span className="myn-men-hero-tag">{slide.eyebrow}</span>
+                        <h1 className="myn-men-hero-headline">{slide.title}</h1>
+                        <div className="myn-men-hero-offer">{slide.offer}</div>
+                        <p className="myn-men-hero-subtext">{slide.subtitle}</p>
+                        <span className="myn-men-hero-cta">
+                          + {slide.ctaLabel}
+                        </span>
+                      </div>
+                    </Link>
+                  </div>
+                ))}
               </div>
 
               {slideCount > 1 ? (
@@ -212,7 +225,7 @@ const MenPage = () => {
                     <li key={slide.id} className={isActive ? "is-active" : ""}>
                       <button
                         type="button"
-                        aria-label={`Show slide ${index + 1}: ${slide.eyebrow}`}
+                        aria-label={`Show slide ${index + 1}: ${slide.title}`}
                         aria-pressed={isActive}
                         onClick={() => setActiveSlideIndex(index)}
                       />
@@ -224,27 +237,37 @@ const MenPage = () => {
           </div>
         </section>
 
-        {/* 2. Thin Horizontal Offer Strip Banner */}
+        {/* 2. Outlined Credit Card / Cashback Strip Banner */}
         <section
-          className="myn-men-promo-wrap"
-          aria-label="Current offer for men"
+          className="myn-men-cashback-wrap"
+          aria-label="ShopEase credit card cashback offer"
         >
-          <Link to="/products?gender=men" className="myn-men-promo-strip">
-            <div className="myn-men-promo-strip-inner">
-              <span className="myn-men-promo-strip-badge">FLAT ₹400 OFF</span>
-              <span className="myn-men-promo-strip-text">
-                On your first men&apos;s order above ₹1,999 — Use code{" "}
-                <strong>SHOPEASE400</strong>
-              </span>
-              <span className="myn-men-promo-strip-action">
-                SHOP NOW
+          <Link to="/credit-card/apply" className="myn-men-cashback-banner">
+            <div className="myn-men-cashback-cards" aria-hidden="true">
+              <CardGraphicIcon />
+            </div>
+
+            <span className="myn-men-cashback-divider" aria-hidden="true" />
+
+            <div className="myn-men-cashback-copy">
+              <p className="myn-men-cashback-title">Get 7.5% Cashback*</p>
+              <p className="myn-men-cashback-subtitle">
+                with ShopEase Partner Axis Bank &amp; SBI Credit Cards
+              </p>
+            </div>
+
+            <span className="myn-men-cashback-cta">
+              Apply Now
+              <span className="myn-men-cashback-cta-arrow" aria-hidden="true">
                 <ChevronRightIcon />
               </span>
-            </div>
+            </span>
+
+            <span className="myn-men-cashback-tnc">*T&amp;C Apply</span>
           </Link>
         </section>
 
-        {/* 3. Biggest Deals On Top Brands */}
+        {/* 3. Biggest Deals On Top Brands (4 × 2 Grid) */}
         <section className="myn-men-section">
           <h2 className="myn-men-section-title">Biggest Deals On Top Brands</h2>
           <div className="myn-men-brand-grid is-4-col">
@@ -258,6 +281,9 @@ const MenPage = () => {
                 </div>
                 <div className="myn-men-brand-body">
                   <strong className="myn-men-brand-name">{deal.brand}</strong>
+                  {deal.brandTag ? (
+                    <span className="myn-men-brand-tag">{deal.brandTag}</span>
+                  ) : null}
                   <span className="myn-men-brand-offer">{deal.offerText}</span>
                 </div>
               </Link>
@@ -265,7 +291,7 @@ const MenPage = () => {
           </div>
         </section>
 
-        {/* 4. Categories To Bag */}
+        {/* 4. Categories To Bag (6 Circular Cards) */}
         <section className="myn-men-section">
           <h2 className="myn-men-section-title">Categories To Bag</h2>
           <div className="myn-men-cat-grid">
@@ -283,7 +309,7 @@ const MenPage = () => {
           </div>
         </section>
 
-        {/* 5. Explore Top Brands */}
+        {/* 5. Explore Top Brands (5-Column Row) */}
         <section className="myn-men-section">
           <h2 className="myn-men-section-title">Explore Top Brands</h2>
           <div className="myn-men-brand-grid is-5-col">
@@ -304,7 +330,7 @@ const MenPage = () => {
           </div>
         </section>
 
-        {/* 6. ShopEase Luxe */}
+        {/* 6. ShopEase Luxe (6 Dark Editorial Cards) */}
         <section className="myn-men-section">
           <h2 className="myn-men-section-title">ShopEase Luxe</h2>
           <div className="myn-men-luxe-grid">
@@ -340,48 +366,8 @@ const MenPage = () => {
         />
       </div>
 
-      {/* 8. Fixed Right-Edge Collapsible Special Discount Sidebar */}
-      <aside
-        className={`myn-men-offer-sidebar${
-          isOfferSidebarOpen ? " is-expanded" : ""
-        }`}
-        aria-label="Special discount banner"
-      >
-        <button
-          type="button"
-          className="myn-men-offer-sidebar-handle"
-          aria-expanded={isOfferSidebarOpen}
-          onClick={() => setIsOfferSidebarOpen((prev) => !prev)}
-        >
-          <span
-            className={`myn-men-offer-sidebar-arrow${
-              isOfferSidebarOpen ? " is-open" : ""
-            }`}
-            aria-hidden="true"
-          />
-          <span className="myn-men-offer-sidebar-label">UPTO ₹400 OFF</span>
-        </button>
-
-        {isOfferSidebarOpen ? (
-          <div className="myn-men-offer-sidebar-panel">
-            <p className="myn-men-offer-sidebar-eyebrow">
-              AVAILABLE ON FIRST ORDER
-            </p>
-            <h5 className="myn-men-offer-sidebar-title">UPTO ₹400 OFF</h5>
-            <div className="myn-men-offer-sidebar-code-row">
-              <span>Coupon Code:</span>
-              <strong>SHOPEASE400</strong>
-            </div>
-            <Link
-              to="/products?gender=men"
-              className="myn-men-offer-sidebar-cta"
-              onClick={() => setIsOfferSidebarOpen(false)}
-            >
-              SHOP NOW
-            </Link>
-          </div>
-        ) : null}
-      </aside>
+      {/* 8. Shared Fixed Right-Edge Collapsible Offer Sidebar */}
+      <OfferSidebarBanner />
     </main>
   );
 };

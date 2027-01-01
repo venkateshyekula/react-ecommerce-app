@@ -1,38 +1,31 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import OfferSidebarBanner from "../components/common/OfferSidebarBanner";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+
 import {
-  WOMEN_BIGGEST_DEALS,
+  WOMEN_BIGGEST_BRAND_DEALS,
   WOMEN_CATEGORIES_TO_BAG,
+  WOMEN_EXPLORE_TOP_BRANDS,
   WOMEN_HERO_SLIDES,
-  WOMEN_TOP_BRANDS,
   WOMEN_TRENDING_ACCESSORIES,
   WOMEN_TRENDING_FOOTWEAR,
   WOMEN_TRENDING_INDIAN,
   WOMEN_TRENDING_SPORTS,
   WOMEN_TRENDING_WESTERN,
+  type WomenEditorialCard,
 } from "../data/womenPageData";
 
 import "./WomenPage.css";
 
 const HERO_AUTOPLAY_MS = 5000;
 
-type HeroTheme = "pink" | "teal" | "charcoal" | "sand";
-
-const HERO_THEMES: HeroTheme[] = ["pink", "sand", "charcoal", "teal"];
-
-const HERO_OFFERS: string[] = [
-  "50–70% OFF",
-  "40–65% OFF",
-  "UP TO 60% OFF",
-  "MIN. 45% OFF",
-];
-
 const ChevronLeftIcon = () => (
   <svg
     width="16"
     height="16"
-    viewBox="0 0 24 24"
+    viewBox="0 0 18 18"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -40,7 +33,7 @@ const ChevronLeftIcon = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M15 18l-6-6 6-6" />
+    <path d="M11 4L6 9l5 5" />
   </svg>
 );
 
@@ -48,7 +41,7 @@ const ChevronRightIcon = () => (
   <svg
     width="16"
     height="16"
-    viewBox="0 0 24 24"
+    viewBox="0 0 18 18"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -56,14 +49,86 @@ const ChevronRightIcon = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M9 18l6-6-6-6" />
+    <path d="M7 4l5 5-5 5" />
   </svg>
 );
 
+/* ==========================================================================
+   Credit Card Graphic Icon
+   ========================================================================== */
+
+const CardGraphicIcon = () => (
+  <svg
+    width="76"
+    height="44"
+    viewBox="0 0 76 44"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect
+      x="2"
+      y="4"
+      width="44"
+      height="28"
+      rx="3"
+      transform="rotate(-8 2 4)"
+      fill="#2874f0"
+    />
+
+    <rect
+      x="4"
+      y="10"
+      width="40"
+      height="4"
+      transform="rotate(-8 4 10)"
+      fill="#ffe500"
+    />
+
+    <rect x="28" y="12" width="46" height="28" rx="3" fill="#1a1f36" />
+
+    <circle cx="62" cy="22" r="4" fill="#ff3f6c" />
+
+    <circle cx="66" cy="22" r="4" fill="#f5a623" fillOpacity="0.85" />
+
+    <rect x="34" y="29" width="18" height="3" rx="1" fill="#8b92a9" />
+  </svg>
+);
+
+interface EditorialSectionProps {
+  title: string;
+  items: WomenEditorialCard[];
+}
+
+const EditorialSection = ({ title, items }: EditorialSectionProps) => (
+  <section className="myn-women-section">
+    <h2 className="myn-women-section-title">{title}</h2>
+    <div className="myn-women-editorial-grid">
+      {items.map((item) => (
+        <Link key={item.id} to={item.to} className="myn-women-editorial-card">
+          <div className="myn-women-editorial-media">
+            <img src={item.image} alt={item.title} loading="lazy" />
+            {item.badge ? (
+              <span className="myn-women-badge">{item.badge}</span>
+            ) : null}
+          </div>
+          <div className="myn-women-editorial-body">
+            <h3>{item.title}</h3>
+            <p>{item.subtitle}</p>
+            <span className="myn-women-explore-link">+ Explore</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  </section>
+);
+
 const WomenPage = () => {
+  useDocumentTitle(
+    "Online Shopping for Women — Fashion, Ethnic & Footwear | ShopEase",
+  );
+
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState<boolean>(false);
-  const [isOfferSidebarOpen, setIsOfferSidebarOpen] = useState<boolean>(false);
 
   const slideCount = WOMEN_HERO_SLIDES.length;
 
@@ -90,10 +155,10 @@ const WomenPage = () => {
   return (
     <main className="myn-women-page">
       <div className="myn-women-inner">
-        {/* 1. Full-Bleed Split-Panel Hero Carousel */}
+        {/* 1. Full-Bleed Split-Panel Hero Carousel (10 Slides) */}
         <section
           className="myn-women-hero-section"
-          aria-label="Women featured offers"
+          aria-label="Women featured collections"
           onMouseEnter={() => setIsCarouselPaused(true)}
           onMouseLeave={() => setIsCarouselPaused(false)}
         >
@@ -105,259 +170,219 @@ const WomenPage = () => {
                   transform: `translate3d(-${activeSlideIndex * 100}%, 0, 0)`,
                 }}
               >
-                {WOMEN_HERO_SLIDES.map((slide, index) => {
-                  const theme = HERO_THEMES[index % HERO_THEMES.length];
-                  const offer = HERO_OFFERS[index % HERO_OFFERS.length];
-
-                  return (
-                    <div className="myn-women-carousel-slide" key={slide.id}>
-                      <Link
-                        to={slide.path}
-                        className={`myn-women-hero-banner is-theme-${theme}`}
-                        aria-label={`${slide.tag} — ${offer}`}
-                      >
-                        <div className="myn-women-hero-media">
-                          <img
-                            src={slide.image}
-                            alt={slide.alt}
-                            className="myn-women-hero-img"
-                          />
-                        </div>
-
-                        <div className="myn-women-hero-copy">
-                          <span className="myn-women-hero-tag">
-                            {slide.tag}
-                          </span>
-                          <h1 className="myn-women-hero-headline">
-                            {slide.title}
-                          </h1>
-                          <div className="myn-women-hero-offer">{offer}</div>
-                          <p className="myn-women-hero-subtext">
-                            {slide.subtitle}
-                          </p>
-                          <span className="myn-women-hero-cta">
-                            {slide.ctaLabel
-                              ? `+ ${slide.ctaLabel}`
-                              : "+ EXPLORE"}
-                          </span>
-                        </div>
+                {WOMEN_HERO_SLIDES.map((slide) => (
+                  <div
+                    key={slide.id}
+                    className="myn-women-hero-slide"
+                    style={{ backgroundColor: slide.panelTone }}
+                  >
+                    <Link to={slide.to} className="myn-women-hero-media">
+                      <img
+                        src={slide.image}
+                        alt={slide.imageAlt}
+                        loading="lazy"
+                      />
+                    </Link>
+                    <div className="myn-women-hero-panel">
+                      <span className="myn-women-hero-brand">
+                        {slide.brandTag}
+                      </span>
+                      <span className="myn-women-hero-eyebrow">
+                        {slide.eyebrow}
+                      </span>
+                      <h1 className="myn-women-hero-title">{slide.title}</h1>
+                      <p className="myn-women-hero-subtitle">
+                        {slide.subtitle}
+                      </p>
+                      <strong className="myn-women-hero-offer">
+                        {slide.offer}
+                      </strong>
+                      <Link to={slide.to} className="myn-women-hero-cta">
+                        {slide.ctaLabel}
                       </Link>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
-
-              {slideCount > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    className="myn-women-carousel-nav is-prev"
-                    onClick={showPreviousSlide}
-                    aria-label="Previous slide"
-                  >
-                    <ChevronLeftIcon />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="myn-women-carousel-nav is-next"
-                    onClick={showNextSlide}
-                    aria-label="Next slide"
-                  >
-                    <ChevronRightIcon />
-                  </button>
-                </>
-              ) : null}
             </div>
 
-            {slideCount > 1 ? (
-              <ul
-                className="myn-women-carousel-dots"
-                role="group"
-                aria-label="Hero slides"
-              >
-                {WOMEN_HERO_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeSlideIndex;
+            <button
+              type="button"
+              className="myn-women-carousel-arrow myn-women-carousel-arrow-prev"
+              onClick={showPreviousSlide}
+              aria-label="Previous slide"
+            >
+              <ChevronLeftIcon />
+            </button>
+            <button
+              type="button"
+              className="myn-women-carousel-arrow myn-women-carousel-arrow-next"
+              onClick={showNextSlide}
+              aria-label="Next slide"
+            >
+              <ChevronRightIcon />
+            </button>
 
-                  return (
-                    <li key={slide.id} className={isActive ? "is-active" : ""}>
-                      <button
-                        type="button"
-                        aria-pressed={isActive}
-                        aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                        onClick={() => setActiveSlideIndex(idx)}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
+            <div className="myn-women-carousel-dots" role="tablist">
+              {WOMEN_HERO_SLIDES.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === activeSlideIndex}
+                  aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                  className={`myn-women-carousel-dot ${
+                    index === activeSlideIndex ? "is-active" : ""
+                  }`}
+                  onClick={() => setActiveSlideIndex(index)}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* 2. Thin Horizontal Offer Strip Banner */}
+        {/* 2. Outlined Credit Card / Cashback Strip Banner */}
+
         <section
-          className="myn-women-promo-wrap"
-          aria-label="Current offer for women"
+          className="myn-women-cashback-wrap"
+          aria-label="ShopEase Women fashion savings offer"
         >
-          <Link to="/products?gender=women" className="myn-women-promo-strip">
-            <div className="myn-women-promo-strip-inner">
-              <span className="myn-women-promo-strip-badge">FLAT ₹400 OFF</span>
-              <span className="myn-women-promo-strip-text">
-                On your first women&apos;s order above ₹1,999 — Use code{" "}
-                <strong>SHOPEASE400</strong>
-              </span>
-              <span className="myn-women-promo-strip-action">
-                SHOP NOW
+          <Link
+            to="/credit-card/apply"
+            className="myn-women-cashback-banner"
+          >
+            {/* Credit Card Illustration */}
+
+            <div className="myn-women-cashback-cards" aria-hidden="true">
+              <CardGraphicIcon />
+            </div>
+
+            {/* Vertical Divider */}
+
+            <span className="myn-women-cashback-divider" aria-hidden="true" />
+
+            {/* Offer Details */}
+
+            <div className="myn-women-cashback-copy">
+              <p className="myn-women-cashback-title">
+                Get Extra 7.5% Instant Savings*
+              </p>
+
+              <p className="myn-women-cashback-subtitle">
+                On Women&apos;s Fashion with ShopEase Rewards
+              </p>
+            </div>
+
+            {/* Call to Action */}
+
+            <span className="myn-women-cashback-cta">
+              Apply Now
+              <span className="myn-women-cashback-cta-arrow" aria-hidden="true">
                 <ChevronRightIcon />
               </span>
-            </div>
+            </span>
+
+            {/* Terms & Conditions */}
+
+            <span className="myn-women-cashback-tnc">*T&amp;C Apply</span>
           </Link>
         </section>
 
-        {/* 3. Biggest Deals On Top Brands */}
+        {/* 3. Biggest Deals On Top Brands (5 x 2 Grid) */}
         <section className="myn-women-section">
           <h2 className="myn-women-section-title">
-            BIGGEST DEALS ON TOP BRANDS
+            Biggest Deals On Top Brands
           </h2>
-          <div className="myn-women-grid-4">
-            {WOMEN_BIGGEST_DEALS.map((deal) => (
+          <div className="myn-women-brand-deals-grid">
+            {WOMEN_BIGGEST_BRAND_DEALS.map((deal) => (
               <Link
-                to={deal.path}
                 key={deal.id}
+                to={deal.to}
                 className="myn-women-deal-card"
+                style={{ backgroundColor: deal.tone }}
               >
-                <div className="myn-women-deal-img-wrap">
+                <div className="myn-women-deal-media">
                   <img src={deal.image} alt={deal.brand} loading="lazy" />
                 </div>
-                <div className="myn-women-deal-meta">
-                  <span className="myn-women-deal-brand">{deal.brand}</span>
-                  <span className="myn-women-deal-offer">{deal.offer}</span>
+                <div className="myn-women-deal-body">
+                  <strong className="myn-women-deal-brand">{deal.brand}</strong>
+                  <span className="myn-women-deal-offer">{deal.offerText}</span>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 4. Categories To Bag */}
+        {/* 4. Categories To Bag (6 Circular Cards) */}
         <section className="myn-women-section">
-          <h2 className="myn-women-section-title">CATEGORIES TO BAG</h2>
-          <div className="myn-women-grid-6">
+          <h2 className="myn-women-section-title">Categories To Bag</h2>
+          <div className="myn-women-cat-circle-grid">
             {WOMEN_CATEGORIES_TO_BAG.map((cat) => (
-              <Link to={cat.path} key={cat.id} className="myn-women-cat-card">
-                <div className="myn-women-cat-circle">
+              <Link
+                key={cat.id}
+                to={cat.to}
+                className="myn-women-cat-circle-card"
+              >
+                <div
+                  className="myn-women-cat-circle-media"
+                  style={{ backgroundColor: cat.tone }}
+                >
                   <img src={cat.image} alt={cat.label} loading="lazy" />
                 </div>
-                <span className="myn-women-cat-label">{cat.label}</span>
+                <span className="myn-women-cat-circle-label">{cat.label}</span>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 5. Explore Top Brands */}
+        {/* 5. Explore Top Brands (5-Column Row) */}
         <section className="myn-women-section">
-          <h2 className="myn-women-section-title">EXPLORE TOP BRANDS</h2>
-          <div className="myn-women-grid-5">
-            {WOMEN_TOP_BRANDS.map((brand) => (
+          <h2 className="myn-women-section-title">Explore Top Brands</h2>
+          <div className="myn-women-top-brands-grid">
+            {WOMEN_EXPLORE_TOP_BRANDS.map((item) => (
               <Link
-                to={brand.path}
-                key={brand.id}
+                key={item.id}
+                to={item.to}
                 className="myn-women-deal-card"
+                style={{ backgroundColor: item.tone }}
               >
-                <div className="myn-women-deal-img-wrap">
-                  <img src={brand.image} alt={brand.brand} loading="lazy" />
+                <div className="myn-women-deal-media">
+                  <img src={item.image} alt={item.brand} loading="lazy" />
                 </div>
-                <div className="myn-women-deal-meta">
-                  <span className="myn-women-deal-brand">{brand.brand}</span>
-                  <span className="myn-women-deal-offer">{brand.offer}</span>
+                <div className="myn-women-deal-body">
+                  <strong className="myn-women-deal-brand">{item.brand}</strong>
+                  <span className="myn-women-deal-offer">{item.offerText}</span>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 6. Editorial Sections */}
-        {[
-          { title: "TRENDING IN WESTERN WEAR", items: WOMEN_TRENDING_WESTERN },
-          { title: "TRENDING IN INDIAN WEAR", items: WOMEN_TRENDING_INDIAN },
-          { title: "TRENDING IN SPORTS WEAR", items: WOMEN_TRENDING_SPORTS },
-          { title: "TRENDING IN FOOTWEAR", items: WOMEN_TRENDING_FOOTWEAR },
-          {
-            title: "TRENDING IN ACCESSORIES",
-            items: WOMEN_TRENDING_ACCESSORIES,
-          },
-        ].map((section) => (
-          <section className="myn-women-section" key={section.title}>
-            <h2 className="myn-women-section-title">{section.title}</h2>
-            <div className="myn-women-grid-5">
-              {section.items.map((item) => (
-                <Link
-                  to={item.path}
-                  key={item.id}
-                  className="myn-women-editorial-card"
-                >
-                  <div className="myn-women-editorial-img-wrap">
-                    <img src={item.image} alt={item.title} loading="lazy" />
-                    {item.badge ? (
-                      <span className="myn-women-editorial-badge">
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="myn-women-editorial-body">
-                    <h3>{item.title}</h3>
-                    <p>{item.subtitle}</p>
-                    <span className="myn-women-editorial-link">+ EXPLORE</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
+        {/* 6. Five Trending Editorial Rows */}
+        <EditorialSection
+          title="Trending In Western Wear"
+          items={WOMEN_TRENDING_WESTERN}
+        />
+        <EditorialSection
+          title="Trending In Indian Wear"
+          items={WOMEN_TRENDING_INDIAN}
+        />
+        <EditorialSection
+          title="Trending In Sports Wear"
+          items={WOMEN_TRENDING_SPORTS}
+        />
+        <EditorialSection
+          title="Trending In Footwear"
+          items={WOMEN_TRENDING_FOOTWEAR}
+        />
+        <EditorialSection
+          title="Trending In Accessories"
+          items={WOMEN_TRENDING_ACCESSORIES}
+        />
       </div>
 
-      {/* 7. Fixed Right-Edge Collapsible Special Discount Sidebar */}
-      <aside
-        className={`myn-women-offer-sidebar${
-          isOfferSidebarOpen ? " is-expanded" : ""
-        }`}
-        aria-label="Special discount banner"
-      >
-        <button
-          type="button"
-          className="myn-women-offer-sidebar-handle"
-          aria-expanded={isOfferSidebarOpen}
-          onClick={() => setIsOfferSidebarOpen((prev) => !prev)}
-        >
-          <span
-            className={`myn-women-offer-sidebar-arrow${
-              isOfferSidebarOpen ? " is-open" : ""
-            }`}
-            aria-hidden="true"
-          />
-          <span className="myn-women-offer-sidebar-label">UPTO ₹400 OFF</span>
-        </button>
-
-        {isOfferSidebarOpen ? (
-          <div className="myn-women-offer-sidebar-panel">
-            <p className="myn-women-offer-sidebar-eyebrow">
-              AVAILABLE ON FIRST ORDER
-            </p>
-            <h5 className="myn-women-offer-sidebar-title">UPTO ₹400 OFF</h5>
-            <div className="myn-women-offer-sidebar-code-row">
-              <span>Coupon Code:</span>
-              <strong>SHOPEASE400</strong>
-            </div>
-            <Link
-              to="/products?gender=women"
-              className="myn-women-offer-sidebar-cta"
-              onClick={() => setIsOfferSidebarOpen(false)}
-            >
-              SHOP NOW
-            </Link>
-          </div>
-        ) : null}
-      </aside>
+      {/* 7. Shared Fixed Right-Edge Collapsible Offer Sidebar */}
+      <OfferSidebarBanner />
     </main>
   );
 };

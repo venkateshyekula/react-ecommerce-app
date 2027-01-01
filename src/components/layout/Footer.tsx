@@ -96,7 +96,7 @@ const FOOTER_CONFIG = {
   youtubeUrl: "https://www.youtube.com/",
   instagramUrl: "https://www.instagram.com/",
 
-  showRegisteredOffice: false,
+  showRegisteredOffice: true,
 
   registeredOffice: {
     companyName: "ShopEase Commerce Private Limited",

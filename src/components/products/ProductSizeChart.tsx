@@ -5,7 +5,6 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
 } from "react";
 
 import type {
@@ -19,26 +18,58 @@ import "./pdpPanelsFlat.css";
    Inline SVG Icons
    ========================================================================== */
 
-const TableIcon = () => (
+const CloseIcon = () => (
   <svg
-    width="15"
-    height="15"
+    width="18"
+    height="18"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.8"
+    strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <rect x="3" y="3" width="18" height="18" rx="1.5" />
-    <line x1="3" y1="9" x2="21" y2="9" />
-    <line x1="3" y1="15" x2="21" y2="15" />
-    <line x1="9" y1="9" x2="9" y2="21" />
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
 );
 
-const RulerIcon = ({ size = 15 }: { size?: number }) => (
+const BagIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+    <path d="M3 6h18" />
+    <path d="M16 10a4 4 0 0 1-8 0" />
+  </svg>
+);
+
+const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill={filled ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+  </svg>
+);
+
+const RulerIcon = ({ size = 24 }: { size?: number }) => (
   <svg
     width={size}
     height={size}
@@ -58,24 +89,7 @@ const RulerIcon = ({ size = 15 }: { size?: number }) => (
   </svg>
 );
 
-const CloseIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-);
-
-const InfoCircleIcon = ({ size = 15 }: { size?: number }) => (
+const InfoCircleIcon = ({ size = 14 }: { size?: number }) => (
   <svg
     width={size}
     height={size}
@@ -100,6 +114,22 @@ const InfoCircleIcon = ({ size = 15 }: { size?: number }) => (
 interface ProductSizeChartProps {
   sizeChart: ProductSizeChartType;
   onClose: () => void;
+  /** Optional product header info matching the drawer layout */
+  productImage?: string;
+  brand?: string;
+  productName?: string;
+  price?: number;
+  mrp?: number;
+  discount?: number;
+  deliveryMessage?: string;
+  /** Optional radio selection & bottom CTA support */
+  selectedSize?: string;
+  disabledSizes?: string[];
+  isWishlisted?: boolean;
+  measureImage?: string;
+  onSelectSize?: (size: string) => void;
+  onAddToBag?: (size: string) => void;
+  onToggleWishlist?: () => void;
 }
 
 type SizeChartTab = "chart" | "measure";
@@ -118,18 +148,12 @@ interface SizeChartColumns {
   hasCircumference: boolean;
 }
 
-interface SizeChartTabItem {
-  id: SizeChartTab;
-  label: string;
-  icon: ReactNode;
-}
-
 const CM_TO_INCH = 0.393701;
 const INCH_TO_CM = 2.54;
 
-const sizeChartTabs: SizeChartTabItem[] = [
-  { id: "chart", label: "Size Chart", icon: <TableIcon /> },
-  { id: "measure", label: "How to Measure", icon: <RulerIcon size={15} /> },
+const sizeChartTabs: Array<{ id: SizeChartTab; label: string }> = [
+  { id: "chart", label: "Size Chart" },
+  { id: "measure", label: "How to measure" },
 ];
 
 const hasValue = (value: string | undefined): boolean => Boolean(value?.trim());
@@ -138,7 +162,10 @@ const getMeasurementUnitLabel = (unit: MeasurementUnit): string =>
   unit === "cm" ? "cm" : "in";
 
 const getMeasurementUnitDescription = (unit: MeasurementUnit): string =>
-  unit === "cm" ? "centimetres" : "inches";
+  unit === "cm" ? "Centimetres" : "Inches";
+
+const formatInr = (value: number): string =>
+  `₹ ${Math.round(value).toLocaleString("en-IN")}`;
 
 const convertSingleMeasurement = (
   value: string,
@@ -198,10 +225,27 @@ const convertMeasurement = (
 };
 
 /* ==========================================================================
-   Component
+   Component (Right-Side Slide-Over Drawer)
    ========================================================================== */
 
-const ProductSizeChart = ({ sizeChart, onClose }: ProductSizeChartProps) => {
+const ProductSizeChart = ({
+  sizeChart,
+  onClose,
+  productImage,
+  brand,
+  productName,
+  price,
+  mrp,
+  discount,
+  deliveryMessage,
+  selectedSize,
+  disabledSizes = [],
+  isWishlisted = false,
+  measureImage,
+  onSelectSize,
+  onAddToBag,
+  onToggleWishlist,
+}: ProductSizeChartProps) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const tabListRef = useRef<HTMLDivElement | null>(null);
@@ -210,9 +254,19 @@ const ProductSizeChart = ({ sizeChart, onClose }: ProductSizeChartProps) => {
   const [measurementUnit, setMeasurementUnit] = useState<MeasurementUnit>(
     sizeChart.unit === "in" ? "in" : "cm",
   );
+  const [internalSelectedSize, setInternalSelectedSize] = useState<string>(
+    selectedSize ?? "",
+  );
+
+  const activeSize =
+    selectedSize !== undefined ? selectedSize : internalSelectedSize;
 
   const sourceMeasurementUnit: MeasurementUnit =
     sizeChart.unit === "in" ? "in" : "cm";
+
+  const disabledSizeSet = useMemo<Set<string>>(() => {
+    return new Set(disabledSizes.map((s) => s.trim().toLowerCase()));
+  }, [disabledSizes]);
 
   const availableColumns = useMemo<SizeChartColumns>(() => {
     return {
@@ -240,10 +294,22 @@ const ProductSizeChart = ({ sizeChart, onClose }: ProductSizeChartProps) => {
     availableColumns.hasFootLength ||
     availableColumns.hasCircumference;
 
+  const hasProductHeader = Boolean(
+    productImage || brand || productName || typeof price === "number",
+  );
+
+  const hasActionFooter = Boolean(onAddToBag || onToggleWishlist);
+
   useEffect(() => {
     setActiveTab("chart");
     setMeasurementUnit(sizeChart.unit === "in" ? "in" : "cm");
   }, [sizeChart]);
+
+  useEffect(() => {
+    if (selectedSize !== undefined) {
+      setInternalSelectedSize(selectedSize);
+    }
+  }, [selectedSize]);
 
   useEffect(() => {
     const previouslyFocusedElement =
@@ -314,10 +380,10 @@ const ProductSizeChart = ({ sizeChart, onClose }: ProductSizeChartProps) => {
     }
   };
 
-  const focusTabAtIndex = (index: number): void => {
-    const tabButtons =
-      tabListRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-    tabButtons?.[index]?.focus();
+  const handleRowSelect = (size: string, isDisabled: boolean): void => {
+    if (isDisabled) return;
+    setInternalSelectedSize(size);
+    onSelectSize?.(size);
   };
 
   const handleTabKeyDown = (
@@ -353,290 +419,410 @@ const ProductSizeChart = ({ sizeChart, onClose }: ProductSizeChartProps) => {
     setActiveTab(nextTab.id);
 
     window.requestAnimationFrame(() => {
-      focusTabAtIndex(nextIndex);
+      const tabButtons =
+        tabListRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      tabButtons?.[nextIndex]?.focus();
     });
   };
 
   const renderMeasurementCell = (value: string | undefined): string =>
     convertMeasurement(value, sourceMeasurementUnit, measurementUnit);
 
-  const renderSizeRow = (row: ProductSizeChartRow, index: number) => (
-    <tr key={`${row.size}-${index}`}>
-      <th scope="row" className="size-chart-size-cell">
-        {row.size}
-      </th>
-      {availableColumns.hasChest ? (
-        <td>{renderMeasurementCell(row.chest)}</td>
-      ) : null}
-      {availableColumns.hasWaist ? (
-        <td>{renderMeasurementCell(row.waist)}</td>
-      ) : null}
-      {availableColumns.hasHip ? (
-        <td>{renderMeasurementCell(row.hip)}</td>
-      ) : null}
-      {availableColumns.hasShoulder ? (
-        <td>{renderMeasurementCell(row.shoulder)}</td>
-      ) : null}
-      {availableColumns.hasLength ? (
-        <td>{renderMeasurementCell(row.length)}</td>
-      ) : null}
-      {availableColumns.hasFootLength ? (
-        <td>{renderMeasurementCell(row.footLength)}</td>
-      ) : null}
-      {availableColumns.hasUkSize ? <td>{row.ukSize?.trim() || "-"}</td> : null}
-      {availableColumns.hasUsSize ? <td>{row.usSize?.trim() || "-"}</td> : null}
-      {availableColumns.hasEuSize ? <td>{row.euSize?.trim() || "-"}</td> : null}
-      {availableColumns.hasCircumference ? (
-        <td>{renderMeasurementCell(row.circumference)}</td>
-      ) : null}
-    </tr>
-  );
+  const renderSizeRow = (row: ProductSizeChartRow, index: number) => {
+    const isDisabled = disabledSizeSet.has(row.size.trim().toLowerCase());
+    const isSelected = !isDisabled && activeSize === row.size;
+    const radioId = `sc-size-radio-${row.size}-${index}`;
+
+    return (
+      <tr
+        key={`${row.size}-${index}`}
+        className={[
+          "sc-table-row",
+          isDisabled ? "is-disabled" : "",
+          isSelected ? "is-selected" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        onClick={() => handleRowSelect(row.size, isDisabled)}
+      >
+        <td className="sc-radio-cell">
+          <label className="sc-radio-label" htmlFor={radioId}>
+            <input
+              id={radioId}
+              type="radio"
+              name="size-chart-selection"
+              className="sc-radio-input"
+              checked={isSelected}
+              disabled={isDisabled}
+              onChange={() => handleRowSelect(row.size, isDisabled)}
+              aria-label={`Select size ${row.size}`}
+            />
+            <span className="sc-radio-indicator" aria-hidden="true" />
+          </label>
+        </td>
+        <th scope="row" className="sc-size-cell">
+          {row.size}
+        </th>
+        {availableColumns.hasChest ? (
+          <td>{renderMeasurementCell(row.chest)}</td>
+        ) : null}
+        {availableColumns.hasWaist ? (
+          <td>{renderMeasurementCell(row.waist)}</td>
+        ) : null}
+        {availableColumns.hasHip ? (
+          <td>{renderMeasurementCell(row.hip)}</td>
+        ) : null}
+        {availableColumns.hasShoulder ? (
+          <td>{renderMeasurementCell(row.shoulder)}</td>
+        ) : null}
+        {availableColumns.hasLength ? (
+          <td>{renderMeasurementCell(row.length)}</td>
+        ) : null}
+        {availableColumns.hasFootLength ? (
+          <td>{renderMeasurementCell(row.footLength)}</td>
+        ) : null}
+        {availableColumns.hasUkSize ? <td>{row.ukSize?.trim() || "-"}</td> : null}
+        {availableColumns.hasUsSize ? <td>{row.usSize?.trim() || "-"}</td> : null}
+        {availableColumns.hasEuSize ? <td>{row.euSize?.trim() || "-"}</td> : null}
+        {availableColumns.hasCircumference ? (
+          <td>{renderMeasurementCell(row.circumference)}</td>
+        ) : null}
+      </tr>
+    );
+  };
 
   return (
     <div
-      className="size-chart-overlay"
+      className="sc-drawer-overlay"
       role="presentation"
       onMouseDown={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="size-chart-modal"
+        className="sc-drawer-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="size-chart-dialog-title"
-        aria-describedby="size-chart-dialog-description"
       >
-        <header className="size-chart-header">
-          <div>
-            <h2 id="size-chart-dialog-title" className="size-chart-title">
-              Size Guide
-            </h2>
-            <p
-              id="size-chart-dialog-description"
-              className="size-chart-description"
+        <div className="sc-drawer-scroll">
+          {/* Header with close icon + optional product preview */}
+          <header className="sc-drawer-header">
+            {hasProductHeader ? (
+              <div className="sc-product-header">
+                {productImage ? (
+                  <img
+                    src={productImage}
+                    alt={productName || brand || "Product"}
+                    className="sc-product-thumb"
+                    draggable={false}
+                  />
+                ) : null}
+                <div className="sc-product-info">
+                  <h2 id="size-chart-dialog-title" className="sc-product-title">
+                    {brand || "Size Guide"}
+                  </h2>
+                  {productName ? (
+                    <p className="sc-product-subtitle">{productName}</p>
+                  ) : null}
+                  {typeof price === "number" ? (
+                    <div className="sc-product-price-row">
+                      <strong className="sc-price-current">
+                        {formatInr(price)}
+                      </strong>
+                      {typeof mrp === "number" && mrp > price ? (
+                        <s className="sc-price-mrp">{formatInr(mrp)}</s>
+                      ) : null}
+                      {typeof discount === "number" && discount > 0 ? (
+                        <span className="sc-price-discount">
+                          ({discount}% OFF)
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {deliveryMessage ? (
+                    <span className="sc-delivery-msg">{deliveryMessage}</span>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="sc-simple-header-text">
+                <h2 id="size-chart-dialog-title" className="sc-product-title">
+                  Size Guide
+                </h2>
+                <p className="sc-product-subtitle">
+                  Measurements in {getMeasurementUnitDescription(measurementUnit)}
+                </p>
+              </div>
+            )}
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              className="sc-drawer-close"
+              aria-label="Close size chart"
+              onClick={onClose}
             >
-              Select the correct size using measurements in{" "}
-              {getMeasurementUnitDescription(measurementUnit)}.
-            </p>
+              <CloseIcon />
+            </button>
+          </header>
+
+          {/* 2-Tab Underline Navigation */}
+          <div
+            ref={tabListRef}
+            className="sc-tabs"
+            role="tablist"
+            aria-label="Size guide sections"
+          >
+            {sizeChartTabs.map((tab, index) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`size-chart-${tab.id}-tab`}
+                  type="button"
+                  role="tab"
+                  className={`sc-tab ${isActive ? "is-active" : ""}`}
+                  aria-selected={isActive}
+                  aria-controls={`size-chart-${tab.id}-panel`}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            className="size-chart-close"
-            aria-label="Close size guide"
-            onClick={onClose}
-          >
-            <CloseIcon />
-          </button>
-        </header>
-
-        <div
-          ref={tabListRef}
-          className="size-chart-tabs"
-          role="tablist"
-          aria-label="Size guide sections"
-        >
-          {sizeChartTabs.map((tab, index) => {
-            const isActive = activeTab === tab.id;
-
-            return (
-              <button
-                key={tab.id}
-                id={`size-chart-${tab.id}-tab`}
-                type="button"
-                role="tab"
-                className={`size-chart-tab ${isActive ? "is-active" : ""}`}
-                aria-selected={isActive}
-                aria-controls={`size-chart-${tab.id}-panel`}
-                tabIndex={isActive ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {activeTab === "chart" ? (
-          <section
-            id="size-chart-chart-panel"
-            className="size-chart-content"
-            role="tabpanel"
-            aria-labelledby="size-chart-chart-tab"
-            tabIndex={0}
-          >
-            <div className="size-chart-content-header">
-              <div>
-                <h3 className="size-chart-section-title">Size Chart</h3>
-                <p className="size-chart-section-description">
-                  Measurements are displayed in{" "}
-                  {getMeasurementUnitDescription(measurementUnit)}.
-                </p>
-              </div>
-
+          {/* Size Chart Panel */}
+          {activeTab === "chart" ? (
+            <section
+              id="size-chart-chart-panel"
+              className="sc-panel"
+              role="tabpanel"
+              aria-labelledby="size-chart-chart-tab"
+              tabIndex={0}
+            >
               {hasMeasurementColumns ? (
-                <div
-                  className="size-unit-toggle"
-                  data-unit={measurementUnit}
-                  role="group"
-                  aria-label="Measurement unit"
-                >
-                  <span className="size-unit-thumb" aria-hidden="true" />
-
-                  <button
-                    type="button"
-                    className={`size-unit-btn ${
-                      measurementUnit === "in" ? "is-active" : ""
-                    }`}
-                    aria-pressed={measurementUnit === "in"}
-                    onClick={() => setMeasurementUnit("in")}
+                <div className="sc-unit-row">
+                  <div
+                    className="size-unit-toggle"
+                    data-unit={measurementUnit}
+                    role="group"
+                    aria-label="Measurement unit"
                   >
-                    in
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`size-unit-btn ${
-                      measurementUnit === "cm" ? "is-active" : ""
-                    }`}
-                    aria-pressed={measurementUnit === "cm"}
-                    onClick={() => setMeasurementUnit("cm")}
-                  >
-                    cm
-                  </button>
+                    <span className="size-unit-thumb" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className={`size-unit-btn ${
+                        measurementUnit === "in" ? "is-active" : ""
+                      }`}
+                      aria-pressed={measurementUnit === "in"}
+                      onClick={() => setMeasurementUnit("in")}
+                    >
+                      in
+                    </button>
+                    <button
+                      type="button"
+                      className={`size-unit-btn ${
+                        measurementUnit === "cm" ? "is-active" : ""
+                      }`}
+                      aria-pressed={measurementUnit === "cm"}
+                      onClick={() => setMeasurementUnit("cm")}
+                    >
+                      cm
+                    </button>
+                  </div>
                 </div>
               ) : null}
-            </div>
 
-            {sizeChart.rows.length > 0 ? (
-              <div className="size-chart-table-wrapper">
-                <table className="size-chart-table">
-                  <caption className="pdp-sr-only">
-                    Product size measurements in{" "}
-                    {getMeasurementUnitDescription(measurementUnit)}
-                  </caption>
+              {sizeChart.rows.length > 0 ? (
+                <div className="sc-table-wrap">
+                  <table className="sc-table">
+                    <caption className="pdp-sr-only">
+                      Product size measurements in{" "}
+                      {getMeasurementUnitDescription(measurementUnit)}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th className="sc-radio-col" aria-label="Select" />
+                        <th scope="col">Size</th>
+                        {availableColumns.hasChest ? (
+                          <th scope="col">
+                            Chest ({getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                        {availableColumns.hasWaist ? (
+                          <th scope="col">
+                            Waist ({getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                        {availableColumns.hasHip ? (
+                          <th scope="col">
+                            Hip ({getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                        {availableColumns.hasShoulder ? (
+                          <th scope="col">
+                            Across Shoulder (
+                            {getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                        {availableColumns.hasLength ? (
+                          <th scope="col">
+                            Front Length (
+                            {getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                        {availableColumns.hasFootLength ? (
+                          <th scope="col">
+                            Foot Length (
+                            {getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                        {availableColumns.hasUkSize ? (
+                          <th scope="col">UK</th>
+                        ) : null}
+                        {availableColumns.hasUsSize ? (
+                          <th scope="col">US</th>
+                        ) : null}
+                        {availableColumns.hasEuSize ? (
+                          <th scope="col">EU</th>
+                        ) : null}
+                        {availableColumns.hasCircumference ? (
+                          <th scope="col">
+                            Circumference (
+                            {getMeasurementUnitLabel(measurementUnit)})
+                          </th>
+                        ) : null}
+                      </tr>
+                    </thead>
+                    <tbody>{sizeChart.rows.map(renderSizeRow)}</tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="size-chart-empty">
+                  <RulerIcon size={26} />
+                  <p>Size measurements are not available for this product.</p>
+                </div>
+              )}
 
-                  <thead>
-                    <tr>
-                      <th scope="col">Size</th>
-                      {availableColumns.hasChest ? (
-                        <th scope="col">
-                          Chest ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                      {availableColumns.hasWaist ? (
-                        <th scope="col">
-                          Waist ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                      {availableColumns.hasHip ? (
-                        <th scope="col">
-                          Hip ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                      {availableColumns.hasShoulder ? (
-                        <th scope="col">
-                          Shoulder ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                      {availableColumns.hasLength ? (
-                        <th scope="col">
-                          Length ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                      {availableColumns.hasFootLength ? (
-                        <th scope="col">
-                          Foot Length ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                      {availableColumns.hasUkSize ? <th scope="col">UK</th> : null}
-                      {availableColumns.hasUsSize ? <th scope="col">US</th> : null}
-                      {availableColumns.hasEuSize ? <th scope="col">EU</th> : null}
-                      {availableColumns.hasCircumference ? (
-                        <th scope="col">
-                          Circumference ({getMeasurementUnitLabel(measurementUnit)})
-                        </th>
-                      ) : null}
-                    </tr>
-                  </thead>
-
-                  <tbody>{sizeChart.rows.map(renderSizeRow)}</tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="size-chart-empty">
-                <RulerIcon size={26} />
-                <p>Size measurements are not available for this product.</p>
-              </div>
-            )}
-
-            {hasMeasurementColumns &&
-            sourceMeasurementUnit !== measurementUnit ? (
-              <p className="size-chart-conversion-note">
-                <InfoCircleIcon size={15} />
-                <span>
-                  Values were converted from{" "}
-                  {getMeasurementUnitDescription(sourceMeasurementUnit)} and
-                  rounded to one decimal place.
-                </span>
-              </p>
-            ) : null}
-          </section>
-        ) : null}
-
-        {activeTab === "measure" ? (
-          <section
-            id="size-chart-measure-panel"
-            className="size-chart-content"
-            role="tabpanel"
-            aria-labelledby="size-chart-measure-tab"
-            tabIndex={0}
-          >
-            <div className="size-chart-measure-header">
-              <h3 className="size-chart-section-title">How to Measure</h3>
-              <p className="size-chart-section-description">
-                Use a flexible measuring tape and keep the tape level while
-                measuring.
-              </p>
-            </div>
-
-            {sizeChart.howToMeasure.length > 0 ? (
-              <ol className="how-to-measure-list">
-                {sizeChart.howToMeasure.map((instruction, index) => (
-                  <li
-                    className="how-to-measure-step"
-                    key={`${index}-${instruction}`}
-                  >
-                    <span className="how-to-measure-number" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <p>{instruction}</p>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div className="size-chart-empty">
-                <InfoCircleIcon size={26} />
-                <p>
-                  Measurement instructions are not available for this product.
+              {hasMeasurementColumns ? (
+                <p className="sc-unit-footnote">
+                  * Garment Measurements in{" "}
+                  {getMeasurementUnitDescription(measurementUnit)}
                 </p>
-              </div>
-            )}
-          </section>
-        ) : null}
+              ) : null}
 
-        <footer className="size-chart-footer">
-          <p>Size measurements may vary slightly by brand and product style.</p>
-          <button
-            type="button"
-            className="pdp-flat-btn pdp-flat-btn-primary"
-            onClick={onClose}
-          >
-            Done
-          </button>
+              {hasMeasurementColumns &&
+              sourceMeasurementUnit !== measurementUnit ? (
+                <p className="size-chart-conversion-note">
+                  <InfoCircleIcon size={14} />
+                  <span>
+                    Values converted from{" "}
+                    {getMeasurementUnitDescription(sourceMeasurementUnit).toLowerCase()}{" "}
+                    and rounded to one decimal place.
+                  </span>
+                </p>
+              ) : null}
+
+            </section>
+          ) : null}
+
+          {/* How to Measure Tab Panel */}
+          {activeTab === "measure" ? (
+            <section
+              id="size-chart-measure-panel"
+              className="sc-panel"
+              role="tabpanel"
+              aria-labelledby="size-chart-measure-tab"
+              tabIndex={0}
+            >
+              <div className="sc-measure-section">
+                <h3 className="sc-measure-title">How to measure yourself</h3>
+                <p className="sc-measure-subtitle">
+                  Use a flexible measuring tape and keep the tape level while
+                  measuring.
+                </p>
+                {measureImage ? (
+                  <img
+                    src={measureImage}
+                    alt="How to measure guide"
+                    className="sc-measure-diagram"
+                    draggable={false}
+                  />
+                ) : null}
+                {sizeChart.howToMeasure.length > 0 ? (
+                  <ol className="how-to-measure-list">
+                    {sizeChart.howToMeasure.map((instruction, index) => (
+                      <li
+                        className="how-to-measure-step"
+                        key={`${index}-${instruction}`}
+                      >
+                        <span
+                          className="how-to-measure-number"
+                          aria-hidden="true"
+                        >
+                          {index + 1}
+                        </span>
+                        <p>{instruction}</p>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <div className="size-chart-empty">
+                    <InfoCircleIcon size={24} />
+                    <p>
+                      Measurement instructions are not available for this
+                      product.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        {/* Sticky Bottom CTA Bar */}
+        <footer className="sc-drawer-footer">
+          {hasActionFooter ? (
+            <div className="sc-cta-bar">
+              <button
+                type="button"
+                className="sc-btn-add-to-bag"
+                disabled={!activeSize || !onAddToBag}
+                onClick={() => {
+                  if (activeSize && onAddToBag) {
+                    onAddToBag(activeSize);
+                  }
+                }}
+              >
+                <BagIcon />
+                <span>ADD TO BAG</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sc-btn-wishlist ${isWishlisted ? "is-active" : ""}`}
+                aria-pressed={isWishlisted}
+                onClick={() => onToggleWishlist?.()}
+              >
+                <HeartIcon filled={isWishlisted} />
+                <span>{isWishlisted ? "WISHLISTED" : "WISHLIST"}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="sc-simple-footer">
+              <p>Size measurements may vary slightly by brand and style.</p>
+              <button
+                type="button"
+                className="pdp-flat-btn pdp-flat-btn-primary"
+                onClick={onClose}
+              >
+                Done
+              </button>
+            </div>
+          )}
         </footer>
       </div>
     </div>

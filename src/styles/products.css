@@ -1260,12 +1260,13 @@
   }
 }
 
-/* Desktop Hover Wishlist Panel */
+/* Desktop Hover Wishlist Panel 
 .product-actions {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 0;
+  bottom: auto;
   z-index: 5;
   background-color: var(--m-bg);
   padding: 10px 10px 6px;
@@ -1273,7 +1274,7 @@
   pointer-events: none;
   transform: translateY(6px);
   transition: opacity 0.18s ease, transform 0.18s ease;
-}
+}*/
 
 .product-base:hover .product-actions,
 .product-base:focus-within .product-actions {
@@ -1348,11 +1349,11 @@
   color: var(--m-pink);
 }
 
-/* Product Meta Info */
+/* Product Meta Info 
 .product-infoWrap {
   position: relative;
   background-color: var(--m-bg);
-}
+}*/
 
 .product-productMetaInfo {
   padding: 10px 10px 12px;

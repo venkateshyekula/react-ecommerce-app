@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import OfferSidebarBanner from "../components/common/OfferSidebarBanner";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+
 import {
   KIDS_BUDGET_BUYS,
   KIDS_EXPLORE_MORE,
@@ -50,9 +53,10 @@ const ChevronRightIcon = () => (
 );
 
 const KidsPage = () => {
+  useDocumentTitle("Kids Clothing, Footwear & Baby Essentials — ShopEase");
+
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState<boolean>(false);
-  const [isOfferSidebarOpen, setIsOfferSidebarOpen] = useState<boolean>(false);
 
   const slideCount = KIDS_HERO_SLIDES.length;
 
@@ -95,156 +99,116 @@ const KidsPage = () => {
                 }}
               >
                 {KIDS_HERO_SLIDES.map((slide) => (
-                  <div className="myn-kids-carousel-slide" key={slide.id}>
-                    <Link
-                      to={slide.path}
-                      className={`myn-kids-hero-banner is-theme-${slide.theme}`}
-                      aria-label={`${slide.tag} — ${slide.offer}`}
-                    >
-                      <div className="myn-kids-hero-media">
-                        <img
-                          src={slide.image}
-                          alt={slide.alt}
-                          className="myn-kids-hero-img"
-                        />
-                      </div>
-
-                      <div className="myn-kids-hero-copy">
-                        <span className="myn-kids-hero-tag">{slide.tag}</span>
-                        <h1 className="myn-kids-hero-headline">
-                          {slide.title}
-                        </h1>
-                        <div className="myn-kids-hero-offer">{slide.offer}</div>
-                        <p className="myn-kids-hero-subtext">
-                          {slide.subtitle}
-                        </p>
-                        <span className="myn-kids-hero-cta">
-                          + {slide.ctaLabel}
-                        </span>
-                      </div>
+                  <div
+                    key={slide.id}
+                    className="myn-kids-hero-slide"
+                    style={{ backgroundColor: slide.panelTone }}
+                  >
+                    <Link to={slide.to} className="myn-kids-hero-media">
+                      <img src={slide.image} alt={slide.imageAlt} loading="lazy" />
                     </Link>
+                    <div className="myn-kids-hero-panel">
+                      <span className="myn-kids-hero-brand">
+                        {slide.brandTag}
+                      </span>
+                      <span className="myn-kids-hero-eyebrow">
+                        {slide.eyebrow}
+                      </span>
+                      <h1 className="myn-kids-hero-title">{slide.title}</h1>
+                      <p className="myn-kids-hero-subtitle">{slide.subtitle}</p>
+                      <strong className="myn-kids-hero-offer">
+                        {slide.offer}
+                      </strong>
+                      <Link to={slide.to} className="myn-kids-hero-cta">
+                        {slide.ctaLabel}
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>
-
-              {slideCount > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    className="myn-kids-carousel-nav is-prev"
-                    onClick={showPreviousSlide}
-                    aria-label="Previous slide"
-                  >
-                    <ChevronLeftIcon />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="myn-kids-carousel-nav is-next"
-                    onClick={showNextSlide}
-                    aria-label="Next slide"
-                  >
-                    <ChevronRightIcon />
-                  </button>
-                </>
-              ) : null}
             </div>
 
-            {slideCount > 1 ? (
-              <ul
-                className="myn-kids-carousel-dots"
-                role="group"
-                aria-label="Kids hero slides"
-              >
-                {KIDS_HERO_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeSlideIndex;
-                  return (
-                    <li key={slide.id} className={isActive ? "is-active" : ""}>
-                      <button
-                        type="button"
-                        aria-pressed={isActive}
-                        aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                        onClick={() => setActiveSlideIndex(idx)}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
+            <button
+              type="button"
+              className="myn-kids-carousel-arrow myn-kids-carousel-arrow-prev"
+              onClick={showPreviousSlide}
+              aria-label="Previous slide"
+            >
+              <ChevronLeftIcon />
+            </button>
+            <button
+              type="button"
+              className="myn-kids-carousel-arrow myn-kids-carousel-arrow-next"
+              onClick={showNextSlide}
+              aria-label="Next slide"
+            >
+              <ChevronRightIcon />
+            </button>
+
+            <div className="myn-kids-carousel-dots" role="tablist">
+              {KIDS_HERO_SLIDES.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === activeSlideIndex}
+                  aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                  className={`myn-kids-carousel-dot ${
+                    index === activeSlideIndex ? "is-active" : ""
+                  }`}
+                  onClick={() => setActiveSlideIndex(index)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="myn-kids-offer-strip">
+            <span className="myn-kids-offer-strip-badge">SHOPEASE KIDS</span>
+            <span>
+              Flat ₹200 off first kids order above ₹999 · Code{" "}
+              <strong>KIDS200</strong>
+            </span>
           </div>
         </section>
 
-        {/* 2. Thin Horizontal Offer Strip Banner */}
-        <section
-          className="myn-kids-promo-wrap"
-          aria-label="Current offer for kids"
-        >
-          <Link to="/products?category=Kids" className="myn-kids-promo-strip">
-            <div className="myn-kids-promo-strip-inner">
-              <span className="myn-kids-promo-strip-badge">FLAT ₹400 OFF</span>
-              <span className="myn-kids-promo-strip-text">
-                On your first kids&apos; order above ₹1,999 — Use code{" "}
-                <strong>SHOPEASE400</strong>
-              </span>
-              <span className="myn-kids-promo-strip-action">
-                SHOP NOW
-                <ChevronRightIcon />
-              </span>
-            </div>
-          </Link>
-        </section>
-
-        {/* 3. Favourite Brands (Circular Badges) */}
+        {/* 2. Favourite Brands (9 Circular Badges) */}
         <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">FAVOURITE BRANDS</h2>
-          <div className="myn-kids-brand-circles">
-            {KIDS_FAVOURITE_BRANDS.map((brand) => (
+          <h2 className="myn-kids-section-title">Favourite Brands</h2>
+          <div className="myn-kids-brand-circle-row">
+            {KIDS_FAVOURITE_BRANDS.map((item) => (
               <Link
-                key={brand.id}
-                to={brand.path}
-                className="myn-kids-circle-link"
+                key={item.id}
+                to={item.to}
+                className="myn-kids-brand-circle-card"
               >
                 <div
-                  className="myn-kids-circle-badge"
-                  style={{ borderColor: brand.accentColor, color: brand.accentColor }}
+                  className="myn-kids-brand-circle"
+                  style={{ borderColor: item.accentColor }}
                 >
-                  <span>{brand.shortLabel}</span>
+                  <span style={{ color: item.accentColor }}>
+                    {item.monogram}
+                  </span>
                 </div>
-                <span className="myn-kids-circle-name">{brand.name}</span>
+                <span className="myn-kids-brand-circle-name">{item.brand}</span>
+                <span className="myn-kids-brand-circle-badge">
+                  {item.badgeText}
+                </span>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 4. Top Picks (6-col) */}
+        {/* 3. Top Picks (6-Column Portrait Grid) */}
         <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">TOP PICKS</h2>
-          <div className="myn-kids-grid-6">
+          <h2 className="myn-kids-section-title">Top Picks</h2>
+          <div className="myn-kids-top-picks-grid">
             {KIDS_TOP_PICKS.map((item) => (
-              <Link key={item.id} to={item.path} className="myn-kids-card">
-                <div className="myn-kids-card-media is-landscape">
-                  <img src={item.image} alt={item.alt} loading="lazy" />
+              <Link key={item.id} to={item.to} className="myn-kids-pick-card">
+                <div className="myn-kids-pick-media">
+                  <img src={item.image} alt={item.title} loading="lazy" />
                 </div>
-                <div className="myn-kids-card-body">
+                <div className="myn-kids-pick-body">
                   <h3>{item.title}</h3>
-                  <p>{item.subtitle}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* 5. Iconic Brands (5-col) */}
-        <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">ICONIC BRANDS</h2>
-          <div className="myn-kids-grid-5">
-            {KIDS_ICONIC_BRANDS.map((item) => (
-              <Link key={item.id} to={item.path} className="myn-kids-iconic-card">
-                <div className="myn-kids-card-media is-portrait">
-                  <img src={item.image} alt={item.alt} loading="lazy" />
-                </div>
-                <div className="myn-kids-iconic-footer">
-                  <strong>{item.title}</strong>
                   <span>{item.subtitle}</span>
                 </div>
               </Link>
@@ -252,155 +216,154 @@ const KidsPage = () => {
           </div>
         </section>
 
-        {/* 6. Fashion & Essentials (5-col x 2 rows) */}
+        {/* 4. Iconic Brands (5-Column Peach-Framed Cards) */}
         <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">FASHION &amp; ESSENTIALS</h2>
-          <div className="myn-kids-grid-5">
-            {KIDS_FASHION_ESSENTIALS.map((item) => (
-              <Link key={item.id} to={item.path} className="myn-kids-card">
-                <div className="myn-kids-card-media is-square">
-                  <img src={item.image} alt={item.alt} loading="lazy" />
+          <h2 className="myn-kids-section-title">Iconic Brands</h2>
+          <div className="myn-kids-iconic-grid">
+            {KIDS_ICONIC_BRANDS.map((item) => (
+              <Link key={item.id} to={item.to} className="myn-kids-iconic-card">
+                <div className="myn-kids-iconic-frame">
+                  <div className="myn-kids-iconic-media">
+                    <img src={item.image} alt={item.brand} loading="lazy" />
+                  </div>
                 </div>
-                <div className="myn-kids-card-body is-centered">
-                  <span className="myn-kids-essential-link">+ {item.title}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* 7. Explore More (2-col Editorial Splits) */}
-        <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">EXPLORE MORE</h2>
-          <div className="myn-kids-grid-2">
-            {KIDS_EXPLORE_MORE.map((block) => (
-              <Link
-                key={block.id}
-                to={block.path}
-                className="myn-kids-explore-block"
-                style={{ backgroundColor: block.tone }}
-              >
-                <div className="myn-kids-explore-copy">
-                  <span className="myn-kids-explore-num">
-                    {block.indexLabel}
+                <div className="myn-kids-iconic-body">
+                  <strong className="myn-kids-iconic-brand">
+                    {item.brand}
+                  </strong>
+                  <span className="myn-kids-iconic-subtitle">
+                    {item.subtitle}
                   </span>
-                  <h3>{block.title}</h3>
-                  <p>{block.subtitle}</p>
-                  <span className="myn-kids-explore-cta">+ EXPLORE</span>
-                </div>
-                <div className="myn-kids-explore-media">
-                  <img src={block.image} alt={block.alt} loading="lazy" />
+                  <span className="myn-kids-iconic-offer">{item.offer}</span>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 8. The Kids Space (2-col) */}
+        {/* 5. Fashion & Essentials (5 x 2 Grid) */}
         <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">THE KIDS SPACE</h2>
-          <div className="myn-kids-grid-2">
-            {KIDS_SPACE_ITEMS.map((item) => (
-              <Link key={item.id} to={item.path} className="myn-kids-space-card">
-                <div className="myn-kids-space-media">
-                  <img src={item.image} alt={item.alt} loading="lazy" />
+          <h2 className="myn-kids-section-title">Fashion &amp; Essentials</h2>
+          <div className="myn-kids-essentials-grid">
+            {KIDS_FASHION_ESSENTIALS.map((item) => (
+              <Link
+                key={item.id}
+                to={item.to}
+                className="myn-kids-essential-card"
+                style={{ backgroundColor: item.tone }}
+              >
+                <div className="myn-kids-essential-media">
+                  <img src={item.image} alt={item.title} loading="lazy" />
                 </div>
-                <div className="myn-kids-space-body">
+                <div className="myn-kids-essential-body">
                   <h3>{item.title}</h3>
                   <p>{item.subtitle}</p>
-                  <span className="myn-kids-explore-cta">+ EXPLORE</span>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 9. Budget Buy (6-col Price-Cap Tiles) */}
+        {/* 6. Explore More (2-Column Numbered Editorial Splits 1-6) */}
         <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">BUDGET BUY</h2>
-          <div className="myn-kids-grid-6">
-            {KIDS_BUDGET_BUYS.map((tile) => (
+          <h2 className="myn-kids-section-title">Explore More</h2>
+          <div className="myn-kids-explore-grid">
+            {KIDS_EXPLORE_MORE.map((item) => (
               <Link
-                key={tile.id}
-                to={tile.path}
-                className="myn-kids-budget-tile"
-                style={{ backgroundColor: tile.tone }}
+                key={item.id}
+                to={item.to}
+                className="myn-kids-explore-card"
+                style={{ backgroundColor: item.panelTone }}
               >
-                <span className="myn-kids-budget-label">{tile.label}</span>
-                <span className="myn-kids-budget-under">UNDER</span>
-                <strong className="myn-kids-budget-price">
-                  {tile.priceCap}
-                </strong>
+                <div className="myn-kids-explore-media">
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                </div>
+                <div className="myn-kids-explore-copy">
+                  <span className="myn-kids-explore-index">{item.index}</span>
+                  <span className="myn-kids-explore-tagline">
+                    {item.tagline}
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.subtitle}</p>
+                  <span className="myn-kids-explore-cta">+ Explore</span>
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 10. Shop More Brands (5-col Circles) */}
+        {/* 7. The Kids Space (2-Column Wide Lifestyle Tiles) */}
         <section className="myn-kids-section">
-          <h2 className="myn-kids-section-title">SHOP MORE BRANDS</h2>
-          <div className="myn-kids-grid-5">
-            {KIDS_MORE_BRANDS.map((brand) => (
+          <h2 className="myn-kids-section-title">The Kids Space</h2>
+          <div className="myn-kids-space-grid">
+            {KIDS_SPACE_ITEMS.map((item) => (
+              <Link key={item.id} to={item.to} className="myn-kids-space-card">
+                <div className="myn-kids-space-media">
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                </div>
+                <div className="myn-kids-space-body">
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.subtitle}</p>
+                  </div>
+                  <span className="myn-kids-space-cta">{item.ctaLabel}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. Budget Buy (6-Column Sunny Yellow/Orange Price-Cap Tiles) */}
+        <section className="myn-kids-section">
+          <h2 className="myn-kids-section-title">Budget Buy</h2>
+          <div className="myn-kids-budget-grid">
+            {KIDS_BUDGET_BUYS.map((item) => (
               <Link
-                key={brand.id}
-                to={brand.path}
+                key={item.id}
+                to={item.to}
+                className="myn-kids-budget-card"
+                style={{ backgroundColor: item.tone }}
+              >
+                <span className="myn-kids-budget-title">{item.title}</span>
+                <strong className="myn-kids-budget-price">
+                  {item.priceCap}
+                </strong>
+                <span className="myn-kids-budget-link">Shop Now</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. Shop More Brands (5 Circular Tiles) */}
+        <section className="myn-kids-section">
+          <h2 className="myn-kids-section-title">Shop More Brands</h2>
+          <div className="myn-kids-more-brands-row">
+            {KIDS_MORE_BRANDS.map((item) => (
+              <Link
+                key={item.id}
+                to={item.to}
                 className="myn-kids-more-brand-card"
               >
                 <div
-                  className="myn-kids-more-circle"
-                  style={{ borderColor: brand.accentColor, color: brand.accentColor }}
+                  className="myn-kids-more-brand-circle"
+                  style={{ borderColor: item.accentColor }}
                 >
-                  <span>{brand.shortLabel}</span>
+                  <span style={{ color: item.accentColor }}>
+                    {item.monogram}
+                  </span>
                 </div>
-                <span className="myn-kids-circle-name">{brand.name}</span>
+                <strong className="myn-kids-more-brand-name">
+                  {item.brand}
+                </strong>
+                <span className="myn-kids-more-brand-offer">{item.offer}</span>
               </Link>
             ))}
           </div>
         </section>
       </div>
 
-      {/* 11. Fixed Right-Edge Collapsible Special Discount Sidebar */}
-      <aside
-        className={`myn-kids-offer-sidebar${
-          isOfferSidebarOpen ? " is-expanded" : ""
-        }`}
-        aria-label="Special discount banner"
-      >
-        <button
-          type="button"
-          className="myn-kids-offer-sidebar-handle"
-          aria-expanded={isOfferSidebarOpen}
-          onClick={() => setIsOfferSidebarOpen((prev) => !prev)}
-        >
-          <span
-            className={`myn-kids-offer-sidebar-arrow${
-              isOfferSidebarOpen ? " is-open" : ""
-            }`}
-            aria-hidden="true"
-          />
-          <span className="myn-kids-offer-sidebar-label">UPTO ₹400 OFF</span>
-        </button>
-
-        {isOfferSidebarOpen ? (
-          <div className="myn-kids-offer-sidebar-panel">
-            <p className="myn-kids-offer-sidebar-eyebrow">
-              AVAILABLE ON FIRST ORDER
-            </p>
-            <h5 className="myn-kids-offer-sidebar-title">UPTO ₹400 OFF</h5>
-            <div className="myn-kids-offer-sidebar-code-row">
-              <span>Coupon Code:</span>
-              <strong>SHOPEASE400</strong>
-            </div>
-            <Link
-              to="/products?category=Kids"
-              className="myn-kids-offer-sidebar-cta"
-              onClick={() => setIsOfferSidebarOpen(false)}
-            >
-              SHOP NOW
-            </Link>
-          </div>
-        ) : null}
-      </aside>
+      {/* 10. Shared Fixed Right-Edge Collapsible Offer Sidebar */}
+      <OfferSidebarBanner />
     </main>
   );
 };

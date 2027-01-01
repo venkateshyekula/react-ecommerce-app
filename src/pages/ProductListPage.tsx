@@ -386,16 +386,23 @@ const ProductListPage = () => {
   }, [scopedProducts]);
 
   /* ---------------- Base Filtered Products (Before Attribute Facets) ---------------- */
+
   const baseFilteredProducts = useMemo<Product[]>(() => {
     const normalizedSearchText = filters.searchText.trim().toLowerCase();
+
     const normalizedQueryToken = normalizeSearchToken(normalizedSearchText);
 
-    const activeCategories =
-      filters.selectedCategories && filters.selectedCategories.length > 0
-        ? filters.selectedCategories
-        : filters.category
-          ? [filters.category]
-          : [];
+    /* ---------------- Parent Category ---------------- */
+
+    const parentCategory = filters.category.trim().toLowerCase();
+
+    /* ---------------- Selected Subcategories ---------------- */
+
+    const selectedSubcategories = (filters.selectedCategories ?? [])
+      .map((category) => category.trim().toLowerCase())
+      .filter((category) => category.length > 0 && category !== parentCategory);
+
+    /* ---------------- Selected Brands ---------------- */
 
     const activeBrands =
       filters.selectedBrands && filters.selectedBrands.length > 0
@@ -404,45 +411,79 @@ const ProductListPage = () => {
           ? [filters.brand]
           : [];
 
+    /* ---------------- Filter Products ---------------- */
+
     return scopedProducts.filter((product) => {
       const sellingPrice = getProductSellingPrice(product);
+
       const searchableText = getProductSearchableText(product);
+
+      /* ---------------- Search ---------------- */
 
       const matchesSearch =
         !normalizedSearchText ||
         searchableText.includes(normalizedSearchText) ||
         normalizeSearchToken(searchableText).includes(normalizedQueryToken);
 
+      /* ---------------- Gender ---------------- */
+
       const matchesGender =
         !filters.gender ||
         getProductGender(product).toLowerCase() ===
           filters.gender.toLowerCase();
 
-      const matchesCategory =
-        activeCategories.length === 0 ||
+      /* ---------------- Parent Category ---------------- */
+
+      const matchesParentCategory =
+        !parentCategory ||
+        product.category.toLowerCase() === parentCategory ||
         (isBeautyPage &&
-          activeCategories.every((cat) => isBeautyCategoryValue(cat))) ||
-        activeCategories.some((cat) => {
-          const target = cat.toLowerCase();
+          isBeautyCategoryValue(parentCategory) &&
+          isBeautyCategoryValue(product.category));
+
+      /* ---------------- Subcategory ---------------- */
+
+      const matchesSubcategory =
+        selectedSubcategories.length === 0 ||
+        selectedSubcategories.some((category) => {
+          const productSubcategory = (product.subcategory ?? "")
+            .trim()
+            .toLowerCase();
+
+          const productName = product.name.toLowerCase();
+
           return (
-            product.category.toLowerCase() === target ||
-            (product.subcategory ?? "").toLowerCase().includes(target) ||
-            product.name.toLowerCase().includes(target)
+            productSubcategory === category ||
+            productSubcategory.includes(category) ||
+            productName.includes(category)
           );
         });
+
+      /* ---------------- Final Category Match ---------------- */
+
+      const matchesCategory = matchesParentCategory && matchesSubcategory;
+
+      /* ---------------- Brand ---------------- */
 
       const matchesBrand =
         activeBrands.length === 0 ||
         activeBrands.some(
-          (brand) => brand.toLowerCase() === product.brand.toLowerCase(),
+          (brand) =>
+            brand.trim().toLowerCase() === product.brand.trim().toLowerCase(),
         );
+
+      /* ---------------- Color ---------------- */
 
       const matchesColor =
         !filters.color ||
         getProductColor(product).toLowerCase() === filters.color.toLowerCase();
 
+      /* ---------------- Price ---------------- */
+
       const matchesPrice =
         sellingPrice >= filters.priceMin && sellingPrice <= filters.priceMax;
+
+      /* ---------------- Rating ---------------- */
 
       const matchesRating =
         !filters.rating ||
@@ -451,14 +492,20 @@ const ProductListPage = () => {
         (filters.rating === "ABOVE_3" && product.rating >= 3) ||
         (filters.rating === "ABOVE_2" && product.rating >= 2);
 
+      /* ---------------- Discount ---------------- */
+
       const matchesDiscount =
         !filters.discount ||
         Number(filters.discount.replace("ABOVE_", "")) <= product.discount;
+
+      /* ---------------- Availability ---------------- */
 
       const matchesAvailability =
         !filters.availability ||
         (filters.availability === "IN_STOCK" && product.stock > 0) ||
         (filters.availability === "OUT_OF_STOCK" && product.stock <= 0);
+
+      /* ---------------- Final Result ---------------- */
 
       return (
         matchesSearch &&
@@ -479,13 +526,13 @@ const ProductListPage = () => {
     hasUserSelectedCategoryOrBrand &&
     Boolean(
       (filters.selectedCategories?.length ?? 0) > 0 ||
-        (filters.selectedBrands?.length ?? 0) > 0 ||
-        (filters.category &&
-          (!baseCategory ||
-            filters.category.trim().toLowerCase() !==
-              baseCategory.trim().toLowerCase())) ||
-        filters.brand ||
-        filters.searchText,
+      (filters.selectedBrands?.length ?? 0) > 0 ||
+      (filters.category &&
+        (!baseCategory ||
+          filters.category.trim().toLowerCase() !==
+            baseCategory.trim().toLowerCase())) ||
+      filters.brand ||
+      filters.searchText,
     );
 
   /* Preserve base ATSA selections; prune extra attribute selections when exiting expanded mode */
@@ -586,7 +633,7 @@ const ProductListPage = () => {
               const productValues = attrs[key];
               return Boolean(
                 productValues &&
-                  productValues.some((val) => allowedValues.includes(val)),
+                productValues.some((val) => allowedValues.includes(val)),
               );
             });
           });
@@ -660,7 +707,10 @@ const ProductListPage = () => {
 
   /* ---------------- Handlers ---------------- */
   const handleFilterChange = useCallback(
-    <K extends keyof ProductFilters>(key: K, value: ProductFilters[K]): void => {
+    <K extends keyof ProductFilters>(
+      key: K,
+      value: ProductFilters[K],
+    ): void => {
       const previousFilters = filtersRef.current;
       const nextFilters: ProductFilters = {
         ...previousFilters,
@@ -689,13 +739,13 @@ const ProductListPage = () => {
       ) {
         const hasAny = Boolean(
           (nextFilters.selectedCategories?.length ?? 0) > 0 ||
-            (nextFilters.selectedBrands?.length ?? 0) > 0 ||
-            (nextFilters.category &&
-              (!baseCategory ||
-                nextFilters.category.trim().toLowerCase() !==
-                  baseCategory.trim().toLowerCase())) ||
-            nextFilters.brand ||
-            nextFilters.searchText,
+          (nextFilters.selectedBrands?.length ?? 0) > 0 ||
+          (nextFilters.category &&
+            (!baseCategory ||
+              nextFilters.category.trim().toLowerCase() !==
+                baseCategory.trim().toLowerCase())) ||
+          nextFilters.brand ||
+          nextFilters.searchText,
         );
         setHasUserSelectedCategoryOrBrand(hasAny);
       }
@@ -772,7 +822,13 @@ const ProductListPage = () => {
     isInternalUrlUpdateRef.current = true;
     setSearchParams(nextParams, { replace: true });
     resetPage();
-  }, [baseCategory, isBeautyPage, isPersonalCarePath, resetPage, setSearchParams]);
+  }, [
+    baseCategory,
+    isBeautyPage,
+    isPersonalCarePath,
+    resetPage,
+    setSearchParams,
+  ]);
 
   const handleItemsPerPageChange = (newItemsPerPage: number): void => {
     setItemsPerPage(newItemsPerPage);
@@ -790,10 +846,7 @@ const ProductListPage = () => {
   const selectedAttributeChips = useMemo(() => {
     const chips: Array<{ key: string; value: string }> = [];
     Object.entries(selectedAttributes).forEach(([key, values]) => {
-      if (
-        !isExpandedAtsaMode &&
-        !BASE_ATSA_FACET_KEYS.has(key.toLowerCase())
-      ) {
+      if (!isExpandedAtsaMode && !BASE_ATSA_FACET_KEYS.has(key.toLowerCase())) {
         return;
       }
       values.forEach((value) => {
@@ -806,7 +859,9 @@ const ProductListPage = () => {
   const customTitle = searchParams.get("title")?.trim() ?? "";
   const pageTitle =
     customTitle ||
-    (isBeautyPage ? "Personal Care" : filters.category || filters.searchText || "All Products");
+    (isBeautyPage
+      ? "Personal Care"
+      : filters.category || filters.searchText || "All Products");
 
   /* ---------------- Render ---------------- */
   return (
@@ -871,7 +926,10 @@ const ProductListPage = () => {
         {isLoading ? <Loader message="Loading products..." /> : null}
 
         {!isLoading && errorMessage ? (
-          <div className="search-statusBox search-statusBox--error" role="alert">
+          <div
+            className="search-statusBox search-statusBox--error"
+            role="alert"
+          >
             <p className="search-statusText">{errorMessage}</p>
             <button
               type="button"
