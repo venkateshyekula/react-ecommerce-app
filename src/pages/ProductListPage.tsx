@@ -6,9 +6,10 @@ import {
   useState,
   type MouseEvent,
 } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import Loader from "../components/common/Loader";
+import OfferSidebarBanner from "../components/common/OfferSidebarBanner";
 import Pagination from "../components/common/Pagination";
 /*import PersonalizedRecommendationsSection from "../components/products/PersonalizedRecommendationsSection";*/
 import ProductAppliedFilters from "../components/products/ProductAppliedFilters";
@@ -118,6 +119,12 @@ const compareSizeValues = (a: string, b: string): number => {
 /* Spec keys already covered by dedicated sidebar filters */
 const EXCLUDED_FACET_KEYS = new Set(["color", "colour"]);
 
+const BEAUTY_CATEGORY_KEYS = new Set([
+  "beauty",
+  "personal care",
+  "personal-care",
+]);
+
 /* ==========================================================================
    Product Helpers
    ========================================================================== */
@@ -127,6 +134,9 @@ const normalizeSearchToken = (value: string): string =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "")
     .replace(/s$/, "");
+
+const isBeautyCategoryValue = (value: string): boolean =>
+  BEAUTY_CATEGORY_KEYS.has(value.trim().toLowerCase());
 
 const getProductSearchableText = (product: Product): string => {
   const subcategory = product.subcategory ?? "";
@@ -231,6 +241,7 @@ const createInitialFilters = (searchText = ""): ProductFilters => {
    ========================================================================== */
 
 const ProductListPage = () => {
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -264,6 +275,18 @@ const ProductListPage = () => {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
+
+  /* ---------------- Beauty / Personal Care Page Scope ---------------- */
+  const normalizedPathname = location.pathname.toLowerCase();
+  const isPersonalCarePath =
+    normalizedPathname === "/personal-care" ||
+    normalizedPathname.startsWith("/personal-care/");
+  const normalizedUrlCategory = (searchParams.get("category") ?? "").trim();
+  const isBeautyPage =
+    isPersonalCarePath || isBeautyCategoryValue(normalizedUrlCategory);
+  const baseCategory = isBeautyPage
+    ? filters.category || normalizedUrlCategory || "Beauty"
+    : "";
 
   /* ---------------- Synchronize URL Filters ---------------- */
   useEffect(() => {
@@ -339,18 +362,28 @@ const ProductListPage = () => {
     };
   }, [isMobileFilterOpen]);
 
+  /* ---------------- Scoped Products for Facets ---------------- */
+  const scopedProducts = useMemo<Product[]>(() => {
+    if (!isBeautyPage) return products;
+    return products.filter((product) =>
+      isBeautyCategoryValue(product.category),
+    );
+  }, [isBeautyPage, products]);
+
   /* ---------------- Filter Options ---------------- */
   const categories = useMemo<ProductCategory[]>(() => {
     return Array.from(
-      new Set(products.map((product) => product.category)),
+      new Set(scopedProducts.map((product) => product.category)),
     ).sort((first, second) => first.localeCompare(second));
-  }, [products]);
+  }, [scopedProducts]);
 
   const brands = useMemo<string[]>(() => {
     return Array.from(
-      new Set(products.map((product) => product.brand.trim()).filter(Boolean)),
+      new Set(
+        scopedProducts.map((product) => product.brand.trim()).filter(Boolean),
+      ),
     ).sort((first, second) => first.localeCompare(second));
-  }, [products]);
+  }, [scopedProducts]);
 
   /* ---------------- Base Filtered Products (Before Attribute Facets) ---------------- */
   const baseFilteredProducts = useMemo<Product[]>(() => {
@@ -371,7 +404,7 @@ const ProductListPage = () => {
           ? [filters.brand]
           : [];
 
-    return products.filter((product) => {
+    return scopedProducts.filter((product) => {
       const sellingPrice = getProductSellingPrice(product);
       const searchableText = getProductSearchableText(product);
 
@@ -387,6 +420,8 @@ const ProductListPage = () => {
 
       const matchesCategory =
         activeCategories.length === 0 ||
+        (isBeautyPage &&
+          activeCategories.every((cat) => isBeautyCategoryValue(cat))) ||
         activeCategories.some((cat) => {
           const target = cat.toLowerCase();
           return (
@@ -437,7 +472,7 @@ const ProductListPage = () => {
         matchesAvailability
       );
     });
-  }, [filters, products]);
+  }, [filters, isBeautyPage, scopedProducts]);
 
   /* ---------------- Myntra ATSA Mode: Collapsed on Initial URL Load, Expanded on Manual Sidebar Pick ---------------- */
   const isExpandedAtsaMode =
@@ -445,7 +480,10 @@ const ProductListPage = () => {
     Boolean(
       (filters.selectedCategories?.length ?? 0) > 0 ||
         (filters.selectedBrands?.length ?? 0) > 0 ||
-        filters.category ||
+        (filters.category &&
+          (!baseCategory ||
+            filters.category.trim().toLowerCase() !==
+              baseCategory.trim().toLowerCase())) ||
         filters.brand ||
         filters.searchText,
     );
@@ -652,7 +690,10 @@ const ProductListPage = () => {
         const hasAny = Boolean(
           (nextFilters.selectedCategories?.length ?? 0) > 0 ||
             (nextFilters.selectedBrands?.length ?? 0) > 0 ||
-            nextFilters.category ||
+            (nextFilters.category &&
+              (!baseCategory ||
+                nextFilters.category.trim().toLowerCase() !==
+                  baseCategory.trim().toLowerCase())) ||
             nextFilters.brand ||
             nextFilters.searchText,
         );
@@ -673,7 +714,7 @@ const ProductListPage = () => {
 
       resetPage();
     },
-    [resetPage, searchParams, setSearchParams],
+    [baseCategory, resetPage, searchParams, setSearchParams],
   );
 
   const handleToggleAttribute = useCallback(
@@ -714,15 +755,24 @@ const ProductListPage = () => {
 
   const handleClearFilters = useCallback((): void => {
     const initialFilters = createInitialFilters("");
+    if (isBeautyPage && !isPersonalCarePath && baseCategory) {
+      initialFilters.category = baseCategory as ProductCategory;
+    }
+
     filtersRef.current = initialFilters;
     setFilters(initialFilters);
     setHasUserSelectedCategoryOrBrand(false);
     setSelectedAttributes({});
 
+    const nextParams = new URLSearchParams();
+    if (isBeautyPage && !isPersonalCarePath && baseCategory) {
+      nextParams.set("category", baseCategory);
+    }
+
     isInternalUrlUpdateRef.current = true;
-    setSearchParams(new URLSearchParams(), { replace: true });
+    setSearchParams(nextParams, { replace: true });
     resetPage();
-  }, [resetPage, setSearchParams]);
+  }, [baseCategory, isBeautyPage, isPersonalCarePath, resetPage, setSearchParams]);
 
   const handleItemsPerPageChange = (newItemsPerPage: number): void => {
     setItemsPerPage(newItemsPerPage);
@@ -755,7 +805,8 @@ const ProductListPage = () => {
 
   const customTitle = searchParams.get("title")?.trim() ?? "";
   const pageTitle =
-    customTitle || filters.category || filters.searchText || "All Products";
+    customTitle ||
+    (isBeautyPage ? "Personal Care" : filters.category || filters.searchText || "All Products");
 
   /* ---------------- Render ---------------- */
   return (
@@ -772,7 +823,13 @@ const ProductListPage = () => {
             </span>
           </li>
 
-          {filters.category || customTitle ? (
+          {isBeautyPage && !customTitle ? (
+            <li className="breadcrumbs-item">
+              <span className="breadcrumbs-crumb breadcrumbs-crumb--current">
+                Personal Care
+              </span>
+            </li>
+          ) : filters.category || customTitle ? (
             <>
               <li className="breadcrumbs-item">
                 <Link to="/products" className="breadcrumbs-crumb">
@@ -835,7 +892,8 @@ const ProductListPage = () => {
                   filters={filters}
                   categories={categories}
                   brands={brands}
-                  products={products}
+                  products={scopedProducts}
+                  baseCategory={baseCategory}
                   onFilterChange={handleFilterChange}
                   onClearFilters={handleClearFilters}
                 />
@@ -850,7 +908,7 @@ const ProductListPage = () => {
               <div className="horizontal-filters-base">
                 <ProductListingToolbar
                   title={pageTitle}
-                  totalCount={products.length}
+                  totalCount={scopedProducts.length}
                   filteredCount={filteredProducts.length}
                   sortBy={filters.sortBy}
                   onSortChange={(sortBy) =>
@@ -866,6 +924,7 @@ const ProductListPage = () => {
 
                 <ProductAppliedFilters
                   filters={filters}
+                  baseCategory={baseCategory}
                   onFilterChange={handleFilterChange}
                   onClearFilters={handleClearFilters}
                 />
@@ -1015,13 +1074,16 @@ const ProductListPage = () => {
               filters={filters}
               categories={categories}
               brands={brands}
-              products={products}
+              products={scopedProducts}
+              baseCategory={baseCategory}
               onFilterChange={handleFilterChange}
               onClearFilters={handleClearFilters}
             />
           </aside>
         </div>
       ) : null}
+
+      <OfferSidebarBanner />
     </main>
   );
 };

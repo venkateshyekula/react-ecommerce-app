@@ -2,6 +2,7 @@ import type { ProductFilters } from "../../types/product";
 
 interface ProductAppliedFiltersProps {
   filters: ProductFilters;
+  baseCategory?: string;
   onFilterChange: <K extends keyof ProductFilters>(
     key: K,
     value: ProductFilters[K],
@@ -69,9 +70,11 @@ const formatPrice = (price: number): string => {
 
 const ProductAppliedFilters = ({
   filters,
+  baseCategory = "",
   onFilterChange,
 }: ProductAppliedFiltersProps) => {
   const chips: FilterChip[] = [];
+  const normalizedBaseCategory = baseCategory.trim().toLowerCase();
 
   const activeBrands =
     filters.selectedBrands && filters.selectedBrands.length > 0
@@ -86,6 +89,12 @@ const ProductAppliedFilters = ({
       : filters.category
         ? [filters.category]
         : [];
+
+  const visibleCategories = normalizedBaseCategory
+    ? activeCategories.filter(
+        (category) => category.trim().toLowerCase() !== normalizedBaseCategory,
+      )
+    : activeCategories;
 
   /* 1. Brand chips first (matches reference order) */
   activeBrands.forEach((brand) => {
@@ -103,20 +112,22 @@ const ProductAppliedFilters = ({
     });
   });
 
-  /* 2. Category chips second */
-  activeCategories.forEach((category) => {
+  /* 2. Category chips second (excluding page-level baseCategory scope) */
+  visibleCategories.forEach((category) => {
     chips.push({
       id: `category-${category}`,
       label: category,
       group: "Categories",
       onRemove: () => {
-        const next = activeCategories.filter(
+        const next = visibleCategories.filter(
           (item) => item.toLowerCase() !== category.toLowerCase(),
         );
         onFilterChange("selectedCategories", next);
         onFilterChange(
           "category",
-          (next.length === 1 ? next[0] : "") as ProductFilters["category"],
+          (next.length === 1
+            ? next[0]
+            : baseCategory || "") as ProductFilters["category"],
         );
       },
     });

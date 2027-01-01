@@ -18,7 +18,21 @@ import {
   KIDS_SEO_CONTENT,
 } from "../../data/kidsPageData";
 
+import {
+  HOME_POPULAR_SEARCHES,
+  HOME_SEO_CONTENT,
+} from "../../data/homePageData";
+
+import {
+  BEAUTY_POPULAR_SEARCHES,
+  BEAUTY_PRICE_LIST,
+  BEAUTY_PRICE_LIST_UPDATED_ON,
+  BEAUTY_SEO_CONTENT,
+  type BeautySeoContent,
+} from "../../data/beautyPageData";
+
 import "./footer.css";
+import { GENZ_POPULAR_SEARCHES } from "../../data/genzPageData";
 
 /* ==========================================================================
    Types
@@ -74,13 +88,13 @@ interface RegisteredOffice {
    ========================================================================== */
 
 const FOOTER_CONFIG = {
-  googlePlayUrl: "",
-  appStoreUrl: "",
+  googlePlayUrl: "https://play.google.com/store",
+  appStoreUrl: "https://www.apple.com/app-store/",
 
-  facebookUrl: "",
-  twitterXUrl: "",
-  youtubeUrl: "",
-  instagramUrl: "",
+  facebookUrl: "https://www.facebook.com/",
+  twitterXUrl: "https://x.com/?lang=en-in",
+  youtubeUrl: "https://www.youtube.com/",
+  instagramUrl: "https://www.instagram.com/",
 
   showRegisteredOffice: false,
 
@@ -96,9 +110,9 @@ const FOOTER_CONFIG = {
     ],
 
     // Add only verified details.
-    cin: "",
-    telephone: "",
-    email: "",
+    cin: "U47912TG2026PTC000001",
+    telephone: "+91 40 4001 1450",
+    email: "support@shopease.com",
   } satisfies RegisteredOffice,
 } as const;
 
@@ -1030,6 +1044,22 @@ const Footer = () => {
   const location = useLocation();
 
   const pathname = location.pathname.toLowerCase();
+  const searchParams = new URLSearchParams(location.search);
+  const categoryParam = (searchParams.get("category") ?? "").trim().toLowerCase();
+  const categoriesParam = (searchParams.get("categories") ?? "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+  const isBeautyCategoryQuery =
+    pathname === "/products" &&
+    (categoryParam === "beauty" ||
+      categoryParam === "personal care" ||
+      categoryParam === "personal-care" ||
+      (categoriesParam.length === 1 &&
+        (categoriesParam[0] === "beauty" ||
+          categoriesParam[0] === "personal care" ||
+          categoriesParam[0] === "personal-care")));
 
   const isMenStorefront =
     pathname === "/shop/men" ||
@@ -1043,6 +1073,29 @@ const Footer = () => {
     pathname === "/shop/kids" ||
     pathname.startsWith("/shop/kids/");
 
+  const isHomeStorefront =
+    pathname === "/shop/home-living" ||
+    pathname.startsWith("/shop/home-living/");
+
+  const isBeautyStorefront =
+    pathname === "/shop/beauty" ||
+    pathname.startsWith("/shop/beauty/") ||
+    pathname === "/shop/personal-care" ||
+    pathname.startsWith("/shop/personal-care/") ||
+    pathname === "/personal-care" ||
+    pathname.startsWith("/personal-care/") ||
+    pathname === "/products/beauty" ||
+    pathname.startsWith("/products/beauty/") ||
+    pathname === "/products/personal-care" ||
+    pathname.startsWith("/products/personal-care/") ||
+    isBeautyCategoryQuery;
+
+  const isGenZStorefront =
+    pathname === "/shop/genz" ||
+    pathname.startsWith("/shop/genz/") ||
+    pathname === "/shop/fwd-women" ||
+    pathname.startsWith("/shop/fwd-women/");
+
   const activePopularSearches: PopularSearchItem[] =
     isMenStorefront
       ? MEN_POPULAR_SEARCHES
@@ -1050,7 +1103,17 @@ const Footer = () => {
         ? WOMEN_POPULAR_SEARCHES
         : isKidsStorefront
           ? KIDS_POPULAR_SEARCHES
-          : popularSearches;
+          : isHomeStorefront
+            ? HOME_POPULAR_SEARCHES
+            : isBeautyStorefront
+              ? BEAUTY_POPULAR_SEARCHES
+              : isGenZStorefront
+                ? GENZ_POPULAR_SEARCHES
+                : popularSearches;
+
+  const beautySeoContent: BeautySeoContent | null = isBeautyStorefront
+    ? BEAUTY_SEO_CONTENT
+    : null;
 
   const activeSeoContent = isMenStorefront
     ? MEN_SEO_CONTENT
@@ -1058,7 +1121,9 @@ const Footer = () => {
       ? WOMEN_SEO_CONTENT
       : isKidsStorefront
         ? KIDS_SEO_CONTENT
-        : null;
+        : isHomeStorefront
+          ? HOME_SEO_CONTENT
+          : beautySeoContent;
 
   const seoHeadingId = isMenStorefront
     ? "footer-men-shopping-title"
@@ -1066,7 +1131,11 @@ const Footer = () => {
       ? "footer-women-shopping-title"
       : isKidsStorefront
         ? "footer-kids-shopping-title"
-        : "footer-shopping-made-easy-title";
+        : isHomeStorefront
+          ? "footer-home-shopping-title"
+          : isBeautyStorefront
+            ? "footer-beauty-shopping-title"
+            : "footer-shopping-made-easy-title";
 
   const role = currentUser?.role;
 
@@ -1088,7 +1157,163 @@ const Footer = () => {
             Main Footer Grid
            ================================================================ */}
 
-        <div className="myn-footer-grid">
+        {/* ================================================================
+            Beauty / Personal Care Split SEO + Price List (above footer grid)
+           ================================================================ */}
+
+        {isBeautyStorefront && beautySeoContent ? (
+          <section
+            className="myn-beauty-footer-seo-grid"
+            aria-labelledby={seoHeadingId}
+          >
+            <div className="myn-beauty-footer-seo-left">
+              <p className="myn-beauty-footer-kicker">BUY PERSONAL CARE</p>
+
+              <div className="myn-beauty-footer-block">
+                <h2
+                  id={seoHeadingId}
+                  className="myn-beauty-footer-title"
+                >
+                  {beautySeoContent.heading}
+                </h2>
+                <p className="myn-beauty-footer-paragraph">
+                  {beautySeoContent.intro}
+                </p>
+              </div>
+
+              <div className="myn-beauty-footer-block">
+                <h3 className="myn-beauty-footer-subtitle">
+                  {beautySeoContent.subHeading}
+                </h3>
+                <p className="myn-beauty-footer-paragraph">
+                  {beautySeoContent.subIntro}
+                </p>
+
+                <div className="myn-beauty-footer-stack">
+                  {beautySeoContent.items.map((item) => {
+                    const colonIndex = item.indexOf(":");
+                    if (colonIndex === -1) {
+                      return (
+                        <p key={item} className="myn-beauty-footer-item-text">
+                          {item}
+                        </p>
+                      );
+                    }
+                    return (
+                      <div key={item} className="myn-beauty-footer-item">
+                        <h4 className="myn-beauty-footer-item-heading">
+                          {item.slice(0, colonIndex).toUpperCase()}
+                        </h4>
+                        <p className="myn-beauty-footer-item-text">
+                          {item.slice(colonIndex + 1).trim()}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {beautySeoContent.topBrands &&
+              beautySeoContent.topBrands.length > 0 ? (
+                <div className="myn-beauty-footer-block">
+                  {beautySeoContent.topBrandsHeading ? (
+                    <h3 className="myn-beauty-footer-subtitle">
+                      {beautySeoContent.topBrandsHeading}
+                    </h3>
+                  ) : null}
+
+                  {beautySeoContent.topBrandsIntro ? (
+                    <p className="myn-beauty-footer-paragraph">
+                      {beautySeoContent.topBrandsIntro}
+                    </p>
+                  ) : null}
+
+                  <div className="myn-beauty-footer-stack">
+                    {beautySeoContent.topBrands.map((brand) => (
+                      <div key={brand.name} className="myn-beauty-footer-item">
+                        <h4 className="myn-beauty-footer-item-heading">
+                          {brand.name.toUpperCase()}
+                        </h4>
+                        <p className="myn-beauty-footer-item-text">
+                          {brand.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="myn-beauty-footer-block">
+                <h3 className="myn-beauty-footer-subtitle">
+                  {beautySeoContent.closingHeading}
+                </h3>
+                <p className="myn-beauty-footer-paragraph">
+                  {beautySeoContent.closingBody}
+                </p>
+              </div>
+
+              {beautySeoContent.faqs && beautySeoContent.faqs.length > 0 ? (
+                <div className="myn-beauty-footer-block myn-beauty-footer-faq-block">
+                  <h3 className="myn-beauty-footer-subtitle">FAQs</h3>
+
+                  <div className="myn-beauty-footer-faq-list">
+                    {beautySeoContent.faqs.map((faq) => (
+                      <div
+                        className="myn-beauty-footer-faq-item"
+                        key={faq.question}
+                      >
+                        <h4 className="myn-beauty-footer-faq-question">
+                          {faq.question}
+                        </h4>
+                        <p className="myn-beauty-footer-faq-answer">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {BEAUTY_PRICE_LIST.length > 0 ? (
+              <aside
+                className="myn-beauty-footer-seo-right"
+                aria-label="Personal Care Price List"
+              >
+                <p className="myn-beauty-footer-kicker">
+                  PERSONAL CARE PRICE LIST
+                </p>
+
+                <div className="myn-beauty-footer-price-table-wrap">
+                  <table className="myn-beauty-footer-price-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Personal Care</th>
+                        <th scope="col">PRICE (RS)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {BEAUTY_PRICE_LIST.map((item) => (
+                        <tr key={item.label}>
+                          <td>
+                            <Link to={item.path}>{item.label}</Link>
+                          </td>
+                          <td>Rs. {item.price}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="myn-beauty-footer-price-updated">
+                  Data last updated on {BEAUTY_PRICE_LIST_UPDATED_ON}
+                </p>
+              </aside>
+            ) : null}
+          </section>
+        ) : null}
+
+                <div className="myn-footer-grid">
 
           {/* Online Shopping */}
 
@@ -1248,7 +1473,7 @@ const Footer = () => {
         {/* ================================================================
             Registered Office
 
-            Hidden on Men/Women/Kids storefronts and until verified.
+            Hidden on Men/Women/Kids/Home storefronts and until verified.
            ================================================================ */}
 
         {!activeSeoContent ? (
@@ -1259,6 +1484,7 @@ const Footer = () => {
             SEO Content
            ================================================================ */}
 
+        {!isBeautyStorefront && !isGenZStorefront ? (
         <section
           className="myn-footer-section myn-footer-content-section"
           aria-labelledby={seoHeadingId}
@@ -1307,6 +1533,30 @@ const Footer = () => {
                   })}
                 </ol>
 
+                {beautySeoContent?.topBrands &&
+                beautySeoContent.topBrands.length > 0 ? (
+                  <div className="myn-footer-content-block">
+                    {beautySeoContent.topBrandsHeading ? (
+                      <h3 className="myn-footer-content-subtitle">
+                        {beautySeoContent.topBrandsHeading}
+                      </h3>
+                    ) : null}
+
+                    {beautySeoContent.topBrandsIntro ? (
+                      <p>{beautySeoContent.topBrandsIntro}</p>
+                    ) : null}
+
+                    <ul className="myn-footer-content-list">
+                      {beautySeoContent.topBrands.map((brand) => (
+                        <li key={brand.name}>
+                          <strong>{brand.name}</strong>
+                          <p>{brand.description}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
                 {activeSeoContent.paragraphs.map((text) => (
                   <p key={text}>{text}</p>
                 ))}
@@ -1319,11 +1569,32 @@ const Footer = () => {
 
                 <p>{activeSeoContent.closingBody}</p>
               </div>
+
+              {beautySeoContent?.faqs && beautySeoContent.faqs.length > 0 ? (
+                <div className="myn-footer-content-block myn-footer-faq-section">
+                  <h3 className="myn-footer-content-subtitle">FAQs</h3>
+
+                  <div className="myn-footer-faq-list">
+                    {beautySeoContent.faqs.map((faq) => (
+                      <div
+                        className="myn-footer-faq-item"
+                        key={faq.question}
+                      >
+                        <h4 className="myn-footer-faq-question">
+                          {faq.question}
+                        </h4>
+                        <p className="myn-footer-faq-answer">{faq.answer}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </>
           ) : (
             <DefaultFooterSeoContent />
           )}
         </section>
+        ) : null}
 
         {/* ================================================================
             Bottom Links

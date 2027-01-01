@@ -595,6 +595,47 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+  align-items: stretch;
+}
+
+/* Equal-height card alignment & consistent hover parity across
+   Similar Products, Recommended For You, and Recently Viewed shelves */
+.mpdp-similar-grid > * {
+  min-width: 0;
+  height: 100%;
+}
+
+.mpdp-bottom-sections .product-mediaWrap,
+.mpdp-bottom-sections .myntra-product-media {
+  background-color: #ffffff;
+}
+
+.mpdp-bottom-sections .product-imgResponsive,
+.mpdp-bottom-sections .myntra-product-image {
+  object-fit: contain;
+  object-position: center;
+}
+
+.mpdp-bottom-sections .product-base:hover .myntra-product-rating,
+.mpdp-bottom-sections .product-base:focus-within .myntra-product-rating,
+.mpdp-bottom-sections .product-base:hover .product-ratingsContainer,
+.mpdp-bottom-sections .product-base:focus-within .product-ratingsContainer,
+.mpdp-bottom-sections .myntra-product-card:hover .myntra-product-rating,
+.mpdp-bottom-sections .myntra-product-card:focus-within .myntra-product-rating {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.mpdp-bottom-sections .product-price,
+.mpdp-bottom-sections .myntra-product-price-row {
+  position: relative;
+  z-index: 6;
+  padding-top: 6px;
+  background-color: #ffffff;
+}
+
+.mpdp-bottom-sections .product-actions {
+  bottom: 44px;
 }
 
 /* Error State */

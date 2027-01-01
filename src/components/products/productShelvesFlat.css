@@ -91,11 +91,92 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+  align-items: stretch;
 }
 
 .mshf-grid-item {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  height: 100%;
 }
+
+/* Keep ProductCard parity inside Recommended / Recently Viewed shelves */
+.mshf-grid-item .product-base,
+.mshf-grid-item .myntra-product-card {
+  height: 100%;
+  flex: 1 1 auto;
+}
+
+.mshf-grid-item .product-mediaWrap,
+.mshf-grid-item .myntra-product-media {
+  background-color: #ffffff;
+}
+
+.mshf-grid-item .product-imgResponsive,
+.mshf-grid-item .myntra-product-image {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Hide rating pill on hover inside PDP shelf cards */
+.mshf-grid-item .product-base:hover .myntra-product-rating,
+.mshf-grid-item .product-base:focus-within .myntra-product-rating,
+.mshf-grid-item .product-base:hover .product-ratingsContainer,
+.mshf-grid-item .product-base:focus-within .product-ratingsContainer,
+.mshf-grid-item .myntra-product-card:hover .myntra-product-rating,
+.mshf-grid-item .myntra-product-card:focus-within .myntra-product-rating {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Keep price row above hover overlay inside PDP shelf cards */
+.mshf-grid-item .product-price,
+.mshf-grid-item .myntra-product-price-row {
+  position: relative;
+  z-index: 6;
+  padding-top: 6px;
+  background-color: #ffffff;
+}
+
+.mshf-grid-item .product-actions {
+  bottom: 44px;
+}
+
+/* Ensure WISHLIST button border renders on PDP shelves (products.css not imported there) */
+.mshf-grid-item .product-actionsButton,
+.mshf-grid-item .product-wishlistBtn {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d4d5d9;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: #282c3f;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mshf-grid-item .product-actionsButton:hover,
+.mshf-grid-item .product-wishlistBtn:hover {
+  border-color: #282c3f;
+}
+
+.mshf-grid-item .product-actionsButton--active,
+.mshf-grid-item .product-wishlistBtn.is-active {
+  border-color: #535766;
+  background-color: #535766;
+  color: #ffffff;
+}
+
 
 /* ==========================================================================
    Responsive

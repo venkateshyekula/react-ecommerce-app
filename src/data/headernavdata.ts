@@ -519,7 +519,7 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   {
     id: "home",
     label: "Home",
-    path: "/products?category=Home",
+    path: "/shop/home-living",
     color: "#f2c210",
     columns: [
       {
@@ -666,7 +666,7 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   {
     id: "beauty",
     label: "Beauty",
-    path: "/products?category=Beauty",
+    path: "/personal-care",
     color: "#0db7af",
     columns: [
       {
@@ -826,7 +826,7 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   {
     id: "genz",
     label: "Genz",
-    path: "/products?collection=genz",
+    path: "/shop/genz",
     color: "#0db7af",
     columns: [
       {

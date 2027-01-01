@@ -42,7 +42,7 @@
   height: clamp(210px, 24vw, 280px);
   min-height: 0;
   flex-shrink: 0;
-  background-color: #f5f5f6;
+  background-color: #ffffff;
   overflow: hidden;
 }
 
@@ -69,6 +69,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  padding: 12px 12px 4px;
+  box-sizing: border-box;
   object-fit: contain;
   object-position: center;
   transition:
@@ -99,7 +101,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: #f5f5f6;
+  background-color: #ffffff;
   color: #535766;
   text-align: center;
 }
@@ -155,19 +157,20 @@
    Product Rating Pill
    ========================================================================== */
 
-.myntra-product-rating {
+.myntra-product-rating,
+.product-ratingsContainer {
   position: absolute;
   left: 10px;
-  bottom: 10px;
+  bottom: 8px;
   z-index: 3;
-  min-height: 24px;
-  padding: 3px 7px;
-  border: 1px solid #d4d5d9;
+  min-height: 22px;
+  padding: 2px 6px;
+  border: 1px solid #eaeaec;
   border-radius: 2px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.9);
   color: #282c3f;
   font-size: 11px;
   font-weight: var(--font-weight-bold, 700);
@@ -176,12 +179,15 @@
     visibility 0.15s ease;
 }
 
-.myntra-product-rating i {
+.myntra-product-rating i,
+.product-ratingsContainer i,
+.product-ratingsContainer svg {
   color: #03a685;
   font-size: 10px;
 }
 
-.myntra-product-rating-divider {
+.myntra-product-rating-divider,
+.product-ratingsSeparator {
   margin: 0 1px;
   color: #d4d5d9;
 }
@@ -217,7 +223,11 @@
 }
 
 .myntra-product-card:hover .myntra-product-rating,
-.myntra-product-card:focus-within .myntra-product-rating {
+.myntra-product-card:focus-within .myntra-product-rating,
+.product-base:hover .myntra-product-rating,
+.product-base:focus-within .myntra-product-rating,
+.product-base:hover .product-ratingsContainer,
+.product-base:focus-within .product-ratingsContainer {
   opacity: 0;
   visibility: hidden;
 }
@@ -263,21 +273,27 @@
   outline-offset: 1px;
 }
 
-/* Wishlist Button */
+/* Wishlist Button (.product-actionsButton matches ProductCard.tsx) */
 
+.product-actionsButton,
+.product-wishlistBtn,
 .myntra-wishlist-btn {
-  width: 38px;
+  width: 100%;
   height: 36px;
-  flex-shrink: 0;
-  padding: 0;
+  padding: 0 12px;
   border: 1px solid #d4d5d9;
   border-radius: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   background-color: #ffffff;
-  color: #ff3f6c;
-  font-size: 15px;
+  color: #282c3f;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -285,18 +301,31 @@
     background-color 0.15s ease;
 }
 
+.product-actionsButton:hover,
+.product-wishlistBtn:hover,
 .myntra-wishlist-btn:hover {
-  border-color: #ff3f6c;
-  background-color: #fff0f3;
-  color: #e63562;
+  border-color: #282c3f;
 }
 
+.product-actionsButton--active,
+.product-wishlistBtn.active,
+.product-wishlistBtn.is-active,
 .myntra-wishlist-btn.active {
-  border-color: #ff3f6c;
-  background-color: #ff3f6c;
+  border-color: #535766;
+  background-color: #535766;
   color: #ffffff;
 }
 
+.product-actionsButton--active svg,
+.product-actionsButton--active .product-wishlistIcon--active,
+.product-wishlistBtn.active svg,
+.product-wishlistBtn.is-active svg,
+.myntra-wishlist-btn.active i {
+  color: #ff3f6c;
+}
+
+.product-actionsButton:focus-visible,
+.product-wishlistBtn:focus-visible,
 .myntra-wishlist-btn:focus-visible {
   outline: 2px solid #ff3f6c;
   outline-offset: 1px;
@@ -517,11 +546,15 @@
    ========================================================================== */
 
 .myntra-product-price-row {
+  position: relative;
+  z-index: 6;
+  padding-top: 6px;
   min-height: 22px;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 5px;
+  background-color: #ffffff;
 }
 
 .myntra-product-current-price {
@@ -610,9 +643,6 @@
 
 /* ==========================================================================
    Myntra Base Card Markup (.product-base)
-   Fixes:
-     1) object-fit: contain prevents cropped placeholder text on both edges
-     2) bottom: 42px on .product-actions prevents sliced price row on hover
    ========================================================================== */
 
 .product-base {
@@ -636,7 +666,7 @@
   flex-shrink: 0;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background-color: #f5f5f6;
+  background-color: #ffffff;
 }
 
 .product-imageSliderContainer {
@@ -648,6 +678,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  padding: 12px 12px 4px;
+  box-sizing: border-box;
   object-fit: contain;
   object-position: center;
   transition: opacity 0.2s ease;
@@ -700,7 +732,7 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  min-height: 108px;
+  min-height: 122px;
   padding: 10px 10px 12px;
   background-color: #ffffff;
 }
@@ -711,7 +743,11 @@
 }
 
 .product-price {
+  position: relative;
+  z-index: 6;
   margin-top: auto;
+  padding-top: 6px;
+  background-color: #ffffff;
 }
 
 .product-actions {
@@ -719,13 +755,13 @@
   top: 0;
   left: 0;
   right: 0;
-  bottom: 42px;
+  bottom: 44px;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 10px 2px;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 10px 4px;
   background-color: #ffffff;
   opacity: 0;
   pointer-events: none;
@@ -800,7 +836,9 @@
   }
 
   .myntra-product-card:hover .myntra-product-rating,
-  .myntra-product-card:focus-within .myntra-product-rating {
+  .myntra-product-card:focus-within .myntra-product-rating,
+  .product-base:hover .product-ratingsContainer,
+  .product-base:focus-within .product-ratingsContainer {
     opacity: 1;
     visibility: visible;
   }
@@ -858,7 +896,8 @@
     font-size: 10px;
   }
 
-  .myntra-product-rating {
+  .myntra-product-rating,
+  .product-ratingsContainer {
     left: 6px;
     bottom: 6px;
     min-height: 22px;
@@ -911,8 +950,10 @@
   .myntra-product-image,
   .myntra-product-media .fashion-product-image,
   .myntra-product-rating,
+  .product-ratingsContainer,
   .myntra-product-hover-actions,
   .myntra-view-similar-btn,
+  .product-actionsButton,
   .myntra-wishlist-btn,
   .myntra-hover-size-option,
   .product-base,
@@ -928,4 +969,12 @@
   .myntra-product-card:focus-within .fashion-product-image {
     transform: none;
   }
+}
+
+/* Hide top-left NEW tag on standard listing cards for clean Myntra parity */
+.myntra-product-badge,
+.myntra-product-badge-new,
+.product-newBadge,
+.product-badge-new {
+  display: none;
 }

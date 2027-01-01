@@ -13,6 +13,7 @@ interface ProductFilterProps {
   categories: ProductCategory[];
   brands: string[];
   products?: Product[];
+  baseCategory?: string;
   showCategoryFilter?: boolean;
   onFilterChange: <K extends keyof ProductFilters>(
     key: K,
@@ -90,7 +91,10 @@ const colorOptions: Array<{
   { label: "Silver", hex: "#C0C0C0" },
   { label: "Yellow", hex: "#FFFF00" },
   { label: "Maroon", hex: "#800000" },
-  { label: "Multi", hex: "conic-gradient(#f15a5a 0deg 90deg, #f6d55c 90deg 180deg, #9b6bff 180deg 270deg, #4cd964 270deg 360deg)", },
+  {
+    label: "Multi",
+    hex: "conic-gradient(#f15a5a 0deg 90deg, #f6d55c 90deg 180deg, #9b6bff 180deg 270deg, #4cd964 270deg 360deg)",
+  },
   { label: "Off White", hex: "#FAF9F6" },
   { label: "Teal", hex: "#008080" },
   { label: "Peach", hex: "#FFE5B4" },
@@ -331,6 +335,7 @@ const ProductFilter = ({
   categories,
   brands,
   products,
+  baseCategory = "",
   showCategoryFilter = true,
   onFilterChange,
   onClearFilters,
@@ -384,10 +389,22 @@ const ProductFilter = ({
     };
   }, [moreFilterType]);
 
+  const normalizedBaseCategory = baseCategory.trim().toLowerCase();
+
   const activeCategories = useMemo<string[]>(() => {
     if (filters.selectedCategories?.length) return filters.selectedCategories;
     return filters.category ? [filters.category] : [];
   }, [filters.selectedCategories, filters.category]);
+
+  /* Exclude the page-level scope (e.g. "Beauty" on /personal-care) so leaf
+     subcategory checkboxes never auto-check and Clear All stays hidden until
+     the user picks an actual filter. */
+  const userSelectedCategories = useMemo<string[]>(() => {
+    if (!normalizedBaseCategory) return activeCategories;
+    return activeCategories.filter(
+      (cat) => cat.trim().toLowerCase() !== normalizedBaseCategory,
+    );
+  }, [activeCategories, normalizedBaseCategory]);
 
   const activeBrands = useMemo<string[]>(() => {
     if (filters.selectedBrands?.length) return filters.selectedBrands;
@@ -398,9 +415,9 @@ const ProductFilter = ({
     if (!products?.length) return [];
 
     return products.filter((product) => {
-      if (activeCategories.length > 0) {
+      if (userSelectedCategories.length > 0) {
         const cleanLabel = getCleanSubcategoryLabel(product, filters.category);
-        const matchesCategory = activeCategories.some(
+        const matchesCategory = userSelectedCategories.some(
           (cat) =>
             product.category.toLowerCase() === cat.toLowerCase() ||
             cleanLabel.toLowerCase() === cat.toLowerCase(),
@@ -427,7 +444,7 @@ const ProductFilter = ({
     });
   }, [
     products,
-    activeCategories,
+    userSelectedCategories,
     activeBrands,
     filters.category,
     filters.gender,
@@ -435,9 +452,11 @@ const ProductFilter = ({
 
   const activeParentMatchedLabels = useMemo<Set<string>>(() => {
     const matched = new Set<string>();
-    if (!products?.length || activeCategories.length === 0) return matched;
+    if (!products?.length || userSelectedCategories.length === 0) return matched;
 
-    const activeSet = new Set(activeCategories.map((cat) => cat.toLowerCase()));
+    const activeSet = new Set(
+      userSelectedCategories.map((cat) => cat.toLowerCase()),
+    );
     const activeBrandSet = new Set(
       activeBrands.map((brand) => brand.toLowerCase()),
     );
@@ -464,7 +483,7 @@ const ProductFilter = ({
     return matched;
   }, [
     products,
-    activeCategories,
+    userSelectedCategories,
     activeBrands,
     filters.gender,
     filters.category,
@@ -474,12 +493,12 @@ const ProductFilter = ({
     (label: string): boolean => {
       const lower = label.toLowerCase();
       return (
-        activeCategories.some((item) => item.toLowerCase() === lower) ||
+        userSelectedCategories.some((item) => item.toLowerCase() === lower) ||
         activeParentMatchedLabels.has(lower) ||
         filters.searchText.toLowerCase() === lower
       );
     },
-    [activeCategories, activeParentMatchedLabels, filters.searchText],
+    [userSelectedCategories, activeParentMatchedLabels, filters.searchText],
   );
 
   const derivedCategoryLabels = useMemo<FilterModalItem[]>(() => {
@@ -539,7 +558,7 @@ const ProductFilter = ({
 
   const brandItems = useMemo<FilterModalItem[]>(() => {
     const sourceProducts =
-      activeCategories.length > 0 || filters.gender
+      userSelectedCategories.length > 0 || filters.gender
         ? contextScopedProducts
         : products;
 
@@ -553,7 +572,9 @@ const ProductFilter = ({
         ),
       }))
       .filter((item) =>
-        activeCategories.length > 0 || filters.gender ? item.count > 0 : true,
+        userSelectedCategories.length > 0 || filters.gender
+          ? item.count > 0
+          : true,
       )
       .sort(
         (first, second) =>
@@ -563,7 +584,7 @@ const ProductFilter = ({
     brands,
     products,
     contextScopedProducts,
-    activeCategories.length,
+    userSelectedCategories.length,
     filters.gender,
   ]);
 
@@ -631,7 +652,7 @@ const ProductFilter = ({
   const hasAnyFilter =
     Boolean(filters.searchText) ||
     Boolean(filters.gender) ||
-    activeCategories.length > 0 ||
+    userSelectedCategories.length > 0 ||
     activeBrands.length > 0 ||
     Boolean(filters.color) ||
     Boolean(filters.priceRange) ||
@@ -648,13 +669,13 @@ const ProductFilter = ({
   };
 
   const handleCategoryChange = (categoryLabel: string): void => {
-    const updated = toggleValueInList(activeCategories, categoryLabel);
+    const updated = toggleValueInList(userSelectedCategories, categoryLabel);
     onFilterChange("selectedCategories", updated);
     onFilterChange(
       "category",
       updated.length === 1
         ? (updated[0] as ProductFilters["category"])
-        : ("" as ProductFilters["category"]),
+        : ((baseCategory || "") as ProductFilters["category"]),
     );
   };
 
@@ -842,17 +863,18 @@ const ProductFilter = ({
     <aside className="condition-render-verticalFilters condition-render-boundary-top">
       <div className="header-container">
         <span className="header-title">Filters</span>
-        <button
-          type="button"
-          className="header-clearAllBtn"
-          disabled={!hasAnyFilter}
-          onClick={() => {
-            onClearFilters();
-            handleClearFilterUI();
-          }}
-        >
-          Clear All
-        </button>
+        {hasAnyFilter ? (
+          <button
+            type="button"
+            className="header-clearAllBtn"
+            onClick={() => {
+              onClearFilters();
+              handleClearFilterUI();
+            }}
+          >
+            Clear All
+          </button>
+        ) : null}
       </div>
 
       {/* Gender Filter */}

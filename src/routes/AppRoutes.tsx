@@ -109,6 +109,7 @@ import MenPage from "../pages/MenPage";
 import WomenPage from "../pages/WomenPage";
 import KidsPage from "../pages/KidsPage";
 import HomeLivingPage from "../pages/HomeLivingPage";
+import GenZPage from "../pages/GenZPage";
 
 const AppRoutes = () => {
   return (
@@ -118,6 +119,9 @@ const AppRoutes = () => {
       <Route path="/shop/women" element={<WomenPage />} />
       <Route path="/shop/kids" element={<KidsPage />} />
       <Route path="/shop/home-living" element={<HomeLivingPage />} />
+      <Route path="/personal-care" element={<ProductListPage />} />
+      <Route path="/shop/genz" element={<GenZPage />} />
+      <Route path="/shop/fwd-women" element={<GenZPage />} />
 
       {/* Public routes */}
       <Route path="/home" element={<HomePage />} />

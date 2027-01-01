@@ -25,7 +25,6 @@ export interface ProductFilterLinkParams {
   discount?: ProductFilters["discount"];
   availability?: ProductFilters["availability"];
   sortBy?: ProductFilters["sortBy"];
-  search?: string;
 }
 
 const normalizeGenderParam = (
@@ -131,10 +130,6 @@ export const buildProductFilterUrl = (
 
   if (params.sortBy && params.sortBy !== "RELEVANCE") {
     searchParams.set("sort", params.sortBy);
-  }
-
-  if (params.search && params.search.trim().length > 0) {
-    searchParams.set("search", params.search.trim());
   }
 
   const query = searchParams.toString();

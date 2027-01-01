@@ -53,6 +53,7 @@ const VALID_CATEGORIES: ProductCategory[] = [
   "Kids",
   "Home",
   "Beauty",
+  "Genz",
 ];
 
 /* Initial ATSA facets shown when landing from navigation menu or carousel links */

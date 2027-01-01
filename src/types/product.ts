@@ -13,7 +13,8 @@ export type ProductCategory =
   | "Kids"
   | "Home"
   | "Beauty"
-  | "Grocery";
+  | "Grocery"
+  | "Genz";
 
 /* ==========================================================================
    Product Filters

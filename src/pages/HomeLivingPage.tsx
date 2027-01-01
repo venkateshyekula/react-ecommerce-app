@@ -9,6 +9,7 @@ import {
 } from "../data/homePageData";
 
 import "./homeLivingPage.css";
+import OfferSidebarBanner from "../components/common/OfferSidebarBanner";
 
 const HomeLivingPage = () => {
   return (
@@ -167,6 +168,7 @@ const HomeLivingPage = () => {
           ))}
         </div>
       </section>
+      <OfferSidebarBanner />
     </main>
   );
 };
